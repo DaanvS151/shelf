@@ -1,7 +1,7 @@
 /**
  * Point the phone at books. A photo of one book, a pile or a whole shop shelf says which ones
- * you have and which would fill a gap; a question is answered aloud, about whatever the camera
- * sees. Barcodes are recognised by themselves. Finding one of your own books is another screen (FindScreen).
+ * you have and which would fill a gap; a question about
+ * it goes to the chat, with the photo. Barcodes are recognised by themselves. Finding one of your own books is another screen (FindScreen).
  */
 import { Camera as CameraIcon, Check, ChevronDown, History, Images, Keyboard, X } from 'lucide-react';
 import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react';
@@ -12,14 +12,13 @@ import { Host } from '../components/Faces';
 import { ScanSwitch } from '../components/ScanSwitch';
 import { Seen } from '../components/Seen';
 import { Badge, copyIn } from '../components/VerdictCard';
-import { Answer, SoundButton, TalkButton, TypeQuestion } from '../components/Talker';
+import { SoundButton } from '../components/Talker';
 import type { Library } from '../data/library';
 import { tick, useOnce, useSize, useSlow } from '../lib/hooks';
-import { aboutOf, barcodeIn, looking, useLook, useTalking, type Look } from '../lib/looking';
+import { aboutOf, barcodeIn, looking, useLook, type Look } from '../lib/looking';
 import { nameOf, persona } from '../lib/persona';
 import { cameBack, go, goBack, reducedMotion, useCover, useTabAgain } from '../lib/router';
-import { onScreen } from '../lib/subject';
-import { canHear, useTalk } from '../lib/talk';
+import { carry, chatAbout } from '../lib/carried';
 import { publisherOf } from '../lib/text';
 import { inGroups, renew, seenThroughLens, summary, tell, tellAll, type Groups } from '../lib/verdict';
 import { hush, speak, warmUp } from '../lib/voice';
@@ -30,11 +29,10 @@ const TO_MARKED = -1;
 const type = () => go('/lens/type');
 
 export default function LensScreen({ library }: { library: Library }) {
-  const [kept] = useState(() => looking.enter(aboutOf(), undefined, cameBack()));
+  useState(() => looking.enter(aboutOf(), undefined, cameBack()));
   const camera = useCamera();
   const { shoot, state, video } = camera;
   const look = useLook();
-  const inTalk = useTalking();
   const { trouble, marked, added } = look ?? {};
   const once = useOnce();
   // What was read stays; whether we have it can change while somebody looks at it.
@@ -42,12 +40,6 @@ export default function LensScreen({ library }: { library: Library }) {
   useEffect(() => books?.forEach((v, n) => void ((v.verdict === 'have' || v.verdict === 'inside') && looking.arrived(n))), [books]);
   // In the order of when they were read, so nothing jumps when one of them is bought.
   const order = books ? (looking.order ??= inGroups(books, library)) : undefined;
-
-  const see = useCallback(async () => looking.look?.photo ?? (state === 'on' ? await shoot() : undefined), [shoot, state]);
-  // What was read in the photo is known, so nobody has to read it again.
-  const talk = useTalk((about?: string) => ({ about, tells: onScreen(library, about, books?.length ? seenThroughLens(library, books, marked) : undefined) }), { see, name: 'lens' });
-  const { listen, forget, stop } = talk;
-  useEffect(() => void (kept || forget()), [kept, forget]);
 
   const told = useRef<(books: Verdict[]) => void>(undefined);
   told.current = (read) => {
@@ -61,19 +53,11 @@ export default function LensScreen({ library }: { library: Library }) {
     };
   }, []);
 
-  const endTalk = useCallback(() => {
-    stop();
-    looking.talk(false);
-  }, [stop]);
   const clear = useCallback((front = false) => {
     hush();
-    forget();
-    looking.talk(false);
     looking.clear(front);
-  }, [forget]);
+  }, []);
   const check = async (what: { photo?: Blob; isbn?: string }, view?: Blob) => {
-    forget();
-    looking.talk(false);
     warmUp();
     await looking.see(what, view);
   };
@@ -93,21 +77,30 @@ export default function LensScreen({ library }: { library: Library }) {
   // A photo that is still being read stays; what was read is in the history.
   useTabAgain(() => void ((look && !books && !trouble) || clear()));
 
-  // Back takes away one thing at a time: the sheet, the talk, the photo, and then the lens. The talk
-  // is always on top, also when it was opened first, so only how many of the two there are counts.
-  const back = () => (looking.talking ? endTalk() : clear());
-  // What was opened from the history has that under it.
-  const fresh = Boolean(look) && !look?.past;
-  useCover(fresh || inTalk, back);
-  useCover(fresh && inTalk, back);
+  // Back takes away the photo, and then the lens. What was opened from the history has that under it.
+  useCover(Boolean(look) && !look?.past, () => clear());
 
-  const openTalk = () => {
-    looking.talk(true);
-    if (canHear() && !talk.draft.current) listen();
+  /** To the chat, with what was read and the photo. One book of ours is in the library, where there is more to say about it. */
+  const ask = (text?: string) => {
+    const one = books?.[marked ?? (books.length === 1 ? 0 : -1)];
+    const ours = one && copyIn(one, library)?.work;
+    const way = !books?.length
+      ? chatAbout()
+      : ours
+        ? chatAbout(`book:${ours}`)
+        : carry({
+            title: one?.title ?? `${books.length} books in your photo`,
+            line: one?.authors.slice(0, 2).join(' & ') || undefined,
+            photo: look?.photo,
+            questions: one ? ['What is it about?', 'Would I like it?', 'Is it part of a series?'] : ['Which one should I read first?', 'Which of these would I like?', 'Is there one worth buying?'],
+            is: one ? 'the camera, with one book in the photo' : 'the camera, with their photo of books',
+            more: [seenThroughLens(library, books, marked)],
+          });
+    go(text ? `${way}${way.includes('?') ? '&' : '?'}q=${encodeURIComponent(text)}` : way);
   };
 
   // --------------------------------------------------------------------- barcodes
-  const live = state === 'on' && !look && !inTalk;
+  const live = state === 'on' && !look;
   const checkRef = useRef(check);
   checkRef.current = check;
   useEffect(() => {
@@ -130,10 +123,9 @@ export default function LensScreen({ library }: { library: Library }) {
   const at = books?.[marked ?? (books.length === 1 ? 0 : (order?.first[0] ?? -1))]?.box;
   /** Nothing to say about it, but they can look it up themselves. */
   const lookUp = look?.offline || books?.length === 0;
-  const blind = inTalk && !look && state !== 'on'; // nothing to see: the talk has the whole wall
-  const ways = state === 'none' && !look && !inTalk;
+  const ways = state === 'none' && !look;
   /** The picture of the camera has the whole screen, also in the moment before it comes. */
-  const viewing = !look && !inTalk && (state === 'on' || (state === 'starting' && isLive()));
+  const viewing = !look && (state === 'on' || (state === 'starting' && isLive()));
   const another = looking.loose && (
     <button type="button" onClick={() => clear()}>
       Another book
@@ -150,18 +142,14 @@ export default function LensScreen({ library }: { library: Library }) {
   const photographed = ([photo]: File[]) => void check({ photo });
   const top = (
     <div className="finder__top">
-      {inTalk ? (
-        <button type="button" className="round" aria-label={look ? 'Back to the photo' : 'Stop the conversation'} onClick={endTalk}>
-          <X />
-        </button>
-      ) : look ? (
+      {look ? (
         <button type="button" className="round" aria-label={look.past ? 'Back to your history' : 'Back to the camera'} onClick={() => (look.past ? goBack('/history') : clear())}>
           <X />
         </button>
       ) : null}
       <span className="finder__say">{viewing && looking.loose && 'Now the front cover'}</span>
       <span className="finder__more">
-        {!look && !inTalk && (
+        {!look && (
           <Link to="/history" className="round round--named" aria-label="Your history">
             <History />
             <small aria-hidden>History</small>
@@ -172,7 +160,7 @@ export default function LensScreen({ library }: { library: Library }) {
     </div>
   );
   return (
-    <main className={`lens${look || inTalk ? ' is-open' : ''}${blind ? ' is-blind' : ''}${viewing ? ' is-live' : ''}`} onClickCapture={once}>
+    <main className={`lens${look ? ' is-open' : ''}${viewing ? ' is-live' : ''}`} onClickCapture={once}>
       <Finder camera={camera}>
         {look?.url && (
           <Photo look={look} at={at}>
@@ -182,8 +170,8 @@ export default function LensScreen({ library }: { library: Library }) {
           </Photo>
         )}
         {look && !books && !trouble && <span className="lens__reading" aria-hidden />}
-        {!blind && top}
-        {!look && !inTalk && !(viewing && looking.loose) && <ScanSwitch now="/lens" questions={library.questions.length} />}
+        {top}
+        {!look && !(viewing && looking.loose) && <ScanSwitch now="/lens" questions={library.questions.length} />}
         {ways && (
           <div className="finder__none shooting__how">
             <PhotoButton from="camera" onPhotos={photographed} className="lens__drawing" label="Take a photo">
@@ -196,33 +184,15 @@ export default function LensScreen({ library }: { library: Library }) {
       </Finder>
 
       <div className="lens__panel">
-        {blind && top}
-        {inTalk ? (
-          <Answer
-            library={library}
-            talk={talk}
-            history
-            starters={books?.length === 1 || marked !== undefined ? ['What is it about?', 'Would I like it?', 'Is it part of a series?'] : books?.length ? ['Which one should I read first?', 'Which of these would I like?', 'Is there one worth buying?'] : ['What should I read next?', 'Which series should I finish?', 'Where do I find something funny?']}
-          />
-        ) : books ? (
-          <Verdicts books={books} order={order!} look={look!} library={library} onAsk={(text) => (looking.talk(true), talk.type(), void talk.ask(text, { aloud: true }))} />
+        {books ? (
+          <Verdicts books={books} order={order!} look={look!} library={library} onAsk={ask} />
         ) : trouble ? (
           <Trouble trouble={trouble} offline={look?.offline} />
         ) : look ? (
           <Wait key={look.url ?? look.code} code={look.code} />
         ) : null}
         <div className={`lens__controls${ways ? ' is-ways' : ''}`}>
-          {inTalk ? (
-            <>
-              <TypeQuestion talk={talk} />
-              {(canHear() || talk.phase !== 'idle') && <TalkButton library={library} talk={talk} count={blind ? 11 : 7} tall={blind} />}
-              {!look && (
-                <button type="button" className="round" aria-label="Show a book with the camera" onClick={() => (endTalk(), next.current())}>
-                  <CameraIcon />
-                </button>
-              )}
-            </>
-          ) : look ? (
+          {look ? (
             <p className="lens__next">
               {lookUp && look.offline && (
                 <button type="button" className="button" onClick={type}>
@@ -245,7 +215,7 @@ export default function LensScreen({ library }: { library: Library }) {
                 </button>
               )}
               {books && books.length > 0 && (
-                <button type="button" className="button button--soft" onClick={openTalk}>
+                <button type="button" className="button button--soft" onClick={() => ask()}>
                   <Host room={persona.room} size={26} /> Ask {nameOf(persona.room)}
                 </button>
               )}
@@ -259,7 +229,10 @@ export default function LensScreen({ library }: { library: Library }) {
                 <Images aria-hidden /> Choose a photo
               </PhotoButton>
               <NoCamera />
-              <TalkButton library={library} talk={talk} count={5} onPress={openTalk} />
+              <Link to="/ask" className="lens__ask">
+                <Host room={persona.room} size={44} />
+                Ask {nameOf(persona.room)}
+              </Link>
               {typing}
             </>
           ) : (

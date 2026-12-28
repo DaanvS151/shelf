@@ -1562,14 +1562,6 @@
   border-radius: 8px 8px 0 0;
   background: var(--rail) 0 0 / 100% 6px no-repeat, var(--bg);
 }
-:root[data-look='lamplight'] .lens.is-blind .lens__panel {
-  border-radius: 0;
-  background: linear-gradient(to top, var(--bg) 90px, transparent 90px), var(--room) calc(50vw - 1800px) calc(100% - 89px) / auto 340px repeat-x, var(--wallpaper) 50% 0 var(--wall);
-  color: var(--on-wall);
-}
-:root[data-look='lamplight'] .lens.is-blind .answer__trouble {
-  color: var(--ribbon);
-}
 :root[data-look='lamplight'] :is(.verdicts li, .history li, .log > li > *) {
   border-color: var(--line);
 }
@@ -1578,9 +1570,6 @@
 }
 :root[data-look='lamplight'] .verdicts.is-one .verdict__head {
   font-size: 28px;
-}
-:root[data-look='lamplight'] .answer__text {
-  font: 450 20px/1.5 var(--ui);
 }
 /* While it is read there is a clock to look at. */
 :root[data-look='lamplight'] .waiting {
@@ -1633,7 +1622,7 @@
     padding-bottom: 42px; /* clear of the face in the bar */
   }
 }
-:root[data-look='lamplight'] :is(.twin__card, .twin__talk) {
+:root[data-look='lamplight'] :is(.twin__card) {
   border: 0 solid;
   border-radius: 0;
   border-image: var(--tag) 14 fill / 16px;

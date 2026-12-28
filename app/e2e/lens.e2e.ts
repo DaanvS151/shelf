@@ -187,22 +187,21 @@ test('a book that is tapped once more in the photo comes back into the list', as
   await expect(card).toBeInViewport();
 });
 
-test('back closes the talk before the photo, also when the photo came last', async ({ phone }) => {
+test('what was in the photo goes along to the chat, and back leads to the photo', async ({ phone }) => {
+  await phone.route('**/api/ask', (route) => route.fulfill({ contentType: 'application/x-ndjson', body: `${JSON.stringify({ text: 'The second one.' })}\n${JSON.stringify({ books: [], done: true })}\n` }));
   await menu(phone, 'Camera').tap();
-  // A large photo takes a while to open.
-  await phone.evaluate(() => {
-    const open = window.createImageBitmap.bind(window) as (photo: ImageBitmapSource) => Promise<ImageBitmap>;
-    const ready = new Promise<void>((done) => window.addEventListener('ready', () => done()));
-    window.createImageBitmap = (async (photo: ImageBitmapSource) => (await ready, open(photo))) as typeof createImageBitmap;
-  });
   await choosePhoto(phone.getByText('Choose a photo'), 'in-the-shop');
-  await phone.getByRole('button', { name: /^(Ask|Tap to ask)/ }).tap();
-  await expect(phone.locator('.answer')).toBeVisible();
-  await phone.evaluate(() => window.dispatchEvent(new Event('ready')));
-  await expect(phone.locator('.shot')).toBeVisible();
-
+  await expect(phone.getByRole('article')).toHaveCount(2);
+  await phone.getByRole('button', { name: /^Ask Nell/ }).tap();
+  await expect(phone.getByRole('img', { name: 'Your photo' })).toBeVisible();
+  const sent = phone.waitForRequest('**/api/ask');
+  await phone.getByRole('button', { name: 'Which one should I read first?' }).tap();
+  const body = (await sent).postDataBuffer()!.toString('latin1');
+  expect(body).toContain('Piranesi');
+  expect(body).toContain('filename=');
+  await expect(phone.locator('.said')).toContainText('The second one.');
   await phone.goBack();
-  await expect(phone.locator('.answer')).toHaveCount(0);
+  await expect(phone.locator('.shot')).toBeVisible();
   await expect(phone.getByRole('article')).toHaveCount(2);
   await phone.goBack();
   await expect(phone.locator('.shot')).toHaveCount(0);

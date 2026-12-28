@@ -35,6 +35,7 @@ export function MyLists({ library }: { library: Library }) {
       <OtherLists library={library} />
       <Link to="/series">Series and gaps</Link>
       <Link to="/history">Scanned before</Link>
+      <Link to="/chats">Chats</Link>
     </nav>
   );
 }

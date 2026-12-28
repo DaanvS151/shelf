@@ -1363,24 +1363,6 @@
 :root[data-look='simple'] .lens.is-open .lens__panel {
   border-radius: 24px 24px 0 0;
 }
-:root[data-look='simple'] .lens.is-blind .lens__panel {
-  border-radius: 0;
-  background: var(--bg);
-  color: var(--ink);
-}
-:root[data-look='simple'] .lens.is-blind .answer .chip {
-  background: var(--soft);
-  color: var(--ink);
-}
-:root[data-look='simple'] .lens.is-blind .answer__trouble {
-  color: var(--ribbon);
-}
-:root[data-look='simple'] .answer__text {
-  font: 420 19px/1.5 var(--ui);
-}
-:root[data-look='simple'] .lens.is-blind .answer__text {
-  font-size: 21px;
-}
 :root[data-look='simple'] :is(.verdict h3, .sought h2, .lens__none h2, .lens__sum h2) {
   font-size: 23px;
 }
@@ -1489,7 +1471,7 @@
   color: #2c2722;
   box-shadow: none;
 }
-:root[data-look='simple'] :is(.twin__card, .twin__talk) {
+:root[data-look='simple'] :is(.twin__card) {
   border-radius: 20px;
   background: var(--bg);
   box-shadow: none;

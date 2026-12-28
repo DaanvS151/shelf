@@ -202,3 +202,24 @@ it('a page that comes back takes over what another one kept, and doesn’t put i
   await vi.advanceTimersByTimeAsync(2000);
   expect(stored.get('choices')).toEqual({ kept: { taste: 'new', look: 'karoo', talks: '[]' } });
 });
+
+it('older chats have documents of their own, and are there after a reload and on another phone', async () => {
+  const stored = new Map<string, unknown>();
+  const { keep, ready } = await open(stored);
+  await ready;
+  keep.set('talks-1', '["old"]');
+  keep.set('talk-pages', '1 a');
+  keep.set('talks', '["new"]');
+  await vi.advanceTimersByTimeAsync(3000);
+  expect(stored.get('chats-1')).toEqual({ text: '["old"]' });
+  expect(stored.get('choices')).toEqual({ kept: { 'talk-pages': '1 a', talks: '["new"]' } });
+  const next = await open(stored);
+  await next.ready;
+  expect([next.keep.get('talks'), next.keep.get('talks-1')]).toEqual(['["new"]', '["old"]']);
+  // The other one turns over something on that page.
+  stored.set('chats-1', { text: '["older"]' });
+  stored.set('choices', { kept: { 'talk-pages': '1 b', talks: '["new"]' } });
+  window.dispatchEvent(new Event('visibilitychange'));
+  await vi.advanceTimersByTimeAsync(3000);
+  expect(next.keep.get('talks-1')).toBe('["older"]');
+});

@@ -810,7 +810,7 @@ details.more[open] > summary::after {
 .lens__panel > * {
   flex: none;
 }
-.lens__panel > :is(.verdicts, .answer) {
+.lens__panel > .verdicts {
   flex: 0 1 auto;
 }
 .lens.is-open .lens__panel {
@@ -833,19 +833,22 @@ details.more[open] > summary::after {
   padding: 12px 16px 20px;
 }
 /* Its place, also when the keyboard button beside it has become a field above it. */
-.lens.is-open .lens__controls > .talkbutton {
-  grid-column: 2;
-}
-.lens__controls > .talkbutton ~ .round {
-  grid-column: 3;
-}
 /* Without a live camera the ways to a photo say what they are. */
 .lens__controls.is-ways {
   grid-template-columns: 1fr auto;
   gap: 10px 16px;
 }
-.lens__controls.is-ways > .talkbutton {
+.lens__controls.is-ways > .lens__ask {
+  display: grid;
   grid-area: 1 / 2 / 3 / 3;
+  gap: 8px;
+  justify-items: center;
+  align-self: center;
+  max-width: 132px;
+  padding: 8px 4px;
+  font-size: 15px;
+  font-weight: 600;
+  text-align: center;
 }
 .lens .lens__controls.is-ways .button {
   padding-inline: 12px; /* on one line beside the books */
@@ -924,10 +927,6 @@ details.more[open] > summary::after {
 /* On a white cover the buttons over the photo have to be seen too. */
 .lens.is-open .finder .finder__top .round {
   background: rgb(5 9 12 / 0.5);
-}
-.lens.is-blind .lens__panel > .finder__top {
-  position: static;
-  background: none;
 }
 /* What the camera is for: a book in your hand, or your own shelves. */
 .scanfor {
@@ -1314,13 +1313,6 @@ li.is-marked .chip {
   width: 16px;
   height: 16px;
 }
-.lens:not(.is-open) .talkbutton {
-  justify-self: end;
-  margin-right: -8px;
-}
-.lens:not(.is-open) .talkbutton .voices {
-  padding: 8px 6px 4px;
-}
 .talkbutton--tall {
   gap: 14px;
 }
@@ -1332,82 +1324,6 @@ li.is-marked .chip {
 }
 .talkbutton--tall .talkbutton__label {
   font-size: 16px;
-}
-.typed {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  grid-column: 1 / -1;
-  order: -1;
-}
-.typed input {
-  text-overflow: ellipsis;
-  border-radius: 999px;
-  padding-inline: 18px;
-}
-
-.answer {
-  display: grid;
-  align-content: start;
-  gap: 14px;
-  padding: 26px var(--side) 30px;
-  overflow-y: auto;
-  overscroll-behavior: contain;
-}
-/* More of it below: the last line fades. */
-.lens .answer {
-  mask-image: linear-gradient(#000 calc(100% - 30px), transparent);
-}
-.answer__one {
-  display: grid;
-  gap: 14px;
-}
-.answer__one + .answer__one {
-  margin-top: 12px;
-}
-.answer--start {
-  justify-items: center;
-  align-content: safe center;
-  text-align: center;
-}
-@media (max-height: 760px) {
-  .answer--start {
-    gap: 10px;
-  }
-  .answer--start .face {
-    width: 64px;
-    height: 64px;
-  }
-}
-.answer__starters {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 8px;
-}
-.lens.is-blind .answer .chip {
-  background: rgb(255 255 255 / 0.16);
-  color: #fff;
-}
-.answer__heard {
-  color: var(--ink-2);
-  font-size: 15.5px;
-}
-.answer__text {
-  display: grid;
-  gap: 0.7em;
-  font: 500 21px/1.42 var(--title);
-  text-wrap: pretty;
-}
-.answer__wait {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  color: var(--ink-2);
-  font-size: 15.5px;
-}
-.answer__trouble {
-  color: var(--ribbon);
 }
 /* Books in an answer that aren't in the house. */
 .wished {
@@ -1534,48 +1450,9 @@ li.is-marked .chip {
   font-size: 13.5px;
 }
 
-/* Without the camera the conversation has the whole wall. */
-.lens.is-blind {
-  grid-template-rows: 1fr;
-}
-.lens.is-blind .finder {
-  display: none;
-}
-.lens.is-blind .lens__panel {
-  max-height: none;
-  height: 100%;
-  margin: 0;
-  border-radius: 0;
-  background: linear-gradient(var(--wall), var(--wall-low));
-  color: #fff;
-}
-.lens.is-blind .answer {
-  flex: 1;
-}
-.lens.is-blind :is(.answer, .mentioned, .lens__controls) {
-  width: 100%;
-  max-width: 680px;
-  margin-inline: auto;
-}
-.lens.is-blind .answer {
-  padding-top: 12px;
-}
 /* The buttons are down here, so what was done is told over the photo. */
 :root:has(.lens) .toasts {
   inset: calc(66px + env(safe-area-inset-top)) 14px auto;
-}
-.lens.is-blind .answer__heard {
-  color: var(--on-wall-2);
-}
-.lens.is-blind .answer__text {
-  font-size: 25px;
-}
-.lens.is-blind .answer__trouble {
-  color: #ffc2c4;
-}
-.lens.is-blind .typed input {
-  border-color: transparent;
-  color: var(--ink);
 }
 
 @media (orientation: landscape) and (max-height: 560px), (min-width: 900px) {
@@ -1593,10 +1470,7 @@ li.is-marked .chip {
   .lens.is-open .finder .finder__top {
     right: 18px;
   }
-  .lens.is-blind {
-    grid-template: 1fr / 1fr;
-  }
-  :root:has(.lens.is-open:not(.is-blind)) .toasts {
+  :root:has(.lens.is-open) .toasts {
     right: 44%;
   }
 }
@@ -1634,7 +1508,7 @@ li.is-marked .chip {
     grid-template-columns: 1fr 1fr auto;
     padding-top: 0;
   }
-  .lens__controls.is-ways > .talkbutton {
+  .lens__controls.is-ways > .lens__ask {
     grid-area: auto;
   }
   .lens__controls.is-ways > .hint {

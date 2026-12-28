@@ -39,6 +39,7 @@ export const PATHS: [pattern: string, name: string][] = [
   ['/lens', 'lens'],
   ['/lens/type', 'typed'],
   ['/ask', 'ask'],
+  ['/chats', 'chats'],
   ['/librarians', 'librarians'],
   ['/more', 'more'],
   ['/wishes', 'wishes'],

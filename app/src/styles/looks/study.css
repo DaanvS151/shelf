@@ -1465,19 +1465,6 @@
   margin-top: -26px;
   border-radius: 28px 28px 0 0;
 }
-:root[data-look='study'] .lens.is-blind .lens__panel {
-  border-radius: 0;
-  margin: 0;
-  background: linear-gradient(to top, var(--bg) 100px, transparent 100px), var(--town) -1276px calc(100% - 96px) / auto var(--town-high) repeat-x, var(--air) no-repeat var(--bg);
-  color: var(--on-wall);
-}
-:root[data-look='study'] .lens.is-blind .answer .chip {
-  background: light-dark(#eef5f6, #34506f);
-  color: var(--on-wall);
-}
-:root[data-look='study'] .lens.is-blind .answer__trouble {
-  color: light-dark(#8f230a, #ffc9b5);
-}
 :root[data-look='study'] :is(.verdicts li, .history li, .log > li > *) {
   border-color: var(--line);
 }
@@ -1486,9 +1473,6 @@
 }
 :root[data-look='study'] .verdicts.is-one .verdict__head {
   font-size: 34px;
-}
-:root[data-look='study'] .answer__text {
-  font: 450 20px/1.5 var(--ui);
 }
 :root[data-look='study'] .waiting h1 {
   font-size: 44px;
@@ -1537,7 +1521,7 @@
     padding-bottom: 40px; /* clear of the dormer in the bar */
   }
 }
-:root[data-look='study'] :is(.twin__card, .twin__talk) {
+:root[data-look='study'] :is(.twin__card) {
   border-radius: 24px 24px 11px 11px;
 }
 :root[data-look='study'] .twin__card {

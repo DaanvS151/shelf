@@ -33,6 +33,12 @@ export const keep = {
  * of it, whom they lent to, and how far their round through the books is.
  */
 const PERSONAL = ['taste', 'next', 'noted', 'talk', 'room', 'lens', 'talks', 'draft', 'looked', 'bonds', 'borrowers', 'put-off', 'dropped', 'tour'];
+/** Under this name stands how many pages of older chats there are (lib/talks.ts). */
+export const PAGES = 'talk-pages';
+export const pagesIn = (count?: string) => Array.from({ length: Number.parseInt(count ?? '', 10) || 0 }, (_, n) => `talks-${n + 1}`);
+export const pagesOf = () => pagesIn(keep.get(PAGES));
+export const isPage = (key: string) => /^talks-\d+$/.test(key);
+
 const forgetful = new Set<() => void>();
 /** For whoever has some of that in memory: it has to go there first, or it would be kept again. */
 export const onForgetPerson = (forget: () => void) => void forgetful.add(forget);
@@ -40,5 +46,5 @@ export const onForgetPerson = (forget: () => void) => void forgetful.add(forget)
 /** Nothing of that is left when they sign out or start again. The next person begins with a clean slate. */
 export function forgetPerson() {
   forgetful.forEach((forget) => forget());
-  PERSONAL.forEach((key) => keep.set(key, undefined));
+  for (const key of [...pagesOf(), PAGES, ...PERSONAL]) keep.set(key, undefined);
 }

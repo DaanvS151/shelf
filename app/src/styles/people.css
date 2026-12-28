@@ -254,6 +254,12 @@
   margin: 0 0 -2px 4px;
   color: var(--ink-2);
 }
+/* Three buttons with their names need the room, and every answer has a face already. */
+@media (max-width: 480px) {
+  .chat__top:has(> .round--named ~ .round--named ~ .round--named) .chat__who > .host {
+    display: none;
+  }
+}
 .chat__voice {
   display: grid;
   grid-template-columns: 44px 1fr 44px;
@@ -760,6 +766,15 @@
   text-overflow: ellipsis;
   white-space: nowrap;
 }
+.earlier > .textlink {
+  min-height: 44px;
+}
+.chats > .search {
+  margin-top: 12px;
+}
+.chats__new {
+  justify-self: start;
+}
 .opening__room {
   width: calc(100% + 2 * var(--side));
   max-width: 860px;
@@ -851,6 +866,14 @@
 .opening__book {
   position: relative;
   margin: 18px 0 26px;
+}
+/* A photo from the camera they want to talk about. */
+.opening__photo {
+  display: block;
+  max-width: min(64vw, 300px);
+  max-height: 200px;
+  border-radius: 12px;
+  object-fit: cover;
 }
 /* On a small phone what they could ask has to be in sight too. */
 @media (max-height: 720px) {
@@ -1034,23 +1057,6 @@
   }
 }
 
-/* Several people in one answer, over the camera or in the 3D room */
-.answer__turn {
-  display: grid;
-  grid-template-columns: auto 1fr;
-  gap: 11px;
-}
-.answer__turn .answer__text {
-  gap: 0.3em;
-  font-size: 19px;
-}
-.answer__turn b {
-  color: var(--ink-2);
-  font: 650 13.5px/1.2 var(--ui);
-}
-.lens.is-blind .answer__turn b {
-  color: var(--on-wall-2);
-}
 @media (prefers-reduced-motion: reduce) {
   .face.is-speaking,
   .dots {

@@ -355,3 +355,13 @@ in 3D, saves data, or has waited six seconds.
 
 Lost: walking about in these rooms. You look round and come closer, and that is all. The rooms of the house
 itself are real 3D and stay so.
+
+## D45. One chat, and one list of all chats
+
+The camera and the room in 3D had a small talk of their own, over the picture. Each kept its own words, and
+nobody could find them again: only the last six talks were kept, on a page you saw after starting a new one.
+Now everything that is asked goes to the one chat (`/ask`), which takes along what was in front of them: the book
+in their hand, the photo, the shelf or the game of chess ([`lib/carried.ts`](../app/src/lib/carried.ts)). A question
+about something else begins a new chat. All of them are kept, and stand by day in one list (`/chats`) that can be searched.
+
+Lost: a book the librarian named came off the shelf in 3D by itself while they talked. Its card in the chat leads there.

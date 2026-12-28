@@ -94,7 +94,7 @@ export interface Talk extends TalkState {
   read: () => void;
   /** That was the question; no need to wait for the silence after it. */
   done: () => void;
-  /** Clear what was said; the next question starts a new conversation. The old one is among the earlier ones (see talks.ts). */
+  /** Clear what was said; the next question starts a new chat. The old one stays in the list (see talks.ts). */
   forget: () => void;
   /** Goes on with an earlier talk. */
   bringBack: (id: string) => void;
@@ -676,11 +676,14 @@ const onTidings = (tell: () => void) => (tidings.told.add(tell), () => void tidi
 /** Opens the talk of the app with something that was said before. */
 export const beginTalk = (past: Exchange[]) => conversation('talk').begin(past);
 
+/** An empty chat, with these people if they were asked for. */
+export const newTalk = (...who: string[]) => {
+  conversation('talk').forget();
+  if (who.length) persona.visit(...who);
+};
+
 /** Whether an answer waits in this talk. */
 export const useAnswerWaits = (name: string) => useSyncExternalStore(onTidings, () => tidings.of.has(name));
-/** Whether this talk is still going on: they left it with a question open, or with an answer they haven't seen. */
-export const goesOn = (name: string) => tidings.of.has(name) || (open.get(name)?.state.phase ?? 'idle') !== 'idle';
-
 export function conversation(name: string | undefined, came?: (answer: Said[]) => void): Conversation {
   if (!name) return new Conversation();
   const there = open.get(name);

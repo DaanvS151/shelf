@@ -9,6 +9,7 @@
  */
 import { within, type Book, type Library } from '../data/library';
 import { heldIn, runOf, type Copy, type Id, type Item } from '../data/types';
+import { goingWith, inHand } from './carried';
 import { keep, onForgetPerson } from './keep';
 import { withMark } from './marked';
 import { firstOf, ornamentsOn } from './ornaments';
@@ -22,6 +23,8 @@ export interface Subject {
   /** Under the title, in small letters. */
   line?: string;
   book?: Book;
+  /** The photo it is about, and what goes along with a question of it. */
+  photo?: { url: string; blob: Blob };
   /** What people ask about it, without saying its name. */
   questions: string[];
   /** For the librarian: what it is, in one line… */
@@ -133,6 +136,7 @@ function aboutBook(library: Library, key: string, book: Book, item = copyOf(libr
 export function subject(library: Library, key?: string): Subject | undefined {
   const [kind, id = ''] = key?.split(':') ?? [];
   if (!key) return undefined;
+  if (kind === 'here') return inHand(key);
   if (kind === 'book') {
     const book = library.book(id);
     return book && aboutBook(library, key, book);
@@ -263,6 +267,7 @@ export const tellHistory = (told: typeof history) => void (history = told);
  */
 export function onScreen(library: Library, key?: string, extra?: string): string {
   const now = subject(library, key);
+  extra ??= goingWith(key);
   const before = trail()
     .flatMap((s) => subject(library, s.key) ?? [])
     .filter((s, n, all) => s.key !== now?.key && all.findIndex((o) => o.key === s.key) === n)

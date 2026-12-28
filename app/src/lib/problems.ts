@@ -39,6 +39,7 @@ const SCREENS: Record<string, string> = {
   taste: 'Tell your librarian what you like',
   next: 'What next?',
   ask: 'Librarian',
+  chats: 'Chats',
   librarians: 'The librarians',
   more: 'Settings',
   you: 'What your librarians know',

@@ -208,7 +208,7 @@ def fire(r, at, wide=0.45, high=0.5, watts=60, turn=None, strength=1.0, seed_=1,
     own = [ob for ob in bpy.data.objects if ob not in own]
     for dx, h, share in ((-0.18, 0.30, 0.3), (0.12, 0.38, 0.4), (0.02, 0.62, 0.3)):  # the light itself: some soft balls where the flames are
         unlit(lamp(frame @ Vector((dx * wide, -0.08 * wide, h * high)), watts * share, warm(kelvin), 0.07 * wide / 0.45, "fire"), own)  # so near they would bleach the logs
-    r.flame(frame @ Vector((0, 0, high * 0.40)), max(wide, high) * 0.75)
+    r.flame(frame @ Vector((0, 0, high * 0.26)), max(wide, high) * 0.50)  # small: whatever is inside it wavers, a kettle too
 
 
 def _flame_stuff(path, strength):

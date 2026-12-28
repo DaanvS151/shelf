@@ -1,23 +1,22 @@
 /** Talking with the librarian: a few of your own books that listen, search and speak, and the words. */
-import { BookUp, Box, Check, Globe, Heart, Keyboard, Mic, RotateCcw, Send, Undo2, Volume2, VolumeX } from "lucide-react";
-import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
-import { flushSync } from "react-dom";
+import { BookUp, Box, Check, Globe, Heart, Mic, Undo2, Volume2, VolumeX } from "lucide-react";
+import { useEffect, useMemo, useRef, useSyncExternalStore } from "react";
 import type { Named, Page } from "../api";
 import type { Library } from "../data/library";
 import type { Id } from "../data/types";
 import { putOnList, takeOffList } from "../lib/listing";
-import { inHand, toldIn, type Told } from "../lib/loans";
+import { type Told } from "../lib/loans";
 import { lineOf, type Note } from "../lib/noting";
 import { nameOf, persona, personaOf } from "../lib/persona";
 import { lendTo, putBack } from "../lib/placing";
 import { go, reducedMotion } from "../lib/router";
-import { canHear, useSpeaker, useWait, type Said, type Talk } from "../lib/talk";
+import { useWait, type Said, type Talk } from "../lib/talk";
 import { useTalkBy } from "../lib/talkby";
 import { canSpeak, onSound, settings, warmUp } from "../lib/voice";
-import { wished, wishesIn } from "../lib/wishes";
+import { wished } from "../lib/wishes";
 import { copiesLine, howSure, Link, placeLine, statusLine } from "./Bits";
 import { BookCover, Cover } from "./Cover";
-import { Face, Host } from "./Faces";
+import { Host } from "./Faces";
 import { Spine } from "./Spine";
 import { toast } from "./Toasts";
 import { sizeOf } from "../lib/geometry";
@@ -366,198 +365,6 @@ export function Noted({ library, notes }: { library: Library; notes: Note[] }) {
       </ul>
       {notes.some(({ first }) => first) && <small>You can see and change this under Settings.</small>}
     </div>
-  );
-}
-
-/** The last question, the answer, and the books it names. */
-export function Answer({
-  library,
-  talk,
-  onPick,
-  waiting = false,
-  history = false,
-  starters,
-}: {
-  library: Library;
-  talk: Talk;
-  onPick?: (work: Id) => void;
-  /** Nothing else on the screen shows that an answer is on its way. */
-  waiting?: boolean;
-  /** With everything that was said before it. */
-  history?: boolean;
-  /** What somebody could ask, for when nothing was asked yet. */
-  starters?: string[];
-}) {
-  const speaker = useSpeaker();
-  const wait = useWait(talk);
-  const box = useRef<HTMLDivElement>(null);
-  // While they ask the next thing, the last answer stays: they may be reading it.
-  const listening = talk.phase === "listening";
-  // What a paper figure said to them stays until they have said something back.
-  const begun = talk.phase === "idle" && !talk.heard && !talk.past.at(-1)?.heard;
-  const before = history ? talk.past : (listening && talk.heard) || begun ? talk.past.slice(-1) : [];
-  const joined = history ? [] : talk.past.slice(talk.past.findLastIndex((e) => !e.joined) + 1); // the answer is for these as well
-  const all = [...before, ...(before.length || listening ? [] : joined), history || listening && talk.heard ? talk : talk.shown].filter((e) => e.heard || e.said.length || e.trouble);
-  const last = listening ? talk.past.at(-1) : talk.shown;
-  // The last question goes to the top. It can only get there once there is enough of an answer under it.
-  const shown = useRef(0);
-  const newest = all.at(-1);
-  const length = (newest?.said ?? []).reduce((n, turn) => n + turn.text.length, 0) + (newest?.trouble?.length ?? 0);
-  useEffect(() => {
-    const [there, question] = [box.current, box.current?.querySelector(":scope > :last-child")];
-    if (!there || !question || shown.current === all.length) return;
-    const away = () => question.getBoundingClientRect().top - there.getBoundingClientRect().top - 24;
-    there.scrollTop += away();
-    if (length && away() < 2) shown.current = all.length;
-  }, [all.length, length]);
-  if (!all.length) {
-    if (!starters) return <div className="answer">{talk.ear && <p className="answer__heard" role="status">{talk.ear}</p>}</div>;
-    const [{ key }] = persona.room;
-    return (
-      <div className="answer answer--start">
-        <Face who={key} size={92} />
-        {talk.ear && <p role="status">{talk.ear}</p>}
-        <p className="answer__text">{listening ? "I’m listening. Ask me anything." : "What would you like to know?"}</p>
-        <p className="answer__starters">
-          {starters.map((question) => (
-            <button key={question} type="button" className="chip" onClick={() => (talk.type(), void talk.ask(question, { aloud: true }))}>
-              {question}
-            </button>
-          ))}
-        </p>
-      </div>
-    );
-  }
-  const told = toldIn(library, talk.phase === "answering" ? [] : (last?.said ?? []), last);
-  const lent = told.map(({ book }) => book);
-  return (
-    <>
-      <div
-        className="answer"
-        ref={box}
-        onPointerDown={() => (shown.current = all.length)} // they scroll themselves
-        aria-live="polite"
-        aria-busy={talk.phase === "thinking"}
-      >
-        {all.map(({ heard, said, trouble }, k) => (
-          <div key={k} className="answer__one">
-            {heard && <p className="answer__heard">{heard}</p>}
-            {said.map((turn, n) =>
-              persona.room.length > 1 || said.length > 1 ? (
-                <div key={n} className="answer__turn">
-                  <Face who={turn.who} size={34} speaking={speaker === turn.who} />
-                  <p className="answer__text">
-                    <span className="said__who">
-                      <b>{personaOf(turn.who).called}</b>
-                      {turn.to && (
-                        <>
-                          <span className="unseen">to {personaOf(turn.to).called}</span>
-                          <Face who={turn.to} size={22} />
-                        </>
-                      )}
-                    </span>
-                    <Words text={turn.text} />
-                  </p>
-                </div>
-              ) : (
-                <p key={n} className="answer__text">
-                  <Words text={turn.text} />
-                </p>
-              ),
-            )}
-            {waiting && k === all.length - 1 && (talk.phase === "thinking" || talk.doing) && (
-              <p className="answer__wait">
-                <i className="dots" aria-hidden />
-                {wait.line}
-              </p>
-            )}
-            {trouble && <p className="answer__trouble">{trouble}</p>}
-            {trouble && heard && !said.length && k === all.length - 1 && talk.phase === "idle" && (
-              <p>
-                <button type="button" className="chip" onClick={() => talk.again()}>
-                  <RotateCcw aria-hidden /> Ask again
-                </button>
-              </p>
-            )}
-          </div>
-        ))}
-        {talk.ear && <p className="answer__heard" role="status">{talk.ear}</p>}
-      </div>
-      <Mentioned library={library} ids={last?.said.flatMap((s) => s.books).filter((id) => !lent.includes(id)) ?? []} things={last?.said.flatMap((s) => s.things ?? [])} copy={inHand(library, last?.about)} onPick={onPick} />
-      <Loaned library={library} told={told} onPick={onPick} />
-      {last && <LookedUp pages={last.said.flatMap((s) => s.pages ?? [])} />}
-      {last && <Noted library={library} notes={last.said.flatMap((s) => s.notes ?? [])} />}
-      {last && talk.phase !== "answering" && <Wished library={library} wishes={wishesIn(library, last).flat()} />}
-    </>
-  );
-}
-
-/** For when talking isn't an option. */
-export function TypeQuestion({
-  talk,
-  placeholder = "Type a question",
-  onTyping,
-}: {
-  talk: Talk;
-  placeholder?: string;
-  /** Told when the field appears or goes, so the talk button can make room. */
-  onTyping?: (typing: boolean) => void;
-}) {
-  const [typing, setTyping] = useState(!canHear() || talk.byHand || Boolean(talk.draft.current));
-  const [text, setText] = useState(talk.draft.current);
-  talk.draft.current = text;
-  const field = useRef<HTMLInputElement>(null);
-  useEffect(() => onTyping?.(typing), [typing, onTyping]);
-  if (!typing) {
-    return (
-      <button
-        type="button"
-        className="round"
-        aria-label="Type a question"
-        onClick={() => {
-          // At once, or the first letters get lost.
-          flushSync(() => (setTyping(true), setText(talk.type())));
-          field.current?.focus();
-        }}
-      >
-        <Keyboard />
-      </button>
-    );
-  }
-  return (
-    <form
-      className="typed"
-      onSubmit={(e) => {
-        e.preventDefault();
-        if (!text.trim()) return;
-        void talk.ask(text.trim());
-        setText("");
-        field.current?.blur();
-      }}
-    >
-      {onTyping && canHear() && (
-        <button type="button" className="round" aria-label="Talk instead" onClick={() => (setTyping(false), talk.stop(), talk.listen())}>
-          <Mic />
-        </button>
-      )}
-      <input
-        ref={field}
-        value={text}
-        onChange={(e) => setText(e.target.value)}
-        placeholder={placeholder}
-        aria-label="Your question"
-        enterKeyHint="send"
-        autoComplete="off"
-      />
-      <button
-        type="submit"
-        className="round"
-        aria-label="Ask"
-        disabled={!text.trim()}
-      >
-        <Send />
-      </button>
-    </form>
   );
 }
 

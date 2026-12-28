@@ -1312,19 +1312,6 @@
   margin-top: -28px;
   border-radius: 32px 32px 0 0;
 }
-:root[data-look='karoo'] .lens.is-blind .lens__panel {
-  border-radius: 0;
-  margin: 0;
-  background: linear-gradient(to top, var(--bg) 100px, transparent 100px), var(--land) -850px calc(100% - 96px) / auto var(--tall-land) repeat-x, var(--dusk) 0 -90px no-repeat var(--bg);
-  color: var(--on-wall);
-}
-:root[data-look='karoo'] .lens.is-blind .answer .chip {
-  background: light-dark(rgb(255 250 240 / 0.66), rgb(255 243 226 / 0.17));
-  color: var(--on-wall);
-}
-:root[data-look='karoo'] .lens.is-blind .answer__trouble {
-  color: light-dark(#8f230a, #ffc9b5);
-}
 :root[data-look='karoo'] .history .earlier__open b {
   color: var(--ink);
 }
@@ -1337,9 +1324,6 @@
 :root[data-look='karoo'] .verdicts.is-one .verdict__head {
   font-weight: 400;
   font-size: 30px;
-}
-:root[data-look='karoo'] .answer__text {
-  font: 450 20px/1.5 var(--ui);
 }
 :root[data-look='karoo'] .waiting h1 {
   font-size: 40px;
@@ -1381,7 +1365,7 @@
     padding-bottom: 36px; /* clear of the face in the bar */
   }
 }
-:root[data-look='karoo'] :is(.twin__card, .twin__talk) {
+:root[data-look='karoo'] :is(.twin__card) {
   border-radius: 30px;
 }
 :root[data-look='karoo'] .twin__card {

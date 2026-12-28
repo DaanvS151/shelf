@@ -2,6 +2,12 @@ import type { Page } from '@playwright/test';
 import { atHome, elsewhere, expect, menu, openAfresh, test, whereabouts } from './house';
 import { misfits } from './misfits';
 
+async function ask(page: Page, question: string) {
+  const field = page.getByRole('textbox', { name: 'Your question' });
+  await field.fill(question);
+  await field.press('Enter');
+}
+
 type Dot = { x: number; y: number; red: number; green: number; blue: number };
 
 /** The room as it is drawn, without the buttons that lie over it. */
@@ -200,57 +206,34 @@ test('the room you chose stays, whatever happens in the library and wherever a b
   await expect(phone.getByRole('heading', { name: 'Persuasion' })).toBeHidden();
   await expect(chosen(phone)).toHaveText(/^Attic/);
 
-  // The librarian names a book in the other room while one is in your hand.
+  // Asked from here, the chat opens about the book in your hand; back leads to it.
   await phone.getByRole('button', { name: 'Persuasion' }).tap();
   await expect(phone.getByRole('heading', { name: 'Persuasion' })).toBeVisible();
   const { work } = await atHome(phone, 'Dune Messiah');
   await phone.route('**/api/ask', (route) => route.fulfill({ body: [{ text: 'Try this one. ' }, { book: work.id }, { books: [work.id], done: true }].map((e) => `${JSON.stringify(e)}\n`).join('') }));
-  await phone.getByRole('button', { name: 'Talk to Nell' }).tap();
-  await phone.getByRole('button', { name: 'Type a question' }).tap();
-  await phone.getByRole('textbox', { name: 'Your question' }).fill('What after Dune?');
-  await phone.keyboard.press('Enter');
-  // The one in your hand stays, so "it" is still that one; the card brings the other, wherever it stands.
-  await expect(phone.locator('.answer')).toContainText('Try this one.');
+  const asked = phone.waitForRequest('**/api/ask');
+  await phone.locator('.twin__card').getByRole('button', { name: 'Ask Nell' }).tap();
+  await expect(phone).toHaveURL(/\/ask/);
+  await expect(phone.getByRole('heading', { name: 'Persuasion' })).toBeVisible();
+  await ask(phone, 'Is it long?');
+  expect((await asked).postData()).toContain('On their screen: the book Persuasion');
+  await expect(phone.locator('.said')).toContainText('Try this one.');
+  await phone.goBack();
+  await expect(phone.locator('.twin__card').getByRole('heading', { name: 'Persuasion' })).toBeVisible();
   await expect(chosen(phone)).toHaveText(/^Attic/);
-  const next = phone.waitForRequest('**/api/ask');
-  await phone.getByRole('textbox', { name: 'Your question' }).fill('Is it long?');
-  await phone.keyboard.press('Enter');
-  expect((await next).postData()).toContain('On their screen: the book Persuasion');
-  await phone.getByRole('link', { name: 'Dune Messiah' }).tap();
-  await expect(chosen(phone)).toHaveText(/^Study/);
-  // Once it is in your hand its card opens it; back leads to the talk again.
-  await phone.getByRole('link', { name: 'Dune Messiah' }).tap();
-  await expect(phone).toHaveURL(/\/book\//);
-  await phone.goBack();
-  await expect(phone.locator('.answer')).toContainText('Try this one.');
 
-  // Back closes the talk, then puts the book back; the room is still there.
-  await phone.goBack();
-  await expect(phone.locator('.twin__talk')).toBeHidden();
-  await expect(phone.getByRole('heading', { name: 'Dune Messiah' })).toBeVisible();
-  await phone.goBack();
-  await expect(phone.getByRole('heading', { name: 'Dune Messiah' })).toBeHidden();
-  await expect(phone).toHaveURL(/\/explore\?unit=/);
-  await expect(chosen(phone)).toHaveText(/^Study/);
-
-  // Into an empty hand the book she names comes by itself.
-  await phone.getByRole('button', { name: 'Talk to Nell' }).tap();
-  await phone.getByRole('button', { name: 'Type a question' }).tap();
-  await phone.getByRole('textbox', { name: 'Your question' }).fill('And now?');
-  await phone.keyboard.press('Enter');
-  await expect(phone.locator('.answer')).toContainText('Try this one.');
-  await phone.getByRole('button', { name: 'Stop talking' }).tap();
-  await expect(phone.getByRole('heading', { name: 'Dune Messiah' })).toBeVisible();
-
-  // A new talk is about what is in your hand now, not about what was named before.
+  // Another book is another chat, and both are in the list.
   await phone.getByRole('searchbox').fill('emma');
   await phone.getByRole('searchbox').press('Enter');
   await expect(phone.getByRole('heading', { name: 'Emma' })).toBeVisible();
   await phone.locator('.twin__card').getByRole('button', { name: 'Ask Nell' }).tap();
-  await expect(phone.locator('.twin__talk')).toBeVisible();
-  await expect(phone.locator('.answer')).toBeEmpty();
-  await phone.getByRole('button', { name: 'Stop talking' }).tap();
-  await expect(phone.getByRole('heading', { name: 'Emma' })).toBeVisible();
+  await expect(phone.locator('.said')).toHaveCount(0);
+  await ask(phone, 'And this one?');
+  await expect(phone.locator('.said')).toContainText('Try this one.');
+  await phone.getByRole('link', { name: 'All your chats' }).tap();
+  await expect(phone.locator('.earlier__open')).toHaveText([/And this one\?.*Emma/, /Is it long\?.*Persuasion/]);
+  await phone.getByRole('button', { name: /^Is it long/ }).first().tap();
+  await expect(phone.locator('.mine')).toContainText('Is it long?');
 });
 
 test.describe('with a connection that comes and goes', () => {

@@ -54,6 +54,7 @@ async function walk(page: Page): Promise<Stop[]> {
     [`/shelf/${units[0].compartments[0].id}`, 'The Guernsey Literary and Potato Peel Pie Society'],
     [`/item/${unread.id}`, "If you know the book, tell me."],
     ['/scan', 'Earlier scans'],
+    ['/chats', 'No chats yet'],
     ['/scan', 'Photograph this shelf', tap('left section')],
     [`/scan/${scan.id}`, 'Take a closer photo'],
     ['/review', 'Shantaram'],

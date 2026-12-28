@@ -1448,19 +1448,6 @@
     margin-top: -28px;
     border-radius: 36px 12px 0 0;
   }
-  & .lens.is-blind .lens__panel {
-    margin: 0;
-    border-radius: 0;
-    background: var(--air);
-    color: var(--on-wall);
-  }
-  & .lens.is-blind .answer .chip {
-    background: light-dark(rgb(255 254 246 / 0.85), rgb(43 82 60 / 0.94));
-    color: var(--on-wall);
-  }
-  & .lens.is-blind .answer__trouble {
-    color: light-dark(#8f1f36, #ffc4d3);
-  }
   & :is(.verdicts li, .history li, .log > li > *) {
     border-color: var(--line);
   }
@@ -1469,9 +1456,6 @@
   }
   & .verdicts.is-one .verdict__head {
     font-size: 28px;
-  }
-  & .answer__text {
-    font: 400 20px/1.5 var(--ui);
   }
   & .waiting h1 {
     font-size: 38px;
@@ -1541,7 +1525,7 @@
       letter-spacing: -0.02em;
     }
   }
-  & :is(.twin__card, .twin__talk) {
+  & :is(.twin__card) {
     border-radius: 30px 11px 30px 11px;
   }
   & .twin__card {

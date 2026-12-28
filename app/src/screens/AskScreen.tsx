@@ -1,5 +1,5 @@
 /** Talking with the librarian as a chat. In the book club whoever has something to say joins in. */
-import { ArrowDown, ArrowLeft, ArrowUp, Camera, ChevronDown, Heart, Keyboard, Mic, RotateCcw, Square, SquarePen, Users, X } from 'lucide-react';
+import { ArrowDown, ArrowLeft, ArrowUp, Camera, ChevronDown, Heart, Keyboard, MessagesSquare, Mic, RotateCcw, Square, SquarePen, Users, X } from 'lucide-react';
 import { Fragment, lazy, Suspense, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
 import { flushSync } from 'react-dom';
 import { Link } from '../components/Bits';
@@ -10,7 +10,6 @@ import { Company } from '../components/Company';
 import { Face, Faces, Host } from '../components/Faces';
 import { Written } from '../components/Slips';
 import { answeredAt, Loaned, LookedUp, Mentioned, Noted, SoundButton, TalkButton, Wished, Words } from '../components/Talker';
-import { toast } from '../components/Toasts';
 import type { Library } from '../data/library';
 import type { Id } from '../data/types';
 import { keep } from '../lib/keep';
@@ -22,8 +21,9 @@ import { atHome } from '../lib/athome';
 import { answeredLater, arrived, canHear, useSpeaker, useTalk, useWait, type Exchange, type Said } from '../lib/talk';
 import { talkBy, useTalkBy } from '../lib/talkby';
 import { warmUp } from '../lib/voice';
-import { dropTalk, useEarlier, type EarlierTalk } from '../lib/talks';
-import { capital, when } from '../lib/text';
+import { chatAbout } from '../lib/carried';
+import { useTalks, type EarlierTalk } from '../lib/talks';
+import { ChatRow } from '../components/ChatRow';
 import { rest } from '../lib/parts';
 import { wishesIn } from '../lib/wishes';
 
@@ -61,7 +61,11 @@ function useInTurn({ said, aloud }: Exchange & { aloud: boolean }): Said[] {
 }
 
 export default function AskScreen({ library, ask, about }: { library: Library; ask?: string; about?: string }) {
-  const talk = useTalk((again = about) => ({ about: again, tells: onScreen(library, again) }), { name: 'talk', came: answeredAt('/ask') });
+  const topic = useMemo(() => subject(library, about), [library, about]);
+  const same = useRef<string>(undefined);
+  /** The photo they come with goes along with what they ask. */
+  const see = async () => topic?.photo?.blob;
+  const talk = useTalk((again = about ?? same.current) => ({ about: again, tells: onScreen(library, again) }), { see, name: 'talk', came: answeredAt('/ask') });
   const room = useRoom();
   const many = room.length > 1;
   const voice = useTalkBy() === 'voice';
@@ -76,16 +80,17 @@ export default function AskScreen({ library, ask, about }: { library: Library; a
   const field = useRef<HTMLTextAreaElement>(null);
   /** They are about to say something: only then is it of use whom they can say it to. */
   const [writing, setWriting] = useState(false);
-  const topic = useMemo(() => subject(library, about), [library, about]);
   const now: Exchange = { ...talk, said: useInTurn(talk) };
   const lines = [...talk.past, now].filter((e) => e.heard || e.said.length || e.trouble);
   const busy = talk.phase !== 'idle';
+  // Opened again from the list, it is still about the same.
+  useEffect(() => void (same.current = lines.at(-1)?.about));
   const left = topic?.questions.filter((q) => !lines.some((e) => e.heard === plain(q) && e.about === about)) ?? [];
   /** They came with something new, under a talk that was about something else. */
   const fresh = topic && lines.length > 0 && !busy && lines.at(-1)!.about !== about;
   const wait = useWait(talk);
   const answered = answeredLater(lines);
-  const earlier = useEarlier(talk.id);
+  const chats = useTalks();
   /** What an answer is about, where that is something else than above it. */
   const topicAt = (n: number) => (lines[n] && lines[n].about !== lines[n - 1]?.about ? subject(library, lines[n].about) : undefined);
   // Others may have come since the last answer, or some have gone.
@@ -99,15 +104,30 @@ export default function AskScreen({ library, ask, about }: { library: Library; a
   // Back stops the talking first; an answer that is on its way still comes, to be read.
   useCover(busy && talk.aloud && !talk.typed, () => (talk.phase === 'listening' ? talk.stop() : talk.mute()));
 
+  // Something else than this chat is about: that is a new chat, or nobody would find either of them again.
+  const { ask: put, forget } = talk;
+  const other = !busy && lines.length > 0 && (about ? lines.at(-1)!.about !== about : Boolean(ask));
+  const [came] = useState(() => !cameBack());
+  const begun = useRef<string>(undefined);
+  useLayoutEffect(() => {
+    const now = `${about} ${ask}`;
+    if (begun.current === now) return;
+    const first = begun.current === undefined;
+    begun.current = now;
+    if (!other || (first && !came) || (!about && !ask)) return;
+    forget();
+    seen.clear();
+  }, [about, ask, other, came, forget]);
+
   // A question from somewhere else in the app is asked once.
-  const { ask: put } = talk;
   useEffect(() => {
     if (!ask) return;
     const soon = setTimeout(() => {
-      go('/ask', { replace: true, still: true });
+      go(chatAbout(about), { replace: true, still: true });
       void put(ask);
     });
     return () => clearTimeout(soon);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [ask, put]);
 
   // The newest words stay in sight, up to where the question would leave; unless somebody has scrolled up to read.
@@ -211,8 +231,14 @@ export default function AskScreen({ library, ask, about }: { library: Library; a
           </span>
         </button>
         <SoundButton talk={talk} named />
+        {chats.length > 0 && (
+          <Link to="/chats" className="round round--named" aria-label="All your chats">
+            <MessagesSquare />
+            <small aria-hidden>Chats</small>
+          </Link>
+        )}
         {lines.length > 0 && (
-          <button type="button" className="round round--named" aria-label="New conversation" onClick={anew}>
+          <button type="button" className="round round--named" aria-label="New chat" onClick={anew}>
             <SquarePen />
             <small aria-hidden>New</small>
           </button>
@@ -231,7 +257,7 @@ export default function AskScreen({ library, ask, about }: { library: Library; a
         }}
       >
         {!lines.length && (!busy || (talk.phase === 'listening' && !talk.heard)) ? (
-          <Opening library={library} room={room} topic={topic} onAsk={send} onEgg={setEgg} onCall={call} onChoose={() => setChoosing(true)} writing={writing} earlier={earlier} onOpen={talk.bringBack} />
+          <Opening library={library} room={room} topic={topic} onAsk={send} onEgg={setEgg} onCall={call} onChoose={() => setChoosing(true)} writing={writing} chats={chats.filter((t) => t.id !== talk.id)} onOpen={talk.bringBack} />
         ) : (
           <ol aria-live="polite" aria-busy={busy}>
             {lines.map((exchange, n) => (
@@ -544,11 +570,11 @@ interface OpeningProps {
   onChoose: () => void;
   /** The faces are over the keyboard then. */
   writing: boolean;
-  earlier: EarlierTalk[];
+  chats: EarlierTalk[];
   onOpen: (id: string) => void;
 }
 
-function Opening({ library, room, topic, onAsk, onEgg, onCall, onChoose, writing, earlier, onOpen }: OpeningProps) {
+function Opening({ library, room, topic, onAsk, onEgg, onCall, onChoose, writing, chats, onOpen }: OpeningProps) {
   const questions = useMemo(() => topic?.questions ?? starters(library, room), [library, room.length, topic]); // eslint-disable-line react-hooks/exhaustive-deps
   const many = room.length > 1;
   return (
@@ -556,6 +582,11 @@ function Opening({ library, room, topic, onAsk, onEgg, onCall, onChoose, writing
       {topic?.book ? (
         <div className="opening__book">
           <BookCover book={topic.book} width={132} />
+          <Faces room={room} size={54} />
+        </div>
+      ) : topic?.photo ? (
+        <div className="opening__book">
+          <img className="opening__photo" src={topic.photo.url} alt="Your photo" />
           <Faces room={room} size={54} />
         </div>
       ) : many ? (
@@ -585,41 +616,27 @@ function Opening({ library, room, topic, onAsk, onEgg, onCall, onChoose, writing
         </nav>
       )}
       <Chips questions={questions} onAsk={onAsk} />
-      {earlier.length > 0 && <Earlier library={library} talks={earlier} onOpen={onOpen} />}
+      {chats.length > 0 && <Before library={library} topic={topic} chats={chats} onOpen={onOpen} />}
     </div>
   );
 }
 
-/** The last talks, from this page, the camera and the room in 3D. A tap opens one, and it goes on from there. */
-function Earlier({ library, talks, onOpen }: { library: Library; talks: EarlierTalk[]; onOpen: (id: string) => void }) {
-  const drop = (id: string) => {
-    const undo = dropTalk(id);
-    toast('Conversation deleted', { action: { label: 'Undo', run: undo } });
-  };
+const FEW = 3;
+/** The latest chats, or those about this book. A tap opens one, and it goes on from there. */
+function Before({ library, topic, chats, onOpen }: { library: Library; topic?: Subject; chats: EarlierTalk[]; onOpen: (id: string) => void }) {
+  const same = topic ? chats.filter((t) => t.past.some((e) => e.about && subject(library, e.about)?.key === topic.key)) : [];
+  const few = (same.length ? same : chats).slice(0, FEW);
   return (
-    <section className="earlier" aria-label="Earlier">
-      <h3>Earlier</h3>
+    <section className="earlier" aria-label="Earlier chats">
+      <h3>{same.length ? 'You talked about this before' : 'Your chats'}</h3>
       <ul>
-        {talks.map(({ id, at, asked, about, past }) => {
-          const spoke = past.flatMap((e) => e.said.map((s) => s.who));
-          const who = [...new Set(spoke.length ? spoke : past.flatMap((e) => e.people ?? []))].map(personaOf);
-          const day = when(new Date(at).toISOString());
-          return (
-            <li key={id}>
-              <button type="button" className="earlier__open" onClick={() => onOpen(id)}>
-                <Faces room={who} size={34} most={2} />
-                <span>
-                  <b>{asked}</b>
-                  <small>{[subject(library, about)?.title, day].filter(Boolean).map((part, n) => (n ? part : capital(part!))).join(', ')}</small>
-                </span>
-              </button>
-              <button type="button" className="round" aria-label={`Delete the conversation that began with ${asked}`} onClick={() => drop(id)}>
-                <X />
-              </button>
-            </li>
-          );
-        })}
+        {few.map((chat) => (
+          <ChatRow key={chat.id} library={library} chat={chat} onOpen={() => onOpen(chat.id)} />
+        ))}
       </ul>
+      <Link to="/chats" className="textlink">
+        All chats
+      </Link>
     </section>
   );
 }

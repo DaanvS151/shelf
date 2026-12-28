@@ -8,7 +8,6 @@ import { Faces } from '../components/Faces';
 import { StillRoom } from '../components/Hero';
 import { Spine } from '../components/Spine';
 import { PopUpLink, PopUpSign } from '../components/PopUpRow';
-import { Answer, answeredAt, TalkButton, TypeQuestion } from '../components/Talker';
 import { TourGuides } from '../components/TourGuides';
 import type { Library } from '../data/library';
 import type { Id, Item } from '../data/types';
@@ -20,9 +19,9 @@ import { change } from '../data/store';
 import { asTalk } from '../lib/slips';
 import { nameOf, persona, personaOf, PERSONAS, portrait } from '../lib/persona';
 import { cameBack, go, letGo, note, stepBack, useCover, useTabAgain } from '../lib/router';
-import { onScreen } from '../lib/subject';
+import { alongWith, carry, chatAbout } from '../lib/carried';
 import { asFound, called, roundTheRoom } from '../lib/ornaments';
-import { canHear, goesOn, useTalk } from '../lib/talk';
+import { beginTalk, newTalk } from '../lib/talk';
 import { plural } from '../lib/text';
 import { canTour, shown, tourNow, useTour, type Tour } from '../lib/tour';
 import { contents, nowIs, roomName, stillOf } from '../lib/view';
@@ -42,8 +41,8 @@ const ORDERS: [Order, string][] = [
   ['year', 'Year'],
 ];
 
-/** A talk, what was in their hand and what they looked for, for whoever comes back from the page of a book. */
-let left: { asked?: Id; query: string; talking: boolean; hand?: Id | null; last?: Id; hers?: Id; touring?: boolean } | undefined;
+/** What was in their hand and what they looked for, for whoever comes back from the page of a book, or from the chat. */
+let left: { asked?: Id; query: string; hand?: Id | null; touring?: boolean } | undefined;
 
 /** The button for the light goes round the day. */
 const NEXT: Record<MoodName, { name: MoodName; Icon: typeof Sun }> = {
@@ -73,14 +72,11 @@ export default function ExploreScreen({ library, item: asked, unit: askedUnit }:
   const next = NEXT[moodOf(mood)];
   const [query, setQuery] = useState(before?.query ?? '');
   const [fresh, setFresh] = useState(() => !keep.get('walked'));
-  const [talking, setTalking] = useState(() => before?.talking ?? goesOn('room'));
-  const [typing, setTyping] = useState(false);
   const going = useTour();
   const [touring, setTouring] = useState(before?.touring ?? false); // two librarians show them round (lib/tour.ts)
   const stopped = touring && going.tour ? shown(going.tour).stop : undefined; // at this book
-  // What was taken in hand during a talk, or named by the librarian; null: nothing. Otherwise the address says it.
+  // What the tour took off the shelf; null: nothing. Otherwise the address says what is in their hand.
   const [hand, setHand] = useState(before?.hand);
-  const hers = useRef(before?.hers); // the book the librarian took off the shelf, not they
   const [address, setAddress] = useState(asked);
   if (address !== asked) {
     setAddress(asked);
@@ -109,55 +105,46 @@ export default function ExploreScreen({ library, item: asked, unit: askedUnit }:
     if (held?.kind === 'prop') setOrder('real');
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [heldId]);
-  const talk = useTalk(
-    (about = front()) => ({ about, tells: onScreen(library, about, [table ? atTheBoard(table) : 'They are walking along their shelves in 3D.', roundTheRoom(library, unit, stage.current?.around)].filter(Boolean).join(' ')) }),
-    { name: 'room', came: answeredAt('/explore') },
-  );
-
   const pick = useCallback(
     (id: Id | undefined) => {
-      hers.current = undefined;
-      if (touring && !talking) {
+      if (touring) {
         if (!id || id === shown(tourNow().tour ?? NOWHERE).stop?.item) return; // the book they talk about stays
         setTouring(false); // they take another one: the tour waits
       }
       if (id && id === asked) setHand(undefined);
-      else if (talking) setHand(id ?? null); // the address follows when the talk closes
       else if (id) go(`/explore?item=${id}`, { still: true, replace: Boolean(asked) });
       else if (asked) letGo(`/explore?unit=${unitId}`);
       else setHand(undefined);
     },
-    [asked, unitId, talking, touring],
+    [asked, unitId, touring],
   );
-  const closeTalk = () => {
-    talk.stop();
-    talk.forget();
-    setTalking(false);
-    if (hand === null && asked) letGo(`/explore?unit=${unitId}`);
-  };
+  /** To the chat, which knows what is in front of them here. */
   const openTalk = () => {
-    if (talking) return closeTalk();
-    hers.current = undefined; // what is in their hand now is what they want to talk about
-    talk.forget();
-    if (playing) persona.visit(playing.who); // over a game it is whoever sits across
-    setTalking(true);
-    setQuery('');
-    if (canHear() && !talk.draft.current) talk.listen();
+    if (playing) {
+      const { name, called } = personaOf(playing.who);
+      const way = carry({
+        title: 'The chess game',
+        line: playing.watching ? undefined : `You play against ${playing.who === 'plain' ? 'your librarian' : called}`,
+        questions: playing.watching ? ['Who played this game?', 'Why is it famous?'] : ['What do you think of my game?', 'What should I watch out for?'],
+        is: 'the chess table',
+        more: [atTheBoard(playing)],
+      });
+      newTalk(...(playing.watching || !name ? [] : [playing.who])); // over a game it is whoever sits across
+      return go(way);
+    }
+    const about = front();
+    alongWith(about, ['They come from the room in 3D, where they were walking along their shelves.', roundTheRoom(library, unit, stage.current?.around)].filter(Boolean).join(' '));
+    go(chatAbout(about));
   };
-  // Back closes the talk, and then puts the book back. Both steps are made in the tap that opens the talk:
-  // a book that is named later comes without a touch, and Chrome skips a step nobody made.
   const leaveTour = () => {
     setTouring(false);
     setHand(undefined);
   };
-  const putAway = () => (talking ? closeTalk() : touring ? leaveTour() : pick(undefined));
-  useCover(talking || touring || Boolean(hand), putAway);
-  useCover(talking, putAway);
+  useCover(touring || Boolean(hand), () => (touring ? leaveTour() : pick(undefined)));
   // Back leads out of the room only from where you came in: first what was typed goes, then you step back from the shelf.
-  useCover(Boolean(query) && !held && !talking, () => setQuery(''));
-  useCover(at === 'away' && !held && !talking && !query, () => stage.current?.home());
+  useCover(Boolean(query) && !held, () => setQuery(''));
+  useCover(at === 'away' && !held && !query, () => stage.current?.home());
   useTabAgain(() => {
-    if (talking) talk.stop(), talk.forget(), setTalking(false);
     setTouring(false);
     setHand(undefined);
     setQuery('');
@@ -253,8 +240,7 @@ export default function ExploreScreen({ library, item: asked, unit: askedUnit }:
   // ------------------------------------------------------------------------ what is found
 
   const found = useMemo(() => find(library, wanted), [library, wanted]);
-  const spoken = useMemo(() => talk.books.flatMap((id) => library.book(id)?.places.filter((p) => p !== undefined) ?? []), [talk.books, library]);
-  const lit = wanted.trim() ? found : talking && spoken.length ? spoken : undefined;
+  const lit = wanted.trim() ? found : undefined;
   const here = lit?.filter((i) => unitOf(i.id) === unit?.id);
   const lights = here?.map((i) => i.id).join(); // the library is new after every change, and then the camera stays where it is
   useEffect(() => {
@@ -262,7 +248,7 @@ export default function ExploreScreen({ library, item: asked, unit: askedUnit }:
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [lights, unit?.id, phase]);
 
-  /** Another room, while they talk: the address goes along with that only where it says no more than the room. */
+  /** Another room: the address goes along with that only where it says no more than the room. */
   const enterRoom = (id: Id) => {
     setUnitId(id);
     if (!asked) note(`/explore?unit=${id}`);
@@ -273,30 +259,12 @@ export default function ExploreScreen({ library, item: asked, unit: askedUnit }:
     setHand(id === asked ? undefined : id);
     enterRoom(unitOf(id) ?? unit!.id);
   };
-  /** Of a book we have twice, the copy they are looking at, or else the one in this room. */
-  const nearest = (work?: Id) => {
-    const places = library.book(work ?? '')?.places.filter((p) => p !== undefined) ?? [];
-    const { shelf } = stage.current?.facing ?? {};
-    const score = (p: Item) =>
-      (p.id === heldId ? 8 : 0) + (shelf && p.shelf === shelf ? 4 : 0) + (library.copies.get(p.copy ?? '')?.status === 'on_shelf' ? 2 : 0) + (unitOf(p.id) === unit?.id ? 1 : 0);
-    return places.sort((a, b) => score(b) - score(a))[0]?.id;
-  };
-  // The librarian names a book, and it comes. But one they took in hand themselves stays there, as the next
-  // question will be about that; a tap on the card brings the other. What was named before has been there already.
-  const last = talking ? talk.books.filter((id) => library.book(id)?.places.some(Boolean)).at(-1) : undefined;
-  const brought = useRef(before?.last);
-  useEffect(() => {
-    if (last !== brought.current && (!held || held.id === hers.current)) bring((hers.current = nearest(last)));
-    brought.current = last;
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [last]);
-  useEffect(() => void (left = { asked, query, talking, hand, last, touring, hers: hers.current }), [asked, query, talking, hand, last, touring]);
+  useEffect(() => void (left = { asked, query, hand, touring }), [asked, query, hand, touring]);
 
   // The book they stop at comes off the shelf.
   const stopAt = stopped && library.items.has(stopped.item) ? stopped.item : undefined;
   useEffect(() => {
-    if (!touring || talking) return;
-    hers.current = undefined;
+    if (!touring) return;
     if (stopAt) bring(stopAt);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [touring, stopAt]);
@@ -310,8 +278,8 @@ export default function ExploreScreen({ library, item: asked, unit: askedUnit }:
   /** They have something to say about it themselves: the two of them listen. */
   const join = () => {
     if (!stopped) return;
-    talk.begin([{ heard: '', about: `book:${stopped.work}`, figure: true, people: going.tour!.who, said: stopped.said.slice(0, going.tour!.line + 1).map((turn) => ({ ...turn, books: [] })) }]);
-    setTalking(true);
+    beginTalk([{ heard: '', about: `book:${stopped.work}`, figure: true, people: going.tour!.who, said: stopped.said.slice(0, going.tour!.line + 1).map((turn) => ({ ...turn, books: [] })) }]);
+    go(chatAbout(`book:${stopped.work}`));
   };
 
   // Only when the address asks for something else, or the book in it moved: not at every change of the library.
@@ -335,22 +303,19 @@ export default function ExploreScreen({ library, item: asked, unit: askedUnit }:
 
   const [top, topSize] = useSize<HTMLDivElement>();
   const [bottom, bottomSize] = useSize<HTMLDivElement>();
-  // On a phone on its side the card, or the talk, is next to the book, not below it (see twin.css).
-  const beside = (Boolean(held) || talking) && matchMedia('(max-height: 480px)').matches;
+  // On a phone on its side the card is next to the book, not below it (see twin.css).
+  const beside = Boolean(held) && matchMedia('(max-height: 480px)').matches;
   useEffect(() => stage.current?.setInsets(topSize.height, beside ? 0 : bottomSize.height, beside ? 350 : 0), [topSize.height, bottomSize.height, beside, phase]);
 
-  const playing = table && !talking && !wanted.trim() ? table : undefined;
+  const playing = table && !wanted.trim() ? table : undefined;
   const facing = playing ? [personaOf(playing.who)] : persona.room;
   /** A talk with whoever just spoke. */
   const talkTo = ({ who, text, slip: id }: Speech) => {
     const slip = id && library.data.slips?.find((s) => s.id === id);
     const work = slip && library.copies.get(slip.copy)?.work;
     stage.current?.quiet();
-    hers.current = undefined;
-    talk.begin(slip && work ? asTalk(slip, `book:${work}`) : [{ heard: '', figure: true, said: [{ who, text, books: [] }] }]);
-    setTalking(true);
-    setQuery('');
-    if (canHear()) talk.listen();
+    beginTalk(slip && work ? asTalk(slip, `book:${work}`) : [{ heard: '', figure: true, said: [{ who, text, books: [] }] }]);
+    go(chatAbout(slip && work ? `book:${work}` : undefined));
   };
   /** The book somebody wrote a slip about comes off the shelf. */
   const bringSlip = (id: Id) => {
@@ -364,19 +329,10 @@ export default function ExploreScreen({ library, item: asked, unit: askedUnit }:
   const move = (id: Id) => {
     if (id === unit?.id) return;
     setTouring(false);
-    if (talking) return setHand(null), enterRoom(id);
     setHand(undefined);
     setUnitId(id);
     letGo(`/explore?unit=${id}`); // so back, and whatever changes meanwhile, stays in this room
   };
-  /** The card of a book in an answer: it comes off the shelf, and from your hand it opens. */
-  const show = (work: Id) => {
-    const id = nearest(work);
-    if (!id) go(`/book/${work}`);
-    else if (id === heldId) openBook(library, id);
-    else (hers.current = undefined), bring(id);
-  };
-
   const hint = phase !== 'ready' ? undefined : order !== 'real' ? 'Only the picture is sorted. Your real books stay where they are.' : fresh ? 'Drag to look around. Tap what you want to see.' : undefined;
   useEffect(() => {
     if (!fresh || phase !== 'ready') return;
@@ -456,7 +412,7 @@ export default function ExploreScreen({ library, item: asked, unit: askedUnit }:
           <button type="button" className="round" aria-label="Back" onClick={() => stepBack('/')}>
             <ArrowLeft />
           </button>
-          {touring && !talking ? (
+          {touring ? (
             stopAt ? (
               <Link to={`/book/${stopped!.work}`} className="twin__title">
                 <b>{called(library, library.items.get(stopAt)!)}</b>
@@ -487,7 +443,7 @@ export default function ExploreScreen({ library, item: asked, unit: askedUnit }:
           </form>
           )}
         </div>
-        <div className="twin__row" hidden={touring && !talking}>
+        <div className="twin__row" hidden={touring}>
           {units.length > 1 && !playing && (
             <div className="twin__rooms" role="tablist" aria-label="Rooms">
               {units.map((u) => (
@@ -517,7 +473,7 @@ export default function ExploreScreen({ library, item: asked, unit: askedUnit }:
             <button type="button" className="round" aria-label={`Make it ${next.name}`} onClick={() => setMood(next.name)}>
               <next.Icon />
             </button>
-            <button type="button" className="round twin__who" aria-label={`Talk to ${nameOf(facing)}`} aria-pressed={talking} onClick={openTalk}>
+            <button type="button" className="round twin__who" aria-label={`Talk to ${nameOf(facing)}`} onClick={openTalk}>
               <Faces room={facing} size={facing.length > 1 ? 28 : 44} most={2} />
             </button>
           </div>
@@ -540,7 +496,7 @@ export default function ExploreScreen({ library, item: asked, unit: askedUnit }:
           ))}
       </div>
 
-      {speech && !talking && !touring && !wanted.trim() && (
+      {speech && !touring && !wanted.trim() && (
         <Bubble key={speech.text} speech={speech} title={speech.slip && slipTitle(library, speech.slip)} at={(el) => stage.current && ((stage.current.bubble = el ?? undefined), stage.current.placeBubble())} stays={Boolean(playing)} onGone={() => stage.current?.quiet()} onTalk={() => talkTo(speech)} onBook={() => bringSlip(speech.slip!)} />
       )}
 
@@ -553,13 +509,13 @@ export default function ExploreScreen({ library, item: asked, unit: askedUnit }:
                 {line}
               </p>
             )
-          ) : thing && !held && !talking && !wanted.trim() ? (
+          ) : thing && !held && !wanted.trim() ? (
             <Link to={`/item/${thing.id}`} className="twin__hint twin__met">
               <b>{called(library, thing)}</b>
               {line && <span role="status">{line}</span>}
               <ChevronRight aria-hidden />
             </Link>
-          ) : line && (!held || held.kind === 'prop') && !talking ? (
+          ) : line && (!held || held.kind === 'prop') ? (
             <p className="twin__hint" role="status">
               {line}
             </p>
@@ -567,7 +523,6 @@ export default function ExploreScreen({ library, item: asked, unit: askedUnit }:
             hint &&
             !touring &&
             !held &&
-            !talking &&
             !wanted.trim() && (
               <p key={hint} className={`twin__hint${order === 'real' ? '' : ' twin__hint--passes'}`} role="status">
                 {hint}
@@ -576,7 +531,7 @@ export default function ExploreScreen({ library, item: asked, unit: askedUnit }:
           )}
         </div>
         {playing && (choosing ? <Rivals who={playing.who} onPick={(who) => stage.current?.ask({ against: who })} onClose={() => setChoosing(false)} /> : <ChessTable table={playing} onAsk={(wish) => stage.current?.ask(wish)} />)}
-        {touring && !talking && (
+        {touring && (
           <TourGuides
             library={library}
             unit={unit}
@@ -587,21 +542,9 @@ export default function ExploreScreen({ library, item: asked, unit: askedUnit }:
             onOther={onward && { name: `To the ${roomName(library, onward).toLowerCase()}`, go: () => (setHand(undefined), enterRoom(onward.id)) }}
           />
         )}
-        {held && !talking && !touring && !playing && <HeldCard library={library} item={held} sorted={order !== 'real'} onAsk={openTalk} onTurn={() => stage.current?.flip()} onAgain={() => stage.current?.again()} onClose={() => pick(undefined)} />}
-        {!held && !talking && !touring && here && here.length > 0 && <FoundStrip library={library} items={here} onPick={pick} />}
-        {talking && (
-          <section className="twin__talk">
-            <button type="button" className="round twin__close" aria-label="Stop talking" onClick={closeTalk}>
-              <X />
-            </button>
-            <Answer library={library} talk={talk} waiting={typing} onPick={show} />
-            <div className="twin__ask">
-              {!typing && <TalkButton library={library} talk={talk} count={7} />}
-              <TypeQuestion talk={talk} placeholder={held ? 'Ask about it' : `Ask ${nameOf(persona.room)}`} onTyping={setTyping} />
-            </div>
-          </section>
-        )}
-        {!talking && !touring && !playing && (!held || going.tour) && (
+        {held && !touring && !playing && <HeldCard library={library} item={held} sorted={order !== 'real'} onAsk={openTalk} onTurn={() => stage.current?.flip()} onAgain={() => stage.current?.again()} onClose={() => pick(undefined)} />}
+        {!held && !touring && here && here.length > 0 && <FoundStrip library={library} items={here} onPick={pick} />}
+        {!touring && !playing && (!held || going.tour) && (
           <div className="twin__ways">
             {!held && (
               <button type="button" className={`twin__hint twin__way${wanted.trim() ? ' twin__way--found' : ''}`} onClick={() => stage.current?.home(at === 'square' ? 'first' : 'square')}>
@@ -617,7 +560,7 @@ export default function ExploreScreen({ library, item: asked, unit: askedUnit }:
             )}
           </div>
         )}
-        {!held && !talking && !touring && !playing && !wanted.trim() && (
+        {!held && !touring && !playing && !wanted.trim() && (
           <div className="twin__orders" role="radiogroup" aria-label="Order of the books">
             {ORDERS.map(([key, label]) => (
               <button key={key} type="button" role="radio" aria-checked={order === key} onClick={() => setOrder(key)}>

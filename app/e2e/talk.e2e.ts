@@ -1,5 +1,6 @@
 import type { Locator, Page } from '@playwright/test';
 import { atHome, expect, menu, test } from './house';
+import { misfits } from './misfits';
 
 /** The librarians say what the test wants, one answer to a question; without `end` the line drops. */
 async function answers(page: Page, ...said: { text: string; end?: false; loan?: { book: string; to?: string }; more?: object[] }[]) {
@@ -115,26 +116,29 @@ test('you can see, change, remove and write down what the librarians know', asyn
   await expect(facts).toHaveText([/^Likes short books/, /^Reads in bed/]);
 });
 
-test('an earlier talk can be read, gone on with and thrown away', async ({ phone }) => {
+test('every chat is in one list: to read, go on with, search and throw away', async ({ phone }) => {
   await answers(phone, { text: 'Not very.' }, { text: 'Shorter than you think.' });
   await talkTo(phone, 'nell');
   await ask(phone, 'Is Dune scary?');
   await expect(phone.locator('.said')).toContainText('Not very.');
-  await phone.getByRole('button', { name: 'New conversation' }).tap();
-  const earlier = phone.getByRole('region', { name: 'Earlier' });
-  await expect(earlier).toContainText('Today');
-  await earlier.getByRole('button', { name: /^Is Dune scary/ }).tap();
+  await phone.getByRole('button', { name: 'New chat' }).tap();
+  await expect(phone.getByRole('region', { name: 'Earlier chats' })).toContainText('Is Dune scary?');
+  await phone.waitForTimeout(600); // the button now stands where "New chat" was: any faster is a double tap
+  await phone.getByRole('link', { name: 'All your chats' }).tap();
+  const today = phone.getByRole('region', { name: 'Today' });
+  await today.getByRole('button', { name: /^Is Dune scary/ }).tap();
   await expect(phone.locator('.said')).toContainText('Not very.');
   const sent = phone.waitForRequest('**/api/ask');
   await ask(phone, 'And long?');
   expect((await sent).postData()).toContain('Not very.'); // so they know what was said
   await expect(phone.locator('.said').last()).toContainText('Shorter than you think.');
-  await phone.getByRole('button', { name: 'New conversation' }).tap();
-  await expect(earlier.getByRole('listitem')).toHaveCount(1);
-  await earlier.getByRole('button', { name: /^Delete the conversation/ }).tap();
-  await expect(earlier).toBeHidden();
+  await phone.getByRole('link', { name: 'All your chats' }).tap();
+  await expect(today.getByRole('listitem')).toHaveCount(1);
+  expect(await misfits(phone)).toEqual([]);
+  await today.getByRole('button', { name: /^Delete the chat/ }).tap();
+  await expect(phone.getByRole('heading', { name: 'No chats yet' })).toBeVisible();
   await phone.getByRole('button', { name: 'Undo' }).tap();
-  await expect(earlier).toContainText('Is Dune scary?');
+  await expect(today).toContainText('Is Dune scary?');
 });
 
 test.describe('in the book club', () => {

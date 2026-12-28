@@ -32,6 +32,7 @@ import { JoinScreen, WelcomeScreen } from './screens/JoinScreen';
 
 const ExploreScreen = lazy(loadExplore);
 const AskScreen = lazy(rest.AskScreen);
+const ChatsScreen = lazy(rest.ChatsScreen);
 const LensScreen = lazy(loadLens);
 const FindScreen = lazy(loadFind);
 const TypedScreen = lazy(loadTyped);
@@ -190,6 +191,8 @@ function Screen({ route, library }: { route: Route; library: Library }): ReactNo
       return <NextScreen library={library} />;
     case 'new-place':
       return <NewPlaceScreen library={library} wanted={query.get('step')} />;
+    case 'chats':
+      return <ChatsScreen library={library} />;
     case 'history':
       return <HistoryScreen library={library} />;
     case 'you':
@@ -209,7 +212,7 @@ function Screen({ route, library }: { route: Route; library: Library }): ReactNo
 const TABS = [
   { to: '/', label: 'Home', icon: House, names: ['home', 'next', 'surprise', 'blind', 'colours', 'years', 'more', 'people', 'problems'] },
   { to: '/books', label: 'Books', icon: LibraryBig, names: ['books', 'genres', 'genre', 'all-series', 'popups', 'wishes', 'lent', 'bookcases', 'unnamed'] },
-  { to: '/ask', label: 'Librarian', names: ['ask', 'librarians', 'you'] },
+  { to: '/ask', label: 'Librarian', names: ['ask', 'chats', 'librarians', 'you'] },
   { to: '/lens', label: 'Camera', icon: Camera, names: ['find', 'lens', 'typed', 'scan', 'history'] },
   { to: '/explore', label: '3D room', icon: Box, names: ['explore'] },
 ];
@@ -226,7 +229,7 @@ const NAMED: Record<string, string> = { '/ask': 'nav__ask', '/lens': 'nav__lens'
 function Nav({ now, questions }: { now: string; questions: number }) {
   const room = useRoom();
   const many = room.length > 1;
-  const waits: Record<string, boolean> = { '/ask': useAnswerWaits('talk'), '/explore': useAnswerWaits('room'), '/lens': useLookWaits() };
+  const waits: Record<string, boolean> = { '/ask': useAnswerWaits('talk'), '/lens': useLookWaits() };
   const [choosing, setChoosing] = useState(false);
   const hold = useHold(() => (keep.set('held', '1'), setChoosing(true)));
   return (

@@ -240,15 +240,22 @@ def paint_view(samples=70, other=False):
     make.shoot(part / "raw.exr", "view")
     light = sum(develop.kept(part, "raw").values())
     np.save(part / "light.npy", light.astype(np.float16))
+    import cv2
+
     if other:
         return develop.save(develop.picture(light, develop.SETTINGS), library.GR / "tmp" / "afr-painting.png", 95)
     # the photographed sky is pale where the door looks: the peach and the blue of the last half hour are put in here
     lat = np.degrees(np.arctan(np.linspace(1, -1, light.shape[0]) * math.tan(math.radians(VIEW[2] / 2)) * light.shape[0] / light.shape[1]))[:, None, None]
     lum = light @ np.array([0.2126, 0.7152, 0.0722], np.float32)
-    sky_ = np.clip((lum - 0.55) / 0.35, 0, 1)[..., None] * (lat > -0.2)
-    up = np.clip(lat / 15, 0, 1) ** 0.8
-    dye = np.array([1.25, 0.62, 0.33]) * (1 - up) + np.array([0.78, 0.70, 0.76]) * up
+    sky_ = np.clip((lum - 0.42) / 0.25, 0, 1)[..., None] * (lat > -0.2)
+    keys = (-1, 1.5, 3.4, 5.4, 7.4, 13)  # gold low down, peach, a breath of rose, then soft blue
+    dye = np.stack([np.interp(lat[..., 0], keys, v) for v in ((2.60, 2.50, 2.05, 1.25, 0.62, 0.34), (1.00, 0.96, 0.80, 0.62, 0.52, 0.46), (0.07, 0.08, 0.16, 0.36, 0.64, 0.76))], -1)
     light = light * (1 - sky_) + np.minimum(light, 3.5) ** 0.60 * dye * 0.42 * sky_
+    # the last sun along the tops of the koppies and round the aloes
+    m = sky_[..., 0].astype(np.float32)
+    glow = cv2.GaussianBlur(np.roll(m, (3, -4), (0, 1)), (0, 0), 9)[..., None]
+    rim = glow * (1 - m[..., None]) * (lat > 0.25) * np.clip((6 - lat) / 2, 0, 1)
+    light = light + rim * np.array([0.46, 0.20, 0.07])
     print("view", np.percentile(light, (5, 50, 95, 99.5)))
     seen = np.clip(light / 2.2, 0, 1) ** (1 / 2.2)
     import cv2
@@ -314,7 +321,7 @@ def shweshwe(path, kind=0, size=800, ground=(26, 38, 88)):
 
 
 def hide_picture(path, size=1400):
-    """The skin of a Nguni cow: white with red-brown (rooibont) that breaks up into spots, darker along the flanks, white over the back."""
+    """The skin of a Nguni cow: white with brown (bruinbont) that breaks up into spots, darker along the flanks, white over the back."""
     import cv2
 
     r = np.random.default_rng(6)
@@ -326,7 +333,7 @@ def hide_picture(path, size=1400):
     spots = n(26, 3, 3) + flank * 0.50 - 0.10 - np.clip(0.18 - np.abs(big - 0.10), 0, 1) * 0
     dark = np.maximum(np.clip((big - 0.28) * 22, 0, 1), np.clip((spots - 0.30) * 16, 0, 1) * np.clip((big + 0.12) * 6, 0, 1))
     hair = cv2.GaussianBlur(r.normal(0, 1, (size, size)).astype(np.float32), (0, 0), sigmaX=0.8, sigmaY=5) * 4
-    col = np.array([226, 212, 190.0]) * (1 + 0.05 * hair[..., None]) * (1 - dark[..., None]) + np.array([112, 52, 27.0]) * (1 + 0.35 * hair[..., None]) * dark[..., None]
+    col = np.array([206, 190, 164.0]) * (1 + 0.05 * hair[..., None]) * (1 - dark[..., None]) + np.array([78, 43, 24.0]) * (1 + 0.35 * hair[..., None]) * dark[..., None]
     col *= (1 - 0.10 * np.clip(n(4, 8), 0, 1))[..., None]
     cv2.imwrite(str(path), np.clip(col, 0, 255)[..., ::-1])
 
@@ -650,7 +657,7 @@ def hide(at, size=2.0, turn=0.0):
     m = picture_stuff(drawn("hide", hide_picture), 0.8, bump=0.8)
     ob = new("hide", q[used], back[f], m, (np.stack([u, v], 1) + 0.5)[f.ravel()], at=place(at, turn))
     t = ob.modifiers.new("thick", "SOLIDIFY")
-    t.thickness, t.offset = 0.005, -1
+    t.thickness, t.offset = 0.009, 1
     del weld
     return ob
 
@@ -693,7 +700,6 @@ def hang_lamp(r, at, s, hook, watts=26):
     chain(o + Vector((0, 0, 0.48)), (o.x, o.y, hook), s.brass, link=0.045, wire=0.0030)
     lamp(o + Vector((0, 0, 0.05)), watts * 0.28, warm(2150), 0.07, "candle")  # what comes through the milk glass
     lamp(o + Vector((0, 0, 0.02)), watts * 1.1, warm(2150), 0.07, "candle", "SPOT", o - Vector((0, 0, 1)), spread=168)
-    r.flame(o + Vector((0, 0, 0.08)), 0.42)
 
 
 def painting(path):
@@ -780,6 +786,18 @@ def velskoene(at, turn):
             tube([m @ Vector((-0.018, y, z - 0.004)), m @ Vector((0, y + 0.002, z + 0.003)), m @ Vector((0.018, y, z - 0.004))], 0.0018, lace, sides=6)
 
 
+def tafeltjie(at, turn, s, wide=0.52, deep=0.40, high=0.55):
+    """A small yellowwood table beside a chair, on four tapering legs. Gives the height of its top."""
+    m = place(at, turn)
+    for x in (-1, 1):
+        for y in (-1, 1):
+            tim(m, Vector((x * (wide / 2 - 0.045), y * (deep / 2 - 0.045), 0)), Vector((x * (wide / 2 - 0.05), y * (deep / 2 - 0.05), high - 0.02)), 0.036, 0.036, s.stink, round_=0.005)
+        tim(m, Vector((x * (wide / 2 - 0.05), -deep / 2 + 0.05, high - 0.06)), Vector((x * (wide / 2 - 0.05), deep / 2 - 0.05, high - 0.06)), 0.018, 0.075, s.stink, round_=0.003)
+        tim(m, Vector((-wide / 2 + 0.05, x * (deep / 2 - 0.05), high - 0.06)), Vector((wide / 2 - 0.05, x * (deep / 2 - 0.05), high - 0.06)), 0.018, 0.075, s.stink, round_=0.003)
+    block((wide, deep, 0.022), s.yellow, m @ Matrix.Translation((0, 0, high - 0.011)), round_=0.006, rough=0.001, step=0.03, worn=1.0)
+    return high
+
+
 def framed(at, wide, high, picture, wood, inner=None):
     """A picture in a flat frame. at: matrix of its middle on the wall, y into it."""
     m = place(at)
@@ -797,7 +815,7 @@ def build(r):
     s = Stuffs()
     outdoors(r, s)
     slanting(r, s)
-    r.how.update(exposure=2.4, white=(0.92, 1.0, 1.14), weights={"candle": (0.60, 0.72, 1.12), "view": 0.95, "sun": (0.62, 0.54, 0.46)})
+    r.how.update(exposure=2.5, white=(0.92, 1.0, 1.14), weights={"candle": (0.58, 0.71, 1.12), "view": (1.04, 0.88, 0.70), "sun": (1.05, 0.77, 0.25), "window": 0.75, "fire": (1.5, 1.45, 1.0)})
 
 
 def outdoors(r, s):
@@ -924,7 +942,7 @@ def table(r, s, x=0.10, y=1.33, wide=1.08, deep=0.62, z=0.69):
 
 def stove(r, at, s):
     """The black coal stove: a cast body on bowed legs, plates on top, a grate with fire behind it, a brass rail, its pipe up into the chimney."""
-    m = place(at)
+    m, before = place(at), set(bpy.data.objects)
     cast = plain("cast-iron", (0.022, 0.021, 0.021), 0.42, metal=0.55, vary=0.2, bump=0.7, grain=70, worn=0.5)
     b = lambda sx, sy, sz, x, y, z, mat=cast, **k: block((sx, sy, sz), mat, m @ Matrix.Translation((x, y, z)), **{"round_": 0.008, "rough": 0.0012, "step": 0.03, **k})
     wide, deep, low, top = 0.86, 0.50, 0.17, 0.74
@@ -938,7 +956,10 @@ def stove(r, at, s):
     for x in (-0.24, 0.05):
         lathe([(0.112, 0), (0.112, 0.006), (0.104, 0.008), (0.100, 0.004), (0.060, 0.004), (0.056, 0.008), (0.0005, 0.008)], cast, m @ Vector((x, deep / 2 - 0.03, top + 0.026)), sides=40)
     # the fire door on the left with bars, the oven door on the right
-    glow = light_stuff((1.0, 0.27, 0.030), 2.6, "coals")
+    glow, n, shader = blank("coals")
+    o_ = n.add("NewGeometry").outputs["Position"]
+    lump = n.between(n.noise(o_, 26, 3), 0.36, 0.66)
+    n.put(glow.node_tree.nodes["Material Output"].inputs[0], n.add("Emission", {"Color": n.mixed(lump, (1.0, 0.07, 0.004), (1.0, 0.33, 0.035)), "Strength": n.maths("ADD", n.maths("MULTIPLY", n.maths("POWER", lump, 1.6), 0.62), 0.07)}))
     c = card([m @ Vector(q) for q in ((-0.375, -0.002, 0.375), (-0.125, -0.002, 0.375), (-0.125, -0.002, 0.565), (-0.375, -0.002, 0.565))], glow)
     group(c, "fire")
     for z in np.linspace(0.385, 0.555, 7):
@@ -958,9 +979,12 @@ def stove(r, at, s):
     p = m @ Vector((0.27, deep - 0.13, 0))
     tube([p + Vector((0, 0, top)), p + Vector((0, 0, top + 1.2))], 0.065, cast, sides=26, straight=True)
     lathe([(0.066, 0), (0.090, 0.004), (0.090, 0.02), (0.066, 0.03)], cast, p + Vector((0, 0, top + 0.025)), sides=30)
-    lamp(m @ Vector((-0.25, -0.10, 0.45)), 14, warm(1750), 0.08, "fire")
-    lamp(m @ Vector((-0.25, -0.40, 0.22)), 9, warm(1750), 0.10, "fire")
-    r.flame(m @ Vector((-0.25, 0, 0.47)), 0.28)
+    own = [ob for ob in bpy.data.objects if ob not in before and ob.type == "MESH"]
+    front = lamp(m @ Vector((-0.25, -0.10, 0.45)), 20, warm(1750), 0.08, "fire")
+    unlit(front, own)  # the bars stay black before the coals
+    low_ = lamp(m @ Vector((-0.25, -0.40, 0.22)), 16, warm(1750), 0.10, "fire")
+    unlit(low_, own)
+    r.flame(m @ Vector((-0.25, 0, 0.47)), 0.20)
     return top + 0.034
 
 
@@ -993,10 +1017,10 @@ def slanting(r, s):
     leaves = [ob for ob in bpy.data.objects if ob not in own and ob.type == "MESH"]
     r.pane([w.at(door.s + x, z).translation for x, z in ((-0.56, 2.6), (0.56, 2.6), (0.56, 0.05), (-0.56, 0.05))], "none")
     unlit(daylight(w.at(door.s, 1.35), 1.2, 2.5, 60), leaves)
-    niche(r, w, kas, s, [0.52, 0.85, 1.18, 1.51, 1.84, 2.17, 2.50], [None, None, 3, 1, 2, None, None], salt=10)
+    niche(r, w, kas, s, [0.52, 0.85, 1.18, 1.51, 1.84, 2.17, 2.50], [None, None, 3, 1, 2, None, None], part=[(0, 1), (0, 1), (0.70, 1), (0, 1), (0, 1), (0, 1), (0, 1)], salt=10)
     face, plate_, mantel = kaggel(r, -2.02, s)
     enamel_pot((-2.24, face + 0.20, plate_), 160, s, 0.25)
-    model("kettle_old", (-1.94, face + 0.22, plate_), 30, size=0.27)
+    model("kettle_old", (-1.94, face + 0.22, plate_), 30, size=0.27, stuff_=s.blue)
     model("mantel_clock_01", (-2.02, face - 0.07, mantel), 0, size=0.32)
     for x, t in ((-2.52, 20), (-1.52, -15)):
         lit_lamp(r, (x, face - 0.07, mantel), t, 0.30, watts=2.0)
@@ -1004,7 +1028,7 @@ def slanting(r, s):
     hang_lamp(r, (0.30, 3.30, 2.66), s, H - 0.24)
     # beside the stove and the door: wood in a basket, a hat, a stick
     model("firewood", (-1.52, face - 0.22, 0.02), 25, size=0.44)
-    velskoene((-1.02, 4.58, 0.0), 24)
+    velskoene((-1.10, 4.36, 0.0), 24)
     chair = bench(on(0.56, 4.42, -14), 0.47, s, deep=0.42, arms=False, high=0.92)
     peg(on(1.88, Y1, 0, 1.98), s.stink)
     model("fishermans_hat", (1.88, Y1 - 0.115, 1.93), 0, size=0.34, lean=78)
@@ -1026,6 +1050,13 @@ def slanting(r, s):
     daylight(v.at(win.s, 1.7), 1.0, 1.7, 40)
     hide((-0.72, 2.72, 0), 2.35, 28)
     high = wakis(on(-0.22, 3.42, -7), s)
+    r.stand((-1.78, face - 0.06, mantel), 20, 12, 0.24)
+    r.stand((X1 - 0.27, 4.17, top), -30, 14, 0.24)
+    for x, y, t in ((1.28, 2.42, -28), (-2.52, 1.90, 52)):
+        z = tafeltjie((x, y, 0), t, s)
+        r.stand((x - 0.07 * (x < 0), y - 0.09 * (x < 0), z), t, 16, 0.25)
+    lit_lamp(r, (-2.42, 2.04, z), 10, 0.34, watts=3.0)
+    enamel_mug((1.42, 2.30, 0.55), 40, s)
     r.stand((-0.34, 3.32, high), 4, 16, 0.24)
     protea_jug((0.09, 3.46, high), s)
     b = bench(on(-1.98, 3.02, 78), 1.80, s)

@@ -25,6 +25,7 @@ export const loadScan = part(() => import('../screens/ScanSessionScreen'));
 /** Every other screen, and what a librarian does: all are fetched once the first one is there, for a phone that loses its signal. */
 export const rest = {
   AskScreen: part(() => import('../screens/AskScreen')),
+  ChatsScreen: part(() => import('../screens/ChatsScreen')),
   LibrariansScreen: part(() => import('../screens/LibrariansScreen')),
   HistoryScreen: part(() => import('../screens/HistoryScreen')),
   YouScreen: part(() => import('../screens/YouScreen')),

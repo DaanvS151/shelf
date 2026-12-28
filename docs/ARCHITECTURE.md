@@ -482,9 +482,10 @@ book club afterwards.
 **A conversation** is remembered for three hours, so "and who wrote it?" makes sense. The phone
 keeps what was said and shows it again when you come back. What the model has to remember is only in
 the memory of the server. When that is gone the phone sends the last eight questions along with their
-answers. So the last talks can go on as well: the phone keeps five of them, without a time limit,
-wherever they were held ([`lib/talks.ts`](../app/src/lib/talks.ts)), and they are on the empty page
-of a new talk. An answer that was stopped halfway counts as far as it came. A photo
+answers. So any older chat can go on as well: all of them are kept, without a time limit
+([`lib/talks.ts`](../app/src/lib/talks.ts)), and stand by day in one list, `/chats`. The camera and the
+room in 3D have no chat of their own: they open this one, and send along what was in front of you
+([`lib/carried.ts`](../app/src/lib/carried.ts)). An answer that was stopped halfway counts as far as it came. A photo
 can go along with a question.
 
 **What you like** you can tell in one round, `/taste`: first the kinds of books that stand here

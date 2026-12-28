@@ -54,8 +54,6 @@ export const aboutOf = (wanted?: Id, asked?: Id) => [wanted, asked].join();
 
 export class Looking {
   look?: Look;
-  /** The talk lies over the photo. */
-  talking = false;
   /** How far the list of books was scrolled. */
   scroll = 0;
   /** The number of a barcode nobody knows. The next photo is of the front of that book, and then it is known. */
@@ -80,7 +78,6 @@ export class Looking {
     return () => void this.listeners.delete(listener);
   };
   now = () => this.look;
-  isTalking = () => this.talking;
 
   private set(look: Look | undefined) {
     if (this.look?.url && this.look.url !== look?.url) URL.revokeObjectURL(this.look.url);
@@ -95,10 +92,8 @@ export class Looking {
   enter(about: string, wanted?: Id, back = true): boolean {
     const kept = (back || this.unseen) && this.about === about && Date.now() - this.left < KEEP;
     [this.about, this.wanted] = [about, wanted];
-    if (!kept) {
-      this.clear();
-      this.talk(false);
-    } else if (!this.look) this.unseen = false;
+    if (!kept) this.clear();
+    else if (!this.look) this.unseen = false;
     return kept;
   }
 
@@ -115,11 +110,6 @@ export class Looking {
   leave() {
     this.told = undefined;
     this.left = Date.now();
-  }
-
-  talk(on: boolean) {
-    this.talking = on;
-    this.listeners.forEach((tell) => tell());
   }
 
   mark = (n: number, unfolded = this.look?.unfolded) => this.look && this.set({ ...this.look, marked: n, unfolded });
@@ -192,7 +182,6 @@ export class Looking {
   /** What was looked up before is here again, as if it was read just now. The photo comes a little later. */
   recall = (looked: LookedUp) => {
     this.clear();
-    this.talk(false);
     [this.about, this.left, this.unseen] = [aboutOf(), Date.now(), true];
     const { signal } = this.start();
     this.set({ width: 0, height: 0, code: looked.isbn ?? undefined, books: looked.books, added: {}, past: true });
@@ -253,4 +242,3 @@ export class Looking {
 export const looking = new Looking();
 export const useLook = () => useSyncExternalStore(looking.subscribe, looking.now);
 export const useLookWaits = () => useSyncExternalStore(looking.subscribe, looking.waits);
-export const useTalking = () => useSyncExternalStore(looking.subscribe, looking.isTalking);
