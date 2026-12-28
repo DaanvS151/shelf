@@ -115,8 +115,8 @@ export default defineConfig(({ mode }) => ({
             },
           },
           {
-            // The rooms in 3D, and the librarians' portraits and voices: at once from the phone, and renewed behind it.
-            urlPattern: ({ url }) => url.pathname.startsWith('/rooms/') || url.pathname.startsWith('/people/'),
+            // The rooms in 3D and those of the genres, and the librarians' portraits and voices: at once from the phone, and renewed behind it.
+            urlPattern: ({ url }) => ['/rooms/', '/genres/', '/people/'].some((at) => url.pathname.startsWith(at)),
             handler: 'StaleWhileRevalidate',
             options: { cacheName: 'rooms', cacheableResponse: { statuses: [200] }, expiration: { maxEntries: 200, purgeOnQuotaError: true } },
           },

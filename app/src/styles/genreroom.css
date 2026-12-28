@@ -1,0 +1,248 @@
+/* The room of a genre fills the screen above the menu. What lies over it is light on dark in every look: it is a room, not a page. */
+.genreroom {
+  position: fixed;
+  inset: 0 0 var(--nav);
+  overflow: hidden;
+  background: #0b0806;
+  color: #fbf4e8;
+  user-select: none;
+  -webkit-user-select: none;
+}
+@media (min-width: 900px) {
+  .genreroom {
+    left: 92px;
+  }
+}
+.genreroom__home {
+  position: absolute;
+  max-width: none;
+}
+.genreroom__stage {
+  position: absolute;
+  inset: 0;
+}
+.genreroom__stage canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  outline: none;
+  touch-action: none;
+  cursor: grab;
+}
+.genreroom__stage canvas:active {
+  cursor: grabbing;
+}
+.genreroom__stage canvas.genreroom__was,
+.genreroom.is-live .genreroom__stage canvas {
+  opacity: 1;
+}
+.genreroom.is-soft .genreroom__stage canvas:not(.genreroom__was) {
+  transition: opacity 0.28s;
+}
+.genreroom:has(canvas:focus-visible)::after {
+  content: '';
+  position: absolute;
+  inset: 3px;
+  border: 2.5px solid #fff;
+  border-radius: 8px;
+  pointer-events: none;
+}
+
+/* Just enough dark behind the words. */
+.genreroom__top,
+.genreroom__foot,
+.genreroom__held {
+  position: absolute;
+  inset-inline: 0;
+  pointer-events: none;
+}
+.genreroom__top {
+  top: 0;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: calc(6px + env(safe-area-inset-top)) 14px 34px 8px;
+  background: linear-gradient(rgb(8 5 3 / 0.72), rgb(8 5 3 / 0.42) 52%, transparent);
+}
+.genreroom__top button {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  color: inherit;
+  pointer-events: auto;
+}
+.genreroom__top h1 {
+  color: inherit;
+  font-family: var(--title);
+  font-size: 23px;
+  line-height: 1.15;
+  text-shadow: 0 1px 8px rgb(0 0 0 / 0.55);
+}
+.genreroom__top p {
+  color: #e9dcc6;
+  font-size: 14px;
+  line-height: 1.3;
+  text-shadow: 0 1px 5px rgb(0 0 0 / 0.7);
+}
+
+.genreroom__foot {
+  bottom: 0;
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+  padding: 44px 14px calc(14px + var(--genre-foot, 0px));
+  background: linear-gradient(transparent, rgb(8 5 3 / 0.55));
+  opacity: 0;
+  transition: opacity 0.45s;
+}
+.genreroom.is-here .genreroom__foot {
+  opacity: 1;
+}
+.genreroom:not(.is-here) .genreroom__foot > *,
+.genreroom.has-book .genreroom__foot > * {
+  visibility: hidden;
+}
+.genreroom.has-book .genreroom__foot {
+  opacity: 0;
+  transition-duration: 0.15s;
+}
+/* The bar of this look has a hill on it. */
+[data-look='karoo'] .genreroom {
+  --genre-foot: 30px;
+}
+@media (min-width: 900px) {
+  [data-look='karoo'] .genreroom {
+    --genre-foot: 0px;
+  }
+}
+.genreroom__foot > *,
+.genreroom__held span > * {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 48px;
+  padding: 0 18px;
+  border-radius: 999px;
+  background: rgb(24 16 11 / 0.74);
+  box-shadow: inset 0 0 0 1px rgb(255 226 180 / 0.24);
+  color: #fbf4e8;
+  font: 600 15.5px/1.2 var(--ui);
+  white-space: nowrap;
+  pointer-events: auto;
+}
+.genreroom__foot > button,
+.genreroom__held a {
+  background: #f6e6c6;
+  box-shadow: 0 2px 14px rgb(0 0 0 / 0.35);
+  color: #2a1a0c;
+}
+.genreroom__foot svg,
+.genreroom__held svg {
+  width: 20px;
+  height: 20px;
+  flex: none;
+}
+
+/* What the book in your hand is called. */
+.genreroom__held {
+  bottom: 0;
+}
+.genreroom__held > div {
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+  padding: 40px 22px calc(14px + var(--genre-foot, 0px));
+  background: linear-gradient(transparent, rgb(8 5 3 / 0.7) 45%);
+  text-align: center;
+  animation: genre-held 0.4s 0.22s backwards cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+@keyframes genre-held {
+  from {
+    opacity: 0;
+    translate: 0 14px;
+  }
+}
+.genreroom__held h2 {
+  display: -webkit-box;
+  max-width: 21em;
+  overflow: hidden;
+  color: inherit;
+  font-family: var(--title);
+  font-size: 20px;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+.genreroom__held h2.is-long {
+  font-size: 17px;
+}
+.genreroom__held p {
+  max-width: 100%;
+  overflow: hidden;
+  color: #e9dcc6;
+  font-size: 14.5px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.genreroom__held span {
+  display: flex;
+  gap: 10px;
+  margin-top: 8px;
+}
+.genreroom__held span > button {
+  width: 48px;
+  padding: 0;
+}
+
+/* For who listens or uses the keys: all of it is a list. */
+.genreroom__list {
+  position: absolute;
+  inset: auto 0 0;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+.genreroom__list:has(:focus-visible) {
+  bottom: calc(76px + var(--genre-foot, 0px));
+  height: 48px;
+  clip-path: none;
+  text-align: center;
+}
+.genreroom__list a:focus-visible {
+  display: inline-block;
+  max-width: calc(100% - 28px);
+  margin: 4px;
+  padding: 0 16px;
+  overflow: hidden;
+  border-radius: 999px;
+  outline-color: #fff;
+  background: rgb(24 16 11 / 0.86);
+  font: 600 15px/40px var(--ui);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* What is there while the code of it comes. */
+.genreroom--waits {
+  background: #0b0806;
+}
+@media (prefers-reduced-motion: reduce) {
+  .genreroom__held > div {
+    animation: none;
+  }
+}
+/* A phone on its side: at the bottom they would stand before the best covers. */
+@media (max-height: 480px) {
+  .genreroom__foot {
+    top: 0;
+    bottom: auto;
+    justify-content: flex-end;
+    padding: calc(8px + env(safe-area-inset-top)) 14px 0;
+    background: none;
+  }
+}

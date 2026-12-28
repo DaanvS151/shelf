@@ -54,7 +54,8 @@ export interface Pack {
   grid: [across: number, down: number];
 }
 
-export const GRID: [number, number] = [101, 65];
+/** One dot of depth for every degree, and one more at the end. */
+export const gridOf = ({ lon, lat }: RoomFile['span']): [number, number] => [Math.round(lon[1] - lon[0]) + 1, Math.round(lat[1] - lat[0]) + 1];
 const FAR = 30; // metres; what is further away stands still
 
 const three = (v: unknown): v is Three => Array.isArray(v) && v.length === 3 && v.every(Number.isFinite);
@@ -71,11 +72,12 @@ export function open(data: ArrayBuffer): Pack {
   };
   const file = JSON.parse(new TextDecoder().decode(part('room.json'))) as Partial<RoomFile>;
   const boards = (file.boards ?? []).filter((b) => three(b.at) && three(b.to) && b.high > 0.05 && b.deep > 0.05 && Math.hypot(b.to[0] - b.at[0], b.to[2] - b.at[2]) > 0.1);
-  if (!three(file.eye) || !file.span || !boards.length) throw new Error('this room says too little');
+  const { lon, lat } = file.span ?? {};
+  if (!three(file.eye) || !lon || !lat || !(lon[1] - lon[0] > 20) || !(lat[1] - lat[0] > 20) || !boards.length) throw new Error('this room says too little');
   const room: RoomFile = {
     key: file.key ?? '',
     eye: file.eye,
-    span: file.span,
+    span: { lon, lat },
     look: file.look ?? [0, 0],
     glowMax: file.glowMax ?? 0,
     lightMax: file.lightMax ?? 1,
@@ -87,7 +89,7 @@ export function open(data: ArrayBuffer): Pack {
     window: file.window?.quad?.length === 4 ? file.window : undefined,
   };
   const raw = new Uint16Array(part('depth.bin'));
-  const grid = GRID;
+  const grid = gridOf(room.span);
   if (raw.length < grid[0] * grid[1]) throw new Error('the depth of this room is cut off');
   const depth = Float32Array.from({ length: grid[0] * grid[1] }, (_, n) => (raw[n] === 65535 ? FAR : Math.min(FAR, Math.max(0.2, raw[n] / 1000))));
   const picture = (name: string) => new Blob([part(name)], { type: 'image/webp' });

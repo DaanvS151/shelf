@@ -1,15 +1,16 @@
 /** The genres in this house, each with a few of its covers; and all the books of one genre. */
 import { Dices } from 'lucide-react';
-import { useMemo, useState } from 'react';
+import { lazy, Suspense, useEffect, useMemo, useState } from 'react';
 import { Empty, Link, TopBar } from '../components/Bits';
 import { BookCover } from '../components/Cover';
 import { Spine } from '../components/Spine';
 import type { Book, Library } from '../data/library';
 import type { Item } from '../data/types';
+import { aheadOf, getReady, hasRoom, loadRoom, noRoom } from '../genre/rooms';
 import { sizeOf } from '../lib/geometry';
 import { tick } from '../lib/hooks';
 import { KINDS, kindsOf, type Kind } from '../lib/kinds';
-import { cameBack } from '../lib/router';
+import { cameBack, useRoute } from '../lib/router';
 import { plural } from '../lib/text';
 import { BookLists } from './BrowseScreens';
 import '../styles/tiles.css';
@@ -80,7 +81,7 @@ function Card({ genre, fronts }: { genre: Genre; fronts: Book[] }) {
   const short = FRONTS - fronts.length;
   const spines = short ? spinesOf(genre, fronts, short * 5) : [];
   return (
-    <Link to={`/genre/${kind.key}`} className="genre">
+    <Link to={`/genre/${kind.key}`} className="genre" still={hasRoom(kind.key)} onPointerDown={() => aheadOf(kind.key)}>
       <b>{kind.name}</b>
       <span>{plural(books.length, 'book')}</span>
       <span className={`genre__books${short ? ' genre__books--row' : ''}`} aria-hidden>
@@ -99,6 +100,7 @@ function Card({ genre, fronts }: { genre: Genre; fronts: Book[] }) {
 function Overview({ library }: { library: Library }) {
   const genres = useMemo(() => genresOf(library), [library]);
   const fronts = useMemo(() => frontsOf(genres), [genres]);
+  useEffect(() => getReady(library), [library]);
   return (
     <BookLists library={library} title={genres.length ? plural(genres.length, 'genre') : 'Genres'} now="genres">
       <div className="genres">
@@ -166,11 +168,29 @@ function Front({ book }: { book: Book }) {
   );
 }
 
+const Room = lazy(loadRoom);
+
+/** The books of a genre in a room of their own, or all of them in a wall of covers: that has its own address, so that back leads to the room. */
 function OneGenre({ library, kind }: { library: Library; kind: Kind }) {
+  const wall = useRoute().query.has('all');
+  const [none, setNone] = useState(() => !hasRoom(kind.key));
   const books = useMemo(() => {
     const all = library.owned.filter((b) => kindsOf(b).includes(kind.key));
     return [...all.filter((b) => b.front), ...all.filter((b) => !b.front)];
   }, [library, kind]);
+  if (wall || none || !books.length) return <Wall kind={kind} books={books} back={wall && !none ? `/genre/${kind.key}` : '/genres'} />;
+  const fail = () => {
+    noRoom(kind.key);
+    setNone(true);
+  };
+  return (
+    <Suspense fallback={<main className="genreroom genreroom--waits" />}>
+      <Room library={library} kind={kind.key} name={kind.name} books={books} onFail={fail} />
+    </Suspense>
+  );
+}
+
+function Wall({ kind, books, back }: { kind: Kind; books: Book[]; back: string }) {
   const useful = useMemo(() => filtersFor(books), [books]);
   const [on, setOn] = useState<Filter[]>(() => (cameBack() ? (chosen.get(kind.key) ?? []) : []));
   const now = on.filter((key) => useful.includes(key));
@@ -184,7 +204,7 @@ function OneGenre({ library, kind }: { library: Library; kind: Kind }) {
   };
   return (
     <main>
-      <TopBar title={kind.name} back="/genres" under={books.length > 0 && <p role="status">{now.length ? `${shown.length} of ${plural(books.length, 'book')}` : plural(books.length, 'book')}</p>} />
+      <TopBar title={kind.name} back={back} under={books.length > 0 && <p role="status">{now.length ? `${shown.length} of ${plural(books.length, 'book')}` : plural(books.length, 'book')}</p>} />
       <div className="page">
         {books.length ? (
           <div className="genre-one">
