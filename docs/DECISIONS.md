@@ -329,3 +329,14 @@ way out to the internet.
 
 Lost: Kokoro, which reads well but can't take on a voice; VoiceStudio as the standard, which is good
 for making a clip but too heavy to leave on; and Afrikaans, which Pocket TTS doesn't speak either.
+
+## D43. Everything is one tap from Home
+
+The menus had grown by one feature at a time, and half of the app lay behind More, a screen nobody opens
+to look for something. Home is now the list of what you can do, then the ways to look around, then your own
+lists; the bar at the bottom has the five places people go back to. Settings has only settings. A new
+feature gets a tile on Home or a place on the page it belongs to, never a line in a menu behind a menu.
+People who had never seen the app were played by a model with a list of everyday tasks, before and after,
+and what they stumbled over was the list of changes.
+
+Lost: a short Home. It scrolls now, and the first screen has only the everyday things on it.
