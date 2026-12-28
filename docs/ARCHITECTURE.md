@@ -816,7 +816,7 @@ are the publisher's. Keep them in the storage of your own server, not in this re
 ### The room of a genre
 
 `/genre/fantasy` opens as a room when there is a file `app/public/genres/fantasy.bin`; without one, or with `?all`, it is the
-wall of covers. To give a genre a room is to add that file, and nothing else. `twin/genres` makes it: one Python file for each
+wall of covers. To give a genre a room is to add that file, and to run `twin/genres/doors.py` for its picture in the list of genres. `twin/genres` makes it: one Python file for each
 room, and `make.py <room> --fine`. The file holds, one after the other:
 
 - `room.webp`, the picture: 124 degrees wide and 82 high, seen from one place, at 22 dots a degree;

@@ -7,7 +7,7 @@ import { RoomTop } from '../components/RoomTop';
 import { Spine } from '../components/Spine';
 import type { Book, Library } from '../data/library';
 import type { Item } from '../data/types';
-import { aheadOf, getReady, hasRoom, loadRoom, noRoom, whileSeen } from '../genre/rooms';
+import { aheadOf, doorAt, getReady, hasRoom, loadRoom, noRoom, whileSeen } from '../genre/rooms';
 import { sizeOf } from '../lib/geometry';
 import { tick } from '../lib/hooks';
 import { KINDS, kindsOf, type Kind } from '../lib/kinds';
@@ -82,7 +82,7 @@ function Card({ genre, fronts }: { genre: Genre; fronts: Book[] }) {
   const short = FRONTS - fronts.length;
   const spines = short ? spinesOf(genre, fronts, short * 5) : [];
   return (
-    <Link to={`/genre/${kind.key}`} className="genre" still={hasRoom(kind.key)} onPointerDown={() => aheadOf(kind.key)}>
+    <Link to={`/genre/${kind.key}`} className="genre">
       <b>{kind.name}</b>
       <span>{plural(books.length, 'book')}</span>
       <span className={`genre__books${short ? ' genre__books--row' : ''}`} aria-hidden>
@@ -98,14 +98,32 @@ function Card({ genre, fronts }: { genre: Genre; fronts: Book[] }) {
   );
 }
 
+/** A genre with a room of its own: you see where you will be. */
+function Door({ genre: { kind, books } }: { genre: Genre }) {
+  return (
+    <Link to={`/genre/${kind.key}`} className="genre-door" style={doorAt(kind.key)} still onPointerDown={() => aheadOf(kind.key)}>
+      <b>{kind.name}</b>
+      <span>{plural(books.length, 'book')}</span>
+    </Link>
+  );
+}
+
 function Overview({ library }: { library: Library }) {
   const genres = useMemo(() => genresOf(library), [library]);
-  const fronts = useMemo(() => frontsOf(genres), [genres]);
+  const [rooms, others] = useMemo(() => [genres.filter((g) => hasRoom(g.kind.key)), genres.filter((g) => !hasRoom(g.kind.key))], [genres]);
+  const fronts = useMemo(() => frontsOf(others), [others]);
   useEffect(() => getReady(library), [library]);
   return (
     <BookLists library={library} title={genres.length ? plural(genres.length, 'genre') : 'Genres'} now="genres">
+      {rooms.length > 0 && (
+        <div className="genre-doors">
+          {rooms.map((genre) => (
+            <Door key={genre.kind.key} genre={genre} />
+          ))}
+        </div>
+      )}
       <div className="genres">
-        {genres.map((genre) => (
+        {others.map((genre) => (
           <Card key={genre.kind.key} genre={genre} fronts={fronts.get(genre.kind.key) ?? []} />
         ))}
       </div>

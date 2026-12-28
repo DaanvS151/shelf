@@ -2,10 +2,17 @@
 import { api } from '../api';
 import type { Library } from '../data/library';
 import { ahead, isSlow, part } from '../lib/parts';
+import doors from './doors.webp';
 import { askPack, packAt } from './pack';
 
 /** Only their names are used: a pack is fetched when somebody goes there. */
-const KEYS = new Set(Object.keys(import.meta.glob('../../public/genres/*.bin')).map((path) => path.split('/').at(-1)!.replace('.bin', '')));
+const KEYS = new Set(
+  Object.keys(import.meta.glob('../../public/genres/*.bin'))
+    .map((path) => path.split('/').at(-1)!.replace('.bin', ''))
+    .sort(),
+);
+/** Its picture is on doors.webp, which has them side by side in this order (twin/genres/doors.py): how far along, in percent. */
+export const doorAt = (key: string) => ({ backgroundImage: `url(${doors})`, backgroundSize: `${KEYS.size * 100}% 100%`, backgroundPositionX: `${([...KEYS].indexOf(key) / Math.max(1, KEYS.size - 1)) * 100}%` });
 /** What this phone can't draw: then it is the wall of covers from then on. */
 const failed = new Set<string>();
 

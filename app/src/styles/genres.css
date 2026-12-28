@@ -7,6 +7,51 @@
   margin-inline: auto;
   padding: 14px var(--side) 48px; /* clear of what the bar draws under itself */
 }
+/* The genres with a room come first, each with the picture of it. With an odd number the first one is wide. */
+.genre-doors {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 9px;
+  max-width: 760px;
+  margin-inline: auto;
+  padding: 14px var(--side) 0;
+}
+.genre-doors + .genres {
+  padding-top: 9px;
+}
+.genre-door {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  aspect-ratio: 480 / 330;
+  overflow: hidden;
+  padding: 10px 12px;
+  border-radius: var(--round);
+  background-color: #2b1a10;
+  box-shadow:
+    inset 0 -74px 46px -30px rgb(20 10 4 / 0.86),
+    0 1px 3px rgb(10 25 40 / 0.2);
+  color: #fff;
+  transition: scale var(--quick);
+}
+.genre-door:first-child:nth-last-child(odd) {
+  grid-column: 1 / -1;
+  padding: 14px 16px;
+}
+.genre-door:active {
+  scale: 0.98;
+}
+.genre-door > b {
+  font: 600 17px/1.2 var(--title);
+}
+.genre-door:first-child:nth-last-child(odd) > b {
+  font-size: 24px;
+}
+.genre-door > span {
+  color: rgb(255 255 255 / 0.86);
+  font-size: 13.5px;
+  line-height: 1.35;
+}
 .genre {
   display: grid;
   grid-template-rows: auto auto 74px;
