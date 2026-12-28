@@ -22,6 +22,8 @@ export interface Card {
   move?: Motion;
   /** Cards with the same word jump together when one of them is tapped. */
   part?: string;
+  /** Who or what of the story this is, to say when somebody taps it. */
+  called?: string;
   thick?: number;
   /** A soft shine round this spot when it is dark: at, how wide, how strong, which colour. */
   shine?: { at: [number, number]; wide: number; much: number; colour: string };

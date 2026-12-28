@@ -651,7 +651,8 @@
 :root[data-look='simple'] .sheet__panel {
   padding-inline: 24px;
   border-radius: 24px 24px 0 0;
-  background: light-dark(#f7f3ec, #24201c);
+  --under: light-dark(#f7f3ec, #24201c);
+  background: var(--under);
 }
 :root[data-look='simple'] .sheet__panel > header {
   padding: 20px 0 14px;
@@ -845,15 +846,6 @@
 /* The app has these two shades by heart: blue and sand. Here they are moss and stone; the filter takes the shades in between along. */
 :root[data-look='simple'] .drawing__shelf[style*='color-mix'] {
   filter: var(--known);
-}
-:root[data-look='simple'] .key span:first-child > i {
-  background: light-dark(#a5b48c, #5f6c4b) !important;
-}
-:root[data-look='simple'] .key span:nth-child(2) > i {
-  background: light-dark(#e0d7c8, #443e37) !important;
-}
-:root[data-look='simple'] .key i {
-  border-radius: 50%;
 }
 :root[data-look='simple'] .fronthint__case {
   fill: light-dark(#d5ccbf, #4a433c);
@@ -1165,7 +1157,6 @@
   text-align: left;
 }
 :root[data-look='simple'] .company__people {
-  grid-template-columns: repeat(auto-fill, minmax(62px, 1fr));
   gap: 14px 6px;
 }
 :root[data-look='simple'] .company__people button {
@@ -1228,9 +1219,6 @@
 }
 /* A narrow one: no word on a line of its own. */
 @media (max-width: 380px) {
-  :root[data-look='simple'] .company__people {
-    grid-template-columns: repeat(auto-fill, minmax(56px, 1fr));
-  }
   :root[data-look='simple'] .company__people img {
     width: 52px;
     height: 52px;

@@ -137,7 +137,7 @@ export interface Verdict {
   };
 }
 
-/** What somebody looked up with the lens, with the photo or the barcode it was read from. */
+/** What somebody looked up: with the lens, with the photo or the barcode it was read from, or by typing it. */
 export interface LookedUp {
   id: Id;
   at: string;
@@ -386,6 +386,8 @@ export const api = {
 
   /** What this person looked up, the latest first. */
   looks: () => json<LookedUp[]>('/api/looks'),
+  /** One they typed. What the lens saw is kept by itself. */
+  keepLook: (book: Verdict, isbn?: string) => post<object>('/api/looks', { book, isbn }),
   /** The photo of one, as large as it was kept. */
   lookPhoto: async ({ id, photo }: LookedUp) => (PREVIEW ? (await call(`/api/looks/${id}/photo`)).blob() : bytes(picture(photo!))),
   dropLook: (id: Id) => remove(`/api/looks/${id}`),

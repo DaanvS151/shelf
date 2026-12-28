@@ -81,7 +81,6 @@
   --tall-land: 124px; /* the hills themselves are about half of that */
 
   --aloe: light-dark(#5d6d43, #6f8450);
-  --mist: light-dark(rgb(247 231 213 / 0.45), rgb(29 20 36 / 0.8));
   --sky-low: light-dark(#a9ccce, #2d2350);
   --earth: light-dark(#87371c, #6b2a18); /* the bar */
   --earth-edge: light-dark(#c06a42, #b85a34);
@@ -306,7 +305,7 @@
 }
 :root[data-look='karoo'] .page {
   gap: 34px;
-  padding-bottom: 58px; /* the last words clear of the stones on the bar */
+  padding-bottom: 58px; /* the last words clear of the stones above the bar */
 }
 :root[data-look='karoo'] .section > p + .sets {
   margin-top: 16px;
@@ -676,20 +675,20 @@
   border: 0;
   background: none;
 }
-/* Stones, vygies and a meerkat along the edge, the layers of the earth below it (art/karoo/bar.py). */
+/* The layers of the earth. The stones, vygies and the meerkat on top of them stand at the end of the page (art/karoo/bar.py). */
 :root[data-look='karoo'] .nav::before {
   content: '';
   position: absolute;
   z-index: -1;
-  inset: -36px 0 0;
-  background: 
-    var(--cutting) 50% 0 / 920px 104px repeat-x,
-    linear-gradient(transparent 60px, var(--earth) 60px),
-    linear-gradient(transparent 2px, var(--mist) 32px); /* what goes by fades before it is behind the stones */
+  inset: 0;
+  background:
+    linear-gradient(light-dark(#9c4826, #7d3420) 4px, transparent 4px), /* no halves of stones along the edge */
+    var(--cutting) 50% calc(-1 * var(--rim)) / 920px 104px repeat-x var(--earth);
   pointer-events: none;
 }
-:root[data-look='karoo'] .app:has(.twin) > .nav {
-  --mist: transparent;
+:root[data-look='karoo'] {
+  --rim: 38px;
+  --rim-art: var(--cutting) 50% 0 / 920px 104px repeat-x;
 }
 :root[data-look='karoo'] .nav a {
   color: var(--on-earth-2);
@@ -825,15 +824,6 @@
   }
 }
 @media (max-width: 480px) and (max-height: 800px) {
-  /* five in a row instead of four, so there is one row less */
-  :root[data-look='karoo'] .company__people {
-    grid-template-columns: repeat(5, minmax(0, 1fr));
-    column-gap: 2px;
-    margin-inline: -6px;
-  }
-  :root[data-look='karoo'] .company__people button {
-    font-size: 13px;
-  }
   :root[data-look='karoo'] .company__people img {
     width: 56px;
     height: 56px;
@@ -938,12 +928,6 @@
 /* The app has these two shades by heart: blue and sand. Here they are aloe and clay; the filter takes the shades in between along. */
 :root[data-look='karoo'] .drawing__shelf[style*='color-mix'] {
   filter: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='k' color-interpolation-filters='sRGB'%3E%3CfeColorMatrix values='0.691 0.346 0.004 0 0 0.169 0.314 0.441 0 0 0.144 0.221 0.286 0 0 0 0 0 1 0'/%3E%3C/filter%3E%3C/svg%3E#k");
-}
-:root[data-look='karoo'] .key span:first-child > i {
-  background: #a3b07a !important;
-}
-:root[data-look='karoo'] .key span:nth-child(2) > i {
-  background: #e3a878 !important;
 }
 
 /* ------------------------------------------------------------------- the librarians */

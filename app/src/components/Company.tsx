@@ -66,9 +66,11 @@ export function Company({ onClose, about }: { onClose: () => void; /** What they
             <OwnVoices />
           </Suspense>
         )}
-        <button type="button" className="button" data-first onClick={() => (onClose(), go(`/ask${with_}`))}>
-          <Host room={room} size={30} /> Talk to {nameOf(room)}
-        </button>
+        <div className="company__go">
+          <button type="button" className="button" data-first onClick={() => (onClose(), go(`/ask${with_}`))}>
+            <Host room={room} size={30} /> Talk to {nameOf(room)}
+          </button>
+        </div>
         <Link className="company__more" to={`/librarians${with_}`}>
           <BookOpenText aria-hidden /> Read about them and hear their voices
         </Link>

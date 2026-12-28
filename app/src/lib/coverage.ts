@@ -24,6 +24,15 @@ export function nextShelf(library: Library, unit?: Unit, done: ReadonlySet<Id> =
   return open?.sort((a, b) => gain(library, b.id) - gain(library, a.id))[0];
 }
 
+/** Of all bookcases: where to begin. */
+export function bestShelf(library: Library): { unit: Unit; shelf: Compartment } | undefined {
+  const each = library.data.units.flatMap((unit) => {
+    const shelf = nextShelf(library, unit);
+    return shelf?.name ? [{ unit, shelf }] : [];
+  });
+  return each.sort((a, b) => gain(library, b.shelf.id) - gain(library, a.shelf.id))[0];
+}
+
 /** The shelves that came next when these photos were taken, as long as nobody has read which one it was. */
 export const presumed = (shots: Pick<Shot, 'id' | 'next'>[], captures: Pick<Capture, 'id' | 'status'>[]): Id[] =>
   shots.flatMap(({ id, next }) => (next && !captures.some((c) => c.id === id && isRead(c)) ? next : []));

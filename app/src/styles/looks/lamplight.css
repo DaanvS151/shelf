@@ -1047,15 +1047,6 @@
 :root[data-look='lamplight'] .drawing__shelf[style*='color-mix'] {
   filter: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='k' color-interpolation-filters='sRGB'%3E%3CfeColorMatrix values='0.977 0 0 0 0.004 0.103 0 0 0 0.626 -0.184 0 0 0 0.585 0 0 0 1 0'/%3E%3C/filter%3E%3C/svg%3E#k");
 }
-:root[data-look='lamplight'] .key span:first-child > i {
-  background: #8daf7b !important;
-}
-:root[data-look='lamplight'] .key span:nth-child(2) > i {
-  background: #e2b86a !important;
-}
-:root[data-look='lamplight'] .key i {
-  border-radius: 2px;
-}
 
 /* ------------------------------------------------------------------- the librarians */
 
@@ -1380,28 +1371,8 @@
   box-shadow: 0 0 0 2.5px var(--action);
 }
 
-/* Fourteen of them fill three rows of five, so that everything below them is in sight. */
-@media (max-width: 639px) {
-  :root[data-look='lamplight'] .company__people {
-    grid-template-columns: repeat(5, minmax(0, 1fr));
-    gap: 10px 2px;
-  }
-}
 :root[data-look='lamplight'] .company__people svg {
   right: -5px;
-}
-/* What you do here stays in sight when the rest is too long for the screen. */
-:root[data-look='lamplight'] .company > .button {
-  position: sticky;
-  bottom: -8px;
-  z-index: 1;
-}
-:root[data-look='lamplight'] .company > .button::before {
-  content: '';
-  position: absolute;
-  inset: -12px -20px;
-  background: linear-gradient(transparent, var(--bg)) 0 0 / 100% 12px no-repeat, linear-gradient(var(--bg), var(--bg)) 0 100% / 100% 12px no-repeat;
-  pointer-events: none;
 }
 @media (max-height: 840px) and (orientation: portrait) {
   :root[data-look='lamplight'] .sheet__panel:has(.company) {

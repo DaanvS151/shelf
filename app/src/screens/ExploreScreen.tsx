@@ -823,7 +823,7 @@ function heroOf(library: Library, item: Item) {
   const book = library.bookOf(item);
   const place = library.shelves.get(item.shelf);
   if (!place) return undefined;
-  const cover = library.copies.get(item.copy ?? '')?.front ?? book?.work.cover;
+  const cover = library.copies.get(item.copy ?? '')?.front ?? book?.front;
   const solid = solidsOf(library, place.unit).find((s) => s.id === item.id);
   return (
     solid && {

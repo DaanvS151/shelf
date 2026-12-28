@@ -782,15 +782,13 @@
   background: var(--sea);
   box-shadow: none;
 }
-:root[data-look='paper'] .nav::before {
-  content: '';
-  position: absolute;
-  z-index: -1;
-  inset: auto 0 calc(100% - 10px);
-  height: 34px;
-  background: var(--bar) 50% 0 / 240px 34px repeat-x;
+/* The waves stand at the end of the page, their foot behind the bar. */
+:root[data-look='paper'] {
+  --rim: 24px;
+  --rim-art: var(--bar) 50% 0 / 240px 34px repeat-x;
+}
+:root[data-look='paper'] .app::after {
   clip-path: inset(1px 0 0); /* a repeated drawing lets its lowest row shine through at the top */
-  pointer-events: none;
 }
 :root[data-look='paper'] .nav a {
   gap: 5px;
@@ -839,9 +837,6 @@
   box-shadow: 0 0 0 4.5px light-dark(#ffd45c, #ffe6b4), -2px 6px 10px 3px rgb(3 10 15 / 0.38);
 }
 @media (min-width: 900px) {
-  :root[data-look='paper'] .nav::before {
-    content: none;
-  }
   :root[data-look='paper'] .nav__ask > span {
     margin-top: 0;
   }
@@ -891,26 +886,21 @@
 :root[data-look='paper'] .company {
   padding-top: 2px; /* the edge of the switch comes out from under the title */
 }
-/* All fourteen librarians in three rows, so that the sheet needs no scrolling on a phone. */
-@media (min-width: 400px) and (max-width: 639px) {
+@media (max-width: 639px) {
   :root[data-look='paper'] .company {
     gap: 12px;
-  }
-  :root[data-look='paper'] .company__people {
-    grid-template-columns: repeat(5, minmax(0, 1fr));
-    gap: 10px 4px;
-  }
-  :root[data-look='paper'] .company__people button {
-    font-size: 13px;
   }
   :root[data-look='paper'] .company__people img {
     width: 56px;
     height: 56px;
   }
 }
-@media (min-width: 400px) and (max-width: 639px) and (max-height: 780px) {
+@media (max-width: 639px) and (max-height: 780px) {
   :root[data-look='paper'] .sheet__panel:has(.company) {
     max-height: 95dvh;
+  }
+  :root[data-look='paper'] .sheet__panel:has(.company) > header h2 {
+    font-size: min(25px, 5.8vw);
   }
 }
 :root[data-look='paper'] .toasts {
@@ -1042,16 +1032,6 @@
 /* The app has these two shades by heart: blue and sand. Here they are sea-green and apricot paper: the red in them tells how far along a shade is. */
 :root[data-look='paper'] .drawing__shelf[style*='color-mix'] {
   filter: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='p' color-interpolation-filters='sRGB'%3E%3CfeColorMatrix values='1.322 0 0 0 -0.243 -0.092 0 0 0 0.789 -0.356 0 0 0 0.882 0 0 0 1 0'/%3E%3C/filter%3E%3C/svg%3E#p");
-}
-:root[data-look='paper'] .key span:first-child > i {
-  background: #7fbcae !important;
-}
-:root[data-look='paper'] .key span:nth-child(2) > i {
-  background: #f2b48f !important;
-}
-:root[data-look='paper'] .key i {
-  border-radius: 4px;
-  box-shadow: 0 0 0 1.25px var(--cut);
 }
 
 /* ------------------------------------------------------------------- the librarians */

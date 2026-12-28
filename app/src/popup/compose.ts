@@ -300,7 +300,7 @@ export function compose(opening: Opening, seed: string): Scene {
       const at = (ring: Ring, reads?: number): Ring => ring.map(([a, b]) => [from + (!flip ? a : reads === undefined ? -a : a - 2 * reads) * size, over ? y + (f.top - b) * size : y + b * size] as const);
       // Only the sheet at the back is thick: the pale edges of all the others would look like stitches.
       return f.leaves.map(({ colour, shapes, up, reads }, k) => ({
-        shapes: shapes.map(({ ring, holes }) => ({ ring: at(ring, reads), holes: holes?.map((h) => at(h, reads)) })), tone: { ...mood.bare(colour, rows.front.far), high: rows.front.tall * 0.4, glow: seen(mood) + shineOf(colour, mood.dark) }, lift: lift + up, thick: k ? 0.0008 : 0.003, part: `${who}${count}`, move: { how: 'rock', far: 0.012, takes: 4.5 + (count % 3), about: [x, over ? y + f.top * size : y], after: count * 1.7 },
+        shapes: shapes.map(({ ring, holes }) => ({ ring: at(ring, reads), holes: holes?.map((h) => at(h, reads)) })), tone: { ...mood.bare(colour, rows.front.far), high: rows.front.tall * 0.4, glow: seen(mood) + shineOf(colour, mood.dark) }, lift: lift + up, thick: k ? 0.0008 : 0.003, part: `${who}${count}`, called: p.who ?? who, move: { how: 'rock', far: 0.012, takes: 4.5 + (count % 3), about: [x, over ? y + f.top * size : y], after: count * 1.7 },
       }));
     }, 0.1, p.faces);
   }
@@ -380,7 +380,7 @@ function thingCards(name: string, t: Cutting, colour: Colour | undefined, x: num
     const own = asked && c[0] === '*' ? blend(plain, shift(asked, (lightOf(plain) - lightOf(main)) * 0.9), t.main ? 0.96 : 0.82) : shift(plain, 0, 0.88);
     const lamp = burns && !(asked && c[0] === '*') && lightOf(plain) > 0.78;
     return {
-      shapes: place(shapes, x, y, high / 1000, flip), lift: lift + k * apart + (k && high < 0.5 ? 0.0032 : 0), thick: k && high < 0.5 ? 0.0008 : 0.004, part, move,
+      shapes: place(shapes, x, y, high / 1000, flip), lift: lift + k * apart + (k && high < 0.5 ? 0.0032 : 0), thick: k && high < 0.5 ? 0.0008 : 0.004, part, called: name, move,
       tone: lamp ? { top: blend(own, t.glow ?? '#ffd88a', 0.6), glow: 1.1 } : { ...mood.bare(own, row.far), high: high * 0.6, glow: seen(mood) + (t.close && high < 0.5 && lightOf(own) > 0.84 ? 0.42 : 0) },
     };
   }).map((card, k) => (burns && !k ? { ...card, shine: { at: [x, y + high * 0.55] as [number, number], wide: Math.max(0.5, high * 1.5), much: high > 0.3 ? 0.16 : 0.4, colour: t.glow ?? '#ffc873' } } : card));

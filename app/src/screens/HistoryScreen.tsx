@@ -1,4 +1,4 @@
-/** Everything this person showed the camera: books they looked up, and their shelves. A tap opens it again. */
+/** Everything this person looked up, with the camera or by typing, and the shelves they scanned. A tap opens it again. */
 import { Camera, Search, Trash2, X } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
 import { api, picture, type LookedUp, type Scan } from '../api';
@@ -13,7 +13,7 @@ import { looking } from '../lib/looking';
 import { dropAllLooks, dropLook, loadLooks, matches, useLooks } from '../lib/looks';
 import { outcome, whereOf } from '../lib/report';
 import { go } from '../lib/router';
-import { capital, plural, when } from '../lib/text';
+import { capital, when } from '../lib/text';
 import { inOrder, renew, summary } from '../lib/verdict';
 
 const clock = new Intl.DateTimeFormat('en-GB', { hour: '2-digit', minute: '2-digit' });
@@ -118,12 +118,12 @@ export default function HistoryScreen({ library }: { library: Library }) {
         ))}
         {looks && !days.size && (typed.trim() || lacking) && (
           <Empty title={typed.trim() ? `Nothing found for “${typed.trim()}”` : 'You have them all'}>
-            {typed.trim() ? <p>Only books you looked up with the camera are in here.</p> : <p>Every book you looked up is in your library.</p>}
+            {typed.trim() ? <p>Only books you looked up are in here.</p> : <p>Every book you looked up is in your library.</p>}
           </Empty>
         )}
         {looks && scans && !days.size && !typed.trim() && !lacking && (
           <Empty title="Nothing here yet">
-            <p>Every book you look up with “Have it?” is kept here, with its photo. So are the shelves you scan.</p>
+            <p>Every book you look up is kept here, whether you photograph it or type it. So are the shelves you scan.</p>
             <p className="buttons">
               <Link to="/lens" className="button">
                 Look up a book
@@ -143,7 +143,7 @@ export default function HistoryScreen({ library }: { library: Library }) {
         <Sheet title="Delete your history?" onClose={() => setClearing(false)}>
           <div className="stack">
             <p>
-              This deletes {plural(looks?.length ?? 0, 'photo or barcode', 'photos and barcodes')} you looked up, on all your devices. Your library, wish list and shelf scans stay as they are.
+              This deletes everything you looked up ({looks?.length ?? 0}), with the photos, on all your devices. Your library, wish list and shelf scans stay as they are.
             </p>
             <button type="button" className="button button--bad" onClick={clear}>
               Delete them

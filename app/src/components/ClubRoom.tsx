@@ -59,11 +59,6 @@ export function ClubRoom({ room, onCall, className = '' }: { room: Persona[]; /*
             </g>
             {/* Over the figure, and as wide as it looks: what is cut away of a picture would still catch the finger. */}
             {onCall && (
-              <text y={-high - 16} textAnchor="middle">
-                {p.called}
-              </text>
-            )}
-            {onCall && (
               <rect
                 x={-REACH}
                 y={-high - 12}
@@ -77,6 +72,19 @@ export function ClubRoom({ room, onCall, className = '' }: { room: Persona[]; /*
               />
             )}
           </g>
+        );
+      })}
+      {/* After everybody, so that no hat of a neighbour lies over a name. A long one takes two lines. */}
+      {room.map((p, k) => {
+        const lines = p.called.split(' ');
+        return (
+          <text key={p.key} textAnchor="middle" aria-hidden>
+            {lines.map((line, n) => (
+              <tspan key={line} x={at[k].x} y={at[k].foot - at[k].high - 16 - 30 * (lines.length - 1 - n)}>
+                {line}
+              </tspan>
+            ))}
+          </text>
         );
       })}
     </svg>

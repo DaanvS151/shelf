@@ -355,6 +355,9 @@ async function answer(path: string, init: RequestInit): Promise<Response> {
     }
     case 'GET looks':
       return part === 'photo' ? new Response(await looks.photoOf(id)) : json(await looks.told());
+    case 'POST looks':
+      await looks.keep([body.book as Verdict], body.isbn as string | undefined);
+      return json({});
     case 'DELETE looks':
       await looks.forget(id);
       return json({});

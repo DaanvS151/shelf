@@ -25,10 +25,10 @@ export function copyIn({ copies }: Verdict, library: Library): Copy | undefined 
 /** `big` when it is the only one. The children are its buttons. */
 export function VerdictCard({ verdict: v, told, library, big, children }: { verdict: Verdict; told: Told; library: Library; big: boolean; children: ReactNode }) {
   const copy = copyIn(v, library);
-  const work = v.work ? library.book(v.work)?.work : undefined;
+  const front = v.work ? library.book(v.work)?.front : undefined; // the one it has in every list
   return (
     <article className={`verdict is-${told.tone}`}>
-      <Cover title={v.title} author={v.authors[0]} image={work?.cover} url={v.coverUrl} colour={(copy && library.placeOf(copy)?.colour) ?? v.colour} width={big ? 88 : 46} />
+      <Cover title={v.title} author={v.authors[0]} image={front} url={v.coverUrl} colour={(copy && library.placeOf(copy)?.colour) ?? v.colour} width={big ? 88 : 46} />
       <div className="verdict__text">
         <p className="verdict__head">
           <Badge tone={told.tone} /> {told.head}

@@ -94,8 +94,8 @@
 
 /* The buttons stay clear of the eye, which rises out of the bar at the bottom. */
 @media (orientation: portrait) and (max-width: 899px) {
-  .lens__controls {
-    padding-bottom: 34px;
+  .lens .lens__controls {
+    padding-bottom: calc(max(var(--rim, 0px), 30px) + 4px);
   }
 }
 

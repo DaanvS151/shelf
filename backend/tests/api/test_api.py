@@ -575,6 +575,22 @@ def test_what_was_looked_up_stays_with_the_person(phone):
     assert phone.client.get(f"/media/{look['photo']}").status_code == 404
 
 
+def test_a_book_that_was_typed_is_in_the_history_too(phone):
+    typed = {"title": "Emma", "authors": ["Jane Austen"], "confidence": 1, "verdict": "new"}
+    for _ in range(2):
+        assert phone.client.post("/api/looks", json={"book": typed}).status_code == 200
+    (look,) = phone.client.get("/api/looks").json()
+    assert look["books"] == [typed] and not look["photo"]
+    assert phone.client.post("/api/looks", json={"book": {"title": ""}}).status_code == 422
+
+    # Typed right after it was photographed, the photo stays.
+    phone.router.lens_books = [{"title": "Piranesi", "authors": ["Clarke"], "confidence": 0.9}]
+    photo = {"photo": ("shop.jpg", picture(610, 470), "image/jpeg")}
+    phone.client.post("/api/lens", files=photo)
+    phone.client.post("/api/looks", json={"book": typed | {"title": "Piranesi"}})
+    assert [bool(one["photo"]) for one in phone.client.get("/api/looks").json()] == [True, False]
+
+
 def test_who_looks_up_a_title_goes_before_the_photos(phone):
     """During a scan hundreds of spines wait for Open Library, at one question a second."""
     (found,) = phone.client.get("/api/catalogue", params={"title": "Piranesi"}).json()

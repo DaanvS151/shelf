@@ -1,4 +1,4 @@
-"""What each person looked up with the lens, kept with their account.
+"""What each person looked up, with the lens or by typing, kept with their account.
 
 Only what was read is kept. "You have it" was true that day; the app works it out again from the
 library as it is when somebody looks back.
@@ -38,6 +38,8 @@ def keep(
     with sessions.begin() as db:
         last = db.scalar(_of(visitor).limit(1))
         if last and _titles(last.books) == _titles(books) and _is_recent(last):
+            if not photo and not isbn:
+                return  # typed after it was seen: the photo says more
             forget(db, storage, visitor, last.id, but=key)
         db.add(
             Look(

@@ -1,4 +1,4 @@
-/** What this person looked up with the lens, on whatever phone. The server has the list; this is what the screens show of it. */
+/** What this person looked up, with the lens or by typing, on whatever phone. The server has the list; this is what the screens show of it. */
 import { useSyncExternalStore } from 'react';
 import { api, type LookedUp } from '../api';
 import { fold, type Library } from '../data/library';
@@ -70,6 +70,6 @@ export function lookedUp(library: Library, looks = known.looks ?? []): string | 
       return `${v.title}${v.authors.length ? ` by ${v.authors.slice(0, 2).join(' and ')}` : ''} (${when(at)}, ${ours ? 'theirs' : 'not theirs'})`;
     }),
   );
-  return told.length ? `Books they looked up with the camera lately, the latest first. Only for when they ask about one: ${told.join('; ')}.` : undefined;
+  return told.length ? `Books they looked up lately, with the camera or by typing, the latest first. Only for when they ask about one: ${told.join('; ')}.` : undefined;
 }
 tellHistory((library) => lookedUp(library));

@@ -13,8 +13,12 @@ export interface Book {
   copies: Copy[];
   /** Where the copies stand, in the same order as `copies` (undefined when not on a shelf). */
   places: (Item | undefined)[];
-  /** The picture of its front: of the title, or else of our own copy. */
+  /**
+   * The picture of its front, the same on every screen: of our own copy, the one on a shelf first, or else that of the catalogue.
+   * Only who looks at another copy sees that one's (`fronts`, in the same order as `copies`).
+   */
   front?: string;
+  fronts: (string | undefined)[];
   /** How far I am with it, and what I thought of it. */
   mine?: Reading;
 }
@@ -300,13 +304,17 @@ export class Library {
     if (!work) return undefined;
     const authors = (work.authors ?? []).flatMap((id) => this.authors.get(id) ?? []);
     const copies = this.copiesOf.get(workId) ?? [];
+    const places = copies.map((c) => this.itemOf.get(c.id));
+    const fronts = copies.map((c) => (c.front && !this.plain.has(c.front) ? c.front : undefined));
     const book: Book = {
       work,
       authors,
       byline: names(authors.map((a) => a.name)),
       copies,
-      places: copies.map((c) => this.itemOf.get(c.id)),
-      front: work.cover ?? copies.find((c) => c.front && !this.plain.has(c.front))?.front,
+      places,
+      fronts,
+      // The page of a book opens with the first copy that is on a shelf, so that is the one the lists show.
+      front: fronts.find((front, n) => front && places[n]) ?? fronts.find(Boolean) ?? work.cover,
       mine: this.reading(workId),
     };
     this.books.set(workId, book);

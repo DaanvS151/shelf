@@ -1,6 +1,6 @@
 /** A book as a pop-up: it lies on a table, opens, and what is in it stands up between the pages (popup/stage.ts). */
 import { ArrowLeft, ArrowRight, MapPin, Moon, RotateCcw, Sun, Volume2, VolumeX, X } from 'lucide-react';
-import { useCallback, useEffect, useRef, useState, type PointerEvent } from 'react';
+import { useCallback, useEffect, useRef, useState, type CSSProperties, type PointerEvent } from 'react';
 import { bytes, HttpError, picture } from '../api';
 import { Empty, Link, placeLine, statusLine, TopBar } from '../components/Bits';
 import { clothFor, inkOn } from '../components/Cover';
@@ -53,7 +53,8 @@ function PopUp({ library, book }: { library: Library; book: Book }) {
   const [tries, setTries] = useState(0);
   const [why, setWhy] = useState('');
   const [aloud, setAloud] = useState(false);
-  const [fresh, setFresh] = useState(() => !keep.get('popped'));
+  const [fresh, setFresh] = useState(() => !keep.get('popped')); // they haven't tapped anything yet
+  const [tag, setTag] = useState<{ name: string; x: number; y: number; n: number }>();
   const sounds = useRef<Sounds>(undefined);
   const count = openings.length;
 
@@ -95,6 +96,12 @@ function PopUp({ library, book }: { library: Library; book: Book }) {
             if (what === 'turn') noise.puff({ low: 700, high: 2600, loud: 0.05 * much, attack: 0.12, decay: 0.4 });
             else if (what === 'land') noise.puff({ low: 1400, high: 500, loud: 0.05 * much, attack: 0.004, decay: 0.09 });
             else tick(), noise.puff({ low: 1800, high: 3600, loud: 0.045, attack: 0.005, decay: 0.12 });
+          },
+          touched: (name, x, y) => {
+            if (!name) return setTag(undefined);
+            keep.set('popped', 'yes');
+            setFresh(false);
+            setTag((was) => ({ name: name[0].toUpperCase() + name.slice(1), x, y, n: (was?.n ?? 0) + 1 }));
           },
         }, calm);
       } catch (error) {
@@ -156,6 +163,12 @@ function PopUp({ library, book }: { library: Library; book: Book }) {
     else setAt(to);
   }, []);
   useEffect(() => void (at > 0 && setBeen(true)), [at]);
+  useEffect(() => setTag(undefined), [at]);
+  useEffect(() => {
+    if (!tag) return;
+    const later = setTimeout(() => setTag(undefined), 1850);
+    return () => clearTimeout(later);
+  }, [tag]);
   useEffect(() => {
     const press = ({ key }: KeyboardEvent) => {
       if (key === 'ArrowRight') turn(at + 1);
@@ -179,10 +192,7 @@ function PopUp({ library, book }: { library: Library; book: Book }) {
       stage.current?.down(e.clientX, e.clientY);
     },
     onPointerMove: (e: PointerEvent) => e.isPrimary && stage.current?.move(e.clientX, e.clientY),
-    onPointerUp: () => {
-      stage.current?.up();
-      if (fresh && at) keep.set('popped', 'yes'), setFresh(false);
-    },
+    onPointerUp: () => stage.current?.up(),
     onPointerCancel: () => stage.current?.up(),
   };
 
@@ -197,6 +207,13 @@ function PopUp({ library, book }: { library: Library; book: Book }) {
     <main className="popup" data-flat={flat || undefined}>
       <h1 className="unseen">{work.title}, as a pop-up book</h1>
       <canvas ref={canvas} role="img" aria-label={say ?? work.title} {...finger} />
+      <div role="status">
+        {tag && (
+          <b key={tag.n} className="popup__tag" style={{ '--x': `${tag.x}px`, '--y': `${tag.y}px` } as CSSProperties}>
+            {tag.name}
+          </b>
+        )}
+      </div>
       <div className="popup__top" ref={head}>
         <button type="button" className="round" aria-label="Close" onClick={() => goBack(`/book/${work.id}`)}>
           <X />
@@ -269,8 +286,8 @@ function PopUp({ library, book }: { library: Library; book: Book }) {
           <button type="button" className="round" aria-label="Back a page" disabled={!at} onClick={() => turn(at - 1)}>
             <ArrowLeft />
           </button>
-          {at === 1 && fresh && !flat ? (
-            <small>Swipe to turn the page. Tap what stands up.</small>
+          {at > 0 && fresh && !flat ? (
+            <small>Tap somebody or something. Swipe to turn the page.</small>
           ) : (
             <span aria-hidden>
               {openings.map((_, n) => (
@@ -301,16 +318,16 @@ function whyNot(error: unknown): string {
   return 'The pop-up couldn’t be fetched.';
 }
 
-/** Mostly it is there at once. Written for the first time it takes a while, and then that is said. */
+/** Mostly it is there at once, or after fetching. Only when it lasts is it being written, and then that is said. */
 function Making() {
-  const [long, setLong] = useState(false);
+  const [slow, setSlow] = useState(0);
   useEffect(() => {
-    const later = setTimeout(() => setLong(true), 900);
-    return () => clearTimeout(later);
+    const later = [900, 7000].map((ms, i) => setTimeout(() => setSlow(i + 1), ms));
+    return () => later.forEach(clearTimeout);
   }, []);
   return (
-    <p className="popup__making" data-long={long || undefined}>
-      Making the pop-ups. The first time that takes a minute or two.
+    <p className="popup__making" data-long={slow > 0 || undefined}>
+      {slow > 1 ? 'Making the pop-ups. The first time that takes a minute or two.' : 'Opening the book.'}
       <i aria-hidden />
     </p>
   );
@@ -319,7 +336,7 @@ function Making() {
 const WIDE = 640;
 /** What lies on top: the real front, or the title in letters on the colour of the spine. And how high it is for its width. */
 async function frontOf(book: Book, item?: Item): Promise<{ cover: HTMLImageElement | HTMLCanvasElement; tall: number }> {
-  const image = book.copies.find((c) => c.front)?.front ?? book.work.cover;
+  const image = book.front;
   if (image) {
     try {
       const cover = new Image();

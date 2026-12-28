@@ -280,8 +280,25 @@ select:focus {
 /* -------------------------------------------------------------------- frame */
 
 .app {
+  position: relative;
   min-height: 100dvh;
   padding-bottom: var(--nav);
+}
+/* What a look has growing on the bar (stones, waves) belongs to the end of the page and goes by with it:
+   it never lies over what somebody reads. A look gives --rim-art, and in --rim how high that is. */
+@media (max-width: 899px) {
+  .app:has(> .nav)::after {
+    content: '';
+    position: absolute;
+    inset: auto 0 var(--nav);
+    z-index: 5;
+    height: var(--rim, 0px);
+    background: var(--rim-art, none);
+    pointer-events: none;
+  }
+  .app:has(.twin, .genreroom, .composer textarea:focus)::after {
+    content: none;
+  }
 }
 .page {
   display: grid;

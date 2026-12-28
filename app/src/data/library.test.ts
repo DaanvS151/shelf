@@ -406,6 +406,22 @@ describe('one book', () => {
     expect(home.shelves.get('s')).toMatchObject({ room: { name: 'Study' }, unit: { name: 'White bookcase' } });
   });
 
+  it('has one cover, that of our own copy on the shelf; a binding of a whole set is nobody’s, and another copy has its own', () => {
+    const list = books(['Dune'], ['Emma'], ['Persuasion'], ['Ulysses']);
+    const works = list.works!.map((w) => (w.id === 'Persuasion' ? w : { ...w, cover: `catalogue ${w.id}` }));
+    const copy = (id: string, work: string, front?: string) => ({ id, work, front, status: 'on_shelf' as const });
+    const home = library({
+      works,
+      rooms: [{ id: 'r', name: 'Study' }],
+      units: [unit],
+      copies: [copy('lent', 'Dune', 'old'), copy('here', 'Dune', 'new'), copy('e', 'Emma', 'set'), copy('p', 'Persuasion', 'set'), copy('u', 'Ulysses')],
+      items: [{ id: 'i', copy: 'here', kind: 'book', shelf: 's', where }],
+    });
+    expect(home.book('Dune')).toMatchObject({ front: 'new', fronts: ['old', 'new'] });
+    expect(['Emma', 'Persuasion', 'Ulysses'].map((id) => home.book(id)?.front)).toEqual(['catalogue Emma', undefined, 'catalogue Ulysses']);
+    expect(home.book('Emma')?.fronts).toEqual([undefined]);
+  });
+
   it('as it was printed is as wide as its spine, not as what the photo showed next to it', () => {
     const shown = (item: Partial<Item>, art: Partial<Art>) =>
       library({

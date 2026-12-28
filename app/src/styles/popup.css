@@ -34,6 +34,42 @@
 .popup .round:disabled {
   opacity: 0;
 }
+/* What was tapped says who or what it is, just above the finger. */
+.popup__tag {
+  position: absolute;
+  top: max(76px, var(--y) - 84px);
+  left: clamp(84px, var(--x), 100% - 84px);
+  max-width: 200px;
+  padding: 7px 15px;
+  translate: -50% -50%;
+  border-radius: 20px;
+  background: var(--on);
+  color: #241d2b;
+  box-shadow: 0 6px 18px rgb(10 6 14 / 0.45);
+  font: 650 16px/1.25 var(--ui);
+  text-align: center;
+  text-wrap: balance;
+  pointer-events: none;
+  animation: popup-says 1.9s backwards;
+}
+@keyframes popup-says {
+  from {
+    opacity: 0;
+    scale: 0.7;
+  }
+  9% {
+    opacity: 1;
+    scale: 1.06;
+  }
+  14%,
+  82% {
+    opacity: 1;
+    scale: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
 .popup__top {
   position: absolute;
   inset: 0 0 auto;

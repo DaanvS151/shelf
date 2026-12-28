@@ -238,7 +238,7 @@ function Fronts({ library, card, width }: { library: Library; card: Card; width:
   return (
     <div className={`fronts${books.length > 1 ? ' fronts--several' : ''}`} style={{ width, height: width * 1.5 }}>
       {books.map((book) => (
-        <Cover key={book.work.id} title={book.work.title} author={book.byline} image={book.copies.find((c) => c.front)?.front ?? book.work.cover} colour={book.places.find(Boolean)?.colour} width={each} ahead />
+        <Cover key={book.work.id} title={book.work.title} author={book.byline} image={book.front} colour={book.places.find(Boolean)?.colour} width={each} ahead />
       ))}
     </div>
   );

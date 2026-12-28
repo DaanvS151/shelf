@@ -1,5 +1,5 @@
 /** Where scanning starts: what needs a closer look, what needs an answer, and earlier scans. */
-import { Camera, ChevronRight, ImagePlus, Plus } from 'lucide-react';
+import { Camera, ChevronRight, Plus } from 'lucide-react';
 import { useState } from 'react';
 import { api, picture } from '../api';
 import { AddBook } from '../components/AddBook';
@@ -12,7 +12,7 @@ import { useShelfCamera } from '../components/ShelfCamera';
 import { Spine } from '../components/Spine';
 import { toast } from '../components/Toasts';
 import type { Library } from '../data/library';
-import { coverage, nextShelf, SHADES } from '../lib/coverage';
+import { bestShelf, coverage } from '../lib/coverage';
 import { useLoad } from '../lib/hooks';
 import { outcome, seenOn, whereOf } from '../lib/report';
 import { go } from '../lib/router';
@@ -34,32 +34,32 @@ export default function ScanScreen({ library }: { library: Library }) {
   const readKept = () => beginAgain(NEXT).then((id) => go(`/scan/${id}`), (error: Error) => void toast(error.message, { bad: true }));
   const questions = library.questions;
   const empty = !library.data.units.length;
+  const best = bestShelf(library);
+  const { books: all, unread } = coverage(library, best?.shelf.id ?? '');
   return (
     <main>
       <header className="wall wall--plain">
         <div className="page page--head">
           <ScanSwitch now="/scan" questions={questions.length} />
           <h1>Scan shelves</h1>
-          <p>{empty ? 'First the bookcase itself: one photo of all of it. Then each shelf from close by.' : 'Photograph your own shelves from close by, or a book you want to add.'}</p>
+          <p>{empty ? 'First the bookcase itself: one photo of all of it. Then each shelf from close by.' : 'Photograph your shelves from close by. The books on them are recognised.'}</p>
           <p className="buttons">
             {empty ? (
               <Link className="button button--light" to="/places/new">
                 <Plus aria-hidden /> Add a bookcase
               </Link>
             ) : (
-              <>
-                <button type="button" className="button button--light" disabled={camera.busy} onClick={() => camera.open()}>
-                  <Camera aria-hidden /> {camera.busy ? 'One moment' : going ? 'Keep scanning' : 'Start scanning'}
-                </button>
-                {!isLive() && (
-                  <PhotoButton multiple onPhotos={(photos) => void camera.start({}, photos)} className="button button--dim">
-                    <ImagePlus aria-hidden /> Choose photos
-                  </PhotoButton>
-                )}
-              </>
+              <button type="button" className="button button--light" disabled={camera.busy} onClick={() => camera.open()}>
+                <Camera aria-hidden /> {camera.busy ? 'One moment' : going ? 'Keep scanning' : 'Start scanning'}
+              </button>
             )}
           </p>
-          <p>
+          <p className="scan__other">
+            {!empty && !isLive() && (
+              <PhotoButton multiple onPhotos={(photos) => void camera.start({}, photos)} className="textlink">
+                Choose photos
+              </PhotoButton>
+            )}
             <button type="button" className="textlink" onClick={() => setAdding(true)}>
               Add a book by its title
             </button>
@@ -119,37 +119,30 @@ export default function ScanScreen({ library }: { library: Library }) {
           </Link>
         )}
         {!empty && (
-          <div>
-            <p>Tap a shelf to photograph it.</p>
-            <p className="key">
-              <span>
-                <i style={{ background: SHADES.done }} /> recognised
-              </span>
-              <span>
-                <i style={{ background: SHADES.todo }} /> not recognised yet, with the number of books
-              </span>
-            </p>
-          </div>
+          <Section title="Or just one shelf">
+            {best && (
+              <div className="gain">
+                <button type="button" className="textlink" disabled={camera.busy} onClick={() => camera.open({ shelf: best.shelf.id })}>
+                  <Camera aria-hidden /> Best shelf to photograph: {theShelf(best.shelf.name)}
+                </button>
+                <p className="hint">
+                  {library.data.units.length > 1 && `${capital(best.unit.name)}. `}
+                  {unread < all ? `${unread} of its ${all} books ${unread === 1 ? "isn't" : "aren't"} recognised yet` : all === 1 ? "The one book on it isn't recognised yet" : `None of its ${all} books is recognised yet`}
+                </p>
+              </div>
+            )}
+            <p className="hint">Or tap one below. The number is how many of its books aren't recognised yet.</p>
+            {library.data.units.map((unit) => (
+              <div key={unit.id} className="scan__unit">
+                <p>
+                  <b>{capital(unit.name)}</b>
+                  <Link to={`/unit/${unit.id}`}>Details</Link>
+                </p>
+                <UnitDrawing unit={unit} onPick={(shelf) => camera.open({ shelf })} fill={(id) => coverage(library, id).shade} label={(id) => String(coverage(library, id).unread || '')} />
+              </div>
+            ))}
+          </Section>
         )}
-        {library.data.units.map((unit) => {
-          const most = nextShelf(library, unit);
-          const { books, unread } = coverage(library, most?.id ?? '');
-          return (
-            <Section key={unit.id} title={capital(unit.name)} more={<Link to={`/unit/${unit.id}`}>Details</Link>}>
-              {most?.name && (
-                <div className="gain">
-                  <button type="button" className="textlink" disabled={camera.busy} onClick={() => camera.open({ shelf: most.id })}>
-                    <Camera aria-hidden /> Best shelf to photograph: {theShelf(most.name)}
-                  </button>
-                  <p className="hint">
-                    {unread < books ? `${unread} of its ${books} books ${unread === 1 ? "isn't" : "aren't"} recognised yet` : books === 1 ? "The one book on it isn't recognised yet" : `None of its ${books} books is recognised yet`}
-                  </p>
-                </div>
-              )}
-              <UnitDrawing unit={unit} onPick={(shelf) => camera.open({ shelf })} fill={(id) => coverage(library, id).shade} label={(id) => String(coverage(library, id).unread || '')} />
-            </Section>
-          );
-        })}
         {!empty && (
           <Link to="/places/new" className="wide">
             <span className="wide__label">
@@ -161,7 +154,7 @@ export default function ScanScreen({ library }: { library: Library }) {
         {scans && scans.length > 0 && (
           <Section title="Earlier scans" more={<Link to="/history">All history</Link>}>
             <ul className="log log--scans">
-              {scans.slice(0, 5).map((scan) => (
+              {scans.slice(0, 3).map((scan) => (
                 <li key={scan.id}>
                   <Link to={`/scan/${scan.id}`}>
                     <b>{whereOf(scan, library)}</b>

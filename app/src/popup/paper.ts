@@ -123,6 +123,7 @@ vec3 moved(vec3 p) {
   }
   float h = uHops[int(aSpot.z + 0.5)];
   p = vec3(p.x, p.y * cos(h) - p.z * sin(h), p.y * sin(h) + p.z * cos(h));
+  p.y += abs(h) * 0.24; // what is touched jumps, and that is seen from the front too
   // The flatter the sheets lie on each other, the less room there is between them.
   p.z += aSpot.w * uNear;
   return (uSheets[int(aSheet + 0.5)] * vec4(p, 1.0)).xyz;

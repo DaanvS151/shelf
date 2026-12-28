@@ -635,8 +635,8 @@ class Slip(Base):
 
 
 class Look(Base):
-    """What one person looked up with the camera: the books that were read, with the photo or the
-    barcode. Whether we have them is asked of the library again when somebody looks back."""
+    """What one person looked up: the books that were read, with the photo or the barcode, or the
+    one that was typed. Whether we have them is asked of the library again when they look back."""
 
     __tablename__ = "look"
     __table_args__ = (Index("ix_look_user_id_created_at", "user_id", "created_at"),)

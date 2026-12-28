@@ -20,7 +20,7 @@ import { looking, useLookWaits } from '../lib/looking';
 import { loadLooks, useLooks } from '../lib/looks';
 import { go, note, type Route } from '../lib/router';
 import { plural, publisherOf, theSeries, tidied, volumeNumber } from '../lib/text';
-import { halfNumber, typed } from '../lib/typing';
+import { halfNumber, meant, typed } from '../lib/typing';
 import { renew } from '../lib/verdict';
 import '../styles/shop.css';
 
@@ -41,6 +41,9 @@ interface Looked {
 }
 /** Whoever comes back from a book finds what was looked up as it was. */
 let last: Looked | undefined;
+const REST = 2500; // ms without typing: this is the book they meant
+/** The one that went into the history last. */
+let kept = '';
 
 export default function TypedScreen({ library, route }: { library: Library; route: Route }) {
   const { looks } = useLooks();
@@ -121,6 +124,26 @@ export default function TypedScreen({ library, route }: { library: Library; rout
     const title = tidied(wanted);
     return checkCandidate({ title, authors: [], raw: { source: 'manual', title, authors: [] } }, library, loose);
   }, [wanted, library, loose]);
+  /** The very book they typed goes into the history: once they have stopped typing, or when they go to it. */
+  const one = own.exact ? mine[0] : known?.books && (meant(wanted, known.books) ?? (isbn ? known.books[0] : undefined));
+  const typedBook = one && ('verdict' in one ? one : checkCandidate(one, library, isbn));
+  const keeping = useRef<() => void>(undefined);
+  useEffect(() => {
+    if (!typedBook) return;
+    const keep = () => {
+      clearTimeout(timer);
+      keeping.current = undefined;
+      const key = `${isbn ?? ''} ${typedBook.title}`;
+      if (key === kept) return;
+      kept = key;
+      void api.keepLook(typedBook, isbn).catch(() => (kept = '')); // it is only the history
+    };
+    const timer = setTimeout(keep, REST);
+    keeping.current = keep;
+    return () => clearTimeout(timer);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [wanted, typedBook?.title]);
+  useEffect(() => () => keeping.current?.(), []);
   const none = Boolean(known) && !known?.trouble && !theirs.length;
   const nothing = Boolean(known) && !theirs.length && !here;
 

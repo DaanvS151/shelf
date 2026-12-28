@@ -1538,23 +1538,40 @@ svg.opinion,
 .gain .textlink {
   text-align: start;
 }
-.key {
+.gain + .hint {
+  margin-top: 18px;
+}
+/* What you do less often than scanning: words beside each other, and no more buttons. */
+.scan__other {
   display: flex;
   flex-wrap: wrap;
-  gap: 4px 18px;
-  margin-top: 12px;
-  color: var(--ink-2);
-  font-size: 14px;
+  gap: 0 26px;
 }
-.key span {
-  display: flex;
+.scan__other .textlink {
+  display: inline-flex;
   align-items: center;
-  gap: 8px;
+  min-height: 44px;
 }
-.key i {
-  width: 14px;
-  height: 14px;
-  border-radius: 4px;
+.scan__unit {
+  margin-top: 18px;
+}
+.scan__unit > p > a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  margin-block: -11px;
+}
+.scan__unit > p {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 10px;
+}
+.scan__unit > p a {
+  color: var(--action);
+  font-size: 14.5px;
+  font-weight: 600;
 }
 .gap-above {
   margin-top: 16px;
@@ -1756,4 +1773,34 @@ svg.opinion,
 
 .home > .page {
   padding-top: 12px;
+}
+/* Three beside each other, so that what comes after them isn't far away. */
+.section > header + .choicerow.choicerow {
+  margin-top: 0;
+}
+.choicerow + .looks {
+  margin-top: 16px;
+}
+@media (max-width: 560px) {
+  .looks.looks.looks {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 10px 8px;
+  }
+  .looks.looks.looks button {
+    padding: 5px 5px 9px;
+    font-size: 14px;
+    text-align: center;
+  }
+  .looks.looks small {
+    display: none;
+  }
+  .looks.looks .looks__card {
+    grid-template-rows: 1fr 30px;
+    height: 104px;
+    margin-bottom: 5px;
+  }
+  .looks.looks .looks__card b {
+    padding-left: 9px;
+    font-size: 18px;
+  }
 }

@@ -117,8 +117,28 @@ async def lens(
 
 @router.get("/looks")
 def looked_up(db: DbDep, visitor: VisitorDep) -> list[dict[str, Any]]:
-    """What this person looked up with the lens, the latest first."""
+    """What this person looked up, the latest first."""
     return looks.told(db, visitor)
+
+
+class _Book(BaseModel, extra="allow"):
+    """As the app shows it, and as it gets it back."""
+
+    title: str = Field(min_length=1, max_length=500)
+    authors: list[str] = Field([], max_length=50)
+
+
+class TypedLook(BaseModel):
+    book: _Book
+    isbn: str | None = Field(None, max_length=20)
+
+
+@router.post("/looks")
+def keep_typed(asked: TypedLook, services: ServicesDep, visitor: VisitorDep) -> dict[str, Any]:
+    """A book they typed. What the lens saw is kept by itself."""
+    book = asked.book.model_dump(mode="json")
+    looks.keep(services.sessions, services.storage, visitor, [book], asked.isbn, None)
+    return {}
 
 
 @router.delete("/looks")
@@ -204,6 +224,7 @@ async def ask(
     that they lent ``to`` somebody, or without that one that is back; ``{"mark"}`` for what they say
     they did with one), ``{"remember"}`` and ``{"forget"}`` for what they told about themselves
     (the app saves that once the answer is complete), ``{"doing"}`` while something is looked up,
+    ``{"found"}`` with what the web said and on which pages,
     and ``{"books", "done"}`` or ``{"error"}`` at the end.
     """
     if not text.strip() and not photo:
@@ -224,7 +245,6 @@ async def ask(
     who = company(persona)[0]
     if before and not talk.messages:
         _remember(talk, before, who)
-    ``{"found"}`` with what the web said and on which pages,
     deps = LibrarianDeps(
         view=edition.view,
         lookup=services.resolver.resolve,
@@ -459,6 +479,9 @@ async def _telling(
                 yield {"text": "\n\n"}
             held = ""
             yield {"doing": _DOING.get(event.part.tool_name, "Thinking")}
+        elif isinstance(event, FunctionToolResultEvent):
+            while found:
+                yield {"found": found.pop(0)}
         elif isinstance(event, AgentRunResultEvent):
             for out in told(citations.feed(held or "")):
                 yield out
@@ -479,9 +502,6 @@ async def _telling(
 def _to_keep(messages: list[ModelMessage]) -> list[ModelMessage]:
     """What counts for the next question. Old photos and whole pages of the web aren't sent again,
     the model already said what was in them; and what is between us only belongs with the last
-        elif isinstance(event, FunctionToolResultEvent):
-            while found:
-                yield {"found": found.pop(0)}
     question."""
     for message in messages:
         for part in message.parts:

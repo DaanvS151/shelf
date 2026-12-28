@@ -337,6 +337,7 @@
   }
   & .page {
     gap: 36px;
+    padding-bottom: 50px; /* the last words clear of the stones at the bank */
   }
   & .section > header {
     margin-bottom: 14px;
@@ -780,14 +781,21 @@
       content: '';
       position: absolute;
       z-index: -1;
-      inset: -29px 0 0;
-      background: var(--pond) calc(50% + var(--drift, 0px)) 0 / 824px 110px repeat-x, linear-gradient(transparent 40px, var(--water) 40px);
+      inset: 0;
+      background:
+        linear-gradient(var(--water) 4px, transparent 4px), /* no halves of stones along the edge */
+        var(--pond) calc(50% + var(--drift, 0px)) -34px / 824px 110px repeat-x var(--water);
       pointer-events: none;
+    }
+    /* The stones and the frog on the bank stand at the end of the page. */
+    & .app {
+      --rim: 34px;
+      --rim-art: var(--pond) calc(50% + var(--drift, 0px)) 0 / 824px 110px repeat-x;
     }
   }
   /* sideways the frog sits between two of the buttons again */
   @media (min-width: 640px) {
-    & .nav {
+    & .app {
       --drift: 74px;
     }
   }
@@ -868,20 +876,6 @@
   }
   & .company__people button {
     gap: 4px;
-  }
-  & .company > .button {
-    position: sticky;
-    z-index: 1;
-    bottom: 0;
-  }
-  /* words that go by under it fade, and are not cut */
-  & .company > .hint + .button::before {
-    content: '';
-    position: absolute;
-    inset: auto 0 100%;
-    height: 24px;
-    background: linear-gradient(to top, var(--bg) 9px, transparent);
-    pointer-events: none;
   }
   & .company__more {
     margin-top: -4px;
@@ -1005,14 +999,8 @@
   }
   /* The app has these two shades by heart: here they are leaf and protea. */
   & .drawing__shelf[style]:not(.is-picked),
-  & .key i {
-    filter: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='g' color-interpolation-filters='sRGB' x='0' y='0' width='1' height='1'%3E%3CfeColorMatrix values='-.451 2.892 -1.458 0 .016 .444 -.168 .693 0 .031 5.887 -11.091 6.201 0 .003 0 0 0 1 0'/%3E%3C/filter%3E%3C/svg%3E#g");
-  }
   & .drawing text.on-colour {
     fill: #17261d;
-  }
-  & .key i {
-    border-radius: 9px 3px 9px 3px;
   }
 
   /* --------------------------------------------------------- the librarians */
@@ -1403,7 +1391,7 @@
     background: var(--bg);
   }
   & .lens__controls {
-    padding-bottom: 32px;
+    padding-bottom: 38px;
   }
   & .lens__controls .button {
     padding-inline: 12px;
@@ -1653,7 +1641,7 @@
       width: 44px;
       height: 44px;
     }
-    & .company > .button {
+    & .company__go {
       grid-area: 4 / 1;
     }
     & .company > .choice ~ .choice + .hint {
@@ -1661,9 +1649,6 @@
       align-self: center;
       font-size: 13px;
       line-height: 1.3;
-    }
-    & .company > .hint + .button::before {
-      content: none;
     }
     & .company__more {
       margin: 0;

@@ -1,25 +1,25 @@
-/* What hangs under the bar at the top, and what stands on the menu, differs per look. */
+/* What hangs under the bar at the top differs per look. The buttons stay clear of what stands on the menu, and of its round button. */
 .sur {
   --clear: 2px;
-  --low: 12px;
+  --low: calc(max(var(--rim, 0px), 30px) + 6px);
 }
-[data-look='karoo'] .sur {
-  --clear: 28px;
-  --low: 24px;
-}
+[data-look='karoo'] .sur,
 [data-look='garden'] .sur {
   --clear: 28px;
-  --low: 24px;
 }
 [data-look='lamplight'] .sur {
   --clear: 12px;
 }
 [data-look='paper'] .sur {
   --clear: 14px;
-  --low: 30px;
 }
 [data-look='study'] .sur {
   --clear: 20px;
+}
+@media (min-width: 900px) {
+  .sur {
+    --low: 24px;
+  }
 }
 /* "Surprise me" and "Blind date": one screen without scrolling, a stage in the middle and the buttons under the thumb. */
 .sur {

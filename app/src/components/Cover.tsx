@@ -78,12 +78,13 @@ export function Cover({
 
 /** The cover of a book, or of one copy of it: two printings can look quite different. */
 export function BookCover({ book, width, copy }: { book: Book; width: number; copy?: Id }) {
-  const place = book.places[book.copies.findIndex((c) => c.id === copy)] ?? book.places.find(Boolean);
+  const n = book.copies.findIndex((c) => c.id === copy);
+  const place = book.places[n] ?? book.places.find(Boolean);
   return (
     <Cover
       title={book.work.title}
       author={book.byline}
-      image={book.copies.find((c) => c.id === copy)?.front ?? book.front}
+      image={book.fronts[n] ?? book.front}
       colour={place?.colour}
       width={width}
       held={`cover-${book.work.id}`}

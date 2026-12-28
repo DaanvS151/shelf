@@ -190,7 +190,7 @@ export default function LensScreen({ library }: { library: Library }) {
               <GoodPhoto />
             </PhotoButton>
             {looking.loose && <h2>Now the front cover</h2>}
-            <p>{looking.loose ? `Photograph the front of the book. ISBN ${looking.loose} stays with it.` : 'Take a photo of a book, a pile or a whole shelf. You see what you have, and what fills a gap in a series.'}</p>
+            <p>{looking.loose ? `Photograph the front of the book. ISBN ${looking.loose} stays with it.` : 'Take a photo of a book, a pile or a whole shelf, and see what you have.'}</p>
           </div>
         )}
       </Finder>

@@ -1,5 +1,5 @@
 /**
- * What was looked up with the lens, as the real server keeps it (backend services/looks.py): with the
+ * What was looked up with the lens or typed, as the real server keeps it (backend services/looks.py): with the
  * account of whoever is looking, and on this phone. Each has a document of its own and its photo another
  * one, so two phones never write in the same place, and the list comes without the photos.
  */
@@ -72,7 +72,10 @@ async function send(all: Map<Id, Kept>, { sent: _, ...look }: Kept) {
 export async function keep(books: Verdict[], isbn?: string, photo?: Blob) {
   const all = await here();
   const [before] = latest(all);
-  if (before && titles(before.books) === titles(books) && Date.now() - Date.parse(before.at) < AGAIN) void forget(before.id).catch(() => undefined);
+  if (before && titles(before.books) === titles(books) && Date.now() - Date.parse(before.at) < AGAIN) {
+    if (!photo && !isbn) return; // typed after it was seen: the photo says more
+    void forget(before.id).catch(() => undefined);
+  }
   const look: Kept = { id: crypto.randomUUID(), at: new Date().toISOString(), isbn, books };
   const made = photo && (await Promise.all([shrunk(photo, THUMB), shrunk(photo, PHOTO)]).catch(() => undefined));
   if (made) {

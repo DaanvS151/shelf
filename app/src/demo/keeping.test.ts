@@ -1176,6 +1176,18 @@ describe('what was looked up with the lens', () => {
     expect((await looks(here)).map((l) => l.titles)).toEqual([['emma']]);
   });
 
+  it('has what was typed as well, and leaves the photo of a book that is typed after it', async () => {
+    const page = await open();
+    const type = (title: string) => post(page, '/api/looks', JSON.stringify({ book: { title, authors: [], confidence: 1, verdict: 'new' } }));
+    await type('persuasion');
+    await pass(1);
+    await lookUp(page, 'emma');
+    await type('emma');
+    const all = await looks(page);
+    expect(all.map((l) => l.titles)).toEqual([['emma'], ['persuasion']]);
+    expect(all.map((l) => Boolean(l.photo))).toEqual([true, false]);
+  });
+
   it('counts the same question once, also when all of it is within one millisecond', async () => {
     vi.spyOn(Date.prototype, 'toISOString').mockReturnValue(new Date().toISOString());
     const page = await open();

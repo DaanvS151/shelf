@@ -4,6 +4,7 @@ import {
   MeshStandardMaterial, NeutralToneMapping, PCFShadowMap, PerspectiveCamera, PlaneGeometry, PointLight, Raycaster, Scene as World, ShadowMaterial, SRGBColorSpace,
   Texture, Vector2, Vector3, WebGLRenderer,
 } from 'three';
+import { seenAs } from './called';
 import { cut, type Ring } from './cut';
 import { dice } from './draw';
 import { Fall } from './falls';
@@ -32,6 +33,8 @@ export interface Hooks {
   sun?: (n: number) => void;
   /** A leaf turns, paper lands, something is touched. */
   sound?: (what: 'turn' | 'land' | 'touch', much: number) => void;
+  /** Somebody touched this, at that spot of the screen; without a name it is only paper. */
+  touched?: (name: string | undefined, x: number, y: number) => void;
 }
 
 interface Standing {
@@ -531,10 +534,20 @@ export class Stage {
     tilt.pitch += (tilt.pitchGoal - tilt.pitch) * near;
     const n = Math.round(this.at);
     if (n !== this.told) this.hooks.at?.((this.told = n));
+    // The first time a page lies open, whoever is in the story gives a nod: there is something to tap.
+    if (n && !this.calm && !this.finger && Math.abs(this.at - n) < 0.02 && !this.seen.has(n)) this.seen.add(n), this.nod(this.spreads[n - 1], 0.7);
+    this.nods = this.nods.filter(({ s, part, when }) => when > this.time || void (s.hops[part] -= 2.4));
     this.pose(dt);
     this.look();
   }
   private was = 0;
+  /** Which openings have been looked at, and who still has to nod. */
+  private readonly seen = new Set<number>();
+  private nods: { s: Spread; part: number; when: number }[] = [];
+  private nod(s: Spread | undefined, after = 0) {
+    const cards = s?.standing.flatMap(({ layer }) => layer.cards.filter((c) => c.called)) ?? [];
+    this.nods = [...new Set(cards.map((c) => c.part!))].map((word, k) => ({ s: s!, part: s!.parts.indexOf(word), when: this.time + after + k * 0.22 })).filter(({ part }) => part > 0);
+  }
 
   draw() {
     this.renderer.render(this.world, this.camera);
@@ -590,11 +603,38 @@ export class Stage {
     tilt.pitchGoal = clamp((beta - tilt.base[0]) * -0.01, -0.2, 0.2);
   }
 
-  /** What stands at this spot of the screen jumps. On an edge of the screen, or with the book shut, a tap turns. */
+  /** What stands at this spot of the screen jumps, and says what it is. On an edge of the screen, or with the book shut, a tap turns. */
   private tap(x: number, y: number) {
     const n = Math.round(this.at);
     const s = this.spreads[n - 1];
     if (!s) return void (this.count && this.turn(1));
+    const { width } = this.size;
+    // A finger is wider than a mouse on a far-off wall: what is just beside it counts too, the story before the scenery.
+    const round = (far: number, is: (c: Card) => unknown) => {
+      for (let k = 0; k < 8; k++) {
+        const card = this.under(s, x + Math.cos((k * PI) / 4) * far, y + Math.sin((k * PI) / 4) * far);
+        if (card && is(card)) return card;
+      }
+      return undefined;
+    };
+    const [story, piece] = [(c: Card) => c.called, (c: Card) => c.part];
+    const right = this.under(s, x, y);
+    const hit = right?.called || right?.part === 'sun' ? right : (round(14, story) ?? (right?.part ? right : (round(26, story) ?? round(14, piece) ?? right)));
+    if (!hit) return void (x > width * 0.8 ? this.turn(n + 1) : x < width * 0.2 && this.turn(n - 1));
+    if (hit.part === 'sun') this.hooks.sun?.(n - 1);
+    const part = s.parts.indexOf(hit.part ?? '');
+    this.nods = [];
+    if (part > 0 || hit.part) s.hops[part] -= 5;
+    else {
+      // Only the sky or the ground: then you see who does move.
+      this.stir += 0.5;
+      this.nod(s);
+    }
+    this.hooks.sound?.('touch', 1);
+    this.hooks.touched?.(hit.called ?? seenAs(hit.part), x, y);
+  }
+  /** The nearest paper at this spot of the screen. */
+  private under(s: Spread, x: number, y: number): Card | undefined {
     const { width, height } = this.size;
     ray.setFromCamera(point.set((x / width) * 2 - 1, 1 - (y / height) * 2), this.camera);
     let near = Infinity;
@@ -611,12 +651,7 @@ export class Stage {
           [near, hit] = [t, card];
         }
       }
-    if (!hit) return void (x > width * 0.8 ? this.turn(n + 1) : x < width * 0.2 && this.turn(n - 1));
-    if (hit.part === 'sun') this.hooks.sun?.(n - 1);
-    const part = s.parts.indexOf(hit.part ?? '');
-    if (part > 0 || hit.part) s.hops[part] -= 4.2;
-    else this.stir += 0.5;
-    this.hooks.sound?.('touch', 1);
+    return hit;
   }
 
   /** The same opening in another light: its paper lies down, and what gets up is new. */

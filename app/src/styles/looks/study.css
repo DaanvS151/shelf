@@ -238,7 +238,7 @@
   --town-high: 160px;
 }
 :root[data-look='study'] main:has(.scanfor) > .wall--plain .page--head {
-  padding-bottom: 92px;
+  padding-bottom: 126px;
 }
 :root[data-look='study'] .wall--plain + .page {
   padding-top: 26px;
@@ -1285,28 +1285,8 @@
   object-fit: cover;
 }
 
-/* Fourteen of them fill three rows of five, so that everything below them is in sight. */
-@media (max-width: 639px) {
-  :root[data-look='study'] .company__people {
-    grid-template-columns: repeat(5, minmax(0, 1fr));
-    gap: 10px 2px;
-  }
-}
 :root[data-look='study'] .company__people svg {
   right: -5px;
-}
-/* What you do here stays in sight when the rest is too long for the screen. */
-:root[data-look='study'] .company > .button {
-  position: sticky;
-  bottom: -8px;
-  z-index: 1;
-}
-:root[data-look='study'] .company > .button::before {
-  content: '';
-  position: absolute;
-  inset: -12px -20px;
-  background: linear-gradient(transparent, var(--bg)) 0 0 / 100% 12px no-repeat, linear-gradient(var(--bg), var(--bg)) 0 100% / 100% 12px no-repeat;
-  pointer-events: none;
 }
 @media (max-height: 840px) and (orientation: portrait) {
   :root[data-look='study'] .sheet__panel:has(.company) {

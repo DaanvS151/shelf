@@ -95,7 +95,57 @@ function Settings({ library }: { library: Library }) {
     <main>
       <TopBar title="Settings" />
       <div className="page">
+        <Section title="Voice">
+          <Choice label="Read answers aloud">
+            <button type="button" aria-pressed={sound === 'all'} onClick={() => void (settings.reads = true)}>
+              Always
+            </button>
+            <button type="button" aria-pressed={sound === 'spoken'} onClick={() => ((settings.reads = false), void (settings.sound = true))}>
+              When I speak
+            </button>
+            <button type="button" aria-pressed={sound === 'none'} onClick={() => void (settings.sound = false)}>
+              Never
+            </button>
+          </Choice>
+          <Choice label="You speak">
+            {(
+              [
+                ['en', 'English'],
+                ['af', 'Afrikaans'],
+              ] as const
+            ).map(([key, name]) => (
+              <button key={key} type="button" aria-pressed={tongue === key} onClick={() => setTongue((settings.tongue = key))}>
+                {name}
+              </button>
+            ))}
+          </Choice>
+        </Section>
+
+        <Section title="Who answers">
+          <div className="sets">
+            <Row
+              to="/librarians"
+              icon={<Host room={persona.room} size={46} />}
+              title={persona.room.length > 1 ? 'The book club' : persona.room[0].name}
+              line={persona.room.length > 1 ? persona.room.map((p) => p.called).join(', ') : persona.room[0].line}
+            />
+            <Row
+              to="/you"
+              icon={<Heart className="set__heart" aria-hidden />}
+              title="What they know about you"
+              line={library.memories.length ? `${plural(library.memories.length, 'thing')} about you. Tell them more` : 'Tell them what you like'}
+            />
+          </div>
+        </Section>
+
         <Section title="How it looks">
+          <Choice label="Light or dark">
+            {THEMES.map(([key, name]) => (
+              <button key={key} type="button" aria-pressed={theme === key} onClick={() => dress(key)}>
+                {name}
+              </button>
+            ))}
+          </Choice>
           {LOOKS.length > 1 && (
             <div className="looks" role="group" aria-label="Design">
               {LOOKS.map(({ key, name, line }) => (
@@ -111,53 +161,6 @@ function Settings({ library }: { library: Library }) {
               ))}
             </div>
           )}
-          <Choice label="Light or dark">
-            {THEMES.map(([key, name]) => (
-              <button key={key} type="button" aria-pressed={theme === key} onClick={() => dress(key)}>
-                {name}
-              </button>
-            ))}
-          </Choice>
-        </Section>
-
-        <Section title="The librarian">
-          <div className="sets">
-            <Row
-              to="/librarians"
-              icon={<Host room={persona.room} size={46} />}
-              title={persona.room.length > 1 ? 'The book club' : persona.room[0].name}
-              line={persona.room.length > 1 ? persona.room.map((p) => p.called).join(', ') : persona.room[0].line}
-            />
-            <Row
-              to="/you"
-              icon={<Heart className="set__heart" aria-hidden />}
-              title="What they know about you"
-              line={library.memories.length ? `${plural(library.memories.length, 'thing')} about you. Tell them more` : 'Tell them what you like'}
-            />
-          </div>
-          <Choice label="Answers">
-            <button type="button" aria-pressed={sound === 'all'} onClick={() => void (settings.reads = true)}>
-              Read aloud
-            </button>
-            <button type="button" aria-pressed={sound === 'spoken'} onClick={() => ((settings.reads = false), void (settings.sound = true))}>
-              When I speak
-            </button>
-            <button type="button" aria-pressed={sound === 'none'} onClick={() => void (settings.sound = false)}>
-              On screen only
-            </button>
-          </Choice>
-          <Choice label="You speak">
-            {(
-              [
-                ['en', 'English'],
-                ['af', 'Afrikaans'],
-              ] as const
-            ).map(([key, name]) => (
-              <button key={key} type="button" aria-pressed={tongue === key} onClick={() => setTongue((settings.tongue = key))}>
-                {name}
-              </button>
-            ))}
-          </Choice>
         </Section>
 
         <Section title="The house">
