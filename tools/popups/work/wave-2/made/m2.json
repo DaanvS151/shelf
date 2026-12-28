@@ -1,0 +1,794 @@
+{
+ "f263f950-6828-5d03-82b1-e25e67ea58c8": {
+  "title": "The Colour of Magic",
+  "openings": [
+   {
+    "place": "harbour",
+    "time": "dawn",
+    "weather": "clear",
+    "things": [
+     {
+      "what": "treasure chest",
+      "at": "middle",
+      "colour": "brown"
+     }
+    ],
+    "people": [
+     {
+      "who": "Twoflower",
+      "what": "man",
+      "at": "right",
+      "colour": "orange",
+      "skin": "light",
+      "does": "studying",
+      "looks": [
+       "bald",
+       "glasses",
+       "small",
+       "thin",
+       "shirt"
+      ],
+      "holds": "book"
+     },
+     {
+      "who": "the beggar",
+      "what": "old man",
+      "at": "left",
+      "colour": "brown",
+      "skin": "light",
+      "does": "bowing",
+      "looks": [
+       "rags",
+       "grey hair",
+       "beard"
+      ],
+      "holds": "cup"
+     }
+    ],
+    "say": "Twoflower is the first tourist ever to come to Ankh-Morpork. He reads his question to a beggar from a little book, while the beggar bends down to see how a chest can walk by itself."
+   },
+   {
+    "place": "road",
+    "time": "night",
+    "weather": "clear",
+    "things": [
+     {
+      "what": "burning house",
+      "at": "middle",
+      "far": true
+     },
+     {
+      "what": "burning house",
+      "at": "left",
+      "far": true
+     },
+     {
+      "what": "burning house",
+      "at": "right",
+      "far": true
+     },
+     {
+      "what": "treasure chest",
+      "at": "middle",
+      "colour": "brown"
+     }
+    ],
+    "people": [
+     {
+      "who": "Rincewind",
+      "what": "wizard",
+      "at": "right",
+      "colour": "red",
+      "skin": "light",
+      "does": "riding",
+      "looks": [
+       "brown hair",
+       "pointed beard",
+       "thin",
+       "tall",
+       "robe",
+       "pointed hat"
+      ],
+      "feels": "afraid",
+      "faces": "right"
+     },
+     {
+      "who": "Twoflower",
+      "what": "man",
+      "at": "left",
+      "colour": "orange",
+      "skin": "light",
+      "does": "riding",
+      "looks": [
+       "bald",
+       "glasses",
+       "small",
+       "thin",
+       "shirt"
+      ],
+      "feels": "glad",
+      "faces": "right"
+     }
+    ],
+    "say": "Rincewind, who failed as a wizard, gets paid to be his guide. Then Twoflower explains fire insurance to an innkeeper, and before long the two of them ride out of a burning city."
+   },
+   {
+    "place": "wood",
+    "time": "day",
+    "weather": "clear",
+    "things": [
+     {
+      "what": "snake",
+      "at": "left"
+     },
+     {
+      "what": "wolf",
+      "at": "left"
+     },
+     {
+      "what": "wolf",
+      "at": "middle"
+     }
+    ],
+    "people": [
+     {
+      "who": "Rincewind",
+      "what": "wizard",
+      "at": "left",
+      "colour": "red",
+      "skin": "light",
+      "does": "in a tree",
+      "looks": [
+       "brown hair",
+       "pointed beard",
+       "thin",
+       "tall",
+       "robe",
+       "pointed hat"
+      ],
+      "feels": "afraid"
+     },
+     {
+      "who": "Death",
+      "what": "death",
+      "at": "right",
+      "colour": "black",
+      "skin": "light",
+      "does": "waiting",
+      "looks": [
+       "skull",
+       "hood",
+       "robe"
+      ],
+      "holds": "scythe"
+     }
+    ],
+    "say": "On the road a troll scares their horses apart. Rincewind ends up in a tree, with wolves below and a snake close by, and Death asks him politely to let go, as he has other appointments."
+   }
+  ],
+  "about": "The Discworld is flat, and rides through space on four elephants and a turtle. Across it go Rincewind, a wizard with one great spell stuck in his head that nobody understands, and Twoflower, a clerk on the holiday he saved eight years for. In four linked adventures they run into the heroes, gods and monsters of older fantasy, all of them gently made fun of. This is the first Discworld novel, and its story goes straight on in The Light Fantastic.",
+  "kinds": [
+   "fantasy",
+   "funny",
+   "adventure"
+  ],
+  "year": 1983,
+  "language": "en",
+  "sources": [
+   "https://en.wikipedia.org/wiki/The_Colour_of_Magic",
+   "https://lspace.org/books/synopses/the-colour-of-magic.html",
+   "https://www.shmoop.com/study-guides/the-color-of-magic/color-of-magic-chapter-2-summary.html",
+   "https://www.shmoop.com/study-guides/the-color-of-magic/sending-of-eight-chapter-3-summary.html",
+   "https://img2.labirint.ru/books97/969630/demo.pdf"
+  ],
+  "wanted": [
+   {
+    "what": "the Luggage",
+    "looks": "a big closed wooden chest with brass bands, on rows of many small bare pink legs, walking. A second one with the lid ajar and a red tongue would be nice",
+    "opening": "1 and 2",
+    "meanwhile": "treasure chest, open, with gold, without legs"
+   }
+  ],
+  "unsure": "Rincewind wears his pointed hat, as in the whole series, but the pages that could be read of this book don't name it. The beggar is Blind Hugh. The fire and the innkeeper's insurance come from the study guide and L-Space."
+ },
+ "9d24a557-1149-5477-8734-799f14a7524f": {
+  "title": "Wyrd Sisters",
+  "openings": [
+   {
+    "place": "moor",
+    "time": "night",
+    "weather": "storm",
+    "things": [
+     {
+      "what": "cauldron",
+      "at": "right"
+     }
+    ],
+    "people": [
+     {
+      "who": "Granny Weatherwax",
+      "what": "old woman",
+      "at": "left",
+      "colour": "black",
+      "skin": "light",
+      "does": "standing",
+      "looks": [
+       "pointed hat",
+       "bun",
+       "grey hair",
+       "tall",
+       "thin",
+       "long dress"
+      ],
+      "feels": "amazed",
+      "holds": "baby"
+     },
+     {
+      "who": "Magrat",
+      "what": "young woman",
+      "at": "middle",
+      "colour": "green",
+      "skin": "light",
+      "does": "standing",
+      "looks": [
+       "tousled hair",
+       "brown hair",
+       "thin",
+       "long dress"
+      ],
+      "feels": "amazed"
+     },
+     {
+      "who": "Nanny Ogg",
+      "what": "old woman",
+      "at": "right",
+      "colour": "purple",
+      "skin": "light",
+      "does": "hands on hips",
+      "looks": [
+       "pointed hat",
+       "curls",
+       "white hair",
+       "stout",
+       "small",
+       "long dress"
+      ]
+     }
+    ],
+    "say": "Young Magrat thinks witches ought to meet, so the three of them are out on a moor in a storm. A coachman puts a small boy in Granny Weatherwax's arms. His father, the king, has just been murdered."
+   },
+   {
+    "place": "village",
+    "time": "day",
+    "weather": "clear",
+    "things": [
+     {
+      "what": "covered wagon",
+      "at": "middle",
+      "far": true
+     },
+     {
+      "what": "treasure chest",
+      "at": "middle"
+     },
+     {
+      "what": "crown",
+      "at": "right"
+     }
+    ],
+    "people": [
+     {
+      "who": "Granny Weatherwax",
+      "what": "old woman",
+      "at": "left",
+      "colour": "black",
+      "skin": "light",
+      "does": "standing",
+      "looks": [
+       "pointed hat",
+       "bun",
+       "grey hair",
+       "tall",
+       "thin",
+       "long dress"
+      ],
+      "holds": "baby"
+     },
+     {
+      "who": "the actor",
+      "what": "man",
+      "at": "right",
+      "colour": "red",
+      "skin": "light",
+      "does": "standing",
+      "looks": [
+       "stout",
+       "beard",
+       "brown hair",
+       "cloak",
+       "feathered cap"
+      ]
+     },
+     {
+      "who": "his wife",
+      "what": "woman",
+      "at": "right",
+      "colour": "blue",
+      "skin": "light",
+      "does": "reaching out",
+      "looks": [
+       "bun",
+       "brown hair",
+       "long dress",
+       "shawl"
+      ]
+     }
+    ],
+    "say": "Duke Felmet did it, and he mustn't find the boy. So a couple of travelling actors will bring him up, and the real crown is hidden in their trunk, among all the crowns made for the stage."
+   },
+   {
+    "place": "wood",
+    "time": "night",
+    "weather": "clear",
+    "things": [
+     {
+      "what": "wood cabin",
+      "at": "right",
+      "far": true
+     },
+     {
+      "what": "deer",
+      "at": "left"
+     },
+     {
+      "what": "fox",
+      "at": "middle"
+     },
+     {
+      "what": "rabbit",
+      "at": "middle"
+     }
+    ],
+    "people": [
+     {
+      "who": "Granny Weatherwax",
+      "what": "old woman",
+      "at": "right",
+      "colour": "black",
+      "skin": "light",
+      "does": "standing",
+      "looks": [
+       "pointed hat",
+       "bun",
+       "grey hair",
+       "tall",
+       "thin",
+       "long dress"
+      ],
+      "feels": "stern",
+      "holds": "lantern"
+     }
+    ],
+    "say": "Now the duke rules, and he can't stand all those trees. The land wants a king who cares for it. One night Granny finds her yard full of animals. They stare at her, for they want her to do something."
+   }
+  ],
+  "about": "In the small mountain kingdom of Lancre witches keep out of politics, or that is what Granny Weatherwax says. Nanny Ogg and young Magrat are less sure, once a duke with a bad conscience and a worse wife sits on the throne. Pratchett turns Macbeth round and tells it from the side of the three witches, with a ghost, a Fool and a troupe of players. It's the sixth Discworld novel, the first with all three of them, and can be read on its own.",
+  "kinds": [
+   "fantasy",
+   "funny"
+  ],
+  "year": 1988,
+  "language": "en",
+  "sources": [
+   "https://lspace.org/books/synopses/wyrd-sisters.html",
+   "https://reactormag.com/terry-pratchett-book-club-wyrd-sisters-part-i/",
+   "https://reactormag.com/terry-pratchett-book-club-wyrd-sisters-part-ii/",
+   "https://www.supersummary.com/wyrd-sisters/summary/",
+   "https://img1.labirint.ru/books97/969739/demo.pdf",
+   "https://content.e-bookshelf.de/media/reading/L-546424-75df3423f8.pdf"
+  ],
+  "wanted": [
+   {
+    "what": "a small stage on barrels",
+    "looks": "planks on barrels in a village square with a painted cloth behind and a curtain on a string, as travelling players of long ago had. No place for it now, since the theatre is a grand red one with boxes",
+    "opening": "2, so that Granny can shout from the audience who the murderer is",
+    "meanwhile": "the village with a covered wagon and a trunk"
+   }
+  ],
+  "unsure": "Which animals stand in the yard is not in the synopses, so the words only say animals. That the coachman and the actors stand in just this square is our guess. The boy is about two, but can only be cut as a bundle."
+ },
+ "55975b79-910b-5368-a598-a65b09052266": {
+  "title": "Feet of Clay",
+  "openings": [
+   {
+    "place": "bathroom",
+    "time": "day",
+    "weather": "clear",
+    "things": [],
+    "people": [
+     {
+      "who": "Sam Vimes",
+      "what": "man",
+      "at": "left",
+      "colour": "brown",
+      "skin": "light",
+      "does": "standing",
+      "looks": [
+       "short hair",
+       "black hair",
+       "thin",
+       "shirt",
+       "braces"
+      ],
+      "holds": "hand mirror"
+     },
+     {
+      "who": "the assassin",
+      "what": "man",
+      "at": "right",
+      "colour": "black",
+      "skin": "light",
+      "does": "sneaking",
+      "looks": [
+       "hood",
+       "black hair",
+       "thin"
+      ],
+      "holds": "knife"
+     }
+    ],
+    "say": "Sam Vimes runs the City Watch, and there's always somebody who wants him dead. This morning an assassin turns up while he's shaving. Vimes takes the man's fee off him and gives him a head start."
+   },
+   {
+    "place": "studio",
+    "time": "day",
+    "weather": "clear",
+    "things": [
+     {
+      "what": "hippo",
+      "at": "middle"
+     },
+     {
+      "what": "owl",
+      "at": "left"
+     },
+     {
+      "what": "shield",
+      "at": "right"
+     }
+    ],
+    "people": [
+     {
+      "who": "Sam Vimes",
+      "what": "man",
+      "at": "left",
+      "colour": "brown",
+      "skin": "light",
+      "does": "arms crossed",
+      "looks": [
+       "short hair",
+       "black hair",
+       "thin",
+       "shirt",
+       "braces"
+      ],
+      "feels": "stern"
+     },
+     {
+      "who": "the herald",
+      "what": "old man",
+      "at": "right",
+      "colour": "red",
+      "skin": "light",
+      "does": "talking",
+      "looks": [
+       "robe",
+       "white hair",
+       "balding"
+      ],
+      "holds": "scroll"
+     }
+    ],
+    "say": "A man of his rank needs a coat of arms. The College of Heralds paints them from live models, even the hippo, but Vimes can't have one. An ancestor of his put the last king to death."
+   },
+   {
+    "place": "cellar",
+    "time": "dusk",
+    "weather": "clear",
+    "things": [],
+    "people": [
+     {
+      "who": "Dorfl",
+      "what": "golem",
+      "at": "left",
+      "colour": "brown",
+      "skin": "light",
+      "does": "standing",
+      "looks": [
+       "clay skin",
+       "tall"
+      ],
+      "holds": "slate"
+     },
+     {
+      "who": "Angua",
+      "what": "young woman",
+      "at": "right",
+      "colour": "grey",
+      "skin": "light",
+      "does": "talking",
+      "looks": [
+       "long hair",
+       "blond hair",
+       "armour",
+       "tall"
+      ]
+     },
+     {
+      "who": "Cheery",
+      "what": "dwarf",
+      "at": "middle",
+      "colour": "brown",
+      "skin": "light",
+      "does": "standing",
+      "looks": [
+       "long beard",
+       "brown hair",
+       "armour"
+      ],
+      "holds": "lantern"
+     }
+    ],
+    "say": "Two old men are murdered, and the Watch finds clay on a floor. So Angua and her new colleague Cheery go to a slaughterhouse to see Dorfl. He's a golem, made of clay, and answers on a slate."
+   }
+  ],
+  "about": "Somebody is slowly poisoning Lord Vetinari, the ruler of Ankh-Morpork, and nobody can find out how. Commander Vimes has a Watch of humans, dwarfs, trolls and a werewolf to look into it, and now also Cheery Littlebottom, who reads clues with chemistry. Their questions lead to the golems, who do the hardest work in the city and are treated as tools. It's a real detective story, the nineteenth Discworld novel and the third about the City Watch.",
+  "kinds": [
+   "fantasy",
+   "crime",
+   "funny"
+  ],
+  "year": 1996,
+  "language": "en",
+  "sources": [
+   "https://lspace.org/books/synopses/feet-of-clay.html",
+   "https://reactormag.com/terry-pratchett-book-club-feet-of-clay-part-i/",
+   "https://reactormag.com/terry-pratchett-book-club-feet-of-clay-part-ii/",
+   "https://en.wikipedia.org/wiki/Feet_of_Clay_(novel)",
+   "https://wiki.lspace.org/College_of_Heralds",
+   "https://wiki.lspace.org/Dorfl"
+  ],
+  "wanted": [
+   {
+    "what": "golem of clay",
+    "looks": "taller and broader than a man, rough reddish clay with cracks and mended places, no hair, a plain face with two glowing red eyes, no human skin and no shorts",
+    "opening": "3",
+    "meanwhile": "the golem there is, with clay skin, who still looks like a bald man in shorts"
+   },
+   {
+    "what": "dwarf with a round iron helmet",
+    "looks": "a plain round iron helmet without horns, with the beard below it",
+    "opening": "3, and all of The Truth",
+    "meanwhile": "Cheery without a helmet, Goodmountain with a horned one"
+   }
+  ],
+  "unsure": "That Dorfl himself has a slate isn't in the summaries (they have it of another golem, Dibbuk), but golems can't speak and write their answers. The hour of the visit isn't given. The owl is from memory, the hippos have a source. Cheery is called 'her new colleague', so the words don't give away that she is a woman."
+ },
+ "bc9961c8-befd-50aa-ae7b-b1cc40f40226": {
+  "title": "The Truth",
+  "openings": [
+   {
+    "place": "old street",
+    "time": "night",
+    "weather": "snow",
+    "things": [
+     {
+      "what": "printing press",
+      "at": "middle",
+      "large": true
+     }
+    ],
+    "people": [
+     {
+      "who": "William",
+      "what": "young man",
+      "at": "left",
+      "colour": "brown",
+      "skin": "light",
+      "does": "falling",
+      "looks": [
+       "parted hair",
+       "brown hair",
+       "thin",
+       "coat"
+      ],
+      "feels": "amazed"
+     },
+     {
+      "who": "Goodmountain",
+      "what": "dwarf",
+      "at": "right",
+      "colour": "teal",
+      "skin": "light",
+      "does": "pushing",
+      "looks": [
+       "viking helmet",
+       "long beard",
+       "red hair",
+       "apron"
+      ]
+     },
+     {
+      "who": "another dwarf",
+      "what": "dwarf",
+      "at": "middle",
+      "colour": "purple",
+      "skin": "light",
+      "does": "pushing",
+      "looks": [
+       "viking helmet",
+       "long beard",
+       "grey hair",
+       "tunic"
+      ],
+      "far": true,
+      "faces": "left"
+     }
+    ],
+    "say": "William de Worde writes news letters for rich people far away. One night in the snow some dwarfs push a printing press through the city, and it hits him so hard that he has an R on his forehead."
+   },
+   {
+    "place": "barn inside",
+    "time": "day",
+    "weather": "snow",
+    "things": [
+     {
+      "what": "printing press",
+      "at": "middle",
+      "large": true
+     }
+    ],
+    "people": [
+     {
+      "who": "William",
+      "what": "young man",
+      "at": "left",
+      "colour": "brown",
+      "skin": "light",
+      "does": "standing",
+      "looks": [
+       "parted hair",
+       "brown hair",
+       "thin",
+       "coat"
+      ],
+      "feels": "afraid"
+     },
+     {
+      "who": "Goodmountain",
+      "what": "dwarf",
+      "at": "middle",
+      "colour": "teal",
+      "skin": "light",
+      "does": "standing",
+      "looks": [
+       "viking helmet",
+       "long beard",
+       "red hair",
+       "apron"
+      ],
+      "far": true
+     },
+     {
+      "who": "Lord Vetinari",
+      "what": "man",
+      "at": "right",
+      "colour": "black",
+      "skin": "light",
+      "does": "studying",
+      "looks": [
+       "pointed beard",
+       "black hair",
+       "short hair",
+       "thin",
+       "tall",
+       "robe"
+      ],
+      "holds": "walking stick"
+     }
+    ],
+    "say": "The dwarfs print his letter for him in a shed behind a pub. Lord Vetinari, who rules the city, drops in to ask if there's anything occult about the press. If there is, he'll blame William."
+   },
+   {
+    "place": "counting-house",
+    "time": "night",
+    "weather": "snow",
+    "things": [
+     {
+      "what": "film camera",
+      "at": "right"
+     }
+    ],
+    "people": [
+     {
+      "who": "William",
+      "what": "young man",
+      "at": "left",
+      "colour": "brown",
+      "skin": "light",
+      "does": "frightened",
+      "looks": [
+       "parted hair",
+       "brown hair",
+       "thin",
+       "coat"
+      ]
+     },
+     {
+      "who": "Otto",
+      "what": "man",
+      "at": "middle",
+      "colour": "black",
+      "skin": "light",
+      "does": "arms up",
+      "looks": [
+       "parted hair",
+       "black hair",
+       "glasses",
+       "thin",
+       "cloak",
+       "waistcoat"
+      ],
+      "feels": "shouting"
+     },
+     {
+      "who": "Sacharissa",
+      "what": "young woman",
+      "at": "right",
+      "colour": "blue",
+      "skin": "light",
+      "does": "frightened",
+      "looks": [
+       "pinned up hair",
+       "blond hair",
+       "long dress"
+      ]
+     }
+    ],
+    "say": "Out of it comes a newspaper, with Sacharissa to find the stories and Otto to take the pictures. Otto is a vampire. Every flash makes him shriek with pain, but he won't give up."
+   }
+  ],
+  "about": "William de Worde has fallen out with his rich family and lives by his pen. When movable type comes to Ankh-Morpork he finds himself, almost by accident, the editor of the city's first newspaper. Then the ruler is accused of a crime, and William starts asking questions that nobody wants to answer. Pratchett had been a reporter himself. It's the twenty-fifth Discworld novel and stands on its own, with Vimes and the Watch seen from outside.",
+  "kinds": [
+   "fantasy",
+   "funny",
+   "crime"
+  ],
+  "year": 2000,
+  "language": "en",
+  "sources": [
+   "https://reactormag.com/terry-pratchett-book-club-the-truth-part-i/",
+   "https://reactormag.com/terry-pratchett-book-club-the-truth-part-ii/",
+   "https://img1.labirint.ru/books98/970189/demo.pdf",
+   "https://en.wikipedia.org/wiki/The_Truth_(novel)",
+   "https://wiki.lspace.org/The_Truth",
+   "https://wiki.lspace.org/Otto_Chriek",
+   "https://lspace.org/about-terry/biography.html"
+  ],
+  "wanted": [
+   {
+    "what": "old box camera with a flash",
+    "looks": "a wooden box camera on three legs with a brass lens, and beside it a white burst of light (in the book a cage of small salamanders)",
+    "opening": "3",
+    "meanwhile": "film camera with reels, no flash"
+   },
+   {
+    "what": "printing shed",
+    "looks": "a low wooden workshop with cases of lead letters, printed sheets hanging on lines, a small snowy window and a lamp",
+    "opening": "2",
+    "meanwhile": "inside a barn, with the horse hidden behind the press"
+   }
+  ],
+  "unsure": "The looks of William, Sacharissa and Vetinari have no source beyond the general one. The press stands without the cart and cloth it has in the book."
+ }
+}

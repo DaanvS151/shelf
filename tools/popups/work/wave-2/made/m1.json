@@ -1,0 +1,796 @@
+{
+ "79af1b70-7f22-5873-8bad-e87d0cde551e": {
+  "title": "Harry Potter and the Order of the Phoenix",
+  "openings": [
+   {
+    "say": "One hot evening it suddenly turns ice cold in the suburb, and a hooded Dementor glides towards Harry and his cousin Dudley. Harry has to use magic, and out of his wand leaps a silver stag.",
+    "place": "suburb",
+    "time": "night",
+    "weather": "clear",
+    "things": [
+     {
+      "what": "deer",
+      "at": "middle",
+      "colour": "white",
+      "large": true
+     }
+    ],
+    "people": [
+     {
+      "who": "Harry",
+      "what": "teenage boy",
+      "colour": "red",
+      "skin": "light",
+      "looks": [
+       "tousled hair",
+       "black hair",
+       "glasses",
+       "jersey"
+      ],
+      "at": "left",
+      "does": "pointing",
+      "holds": "wand",
+      "feels": "stern"
+     },
+     {
+      "who": "a Dementor",
+      "what": "man",
+      "colour": "black",
+      "skin": "light",
+      "looks": [
+       "hood",
+       "face in shadow",
+       "robe",
+       "tall"
+      ],
+      "at": "right",
+      "does": "floating"
+     },
+     {
+      "who": "Dudley",
+      "what": "teenage boy",
+      "colour": "blue",
+      "skin": "light",
+      "looks": [
+       "short hair",
+       "blond hair",
+       "stout",
+       "shirt"
+      ],
+      "at": "right",
+      "does": "lying",
+      "feels": "afraid"
+     }
+    ]
+   },
+   {
+    "say": "Magic is forbidden outside school, so Mr Weasley has to take him to a hearing at the Ministry, deep under London. If he isn't expelled, Harry promises himself, he'll put money in the golden fountain.",
+    "place": "unlit hall",
+    "time": "day",
+    "weather": "clear",
+    "things": [
+     {
+      "what": "fountain",
+      "at": "middle",
+      "colour": "gold",
+      "large": true
+     }
+    ],
+    "people": [
+     {
+      "who": "Harry",
+      "what": "teenage boy",
+      "colour": "red",
+      "skin": "light",
+      "looks": [
+       "tousled hair",
+       "black hair",
+       "glasses",
+       "jersey"
+      ],
+      "at": "left",
+      "does": "standing",
+      "feels": "afraid"
+     },
+     {
+      "who": "Mr Weasley",
+      "what": "man",
+      "colour": "green",
+      "skin": "light",
+      "looks": [
+       "balding",
+       "red hair",
+       "glasses",
+       "robe",
+       "thin"
+      ],
+      "at": "right",
+      "does": "waiting"
+     }
+    ]
+   },
+   {
+    "say": "Professor Umbridge comes from the Ministry to teach at his school. When Harry says that Voldemort is back, she has him write lines about not telling lies, with a quill that needs no ink.",
+    "place": "parlour",
+    "time": "night",
+    "weather": "clear",
+    "things": [],
+    "people": [
+     {
+      "who": "Harry",
+      "what": "teenage boy",
+      "colour": "red",
+      "skin": "light",
+      "looks": [
+       "tousled hair",
+       "black hair",
+       "glasses",
+       "robe"
+      ],
+      "at": "left",
+      "does": "writing"
+     },
+     {
+      "who": "Professor Umbridge",
+      "what": "woman",
+      "colour": "pink",
+      "skin": "light",
+      "looks": [
+       "curls",
+       "brown hair",
+       "stout",
+       "hair ribbon",
+       "small",
+       "robe"
+      ],
+      "at": "right",
+      "does": "hands behind the back",
+      "feels": "glad"
+     }
+    ]
+   }
+  ],
+  "about": "Harry is fifteen and has a year of big exams ahead of him. He knows that Voldemort is back, but the Ministry of Magic won't hear of it, and the newspaper makes a joke of him. While the Ministry gets more and more of a grip on Hogwarts, Harry teaches his friends in secret how to defend themselves. It is the fifth and the longest book of the seven, and the one in which Harry is angriest.",
+  "kinds": [
+   "fantasy",
+   "children",
+   "adventure"
+  ],
+  "year": 2003,
+  "language": "en",
+  "sources": [
+   "https://www.hp-lexicon.org/source/the-harry-potter-novels/op/op1/",
+   "https://www.litcharts.com/lit/harry-potter-and-the-order-of-the-phoenix/chapter-one",
+   "https://www.hp-lexicon.org/source/the-harry-potter-novels/op/op7",
+   "https://www.litcharts.com/lit/harry-potter-and-the-order-of-the-phoenix/chapter-seven",
+   "https://www.hp-lexicon.org/source/the-harry-potter-novels/op/op13",
+   "https://www.litcharts.com/lit/harry-potter-and-the-order-of-the-phoenix/chapter-thirteen",
+   "https://www.hp-lexicon.org/thing/fountain-of-magical-brethren"
+  ],
+  "wanted": [
+   {
+    "what": "kitten plates",
+    "look": "A thing for a wall: a row of round plates with a gilt edge, on each a kitten with a bow of another colour round its neck, on a strip of lace.",
+    "opening": 3,
+    "meanwhile": "The parlour with its lace covers and vases of flowers, and nothing about the plates in the words."
+   },
+   {
+    "what": "thestral carriage",
+    "look": "A dark closed school coach, drawn by a thin black horse with wings like a bat, bones showing, standing on the ground.",
+    "opening": "a possible new second one, where Harry sees for the first time what draws the school carriages and Luna says she sees them too",
+    "meanwhile": "The hearing at the Ministry. The winged horse of now always flies up in the sky."
+   }
+  ],
+  "unsure": "Two Dementors come in the book; the picture has room for one, so the words speak only of the one that glides up. It's a narrow alley in the book, here the street beside it. That Harry wears a jersey and Mr Weasley his robe at the Ministry follows Goblet of Fire."
+ },
+ "86c26e40-e390-509a-b15e-d5aaadb08e76": {
+  "title": "Harry Potter and the Half-Blood Prince",
+  "openings": [
+   {
+    "say": "Late one night Dumbledore takes Harry into a stranger's house, and pokes a fat armchair with his wand. The chair squeals, and there sits old Slughorn in his pyjamas, who's been hiding from Voldemort.",
+    "place": "old farmhouse",
+    "time": "night",
+    "weather": "clear",
+    "things": [
+     {
+      "what": "smashed cups",
+      "at": "left"
+     }
+    ],
+    "people": [
+     {
+      "who": "Dumbledore",
+      "what": "old man",
+      "colour": "purple",
+      "skin": "light",
+      "looks": [
+       "long hair",
+       "white hair",
+       "long beard",
+       "glasses",
+       "robe"
+      ],
+      "at": "left",
+      "does": "pointing",
+      "holds": "wand"
+     },
+     {
+      "who": "Slughorn",
+      "what": "old man",
+      "colour": "teal",
+      "skin": "light",
+      "looks": [
+       "bald",
+       "moustache",
+       "white hair",
+       "very stout",
+       "pyjamas"
+      ],
+      "at": "right",
+      "does": "in an armchair",
+      "feels": "afraid"
+     },
+     {
+      "who": "Harry",
+      "what": "teenage boy",
+      "colour": "red",
+      "skin": "light",
+      "looks": [
+       "tousled hair",
+       "black hair",
+       "glasses",
+       "jersey"
+      ],
+      "at": "middle",
+      "does": "standing",
+      "feels": "amazed"
+     }
+    ]
+   },
+   {
+    "say": "Slughorn teaches potions at school now, and lends Harry a tattered old book. A Half-Blood Prince has scribbled tips in it, and with those Harry beats even Hermione, who sticks to the rules.",
+    "place": "dungeon",
+    "time": "day",
+    "weather": "clear",
+    "things": [
+     {
+      "what": "cauldron",
+      "at": "left",
+      "large": true
+     },
+     {
+      "what": "cauldron",
+      "at": "right",
+      "far": true
+     }
+    ],
+    "people": [
+     {
+      "who": "Harry",
+      "what": "teenage boy",
+      "colour": "red",
+      "skin": "light",
+      "looks": [
+       "tousled hair",
+       "black hair",
+       "glasses",
+       "robe"
+      ],
+      "at": "left",
+      "does": "studying",
+      "holds": "open book"
+     },
+     {
+      "who": "Hermione",
+      "what": "teenage girl",
+      "colour": "blue",
+      "skin": "light",
+      "looks": [
+       "loose hair",
+       "brown hair",
+       "curls",
+       "robe"
+      ],
+      "at": "middle",
+      "does": "hands on hips",
+      "feels": "angry",
+      "faces": "left"
+     },
+     {
+      "who": "Slughorn",
+      "what": "old man",
+      "colour": "teal",
+      "skin": "light",
+      "looks": [
+       "bald",
+       "moustache",
+       "white hair",
+       "very stout",
+       "waistcoat"
+      ],
+      "at": "right",
+      "does": "hands behind the back",
+      "feels": "glad"
+     }
+    ]
+   },
+   {
+    "say": "Every girl hopes that Harry will take her to Slughorn's Christmas party, so he asks his odd friend Luna. There's a lamp with real fairies in it there, and one of the guests is a very bored vampire.",
+    "place": "tent",
+    "time": "night",
+    "weather": "snow",
+    "things": [
+     {
+      "what": "paper lantern",
+      "at": "middle",
+      "colour": "gold",
+      "large": true
+     }
+    ],
+    "people": [
+     {
+      "who": "Harry",
+      "what": "teenage boy",
+      "colour": "red",
+      "skin": "light",
+      "looks": [
+       "tousled hair",
+       "black hair",
+       "glasses",
+       "robe"
+      ],
+      "at": "left",
+      "does": "standing",
+      "feels": "amazed"
+     },
+     {
+      "who": "Luna",
+      "what": "teenage girl",
+      "colour": "white",
+      "skin": "light",
+      "looks": [
+       "long hair",
+       "blond hair",
+       "long dress"
+      ],
+      "at": "left",
+      "does": "waving",
+      "feels": "glad"
+     },
+     {
+      "who": "a vampire",
+      "what": "man",
+      "colour": "black",
+      "skin": "light",
+      "looks": [
+       "thin",
+       "tall",
+       "cloak",
+       "black hair",
+       "parted hair"
+      ],
+      "at": "right",
+      "does": "arms crossed",
+      "feels": "stern"
+     }
+    ]
+   }
+  ],
+  "about": "In Harry's sixth year the war with Voldemort is out in the open. Dumbledore gives him private lessons, in which they look at other people's memories to find out how a boy called Tom Riddle became Voldemort. Harry is sure that Draco Malfoy is up to something, and nobody believes him. It is the sixth book of the seven, and between all the worries everybody falls in love, usually with the wrong person.",
+  "kinds": [
+   "fantasy",
+   "children",
+   "adventure"
+  ],
+  "year": 2005,
+  "language": "en",
+  "sources": [
+   "https://www.litcharts.com/lit/harry-potter-and-the-half-blood-prince/chapter-four-horace-slughorn",
+   "https://www.hp-lexicon.org/source/the-harry-potter-novels/hbp/hbp4/",
+   "https://www.litcharts.com/lit/harry-potter-and-the-half-blood-prince/chapter-nine-the-half-blood-prince",
+   "https://www.hp-lexicon.org/source/the-harry-potter-novels/hbp/hbp9/",
+   "https://www.hp-lexicon.org/source/the-harry-potter-novels/hbp/hbp15/",
+   "https://www.litcharts.com/lit/harry-potter-and-the-half-blood-prince/chapter-fifteen-the-unbreakable-vow"
+  ],
+  "wanted": [
+   {
+    "what": "wrecked sitting room",
+    "look": "A place: an ordinary old sitting room by night in which everything lies about: a chandelier on the floor, a grandfather clock on its side with its works out, a piano that has fallen over, torn cushions and feathers. No hole in the wall.",
+    "opening": 1,
+    "meanwhile": "The old farmhouse with a heap of broken cups, and no word about the wreck."
+   },
+   {
+    "what": "potions classroom",
+    "look": "A place: a school classroom in a stone cellar, low vaults, long tables with cauldrons that steam in different colours, shelves of jars, scales, a blackboard. No chains and no skull.",
+    "opening": 2,
+    "meanwhile": "The dungeon with two cauldrons."
+   }
+  ],
+  "unsure": "Slughorn's big moustache and Luna's silver dress are from memory in the research. That he was hiding from Voldemort's people is sourced; the words say Voldemort for short."
+ },
+ "f54d6fa3-d164-5c81-8aa3-113762a3a347": {
+  "title": "Harry Potter and the Deathly Hallows",
+  "openings": [
+   {
+    "say": "Voldemort's people lie in wait for Harry. So in his aunt's kitchen six friends drink a potion that turns them into him, and the twins Fred and George shout with joy that they're identical.",
+    "place": "kitchen",
+    "time": "dusk",
+    "weather": "clear",
+    "things": [],
+    "people": [
+     {
+      "who": "Fred",
+      "what": "teenage boy",
+      "colour": "green",
+      "skin": "light",
+      "looks": [
+       "tousled hair",
+       "black hair",
+       "glasses",
+       "shirt"
+      ],
+      "at": "left",
+      "does": "pointing",
+      "feels": "laughing"
+     },
+     {
+      "who": "George",
+      "what": "teenage boy",
+      "colour": "yellow",
+      "skin": "light",
+      "looks": [
+       "tousled hair",
+       "black hair",
+       "glasses",
+       "waistcoat"
+      ],
+      "at": "right",
+      "does": "pointing",
+      "feels": "laughing"
+     },
+     {
+      "who": "Harry",
+      "what": "teenage boy",
+      "colour": "red",
+      "skin": "light",
+      "looks": [
+       "tousled hair",
+       "black hair",
+       "glasses",
+       "jersey"
+      ],
+      "at": "middle",
+      "does": "standing",
+      "feels": "amazed"
+     }
+    ]
+   },
+   {
+    "say": "Ron's brother gets married in the garden. Ron and Hermione are still in their best clothes when a lynx made of silver light lands there, and says in a friend's voice that the Ministry has fallen.",
+    "place": "garden",
+    "time": "night",
+    "weather": "clear",
+    "things": [
+     {
+      "what": "cat",
+      "at": "middle",
+      "colour": "white",
+      "large": true
+     },
+     {
+      "what": "circus tent",
+      "at": "left",
+      "colour": "white",
+      "far": true
+     }
+    ],
+    "people": [
+     {
+      "who": "Hermione",
+      "what": "teenage girl",
+      "colour": "purple",
+      "skin": "light",
+      "looks": [
+       "bun",
+       "brown hair",
+       "long dress"
+      ],
+      "at": "right",
+      "does": "standing",
+      "feels": "amazed"
+     },
+     {
+      "who": "Ron",
+      "what": "teenage boy",
+      "colour": "brown",
+      "skin": "light",
+      "looks": [
+       "short hair",
+       "red hair",
+       "tall",
+       "suit"
+      ],
+      "at": "left",
+      "does": "standing",
+      "feels": "amazed"
+     },
+     {
+      "who": "the bride",
+      "what": "bride",
+      "colour": "white",
+      "skin": "light",
+      "looks": [
+       "long hair",
+       "blond hair",
+       "wedding dress"
+      ],
+      "at": "right",
+      "does": "frightened",
+      "far": true
+     }
+    ]
+   },
+   {
+    "say": "On Christmas Eve, disguised as an older couple, Harry and Hermione come to the village where he was born. As they cross the square the war memorial turns into his parents, with him as a baby.",
+    "place": "village",
+    "time": "night",
+    "weather": "snow",
+    "things": [],
+    "people": [
+     {
+      "who": "Harry and Hermione",
+      "what": "two walking arm in arm",
+      "at": "left",
+      "colour": "brown",
+      "skin": "light",
+      "looks": [
+       "grey hair",
+       "coat"
+      ]
+     },
+     {
+      "who": "his father",
+      "what": "man",
+      "at": "right",
+      "colour": "grey",
+      "skin": "light",
+      "looks": [
+       "tousled hair",
+       "glasses",
+       "grey skin",
+       "grey hair",
+       "robe"
+      ],
+      "does": "standing",
+      "faces": "left"
+     },
+     {
+      "who": "his mother",
+      "what": "woman",
+      "at": "right",
+      "colour": "grey",
+      "skin": "light",
+      "looks": [
+       "long hair",
+       "grey skin",
+       "grey hair",
+       "long dress"
+      ],
+      "does": "standing",
+      "holds": "baby"
+     }
+    ]
+   }
+  ],
+  "about": "Harry, Ron and Hermione don't go back to school this year. Dumbledore has left them a task that they have to finish by themselves, while Voldemort's people take over the Ministry of Magic. So they live on the run, mostly in a magic tent, with a book of old fairy tales and too few answers. It is the seventh and last book about Harry Potter, and best read after the other six.",
+  "kinds": [
+   "fantasy",
+   "children",
+   "adventure"
+  ],
+  "year": 2007,
+  "language": "en",
+  "sources": [
+   "https://www.litcharts.com/lit/harry-potter-and-the-deathly-hallows/summary",
+   "https://reactormag.com/the-harry-potter-reread-the-deathly-hallows-chapters-3-and-4/",
+   "https://reactormag.com/the-harry-potter-reread-the-deathly-hallows-chapters-7-and-8/",
+   "https://reactormag.com/the-harry-potter-reread-the-deathly-hallows-chapters-15-and-16/",
+   "https://litcharts.com/lit/harry-potter-and-the-deathly-hallows/chapter-sixteen",
+   "https://www.hp-lexicon.org/source/the-harry-potter-novels/dh/"
+  ],
+  "wanted": [
+   {
+    "what": "silver lynx",
+    "look": "A lynx on its feet, short tail, tufts on its ears, all of pale silver light with a glow round it, its mouth a little open as if it speaks. The same glow would suit the silver stag of The Order of the Phoenix.",
+    "opening": 2,
+    "meanwhile": "A large white cat."
+   },
+   {
+    "what": "statue of a family",
+    "look": "A war memorial that has turned into a statue: on a stone plinth a man with untidy hair and round glasses, a woman with long hair and a baby in her arms, all of grey stone with caps of snow.",
+    "opening": 3,
+    "meanwhile": "A man and a woman with grey skin and grey clothes, who stand in the snow without a plinth."
+   }
+  ],
+  "unsure": "Fred's and George's own clothes in the kitchen are made up (green and yellow, to tell them apart); Moody hands out others afterwards. Hermione's lilac dress is from memory in the research. Harry is at the wedding too, in disguise, and isn't in the picture. The camping is sourced; that the tent is a magic one, and that they stay away from school, is only from the research."
+ },
+ "a8be6fd0-5e4c-55d1-88e4-3d1f624af140": {
+  "title": "Harry Potter en die Kamer van Geheimenisse",
+  "openings": [
+   {
+    "say": "Somebody is waiting in Harry's room on his twelfth birthday. It's Dobby, a house-elf, who bursts into tears because Harry offers him a seat, and begs him not to go back to his school for wizards.",
+    "place": "poor room",
+    "time": "night",
+    "weather": "clear",
+    "things": [
+     {
+      "what": "owl",
+      "at": "left",
+      "colour": "white"
+     }
+    ],
+    "people": [
+     {
+      "who": "Harry",
+      "what": "boy",
+      "colour": "red",
+      "skin": "light",
+      "looks": [
+       "tousled hair",
+       "black hair",
+       "glasses",
+       "jersey"
+      ],
+      "at": "left",
+      "does": "standing",
+      "feels": "amazed"
+     },
+     {
+      "who": "Dobby",
+      "what": "elf",
+      "colour": "brown",
+      "skin": "light",
+      "looks": [
+       "bald",
+       "rags",
+       "small"
+      ],
+      "at": "right",
+      "does": "crying",
+      "feels": "crying",
+      "far": true
+     }
+    ]
+   },
+   {
+    "say": "In the bookshop vain Gilderoy Lockhart signs the story of his own life. He pulls Harry over for a photo, since the two of them are sure to make the front page, and says he'll be his new teacher.",
+    "place": "bookshop",
+    "time": "day",
+    "weather": "clear",
+    "things": [],
+    "people": [
+     {
+      "who": "Harry",
+      "what": "boy",
+      "colour": "red",
+      "skin": "light",
+      "looks": [
+       "tousled hair",
+       "black hair",
+       "glasses",
+       "jersey"
+      ],
+      "at": "middle",
+      "does": "standing",
+      "feels": "sad"
+     },
+     {
+      "who": "Lockhart",
+      "what": "man",
+      "colour": "blue",
+      "skin": "light",
+      "looks": [
+       "curls",
+       "blond hair",
+       "pointed hat",
+       "robe"
+      ],
+      "at": "left",
+      "does": "reaching out",
+      "feels": "laughing"
+     },
+     {
+      "who": "the photographer",
+      "what": "man",
+      "colour": "brown",
+      "skin": "light",
+      "looks": [
+       "small",
+       "balding",
+       "coat"
+      ],
+      "at": "right",
+      "does": "standing",
+      "holds": "camera"
+     }
+    ]
+   },
+   {
+    "say": "Harry and Ron miss the school train, so they fly after it in the car of Ron's father. It comes down in a tree that hits back, throws the two of them out, and drives off into the dark.",
+    "place": "castle",
+    "time": "night",
+    "weather": "clear",
+    "things": [
+     {
+      "what": "willow",
+      "at": "right",
+      "large": true
+     },
+     {
+      "what": "fifties car",
+      "at": "right",
+      "colour": "teal"
+     }
+    ],
+    "people": [
+     {
+      "who": "Harry",
+      "what": "boy",
+      "colour": "red",
+      "skin": "light",
+      "looks": [
+       "tousled hair",
+       "black hair",
+       "glasses",
+       "jersey"
+      ],
+      "at": "left",
+      "does": "frightened"
+     },
+     {
+      "who": "Ron",
+      "what": "boy",
+      "colour": "brown",
+      "skin": "light",
+      "looks": [
+       "short hair",
+       "red hair",
+       "jersey"
+      ],
+      "at": "middle",
+      "does": "on their stomach"
+     }
+    ]
+   }
+  ],
+  "about": "This is the Afrikaans translation of Harry Potter and the Chamber of Secrets, the second book of the seven. Harry is twelve, and has been warned not to go back to Hogwarts. On a wall at school a message appears that the Chamber of Secrets has been opened, and after that pupils are found turned to stone. Some of them begin to think that Harry is behind it.",
+  "kinds": [
+   "fantasy",
+   "children",
+   "adventure"
+  ],
+  "year": 1998,
+  "language": "af",
+  "sources": [
+   "https://litcharts.com/lit/harry-potter-and-the-chamber-of-secrets/summary",
+   "https://www.litcharts.com/lit/harry-potter-and-the-chamber-of-secrets/chapter-2-dobby-s-warning",
+   "https://litcharts.com/lit/harry-potter-and-the-chamber-of-secrets/chapter-4-at-flourish-and-blotts",
+   "https://www.litcharts.com/lit/harry-potter-and-the-chamber-of-secrets/chapter-5-the-whomping-willow"
+  ],
+  "wanted": [
+   {
+    "what": "house-elf",
+    "look": "A person half as high as a boy: a bald round head, ears like a bat's that stand out wide, eyes as big as tennis balls, green, a long thin nose, thin arms and legs, dressed in an old pillowcase with holes for the arms. Kreacher in The Deathly Hallows is one too.",
+    "opening": 1,
+    "meanwhile": "The elf in rags, at the back so that he's small."
+   },
+   {
+    "what": "flying car in the willow",
+    "look": "A small light blue English family car of the sixties, stuck slanting in the crown of a thick knotted willow whose branches end in fists, with the headlamps on and leaves flying about.",
+    "opening": 3,
+    "meanwhile": "The willow with a large teal car of the fifties before it."
+   }
+  ],
+  "unsure": "1998 is the year of the English book; the year of the Afrikaans translation isn't in what we have. Lockhart's blue robes and pointed hat are from memory in the research; the photo for the front page is sourced, the man with the camera not."
+ }
+}

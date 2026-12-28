@@ -1,0 +1,644 @@
+{
+ "253659c3-6507-543b-a3cc-4469e63f50fe": {
+  "title": "Royal Assassin",
+  "openings": [
+   {
+    "place": "castle hall",
+    "time": "night",
+    "weather": "clear",
+    "things": [],
+    "people": [
+     {
+      "who": "King Shrewd",
+      "what": "old man",
+      "at": "left",
+      "colour": "white",
+      "skin": "light",
+      "does": "reaching out",
+      "looks": [
+       "grey hair",
+       "beard",
+       "nightshirt"
+      ],
+      "faces": "left"
+     },
+     {
+      "who": "the Fool",
+      "what": "jester",
+      "at": "middle",
+      "colour": "green",
+      "skin": "light",
+      "does": "pushing",
+      "looks": [
+       "white hair",
+       "motley",
+       "jester’s hat",
+       "thin"
+      ],
+      "feels": "afraid",
+      "faces": "left"
+     }
+    ],
+    "say": "Fitz is King Shrewd's secret assassin, and lies ill far away in the mountains. In a dream he is inside the old king's head. The king puts his hand in the fire, and the Fool has to pull it out."
+   },
+   {
+    "place": "market",
+    "time": "day",
+    "weather": "cloudy",
+    "things": [
+     {
+      "what": "wolf",
+      "at": "middle"
+     },
+     {
+      "what": "empty bird cage",
+      "at": "right",
+      "large": true,
+      "far": true
+     }
+    ],
+    "people": [
+     {
+      "who": "Fitz",
+      "what": "teenage boy",
+      "at": "left",
+      "colour": "blue",
+      "skin": "light",
+      "does": "reaching out",
+      "looks": [
+       "tousled hair",
+       "black hair",
+       "tunic"
+      ],
+      "feels": "sad",
+      "holds": "coins"
+     },
+     {
+      "who": "the trader",
+      "what": "man",
+      "at": "right",
+      "colour": "orange",
+      "skin": "light",
+      "does": "arguing",
+      "looks": [
+       "moustache",
+       "brown hair",
+       "hood",
+       "tunic",
+       "stout"
+      ]
+     }
+    ],
+    "say": "Once he's back at the castle, Fitz buys a starved young wolf out of a cage at the market. He means to feed him up and let him go, for nobody may know that he can talk with animals."
+   },
+   {
+    "place": "forest",
+    "time": "dusk",
+    "weather": "snow",
+    "things": [
+     {
+      "what": "wolf",
+      "at": "left"
+     }
+    ],
+    "people": [
+     {
+      "who": "Fitz",
+      "what": "teenage boy",
+      "at": "middle",
+      "colour": "blue",
+      "skin": "light",
+      "does": "sitting on the ground",
+      "looks": [
+       "tousled hair",
+       "black hair",
+       "tunic"
+      ],
+      "feels": "amazed"
+     }
+    ],
+    "say": "Leaving the wolf behind doesn't work. When Fitz is attacked in the snowy woods, the animal bursts in and saves him, then puts a cold nose to his cheek and says that his name is Nighteyes."
+   }
+  ],
+  "about": "FitzChivalry is a prince's unacknowledged son, raised in the stables and trained to kill for the crown. He comes back to Buckkeep in a hard winter, with raiders on the coast, a sick king and an uncle at court who hates him. Kettricken, a lonely young queen from the mountains, needs a friend there, and a wolf wants to be one to Fitz. It is the second book of the Farseer Trilogy, between Assassin's Apprentice and Assassin's Quest.",
+  "kinds": [
+   "fantasy",
+   "adventure"
+  ],
+  "year": 1996,
+  "language": "en",
+  "sources": [
+   "https://en.wikipedia.org/wiki/Royal_Assassin",
+   "https://reactormag.com/check-out-the-gorgeous-art-from-the-illustrated-edition-of-robin-hobbs-royal-assassin/",
+   "https://elliottrwi.com/2019/09/09/a-robin-hobb-rereading-series-entry-29-royal-assassin-chapter-4/",
+   "https://elliottrwi.com/2019/10/04/a-robin-hobb-rereading-series-entry-36-royal-assassin-chapter-11-2",
+   "https://robinhobbelderlings.fandom.com/wiki/FitzChivalry_Farseer"
+  ],
+  "wanted": [
+   {
+    "what": "wolf cub in a cage",
+    "like": "a thin, half-grown grey wolf with big feet and green eyes, sitting behind the wooden or iron bars of a low trading cage, about knee-high to a man, on the ground",
+    "opening": 2,
+    "meanwhile": "the grown \"wolf\" standing free, with an \"empty bird cage\" behind him"
+   }
+  ],
+  "unsure": "The king's fire is in his bedchamber in the book, the picture has a castle hall. What the animal trader looks like isn't told anywhere we read."
+ },
+ "ae62fddb-dbd3-5725-9876-7eeb250522ec": {
+  "title": "Ship of Magic",
+  "openings": [
+   {
+    "place": "harbour",
+    "time": "day",
+    "weather": "clear",
+    "things": [
+     {
+      "what": "tall ship",
+      "at": "middle",
+      "large": true
+     }
+    ],
+    "people": [
+     {
+      "who": "Althea",
+      "what": "young woman",
+      "at": "left",
+      "colour": "teal",
+      "skin": "light",
+      "does": "walking",
+      "looks": [
+       "black hair",
+       "shirt",
+       "long hair"
+      ],
+      "feels": "angry",
+      "faces": "left"
+     },
+     {
+      "who": "Brashen",
+      "what": "young man",
+      "at": "right",
+      "colour": "red",
+      "skin": "light",
+      "does": "walking",
+      "looks": [
+       "short hair",
+       "black hair",
+       "moustache",
+       "shirt"
+      ],
+      "faces": "left",
+      "holds": "sack"
+     }
+    ],
+    "say": "Althea's family has a ship of a wood that can live and talk. The day it wakes up she hears that it goes to her sister, not to her. She storms off along the quay, and Brashen, the mate, goes after her."
+   },
+   {
+    "place": "coast",
+    "time": "night",
+    "weather": "clear",
+    "things": [
+     {
+      "what": "sinking sailing ship",
+      "at": "right",
+      "large": true
+     }
+    ],
+    "people": [
+     {
+      "who": "Brashen",
+      "what": "young man",
+      "at": "left",
+      "colour": "red",
+      "skin": "light",
+      "does": "waving",
+      "looks": [
+       "short hair",
+       "black hair",
+       "moustache",
+       "shirt"
+      ],
+      "holds": "sack"
+     }
+    ],
+    "say": "Brashen is thrown off as well, and has nowhere to sleep. At night he calls to an old ship that lies chained up on the beach. That one can talk too. It's blind, but it knows his voice and lets him in."
+   },
+   {
+    "place": "ship’s deck",
+    "time": "day",
+    "weather": "cloudy",
+    "things": [
+     {
+      "what": "barrel",
+      "at": "right"
+     }
+    ],
+    "people": [
+     {
+      "who": "Althea",
+      "what": "young woman",
+      "at": "left",
+      "colour": "teal",
+      "skin": "light",
+      "does": "hauling",
+      "looks": [
+       "black hair",
+       "shirt",
+       "ponytail",
+       "cap"
+      ]
+     },
+     {
+      "who": "Brashen",
+      "what": "young man",
+      "at": "middle",
+      "colour": "red",
+      "skin": "light",
+      "does": "arms crossed",
+      "looks": [
+       "short hair",
+       "black hair",
+       "moustache",
+       "shirt"
+      ],
+      "feels": "stern"
+     }
+    ],
+    "say": "To prove she's a sailor, Althea dresses as a boy, calls herself Athel and signs on with a hunting ship to the cold north. Brashen turns out to be the mate there, and warns her not to get noticed."
+   }
+  ],
+  "about": "The old merchant families of Bingtown own liveships, which come to life after three generations have died on board. Althea Vestrit has sailed on the Vivacia with her father and expected to be her captain, but her brother-in-law gets the ship and she has to begin again with nothing. Meanwhile the pirate Kennit has set his heart on taking a liveship for himself. It is the first of The Liveship Traders, set in the same world as the Farseer books and readable without them.",
+  "kinds": [
+   "fantasy",
+   "adventure",
+   "family"
+  ],
+  "year": 1998,
+  "language": "en",
+  "sources": [
+   "https://en.wikipedia.org/wiki/Ship_of_Magic",
+   "https://elliottrwi.com/2020/06/17/a-robin-hobb-rereading-series-entry-107-ship-of-magic-chapter-6/",
+   "https://elliottrwi.com/2020/06/29/a-robin-hobb-rereading-series-entry-110-ship-of-magic-chapter-9/",
+   "https://elliottrwi.com/2020/07/24/a-robin-hobb-rereading-series-entry-117-ship-of-magic-chapter-16/",
+   "https://elderling-magic.tumblr.com/post/622032112663543808/character-descriptions-liveship-traders-trilogy",
+   "https://theplenty.net/wiki/index.php/Paragon"
+  ],
+  "wanted": [
+   {
+    "what": "bow of a ship with a living figurehead",
+    "like": "the bow and bowsprit of a wooden sailing ship, seen from the side and close by, as high as the page, with a carved woman from the waist up under the bowsprit: long black hair that covers her, green open eyes, wood that turns to pink skin, one arm reaching out. Then opening 1 could be the waking itself, with Althea in tears reaching out to her (she pushes a peg of the same wood into the figurehead, and Brashen helps)",
+    "opening": 1,
+    "meanwhile": "the quay just afterwards, with a whole \"tall ship\""
+   },
+   {
+    "what": "beached ship with a blind figurehead",
+    "like": "an old three-master without sails, lying on its side on the sand with chains to the shore, and on its bow a big bearded warrior, bare chest, brown hair, with grey hacked wood where his eyes were",
+    "opening": 2,
+    "meanwhile": "\"sinking sailing ship\", which still has torn sails and no figurehead"
+   }
+  ],
+  "unsure": "That the Vivacia lies at a quay when she wakes is worked out from Brashen going ashore for his pay. That Brashen comes to Paragon with a sea-bag, and is dark-haired, is from memory."
+ },
+ "e24545d6-c3e4-5058-a6fd-82a8db73a4a0": {
+  "title": "The Amber Spyglass",
+  "openings": [
+   {
+    "place": "cave",
+    "time": "dusk",
+    "weather": "clear",
+    "things": [
+     {
+      "what": "baboon",
+      "at": "middle",
+      "colour": "gold"
+     }
+    ],
+    "people": [
+     {
+      "who": "Ama",
+      "what": "girl",
+      "at": "left",
+      "colour": "red",
+      "skin": "brown",
+      "does": "standing",
+      "looks": [
+       "plaits",
+       "black hair",
+       "dress"
+      ],
+      "holds": "flowers"
+     },
+     {
+      "who": "Mrs Coulter",
+      "what": "woman",
+      "at": "middle",
+      "colour": "blue",
+      "skin": "light",
+      "does": "crouching",
+      "looks": [
+       "pinned up hair",
+       "black hair",
+       "coat"
+      ]
+     },
+     {
+      "who": "Lyra",
+      "what": "girl",
+      "at": "right",
+      "colour": "teal",
+      "skin": "light",
+      "does": "lying on straw asleep",
+      "looks": [
+       "long hair",
+       "brown hair"
+      ],
+      "feels": "asleep"
+     }
+    ],
+    "say": "In a cave in the Himalayas Mrs Coulter, with her golden monkey, keeps her daughter Lyra asleep. It's a spell, she tells Ama, a girl who brings them food and flowers. So Ama decides to find a cure."
+   },
+   {
+    "place": "island",
+    "time": "night",
+    "weather": "clear",
+    "things": [],
+    "people": [
+     {
+      "who": "Baruch",
+      "what": "angel",
+      "at": "left",
+      "colour": "white",
+      "skin": "light",
+      "does": "reaching out",
+      "looks": [
+       "wings",
+       "short hair",
+       "blond hair"
+      ]
+     },
+     {
+      "who": "Will",
+      "what": "boy",
+      "at": "middle",
+      "colour": "brown",
+      "skin": "light",
+      "does": "standing",
+      "looks": [
+       "short hair",
+       "black hair",
+       "cloak"
+      ]
+     },
+     {
+      "who": "Balthamos",
+      "what": "angel",
+      "at": "right",
+      "colour": "grey",
+      "skin": "light",
+      "does": "arms crossed",
+      "looks": [
+       "wings",
+       "short hair",
+       "brown hair"
+      ],
+      "feels": "stern"
+     }
+    ],
+    "say": "Will is looking for Lyra, with two angels who love each other. By moonlight Baruch kisses the boy goodbye and flies off with news for Lyra's father. Balthamos, who has a sharp tongue, stays on guard."
+   },
+   {
+    "place": "harbour",
+    "time": "day",
+    "weather": "cloudy",
+    "things": [
+     {
+      "what": "polar bear",
+      "at": "left",
+      "large": true
+     }
+    ],
+    "people": [
+     {
+      "who": "Will",
+      "what": "boy",
+      "at": "right",
+      "colour": "brown",
+      "skin": "light",
+      "does": "standing",
+      "looks": [
+       "short hair",
+       "black hair",
+       "cloak"
+      ],
+      "holds": "knife"
+     }
+    ],
+    "say": "On the way he comes to a river town where bears and people are ready to fight over fuel. Will challenges Iorek, the king of the bears, who tells him he's as soft as an oyster without its shell."
+   }
+  ],
+  "about": "Lyra has vanished, and Will sets out to find her with a knife that cuts windows from one world into the next. On his side are two angels and an armoured bear, while the Church hunts Lyra because of a prophecy. In another world the scientist Mary Malone lives among creatures that ride on wheels, and builds the spyglass of the title to see the golden Dust that they can see. It is the last of the three books of His Dark Materials, after Northern Lights and The Subtle Knife.",
+  "kinds": [
+   "fantasy",
+   "children",
+   "adventure"
+  ],
+  "year": 2000,
+  "language": "en",
+  "sources": [
+   "https://lovereading4kids.co.uk/extract/11007/The-Amber-Spyglass-by-Philip-Pullman.html",
+   "https://en.wikipedia.org/wiki/The_Amber_Spyglass",
+   "https://hisdarkmaterials.fandom.com/wiki/Ama",
+   "https://hisdarkmaterials.fandom.com/wiki/William_Parry",
+   "https://hisdarkmaterials.fandom.com/wiki/Iorek_Byrnison",
+   "https://www.sparknotes.com/lit/hisdarkmaterials/section8/"
+  ],
+  "wanted": [
+   {
+    "what": "polar bear in armour",
+    "like": "a huge ivory-white polar bear on all fours in rough plates of dull, dented iron on his back, shoulders and head, looking down at somebody",
+    "opening": 3,
+    "meanwhile": "\"polar bear\", without armour"
+   },
+   {
+    "what": "mulefa",
+    "like": "a grazing animal as large as a deer, short horns and a trunk, one leg in front, one behind and two at the sides, that rides on two big round seedpods as wheels under the front and the hind leg. With it an opening with Mary Malone on a road of grey lava in a yellow prairie could take the place of opening 3",
+    "opening": 3,
+    "meanwhile": "another moment: Will and the bear"
+   }
+  ],
+  "unsure": "The angels have robes and halos in the picture, where the book has them naked and only faintly shining. Ama's dress, Mrs Coulter's clothes and dark hair, and the hair of the angels aren't told in what we read. The town is Siberian and the ship a rusty steamer, the harbour has sailing ships."
+ },
+ "95096f83-70b6-5bd3-acb5-f0ffeeae15ae": {
+  "title": "Catching Fire",
+  "openings": [
+   {
+    "place": "library",
+    "time": "day",
+    "weather": "snow",
+    "things": [],
+    "people": [
+     {
+      "who": "President Snow",
+      "what": "old man",
+      "at": "right",
+      "colour": "black",
+      "skin": "light",
+      "does": "in an armchair",
+      "looks": [
+       "short hair",
+       "white hair",
+       "suit",
+       "small"
+      ],
+      "holds": "book"
+     },
+     {
+      "who": "Katniss",
+      "what": "teenage girl",
+      "at": "left",
+      "colour": "brown",
+      "skin": "brown",
+      "does": "standing",
+      "looks": [
+       "plaits",
+       "black hair",
+       "coat"
+      ],
+      "feels": "afraid"
+     }
+    ],
+    "say": "Katniss got out of the Hunger Games with a trick, and some took it for rebellion. Now President Snow sits in her study with a book. On tour she has to look madly in love, or her family will pay."
+   },
+   {
+    "place": "small town",
+    "time": "day",
+    "weather": "clear",
+    "things": [],
+    "people": [
+     {
+      "who": "Katniss",
+      "what": "teenage girl",
+      "at": "left",
+      "colour": "orange",
+      "skin": "brown",
+      "does": "standing on a platform",
+      "looks": [
+       "plaits",
+       "black hair",
+       "dress"
+      ],
+      "feels": "sad"
+     },
+     {
+      "who": "an old man",
+      "what": "old man",
+      "at": "right",
+      "colour": "blue",
+      "skin": "dark",
+      "does": "waving",
+      "looks": [
+       "short hair",
+       "white hair",
+       "dungarees"
+      ]
+     },
+     {
+      "who": "the people of District 11",
+      "what": "crowd",
+      "at": "middle",
+      "colour": "brown",
+      "skin": "dark",
+      "does": "waving",
+      "looks": [],
+      "far": true
+     }
+    ],
+    "say": "The tour comes to the home of Rue, who died in the Games. Katniss wants to thank the people for her. Then an old man whistles Rue's tune and holds up three fingers, the farewell of Katniss's home."
+   },
+   {
+    "place": "forest",
+    "time": "day",
+    "weather": "snow",
+    "things": [],
+    "people": [
+     {
+      "who": "Katniss",
+      "what": "teenage girl",
+      "at": "left",
+      "colour": "brown",
+      "skin": "brown",
+      "does": "standing",
+      "looks": [
+       "plaits",
+       "black hair",
+       "coat"
+      ],
+      "holds": "bow"
+     },
+     {
+      "who": "Bonnie",
+      "what": "teenage girl",
+      "at": "right",
+      "colour": "white",
+      "skin": "light",
+      "does": "standing",
+      "looks": [
+       "uniform",
+       "blond hair",
+       "plaits"
+      ],
+      "holds": "crutch",
+      "far": true
+     },
+     {
+      "who": "Twill",
+      "what": "woman",
+      "at": "right",
+      "colour": "white",
+      "skin": "light",
+      "does": "reaching out",
+      "looks": [
+       "uniform",
+       "brown hair",
+       "bun"
+      ],
+      "holds": "compass",
+      "faces": "left"
+     }
+    ],
+    "say": "Back home, in the snowy woods, Katniss aims at two strangers in uniform. One of them holds out a cracker, and stamped on it is the mockingjay, the bird on the pin that she wore in the Games."
+   }
+  ],
+  "about": "Half a year ago Katniss Everdeen and Peeta Mellark came home alive from the Hunger Games, where children of the districts have to kill each other on television. Now they travel past the cameras of the whole country, while the people grow restless and the Capitol watches every step she takes. She wants to keep her family and her friend Gale safe, but others have begun to see a sign in her. It is the second book of the trilogy, between The Hunger Games and Mockingjay.",
+  "kinds": [
+   "adventure",
+   "thriller"
+  ],
+  "year": 2009,
+  "language": "en",
+  "sources": [
+   "https://www.sparknotes.com/lit/catching-fire/section1/",
+   "https://www.scholastic.com/content/dam/teachers/migrated-assets-not-associated-with-content/migrated-pdfs-and-other-files/catchingfiresample.pdf",
+   "https://www.shmoop.com/study-guides/catching-fire/chapter-4-summary.html",
+   "https://www.gradesaver.com/catching-fire/study-guide/summary-part-1-the-spark-chapters-4-6",
+   "https://www.gradesaver.com/catching-fire/study-guide/summary-part-2-the-quell-chapters-10-12",
+   "https://thehungergames.fandom.com/wiki/Twill",
+   "https://thehungergames.fandom.com/wiki/Bonnie"
+  ],
+  "wanted": [
+   {
+    "what": "crowd holding up three fingers",
+    "like": "a group of poor farm people, dark skin, plain work clothes, men, women and children, seen from the front, each with one arm stretched up and the three middle fingers together",
+    "opening": 2,
+    "meanwhile": "the standing \"crowd\" behind one old man who raises his hand"
+   },
+   {
+    "what": "cracker with a bird",
+    "like": "something to hold: a round pale cracker as large as a palm, with a small bird in a ring stamped on it",
+    "opening": 3,
+    "meanwhile": "\"compass\", which at this size looks like a small round biscuit"
+   }
+  ],
+  "unsure": "Katniss is olive-skinned in the book: the app has light, brown and dark, and brown was taken. Hair of Twill and Bonnie isn't told, and the old man's overalls are from memory. The square of District 11 has a crumbling marble building in the book."
+ }
+}

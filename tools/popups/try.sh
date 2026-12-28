@@ -3,6 +3,12 @@
 # recipes.json is {"work id": {"openings": [...]}}; also a few at a time. Run `npm run bundle` first after a change to the app.
 R="$(cd "$(dirname "$0")/../.." && pwd)"; Y="$R/backend/.venv/bin/python"; J="$(realpath "$1")"; mkdir -p "$2"; O="$(realpath "$2")"
 cd "$R/tools/popups" || exit 1
+"$Y" - "$J" "$O" <<'P'
+import json,os,sys
+for i in json.load(open(sys.argv[1])): # what was drawn before of these goes, or it would be looked at again
+    for e in ('.jpg','.night.jpg','.json'):
+        if os.path.exists(f'{sys.argv[2]}/{i}{e}'): os.remove(f'{sys.argv[2]}/{i}{e}')
+P
 "$Y" - "$J" <<'P' || exit 1
 import json,sys
 w=json.load(open('../../backend/src/shelf/ai/popup_words.json'));bad=0

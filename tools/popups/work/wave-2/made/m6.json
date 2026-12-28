@@ -1,0 +1,662 @@
+{
+ "4c2927ee-5d31-5957-a603-21a5f257fe3d": {
+  "title": "The Elfstones of Shannara",
+  "openings": [
+   {
+    "say": "In the city of the Elves stands a tree with blood-red leaves. While it lives, the Demons stay shut away. One morning it speaks inside the head of young Lauren, who looks after it, and says it's dying.",
+    "place": "forest",
+    "time": "dawn",
+    "weather": "clear",
+    "things": [
+     {
+      "what": "tree",
+      "at": "middle",
+      "colour": "red",
+      "large": true
+     }
+    ],
+    "people": [
+     {
+      "who": "Lauren",
+      "what": "young man",
+      "at": "left",
+      "colour": "white",
+      "skin": "light",
+      "does": "reaching out",
+      "feels": "amazed",
+      "looks": [
+       "short hair",
+       "red hair",
+       "robe"
+      ]
+     }
+    ]
+   },
+   {
+    "say": "The tree needs Amberle, who ran away from it. Allanon the Druid finds her, and so do Demon wolves. He throws fire at them while Wil, a healer's pupil, gets her onto a horse and away to the river.",
+    "place": "river",
+    "time": "night",
+    "weather": "clear",
+    "things": [
+     {
+      "what": "wolf",
+      "at": "middle",
+      "colour": "black"
+     }
+    ],
+    "people": [
+     {
+      "who": "Wil and Amberle",
+      "what": "two on horseback",
+      "at": "left",
+      "colour": "green, purple",
+      "skin": "light",
+      "looks": [
+       "blond hair",
+       "tunic",
+       "headscarf",
+       "dress"
+      ]
+     },
+     {
+      "who": "Allanon",
+      "what": "man",
+      "colour": "black",
+      "skin": "light",
+      "looks": [
+       "long hair",
+       "black hair",
+       "pointed beard",
+       "robe",
+       "tall"
+      ],
+      "at": "right",
+      "does": "reaching out",
+      "holds": "lightning",
+      "feels": "stern"
+     }
+    ]
+   },
+   {
+    "say": "Now it's just the two of them, and they hardly know each other. Wil soon has fish for supper. His three blue stones are said to be magic, but he's never tried them and Amberle doesn't believe in them.",
+    "place": "stream",
+    "time": "dusk",
+    "weather": "clear",
+    "things": [
+     {
+      "what": "campfire",
+      "at": "middle"
+     },
+     {
+      "what": "fishing rod",
+      "at": "left"
+     }
+    ],
+    "people": [
+     {
+      "who": "Wil",
+      "what": "young man",
+      "colour": "green",
+      "skin": "light",
+      "looks": [
+       "short hair",
+       "blond hair",
+       "tunic"
+      ],
+      "at": "left",
+      "does": "reaching out",
+      "holds": "jewel"
+     },
+     {
+      "who": "Amberle",
+      "what": "young woman",
+      "colour": "purple",
+      "skin": "light",
+      "looks": [
+       "long hair",
+       "brown hair",
+       "small",
+       "thin",
+       "long dress"
+      ],
+      "at": "right",
+      "does": "arms crossed",
+      "feels": "stern"
+     }
+    ]
+   }
+  ],
+  "about": "An old tree guards the land of the Elves, and when it falls ill, what it has kept locked away starts to come out. A young man who only wants to become a healer has to travel with a girl who wants no part of it, to find a fire that nobody remembers the way to. At home the king's second son has a war on his hands. This is the second of the first three Shannara books, set two generations after The Sword of Shannara, and it can be read by itself.",
+  "kinds": [
+   "fantasy",
+   "adventure"
+  ],
+  "year": 1982,
+  "language": "en",
+  "sources": [
+   "https://worldswithoutend.com/novel.asp?ID=2942",
+   "https://en.wikipedia.org/wiki/The_Elfstones_of_Shannara",
+   "https://reactormag.com/rereading-the-elfstones-of-shannara-chapters-10-and-11/",
+   "https://reactormag.com/?p=190883",
+   "https://www.bookrags.com/studyguide-the-elfstones-of-shannara/chapanal002.html"
+  ],
+  "wanted": [
+   {
+    "what": "blue fire from the hands",
+    "looks": "somebody in a robe with both arms stretched out, blue flames streaming from the fingers",
+    "opening": 2,
+    "meanwhile": "Allanon holds a yellow bolt of lightning, and the words only say fire"
+   },
+   {
+    "what": "the Ellcrys",
+    "looks": "a tall tree with silver-white bark and broad five-pointed blood-red leaves, one branch bending down",
+    "opening": 1,
+    "meanwhile": "the ordinary large tree in red, with a brown trunk that the words don't mention"
+   }
+  ],
+  "unsure": "Artaq's colour: no source read gives it (black only from memory), so the horse is left brown and the words don't name a colour. Amberle is sunburnt in the book and drawn with light skin, because two on horseback can only have one skin between them."
+ },
+ "f5a82b77-bb86-538d-b0a3-f8e6ef37aea9": {
+  "title": "Digital Fortress",
+  "openings": [
+   {
+    "say": "On a square in Seville, in the blazing sun, Ensei Tankado sinks to the ground with a pain in his chest. He holds his gold ring up to the strangers who bend over him, and nobody understands why.",
+    "place": "italian square",
+    "time": "day",
+    "weather": "clear",
+    "things": [],
+    "people": [
+     {
+      "who": "Ensei Tankado",
+      "what": "man",
+      "at": "middle",
+      "colour": "white",
+      "skin": "brown",
+      "does": "sitting on the ground",
+      "holds": "ring",
+      "looks": [
+       "short hair",
+       "black hair",
+       "shirt",
+       "thin"
+      ]
+     },
+     {
+      "who": "a stranger",
+      "what": "old man",
+      "at": "right",
+      "colour": "blue",
+      "skin": "light",
+      "does": "crouching",
+      "feels": "amazed",
+      "looks": [
+       "balding",
+       "grey hair",
+       "shirt"
+      ]
+     },
+     {
+      "who": "another stranger",
+      "what": "woman",
+      "at": "left",
+      "colour": "red",
+      "skin": "light",
+      "does": "frightened",
+      "looks": [
+       "pinned up hair",
+       "black hair",
+       "dress"
+      ]
+     }
+    ]
+   },
+   {
+    "say": "Susan Fletcher breaks codes for the NSA in America. One Saturday her commander calls her in. Their secret computer opens any message in minutes, but one of Tankado's has held it up for fifteen hours.",
+    "place": "office",
+    "time": "day",
+    "weather": "clear",
+    "things": [
+     {
+      "what": "computer",
+      "at": "middle"
+     }
+    ],
+    "people": [
+     {
+      "who": "Susan Fletcher",
+      "what": "woman",
+      "at": "left",
+      "colour": "teal",
+      "skin": "light",
+      "does": "standing",
+      "feels": "amazed",
+      "looks": [
+       "long hair",
+       "brown hair",
+       "blouse"
+      ]
+     },
+     {
+      "who": "Commander Strathmore",
+      "what": "man",
+      "at": "right",
+      "colour": "grey",
+      "skin": "light",
+      "does": "pointing",
+      "feels": "stern",
+      "looks": [
+       "balding",
+       "grey hair",
+       "suit"
+      ]
+     }
+    ]
+   },
+   {
+    "say": "The ring may hold the key. So Susan's fiancé David Becker, a language professor, is sent to the morgue in Seville for the dead man's things. On the sunburnt finger he finds only a pale line.",
+    "place": "mortuary",
+    "time": "day",
+    "weather": "clear",
+    "things": [],
+    "people": [
+     {
+      "who": "David Becker",
+      "what": "man",
+      "colour": "brown",
+      "skin": "light",
+      "looks": [
+       "short hair",
+       "brown hair",
+       "suit"
+      ],
+      "at": "left",
+      "does": "thinking",
+      "feels": "amazed"
+     },
+     {
+      "who": "the policeman",
+      "what": "policeman",
+      "at": "right",
+      "colour": "blue",
+      "skin": "light",
+      "does": "hands on hips",
+      "feels": "stern",
+      "looks": [
+       "short hair",
+       "black hair",
+       "moustache",
+       "peaked cap"
+      ]
+     }
+    ]
+   }
+  ],
+  "about": "A government machine can read everybody's post, until somebody writes a code that it can't open. One half of the story stays with the people who run it, the other half goes after a missing ring through Seville with a professor who has never done anything of the kind. It all happens within about a day and a night, in very short chapters. This was Dan Brown's first novel, from before the Robert Langdon books, and it stands alone.",
+  "kinds": [
+   "thriller"
+  ],
+  "year": 1998,
+  "language": "en",
+  "sources": [
+   "https://www.theliteraryjourney.com/en/post/summary-digital-fortress",
+   "https://danbrown.com/digital-fortress",
+   "https://en.wikipedia.org/wiki/Digital_Fortress",
+   "https://www.bookey.app/book/digital-fortress"
+  ],
+  "wanted": [
+   {
+    "what": "a square in Seville",
+    "looks": "Plaza de España: a long curved brick building with arcades and two slim towers, tiled benches, a canal with small bridges, orange trees",
+    "opening": 1,
+    "meanwhile": "italian square, which looks like Florence"
+   },
+   {
+    "what": "the Crypto hall",
+    "looks": "a wide round hall under a dome, the black rounded top of a buried machine in the middle of the floor, glass rooms with screens along the wall",
+    "opening": 2,
+    "meanwhile": "office with a computer"
+   }
+  ],
+  "unsure": "The hair of Susan, Becker and Strathmore isn't in the sources, so it is filled in plainly. The research has a detail of the policeman smoking that isn't shown."
+ },
+ "33d480a2-3270-5aa2-8470-6753f91fe854": {
+  "title": "Artemis Fowl and the Arctic Incident",
+  "openings": [
+   {
+    "say": "Artemis Fowl is thirteen, a genius and a crook. The school counsellor is trying to find out what he feels when his phone rings. There's news of his father, whose ship was sunk two years ago.",
+    "place": "library",
+    "time": "day",
+    "weather": "clear",
+    "things": [],
+    "people": [
+     {
+      "who": "Artemis",
+      "what": "teenage boy",
+      "colour": "grey",
+      "skin": "light",
+      "looks": [
+       "parted hair",
+       "black hair",
+       "thin",
+       "suit"
+      ],
+      "at": "left",
+      "does": "in an armchair",
+      "holds": "phone",
+      "feels": "amazed"
+     },
+     {
+      "who": "the counsellor",
+      "what": "man",
+      "at": "right",
+      "colour": "green",
+      "skin": "light",
+      "does": "sitting",
+      "holds": "pen",
+      "looks": [
+       "short hair",
+       "brown hair",
+       "glasses",
+       "jersey"
+      ]
+     }
+    ]
+   },
+   {
+    "say": "Under the earth goblins are getting guns that run on human batteries. Holly Short of the fairy police suspects Artemis. His bodyguard is twice her size, but by magic she has him lay down his weapons.",
+    "place": "mansion hall",
+    "time": "night",
+    "weather": "clear",
+    "things": [
+     {
+      "what": "revolver",
+      "at": "middle"
+     }
+    ],
+    "people": [
+     {
+      "who": "Artemis",
+      "what": "teenage boy",
+      "colour": "grey",
+      "skin": "light",
+      "looks": [
+       "parted hair",
+       "black hair",
+       "thin",
+       "suit"
+      ],
+      "at": "left",
+      "does": "arms crossed"
+     },
+     {
+      "who": "Holly Short",
+      "what": "elf",
+      "at": "middle",
+      "far": true,
+      "colour": "green",
+      "skin": "brown",
+      "does": "pointing",
+      "faces": "right",
+      "feels": "stern",
+      "looks": [
+       "short hair",
+       "red hair",
+       "uniform"
+      ]
+     },
+     {
+      "who": "Butler",
+      "what": "man",
+      "at": "right",
+      "colour": "black",
+      "skin": "light",
+      "does": "arms up",
+      "looks": [
+       "bald",
+       "tall",
+       "stout",
+       "suit"
+      ]
+     }
+    ]
+   },
+   {
+    "say": "The fairies have a machine that reads in your eyes all you've ever seen, and it clears him. So he and Commander Root make a bargain. He'll hunt for the smuggler if they help him fetch his father.",
+    "place": "office",
+    "time": "night",
+    "weather": "clear",
+    "things": [
+     {
+      "what": "computer",
+      "at": "middle"
+     }
+    ],
+    "people": [
+     {
+      "who": "Artemis",
+      "what": "teenage boy",
+      "colour": "grey",
+      "skin": "light",
+      "looks": [
+       "parted hair",
+       "black hair",
+       "thin",
+       "suit"
+      ],
+      "at": "left",
+      "does": "reaching out"
+     },
+     {
+      "who": "Commander Root",
+      "what": "elf",
+      "at": "right",
+      "far": true,
+      "colour": "green",
+      "skin": "light",
+      "does": "reaching out",
+      "holds": "pipe",
+      "feels": "stern",
+      "looks": [
+       "short hair",
+       "grey hair",
+       "small",
+       "stout",
+       "uniform"
+      ]
+     }
+    ]
+   }
+  ],
+  "about": "Artemis is the heir to a family of criminals, and he believes his father is still alive. In this second book about him he needs the help of the fairies, who live under the ground and have a police force with better machines than ours. He once kidnapped one of their officers, so nobody trusts anybody. The hunt goes from Ireland by way of Paris to the ice in the north of Russia, with plenty of gadgets and jokes. The Eternity Code comes next.",
+  "kinds": [
+   "fantasy",
+   "children",
+   "adventure"
+  ],
+  "year": 2002,
+  "language": "en",
+  "sources": [
+   "https://www.supersummary.com/the-arctic-incident/summary/",
+   "https://www.bookey.app/book/the-arctic-incident",
+   "https://en.wikipedia.org/wiki/Artemis_Fowl_and_the_Arctic_Incident",
+   "https://en.wikipedia.org/wiki/List_of_Artemis_Fowl_characters"
+  ],
+  "wanted": [
+   {
+    "what": "a fairy police station under the earth",
+    "looks": "a low modern room in rock without any window: screens, a strange scanner on an arm for looking into an eye, a glow of lava behind a thick pane",
+    "opening": 3,
+    "meanwhile": "office at night, which has a window on a city"
+   },
+   {
+    "what": "Foaly the centaur",
+    "looks": "a centaur without a bow, in a tinfoil hat, tapping at a keyboard",
+    "opening": 3,
+    "meanwhile": "left out, because the centaur the app has aims an arrow"
+   }
+  ],
+  "unsure": "That the three meet in the hall and at night isn't said in the sources. Holly and Root are drawn as standing further off, which is the only way to make them as small as they should be."
+ },
+ "d86a3357-858e-5fa7-94e4-5d39c12e30ec": {
+  "title": "The Dark Tower",
+  "openings": [
+   {
+    "say": "Jake and Father Callahan walk into a New York restaurant full of monsters, looking for their friend Susannah. Callahan holds up a little carved turtle, and the guests sink back into their chairs.",
+    "place": "night club",
+    "time": "night",
+    "weather": "clear",
+    "things": [],
+    "people": [
+     {
+      "who": "a guest",
+      "what": "beast",
+      "at": "left",
+      "colour": "yellow",
+      "does": "sitting",
+      "looks": [
+       "beast’s head",
+       "shirt"
+      ]
+     },
+     {
+      "who": "Father Callahan",
+      "what": "priest",
+      "at": "middle",
+      "colour": "black",
+      "skin": "light",
+      "does": "standing on a chair",
+      "holds": "turtle",
+      "feels": "stern",
+      "looks": [
+       "short hair",
+       "grey hair"
+      ]
+     },
+     {
+      "who": "Jake",
+      "what": "boy",
+      "colour": "blue",
+      "skin": "light",
+      "looks": [
+       "tousled hair",
+       "blond hair",
+       "shirt"
+      ],
+      "at": "right",
+      "does": "standing",
+      "holds": "sack",
+      "feels": "afraid"
+     }
+    ]
+   },
+   {
+    "say": "Two more of their friends are in Maine, in 1977. Eddie needs an honest man, and rings one up. Roland, the last gunslinger, comes out of the shop with a sandwich that seems to be mostly mayonnaise.",
+    "place": "small town",
+    "time": "day",
+    "weather": "clear",
+    "things": [
+     {
+      "what": "telephone box",
+      "at": "left",
+      "colour": "grey"
+     }
+    ],
+    "people": [
+     {
+      "who": "Eddie",
+      "what": "young man",
+      "at": "left",
+      "colour": "brown",
+      "skin": "light",
+      "does": "listening",
+      "holds": "telephone",
+      "looks": [
+       "tousled hair",
+       "brown hair",
+       "flying jacket"
+      ]
+     },
+     {
+      "who": "Roland",
+      "what": "man",
+      "at": "right",
+      "colour": "blue",
+      "skin": "light",
+      "does": "walking",
+      "holds": "hamburger",
+      "looks": [
+       "long hair",
+       "grey hair",
+       "tall",
+       "thin",
+       "shirt",
+       "cowboy hat"
+      ]
+     }
+    ]
+   },
+   {
+    "say": "Now Jake has only his animal Oy with him, in a tunnel that makes your worst fear out of your own mind. He stands in a jungle, in front of a dinosaur from an old film. Oy sees an empty tunnel.",
+    "place": "jungle",
+    "time": "day",
+    "weather": "cloudy",
+    "things": [
+     {
+      "what": "tyrannosaurus",
+      "at": "left",
+      "large": true
+     },
+     {
+      "what": "fox",
+      "at": "right",
+      "colour": "grey"
+     }
+    ],
+    "people": [
+     {
+      "who": "Jake",
+      "what": "boy",
+      "colour": "blue",
+      "skin": "light",
+      "looks": [
+       "tousled hair",
+       "blond hair",
+       "shirt"
+      ],
+      "at": "right",
+      "does": "frightened"
+     }
+    ]
+   }
+  ],
+  "about": "Roland has been on his way to the Tower that holds all the worlds together for longer than anyone can say. In this seventh book he and the friends he has found along the road are scattered over different times and places, and have to find each other first. It's a western, a horror story and a fairy tale in one, and it grew out of a poem by Robert Browning. It goes straight on from Song of Susannah, so start with The Gunslinger.",
+  "kinds": [
+   "fantasy",
+   "adventure"
+  ],
+  "year": 2004,
+  "language": "en",
+  "sources": [
+   "https://www.bookreporter.com/reviews/the-dark-tower-vii/excerpt",
+   "https://reactormag.com/a-read-of-the-dark-tower-the-dark-tower-part-one-the-little-red-king-dan-tete-chapter-3-eddie-makes-a-call/",
+   "https://reactormag.com/a-read-of-the-dark-tower-constant-reader-tackles-the-dark-tower-the-little-red-king-chapter-5-in-the-jungle-the-mighty-jungle/",
+   "https://stephenkingjourney.com/the-dark-tower/",
+   "https://en.wikipedia.org/wiki/The_Dark_Tower_VII:_The_Dark_Tower"
+  ],
+  "wanted": [
+   {
+    "what": "a billy-bumbler (Oy)",
+    "looks": "the size of a small dog: raccoon, badger and dog in one, striped black and grey fur, long neck, foxy grinning face, gold-ringed eyes, corkscrew tail",
+    "opening": 3,
+    "meanwhile": "a grey fox"
+   },
+   {
+    "what": "a man with a bird's head",
+    "looks": "sitting at a table in jeans and a white shirt, a bird's head with dark yellow feathers, a napkin on his lap",
+    "opening": 1,
+    "meanwhile": "a beast with a mane and horns, in a yellow shirt"
+   }
+  ],
+  "unsure": "Eddie's hair isn't in the sources, and neither is the colour of Jake's clothes."
+ }
+}

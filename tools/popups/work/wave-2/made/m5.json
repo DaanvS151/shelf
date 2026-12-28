@@ -1,0 +1,685 @@
+{
+ "65303d36-fc12-575a-9d18-36a5243c0e32": {
+  "title": "The Lies of Locke Lamora",
+  "openings": [
+   {
+    "place": "graveyard",
+    "time": "night",
+    "weather": "fog",
+    "things": [],
+    "people": [
+     {
+      "who": "the Thiefmaker",
+      "what": "old man",
+      "at": "left",
+      "colour": "brown",
+      "skin": "light",
+      "does": "leading",
+      "holds": "candle",
+      "faces": "left",
+      "looks": [
+       "grey hair",
+       "long hair",
+       "thin",
+       "tunic"
+      ]
+     },
+     {
+      "who": "the orphans",
+      "what": "children",
+      "at": "right",
+      "colour": "blue",
+      "skin": "light",
+      "does": "walking",
+      "far": true,
+      "looks": [
+       "rags"
+      ]
+     },
+     {
+      "who": "Locke",
+      "what": "boy",
+      "at": "middle",
+      "colour": "grey",
+      "skin": "light",
+      "does": "walking",
+      "holds": "candle",
+      "looks": [
+       "tousled hair",
+       "brown hair",
+       "thin",
+       "rags",
+       "barefoot"
+      ]
+     }
+    ],
+    "say": "The Thiefmaker buys orphans, and teaches them to pick pockets. He leads thirty new ones up his graveyard hill by candlelight, and finds he has one more than he paid for. That's Locke."
+   },
+   {
+    "place": "cellar",
+    "time": "night",
+    "weather": "clear",
+    "things": [
+     {
+      "what": "roast goose",
+      "at": "middle"
+     }
+    ],
+    "people": [
+     {
+      "who": "Father Chains",
+      "what": "priest",
+      "at": "left",
+      "colour": "white",
+      "skin": "light",
+      "does": "sitting",
+      "holds": "goblet",
+      "looks": [
+       "stout",
+       "beard",
+       "brown hair",
+       "robe"
+      ]
+     },
+     {
+      "who": "Locke",
+      "what": "boy",
+      "at": "right",
+      "colour": "grey",
+      "skin": "light",
+      "does": "at a table",
+      "feels": "amazed",
+      "holds": "cup",
+      "looks": [
+       "tousled hair",
+       "brown hair",
+       "thin",
+       "rags",
+       "barefoot"
+      ]
+     }
+    ],
+    "say": "Locke steals so much that he's sold on to a blind priest who begs on the temple steps. The priest sees perfectly well. In the cellar he dines like a duke, and he teaches his boys to rob the rich."
+   },
+   {
+    "place": "venice",
+    "time": "day",
+    "weather": "clear",
+    "things": [],
+    "people": [
+     {
+      "who": "Locke",
+      "what": "young man",
+      "at": "middle",
+      "colour": "grey",
+      "skin": "light",
+      "does": "kneeling",
+      "feels": "afraid",
+      "looks": [
+       "short hair",
+       "brown hair",
+       "thin",
+       "coat"
+      ]
+     },
+     {
+      "who": "Calo",
+      "what": "young man",
+      "at": "left",
+      "colour": "brown",
+      "skin": "brown",
+      "does": "pushing",
+      "holds": "rope",
+      "faces": "right",
+      "looks": [
+       "black hair",
+       "short hair",
+       "hooked nose",
+       "shirt"
+      ]
+     },
+     {
+      "who": "the nobleman",
+      "what": "gentleman",
+      "at": "right",
+      "colour": "purple",
+      "skin": "brown",
+      "does": "running",
+      "holds": "sword",
+      "feels": "shouting",
+      "looks": [
+       "parted hair",
+       "black hair",
+       "cloak",
+       "tunic"
+      ],
+      "far": true
+     }
+    ],
+    "say": "Some years later Locke is being strangled in an alley, by his friend Calo. A rich nobleman is about to come by. Whoever saves a foreign merchant's life, Locke reckons, will trust him with money."
+   }
+  ],
+  "about": "Locke Lamora leads a small gang of thieves in Camorr, a city of canals and towers of unbreakable glass that nobody alive could build. Everybody takes them for pickpockets, while they swindle the nobility, which the city's crime lord has forbidden. Chapters about their tricks take turns with others about how they learned them as boys. The first book of the Gentleman Bastard series.",
+  "kinds": [
+   "fantasy",
+   "crime",
+   "adventure"
+  ],
+  "year": 2006,
+  "language": "en",
+  "sources": [
+   "https://en.wikipedia.org/wiki/The_Lies_of_Locke_Lamora",
+   "https://www.supersummary.com/the-lies-of-locke-lamora/prologue-part-1-chapter-3-summary",
+   "https://fantasy-faction.com/?p=18006",
+   "https://www.hachette.co.uk/extract/2013/10/11/geeks-friday-read-the-lies-of-locke-lamora-plus-an-extract/"
+  ],
+  "wanted": [
+   {
+    "what": "glass cellar",
+    "for": 2,
+    "look": "a round vaulted room under the ground with walls of smooth greenish glass that glow by themselves, a long dark table laid with silver and gold, high-backed chairs, a narrow stair going up. No window.",
+    "used": "cellar"
+   },
+   {
+    "what": "children with blue candles",
+    "for": 1,
+    "look": "a line of six thin children in rags going up a path one behind the other, each with a candle that burns blue",
+    "used": "the crowd of children, and one candle with an ordinary flame"
+   }
+  ],
+  "unsure": "Colour of Chains's robe and hair, of Locke's hair and of the nobleman's hair and skin weren't found and are ours. The church in the graveyard comes with the place."
+ },
+ "f2df794f-9aa7-532c-aa19-3b62a49604c6": {
+  "title": "Tigana",
+  "openings": [
+   {
+    "place": "stream",
+    "time": "night",
+    "weather": "clear",
+    "things": [
+     {
+      "what": "moon",
+      "at": "left",
+      "colour": "blue"
+     },
+     {
+      "what": "crescent moon",
+      "at": "right",
+      "colour": "white",
+      "far": true
+     }
+    ],
+    "people": [
+     {
+      "who": "Saevar",
+      "what": "man",
+      "at": "left",
+      "colour": "brown",
+      "skin": "light",
+      "does": "sitting on the ground",
+      "looks": [
+       "short hair",
+       "brown hair",
+       "beard",
+       "tunic"
+      ]
+     },
+     {
+      "who": "Prince Valentin",
+      "what": "man",
+      "at": "right",
+      "colour": "blue",
+      "skin": "light",
+      "does": "standing",
+      "looks": [
+       "long hair",
+       "black hair",
+       "cloak",
+       "tunic",
+       "tall"
+      ]
+     }
+    ],
+    "say": "Saevar is a sculptor, and tomorrow he has to fight a sorcerer's army. He sits up by the river with his prince. They won't live, they think, but at least the name of their country will."
+   },
+   {
+    "place": "ballroom",
+    "time": "day",
+    "weather": "clear",
+    "things": [],
+    "people": [
+     {
+      "who": "Devin",
+      "what": "young man",
+      "at": "left",
+      "colour": "green",
+      "skin": "light",
+      "does": "reaching out",
+      "feels": "shouting",
+      "looks": [
+       "curls",
+       "brown hair",
+       "small",
+       "tunic"
+      ]
+     },
+     {
+      "who": "the duke's son",
+      "what": "gentleman",
+      "at": "right",
+      "colour": "purple",
+      "skin": "light",
+      "does": "crying",
+      "looks": [
+       "parted hair",
+       "black hair",
+       "painted face",
+       "robe"
+      ]
+     }
+    ],
+    "say": "Long after that battle Devin sings for a living, with a travelling company. A duke needs music for his funeral, and when Devin sings, one of the sons, all scent and painted eyes, starts to cry."
+   },
+   {
+    "place": "forest",
+    "time": "night",
+    "weather": "clear",
+    "things": [
+     {
+      "what": "moon",
+      "at": "left",
+      "colour": "blue"
+     },
+     {
+      "what": "crescent moon",
+      "at": "middle",
+      "colour": "white",
+      "far": true
+     }
+    ],
+    "people": [
+     {
+      "who": "Devin",
+      "what": "young man",
+      "at": "left",
+      "colour": "green",
+      "skin": "light",
+      "does": "sitting on the ground",
+      "feels": "amazed",
+      "looks": [
+       "curls",
+       "brown hair",
+       "small",
+       "tunic"
+      ]
+     },
+     {
+      "who": "Baerd",
+      "what": "man",
+      "at": "right",
+      "colour": "brown",
+      "skin": "light",
+      "does": "talking",
+      "looks": [
+       "short hair",
+       "blond hair",
+       "tunic",
+       "cloak"
+      ]
+     }
+    ],
+    "say": "It's an old tune of his father's that gives Devin away. He was born in Tigana, Baerd tells him, and the sorcerer took that name out of the world. Only people from there can still hear it."
+   }
+  ],
+  "about": "Two sorcerers from overseas have divided a peninsula of quarrelling provinces between them, a country with two moons that feels like Italy in the Renaissance. One of them lost his son in the war for Tigana, and in revenge he wiped the province out of everybody's memory. A few people who were born there want it back. It is about what a name is worth, and it stands alone, outside any series.",
+  "kinds": [
+   "fantasy"
+  ],
+  "year": 1990,
+  "language": "en",
+  "sources": [
+   "https://en.wikipedia.org/wiki/Tigana",
+   "https://litres.com/book/guy-gavriel-kay/tigana-39810369/read/",
+   "https://brightweavings.com/?p=805",
+   "https://brightweavings.com/?p=724",
+   "https://dspace.library.uvic.ca/bitstreams/1d6873e4-b495-49cb-b1d4-847e1c04139a/download",
+   "https://fajrdrako.dreamwidth.org/1802625.html",
+   "https://www.tvtropes.org/pmwiki/pmwiki.php/Literature/Tigana"
+  ],
+  "wanted": [
+   {
+    "what": "holds: shepherd's pipes",
+    "for": 2,
+    "look": "a man who plays a set of reed pipes with both hands at his mouth. The man with the pipes is the one who recognises Devin's tune.",
+    "used": "left out, and the words don't speak of him"
+   }
+  ],
+  "unsure": "That Baerd tells Devin has a source, and that it is the night at the hunting lodge follows from a reader's chapter notes. The wood itself, Baerd's fair hair and Devin's brown hair are from memory. The room in the palace where Devin sings wasn't found."
+ },
+ "b8b1f169-933e-51ae-b23a-7e434e38a7d8": {
+  "title": "Storm Front",
+  "openings": [
+   {
+    "place": "office",
+    "time": "day",
+    "weather": "cloudy",
+    "things": [],
+    "people": [
+     {
+      "who": "Harry",
+      "what": "man",
+      "at": "middle",
+      "colour": "black",
+      "skin": "light",
+      "does": "sitting",
+      "holds": "telephone",
+      "looks": [
+       "short hair",
+       "black hair",
+       "tall",
+       "thin",
+       "coat"
+      ]
+     }
+    ],
+    "say": "Harry Dresden is the only wizard in the Chicago phone book, and he's behind with the rent. Then two people ring. A wife has lost her husband, and the police have a murder nobody can explain."
+   },
+   {
+    "place": "stream",
+    "time": "night",
+    "weather": "clear",
+    "things": [
+     {
+      "what": "bread",
+      "at": "middle"
+     },
+     {
+      "what": "honey jar",
+      "at": "middle"
+     }
+    ],
+    "people": [
+     {
+      "who": "Harry",
+      "what": "man",
+      "at": "left",
+      "colour": "black",
+      "skin": "light",
+      "does": "crouching",
+      "feels": "amazed",
+      "looks": [
+       "short hair",
+       "black hair",
+       "tall",
+       "thin",
+       "coat"
+      ]
+     },
+     {
+      "who": "Morgan",
+      "what": "man",
+      "at": "right",
+      "colour": "grey",
+      "skin": "light",
+      "does": "standing",
+      "holds": "sword",
+      "feels": "angry",
+      "looks": [
+       "ponytail",
+       "brown hair",
+       "tall",
+       "coat"
+      ],
+      "faces": "left"
+     }
+    ],
+    "say": "Harry goes looking for the husband by a lake at midnight, and puts out bread, milk and honey for a fairy who may know more. But Morgan comes, with a sword. He's sure that Harry is the murderer."
+   },
+   {
+    "place": "cellar",
+    "time": "night",
+    "weather": "clear",
+    "things": [
+     {
+      "what": "cauldron",
+      "at": "middle"
+     },
+     {
+      "what": "candle",
+      "at": "right"
+     }
+    ],
+    "people": [
+     {
+      "who": "Harry",
+      "what": "man",
+      "at": "left",
+      "colour": "black",
+      "skin": "light",
+      "does": "talking",
+      "holds": "skull",
+      "looks": [
+       "short hair",
+       "black hair",
+       "tall",
+       "thin",
+       "coat"
+      ]
+     }
+    ],
+    "say": "Under his flat Harry brews himself a potion to escape with. Bob, a spirit who lives in a skull, knows the recipe, but he won't help unless Harry makes a love potion as well."
+   }
+  ],
+  "about": "Harry Dresden is a private detective in Chicago, and a wizard as well. He finds lost things, helps the police with what they can't explain, and never has any money. This time he is after somebody who kills by magic, while his own kind suspect him of it. He tells it himself, as dryly as the detectives in old films. The first book of The Dresden Files.",
+  "kinds": [
+   "fantasy",
+   "crime"
+  ],
+  "year": 2000,
+  "language": "en",
+  "sources": [
+   "https://www.supersummary.com/storm-front/chapters-1-7-summary/",
+   "https://www.supersummary.com/storm-front/chapters-8-14-summary",
+   "https://supersummary.com/storm-front/summary",
+   "https://darlingaxe.com/blogs/news/storm-front",
+   "https://reactormag.com/the-dresden-files-reread-book-1-storm-front/",
+   "https://tvtropes.org/pmwiki/pmwiki.php/Literature/StormFront"
+  ],
+  "wanted": [
+   {
+    "what": "tiny fairy",
+    "for": 2,
+    "look": "a glowing winged figure as long as a hand, hovering just above a circle drawn on the ground with the bread, milk and honey in it",
+    "used": "the bread and the honey jar, with the fairy not there"
+   },
+   {
+    "what": "skull with lit eyes",
+    "for": 3,
+    "look": "the skull that somebody holds, with two orange points of light in the sockets",
+    "used": "the plain skull"
+   }
+  ],
+  "unsure": "The colour of Harry's hair, and Morgan's coat and ponytail, are from memory. In this book Morgan wears no grey cloak according to TV Tropes, so he has a coat."
+ },
+ "2cc8849c-bb57-5a75-86e2-89e82432709d": {
+  "title": "The Dragon Reborn",
+  "openings": [
+   {
+    "place": "barn inside",
+    "time": "night",
+    "weather": "clear",
+    "things": [],
+    "people": [
+     {
+      "who": "Perrin",
+      "what": "young man",
+      "at": "right",
+      "colour": "gold",
+      "skin": "light",
+      "does": "reaching out",
+      "feels": "sad",
+      "looks": [
+       "tousled hair",
+       "brown hair",
+       "beard",
+       "stout",
+       "tunic"
+      ]
+     },
+     {
+      "who": "Noam",
+      "what": "man",
+      "at": "left",
+      "colour": "grey",
+      "skin": "light",
+      "does": "crawling",
+      "faces": "left",
+      "looks": [
+       "tousled hair",
+       "long hair",
+       "brown hair",
+       "rags",
+       "barefoot"
+      ]
+     }
+    ],
+    "say": "Perrin's friend Rand, the Dragon Reborn, has run off alone, and Perrin goes after him. Behind an inn a man is locked up who thinks he's a wolf. Perrin hears wolves too, and he opens the cage."
+   },
+   {
+    "place": "unlit hall",
+    "time": "night",
+    "weather": "clear",
+    "things": [],
+    "people": [
+     {
+      "who": "Mat",
+      "what": "young man",
+      "at": "left",
+      "colour": "green",
+      "skin": "light",
+      "does": "in bed",
+      "feels": "shouting",
+      "holds": "knife",
+      "looks": [
+       "tousled hair",
+       "brown hair",
+       "thin",
+       "coat"
+      ]
+     },
+     {
+      "who": "Siuan",
+      "what": "young woman",
+      "at": "middle",
+      "colour": "blue",
+      "skin": "light",
+      "does": "reaching out",
+      "feels": "stern",
+      "holds": "wand",
+      "looks": [
+       "bob",
+       "black hair",
+       "long dress"
+      ]
+     },
+     {
+      "who": "one of the women",
+      "what": "woman",
+      "at": "right",
+      "colour": "green",
+      "skin": "light",
+      "does": "reaching out",
+      "looks": [
+       "loose hair",
+       "brown hair",
+       "long dress"
+      ]
+     }
+    ],
+    "say": "Far away their friend Mat can't let go of a cursed dagger, and it's killing him. In the White Tower the women who do magic break its hold, while he yells in a language that died out ages ago."
+   },
+   {
+    "place": "castle",
+    "time": "day",
+    "weather": "clear",
+    "things": [],
+    "people": [
+     {
+      "who": "Mat",
+      "what": "young man",
+      "at": "middle",
+      "colour": "green",
+      "skin": "light",
+      "does": "hitting",
+      "holds": "staff",
+      "looks": [
+       "tousled hair",
+       "brown hair",
+       "thin",
+       "coat"
+      ]
+     },
+     {
+      "who": "Galad",
+      "what": "young man",
+      "at": "left",
+      "colour": "white",
+      "skin": "light",
+      "does": "fighting",
+      "holds": "sword",
+      "looks": [
+       "short hair",
+       "black hair",
+       "tall",
+       "shirt"
+      ]
+     },
+     {
+      "who": "Gawyn",
+      "what": "young man",
+      "at": "right",
+      "colour": "red",
+      "skin": "light",
+      "does": "fighting",
+      "holds": "sword",
+      "looks": [
+       "short hair",
+       "blond hair",
+       "shirt"
+      ]
+     }
+    ],
+    "say": "Mat can hardly stand yet, and he needs money. So he bets two young swordsmen that he'll beat them both with a stick. The best swordsman ever, says their teacher, lost only once, to a farmer with one."
+   }
+  ],
+  "about": "Those around Rand believe he is the Dragon Reborn, who is to save the world and to break it, and he goes off by himself to find out whether it's true. He is hardly seen in this book. It belongs to the friends he grew up with, to Perrin who is afraid of turning into a wolf, to Mat who can't lose at dice, and to the young women at the White Tower. The third book of The Wheel of Time.",
+  "kinds": [
+   "fantasy"
+  ],
+  "year": 1991,
+  "language": "en",
+  "sources": [
+   "https://dragonmount.com/Books/Dragon_Reborn/summary/",
+   "https://wot.fandom.com/wiki/The_Dragon_Reborn/Chapter_8",
+   "https://reactormag.com/reading-the-wheel-of-time-whitecloaks-wolves-and-the-wheel-in-robert-jordans-the-dragon-reborn-part-4/",
+   "https://reactormag.com/the-wheel-of-time-reread-redux-the-dragon-reborn-part-9/",
+   "https://reactormag.com/reading-the-wheel-of-time-mat-struggles-with-the-past-in-robert-jordans-the-dragon-reborn-part-8/",
+   "https://reactormag.com/reading-the-wheel-of-time-farmers-weapons-and-library-secrets-in-robert-jordans-the-dragon-reborn-part-11/"
+  ],
+  "wanted": [
+   {
+    "what": "white tower",
+    "for": 3,
+    "look": "a wide courtyard in front of one very tall, smooth white tower with lower white buildings round it, racks with wooden swords and staffs along the wall",
+    "used": "castle"
+   },
+   {
+    "what": "cage",
+    "for": 1,
+    "look": "a large cage of rough wooden bars with its door standing open, high enough for a man on all fours",
+    "used": "the barn, with the man already out"
+   }
+  ],
+  "unsure": "The room and the hour of the healing weren't found, nor which sisters besides the head of the Tower were there. The swords in the yard are wooden in the book, and look like steel here."
+ }
+}
