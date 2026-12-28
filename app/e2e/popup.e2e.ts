@@ -71,9 +71,9 @@ test.describe('without an answer', () => {
   test.use({ forgiven: /409/ });
   test('when it can’t be made that is said, and it can be tried again', async ({ phone }) => {
     let away = true;
-    await answers(phone, () => (away ? { status: 409, json: { detail: 'Away' } } : { status: 200, json: RECIPE }));
+    await answers(phone, () => (away ? { status: 409, json: { detail: 'Try it in a minute.' } } : { status: 200, json: RECIPE }));
     await open(phone);
-    await words(phone, 'That didn’t work');
+    await words(phone, 'Try it in a minute.');
     away = false;
     await press(phone, 'Try again');
     await words(phone, SAYS[0]);
@@ -82,6 +82,6 @@ test.describe('without an answer', () => {
 
 test('a book nobody knows stays shut', async ({ phone }) => {
   await open(phone); // this server has nobody to write them
-  await words(phone, 'too little to go on');
+  await words(phone, 'There is no pop-up of this book yet');
   await expect(phone.getByRole('button', { name: 'Open the book' })).toBeHidden();
 });
