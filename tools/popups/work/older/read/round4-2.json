@@ -1,0 +1,451 @@
+[
+ {
+  "key": "e2a75d4d",
+  "P1": 4,
+  "P2": 5,
+  "P3": 4,
+  "P4": 4,
+  "P5": 5,
+  "W1": 5,
+  "W2": 5,
+  "W3": 3,
+  "W4": 5,
+  "W5": 4,
+  "faults": [
+   {
+    "opening": 2,
+    "line": "W3",
+    "what": "'In the second Odysseus isn't home yet' is heard as 'the second Odysseus'; you have to start the sentence again"
+   },
+   {
+    "opening": 2,
+    "line": "P1",
+    "what": "the suitor is asleep and Penelope stands with her hand on the loom; that she is unpicking has to come from the words"
+   },
+   {
+    "opening": 1,
+    "line": "P3",
+    "what": "Achilles sits on a modern dining chair on the sand"
+   },
+   {
+    "opening": 1,
+    "line": "P4",
+    "what": "a lit little house on the cliff in the middle of the siege"
+   },
+   {
+    "opening": 3,
+    "line": "W5",
+    "what": "Odysseus, whom it is about, isn't in the third picture, and it goes back in time"
+   }
+  ],
+  "looked_up": false
+ },
+ {
+  "key": "a397aad8",
+  "P1": 4,
+  "P2": 4,
+  "P3": 4,
+  "P4": 4,
+  "P5": 4,
+  "W1": 5,
+  "W2": 5,
+  "W3": 5,
+  "W4": 5,
+  "W5": 5,
+  "faults": [
+   {
+    "opening": 1,
+    "line": "P1",
+    "what": "they stand on the beach far below; the baby, the third orphan, is hardly to be made out in Klaus's arms (2 as well)"
+   },
+   {
+    "opening": 3,
+    "line": "P2",
+    "what": "the sailor's wooden leg, the point of the joke, is small and has to be looked for"
+   },
+   {
+    "opening": 1,
+    "line": "P3",
+    "what": "the house leans out of the slope, though that nearly suits this house"
+   },
+   {
+    "opening": 3,
+    "line": "P4",
+    "what": "sunny park water with a bridge, not a grey lakeside town"
+   },
+   {
+    "opening": 1,
+    "line": "P5",
+    "what": "the baby has no face"
+   }
+  ],
+  "looked_up": true
+ },
+ {
+  "key": "3a168952",
+  "P1": 5,
+  "P2": 5,
+  "P3": 5,
+  "P4": 5,
+  "P5": 5,
+  "W1": 5,
+  "W2": 5,
+  "W3": 5,
+  "W4": 5,
+  "W5": 5,
+  "faults": [],
+  "looked_up": false
+ },
+ {
+  "key": "a4b8510e",
+  "P1": 4,
+  "P2": 4,
+  "P3": 4,
+  "P4": 4,
+  "P5": 4,
+  "W1": 4,
+  "W2": 4,
+  "W3": 4,
+  "W4": 4,
+  "W5": 4,
+  "faults": [
+   {
+    "opening": 1,
+    "line": "P1",
+    "what": "banker and architect already sit together, while the words have him waiting"
+   },
+   {
+    "opening": 2,
+    "line": "P2",
+    "what": "two walking men with empty ground between them, no one thing to look at first"
+   },
+   {
+    "opening": 2,
+    "line": "P3",
+    "what": "the spy walks through a village with his pistol stretched out in front of him"
+   },
+   {
+    "opening": 2,
+    "line": "P4",
+    "what": "flat-roofed clay houses and snowy peaks are not very Corsican"
+   },
+   {
+    "opening": 2,
+    "line": "P5",
+    "what": "the two spies are told apart only by hat and build; nothing says which is the Russian"
+   },
+   {
+    "opening": 1,
+    "line": "W1",
+    "what": "there is a prologue in 1945 before the train; otherwise right (compartment, Geneva station, Manfredi waiting)"
+   },
+   {
+    "opening": 2,
+    "line": "W2",
+    "what": "that the enemies join forces comes some way into the book"
+   },
+   {
+    "opening": 1,
+    "line": "W3",
+    "what": "'The father he never knew': for a moment it could be the banker's"
+   },
+   {
+    "opening": 2,
+    "line": "W4",
+    "what": "two enemy spies who join forces could be another thriller too"
+   },
+   {
+    "opening": 3,
+    "line": "W5",
+    "what": "three separate stories, held together only by first, second, third; it can't be otherwise with this volume"
+   }
+  ],
+  "looked_up": true
+ },
+ {
+  "key": "1fbca6a3",
+  "P1": 4,
+  "P2": 4,
+  "P3": 4,
+  "P4": 4,
+  "P5": 4,
+  "W1": 5,
+  "W2": 4,
+  "W3": 5,
+  "W4": 5,
+  "W5": 5,
+  "faults": [
+   {
+    "opening": 1,
+    "line": "P1",
+    "what": "the cubs sit on the open path, not in a crack in the rock"
+   },
+   {
+    "opening": 3,
+    "line": "P2",
+    "what": "a vulture and flowers in front take some attention from the hunt"
+   },
+   {
+    "opening": 3,
+    "line": "P3",
+    "what": "the lioness is very big beside the two people, even with them further off"
+   },
+   {
+    "opening": 3,
+    "line": "P4",
+    "what": "a springbok doesn't live in Kenya; a gazelle was meant"
+   },
+   {
+    "opening": 1,
+    "line": "P5",
+    "what": "the cub in George's hands looks like a fox or a ginger kitten, not like the other two"
+   },
+   {
+    "opening": 3,
+    "line": "W2",
+    "what": "teaching her to live wild is from the second half, but it is what the book is known for"
+   }
+  ],
+  "looked_up": false
+ },
+ {
+  "key": "cb9a1a7b",
+  "P1": 4,
+  "P2": 4,
+  "P3": 4,
+  "P4": 4,
+  "P5": 4,
+  "W1": 4,
+  "W2": 4,
+  "W3": 5,
+  "W4": 5,
+  "W5": 5,
+  "faults": [
+   {
+    "opening": 2,
+    "line": "P1",
+    "what": "a newspaper instead of a magazine with his face on it"
+   },
+   {
+    "opening": 3,
+    "line": "P2",
+    "what": "the two bodies lie close above each other in the dark"
+   },
+   {
+    "opening": 3,
+    "line": "P3",
+    "what": "Deo Gratias lies stiff as a board across a stream"
+   },
+   {
+    "opening": 1,
+    "line": "P4",
+    "what": "acacias and reeds: savanna rather than the forest along the Congo; in 3 a burning lantern, where in the book the torch dies"
+   },
+   {
+    "opening": 3,
+    "line": "P5",
+    "what": "that Deo Gratias has no fingers or toes can't be seen"
+   },
+   {
+    "opening": 2,
+    "line": "W1",
+    "what": "in the book Rycker tells his wife to fetch the old copy of Time; the rest is right"
+   },
+   {
+    "opening": 3,
+    "line": "W2",
+    "what": "finding him in the forest comes towards the middle"
+   }
+  ],
+  "looked_up": true
+ },
+ {
+  "key": "0f9b04e3",
+  "P1": 4,
+  "P2": 4,
+  "P3": 4,
+  "P4": 4,
+  "P5": 4,
+  "W1": 5,
+  "W2": 4,
+  "W3": 5,
+  "W4": 5,
+  "W5": 5,
+  "faults": [
+   {
+    "opening": 2,
+    "line": "P1",
+    "what": "one statue stands unharmed behind a campfire, and the sword is clean and bright, neither from the fire nor black"
+   },
+   {
+    "opening": 2,
+    "line": "P2",
+    "what": "statue, fire, castle and comet all ask for attention"
+   },
+   {
+    "opening": 2,
+    "line": "P3",
+    "what": "a huge philosopher's bust on a pillar on the beach"
+   },
+   {
+    "opening": 1,
+    "line": "P4",
+    "what": "a friendly green farm road for a land at war"
+   },
+   {
+    "opening": 1,
+    "line": "P5",
+    "what": "Arya's hair is a neat head of curls, not hacked off"
+   },
+   {
+    "opening": 1,
+    "line": "W2",
+    "what": "tells how the first book ended for her father; hardly to be avoided in a sequel"
+   }
+  ],
+  "looked_up": false
+ },
+ {
+  "key": "bfbd9a88",
+  "P1": 4,
+  "P2": 4,
+  "P3": 4,
+  "P4": 4,
+  "P5": 5,
+  "W1": 5,
+  "W2": 5,
+  "W3": 4,
+  "W4": 4,
+  "W5": 5,
+  "faults": [
+   {
+    "opening": 1,
+    "line": "P1",
+    "what": "the book she holds is an ordinary one, nothing shows the three loose parts"
+   },
+   {
+    "opening": 1,
+    "line": "P2",
+    "what": "the table is full and she stands small behind the end of it"
+   },
+   {
+    "opening": 1,
+    "line": "P3",
+    "what": "ice cream cone stands upright on the table by itself, and the bird is as wide as she is tall"
+   },
+   {
+    "opening": 2,
+    "line": "P4",
+    "what": "a guest at a tiny table in a sitting room"
+   },
+   {
+    "opening": 3,
+    "line": "W3",
+    "what": "'If he made a new one' comes before you know who he is"
+   },
+   {
+    "opening": 2,
+    "line": "W4",
+    "what": "the cook and his guest are made up as an example; it's the idea that is particular, not the scene"
+   }
+  ],
+  "looked_up": true
+ },
+ {
+  "key": "7dca1350",
+  "P1": 4,
+  "P2": 5,
+  "P3": 4,
+  "P4": 4,
+  "P5": 4,
+  "W1": 4,
+  "W2": 5,
+  "W3": 4,
+  "W4": 4,
+  "W5": 3,
+  "faults": [
+   {
+    "opening": 3,
+    "line": "W5",
+    "what": "three loose notes from a school year: the enemy and the boy from Malawi are never heard of again, and nothing leads from the vote to the stage"
+   },
+   {
+    "opening": 2,
+    "line": "P1",
+    "what": "the man shouting with the newspaper isn't in the words; who he is you only hear in 3"
+   },
+   {
+    "opening": 2,
+    "line": "P3",
+    "what": "the newspaper is stuck against the front of his face and hides nose and mouth; in 3 the book does the same"
+   },
+   {
+    "opening": 2,
+    "line": "P4",
+    "what": "a small town school with a hopscotch, not a country boarding school for big boys"
+   },
+   {
+    "opening": 1,
+    "line": "P5",
+    "what": "three boys told apart by hair and pyjamas only"
+   },
+   {
+    "opening": 3,
+    "line": "W1",
+    "what": "Shakespeare, enemy and Malawian are in the publisher's text; a skull on a stage is not found anywhere"
+   },
+   {
+    "opening": 1,
+    "line": "W3",
+    "what": "'So is an old enemy of his' is a short stumble, and a list follows"
+   },
+   {
+    "opening": 1,
+    "line": "W4",
+    "what": "an old enemy, with no name or deed, could be in any school book"
+   }
+  ],
+  "looked_up": true
+ },
+ {
+  "key": "e60756a3",
+  "P1": 3,
+  "P2": 4,
+  "P3": 3,
+  "P4": 4,
+  "P5": 5,
+  "W1": 5,
+  "W2": 5,
+  "W3": 4,
+  "W4": 5,
+  "W5": 5,
+  "faults": [
+   {
+    "opening": 3,
+    "line": "P1",
+    "what": "Rico stands on the ground hauling at a long rope in front of the horse; in the book he is on its back, and from there he can't pull it over backwards as the words say"
+   },
+   {
+    "opening": 2,
+    "line": "P3",
+    "what": "the mother's window is a loose cream-coloured booth standing among the graves beside the red house, not a window in it"
+   },
+   {
+    "opening": 2,
+    "line": "P2",
+    "what": "the coffin is as wide as the house and gets looked at before the mother, who is small at the edge"
+   },
+   {
+    "opening": 2,
+    "line": "P4",
+    "what": "the house is a low cottage, not a tall brick one"
+   },
+   {
+    "opening": 2,
+    "line": "W3",
+    "what": "'That's her park, she says' takes a moment: it is the churchyard she means"
+   }
+  ],
+  "looked_up": true
+ }
+]

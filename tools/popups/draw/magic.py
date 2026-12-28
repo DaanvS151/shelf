@@ -264,8 +264,8 @@ def tree_car():
 def statue():
     # What the memorial turns into: a man with untidy hair and glasses, a woman with long hair and their baby, of one stone, with caps of snow.
     ask = [
-        {'kind': 'woman', 'seed': 'lily', 'told': {'skin': 'light', 'colour': 'grey', 'holds': 'baby', 'does': 'standing', 'looks': ['long hair', 'blond hair', 'long dress']}},
-        {'kind': 'man', 'seed': 'james', 'told': {'skin': 'light', 'colour': 'grey', 'looks': ['tousled hair', 'glasses', 'grey hair', 'robe'], 'pose': {'lean': 4, 'head': 9, 'near': [-14, 8], 'far': [58, 84], 'legs': [[-7, -10], [10, 3]], 'hands': ['open', 'flat'], 'full': True, 'busy': True}}}]
+        {'kind': 'woman', 'seed': 'lily', 'told': {'skin': 'light', 'colour': 'grey', 'looks': ['long hair', 'blond hair', 'long dress'], 'pose': {'lean': -1, 'head': 12, 'near': [8, 82], 'far': [30, 72], 'legs': [[-3, -7], [11, 0]], 'hands': ['fist', 'fist'], 'full': True, 'busy': True}}},
+        {'kind': 'man', 'seed': 'james', 'told': {'skin': 'light', 'colour': 'grey', 'looks': ['tousled hair', 'glasses', 'grey hair', 'robe'], 'pose': {'lean': 4, 'head': 12, 'near': [-14, 8], 'far': [34, 70], 'legs': [[-7, -10], [10, 3]], 'hands': ['open', 'flat'], 'full': True, 'busy': True}}}]
     her, him = json.loads(subprocess.run(['node', str(Path(__file__).with_name('people.mjs')), json.dumps(ask)], capture_output=True, text=True, check=True).stdout)
     tones = ['#4f555f', '#7f8790', '#9ca3ab', '#b3b8bb']  # only the snow is lighter than what shines at night
     def hewn(c):
@@ -274,19 +274,54 @@ def statue():
     def stand(leaves, x, y, sx, s=1.0):
         return [(hewn(c), *[''.join(P([(x + sx * s * a, y + s * b) for a, b in r]) for r in shape if len(r) > 2) for shape in shapes]) for c, shapes in leaves[1:]]
     foot = 700
-    two = [*stand(him, 236, foot, 1), *stand(her, 474, foot, -1)]
+    # The baby is what it is about, so it is larger and paler than the rest: on her arm, wrapped in a shawl, and with a dark edge round it.
+    pale = '#dfe4e6'
+    baby = [(tones[3], sm('322,290 352,276 392,292 436,328 464,372 448,402 410,404 362,376 328,336')), (tones[1], R('330,322 372,322 404,294', 8, 8), R('366,372 404,364 438,334', 8, 8)),
+        (tones[3], C(352, 250, 47)), (pale, C(347, 254, 37)), (tones[0], C(334, 250, 5), C(358, 248, 5), R('336,267 347,272 358,265', 6, 6)), (pale, C(318, 316, 13))]
+    arm = [(tones[2], R('486,330 492,382 452,412 384,404', 28, 22)), (pale, C(376, 401, 14, .85))]
+    two = [*stand(him, 214, foot, 1), *stand(her, 500, foot, -1), halo(baby, 9, tones[0]), *baby, halo(arm, 6, tones[0]), *arm]
     a = area(two)
     # Snow lies wherever something looks up at the sky.
     def snow(a, deep, least):
         from shapely.affinity import translate
         cap = a.difference(translate(a, 0, deep)).buffer(-5).buffer(8)
-        return unary_union([g for g in (cap.geoms if hasattr(cap, 'geoms') else [cap]) if g.area > least and g.bounds[1] < foot - 90])
+        return unary_union([g for g in (cap.geoms if hasattr(cap, 'geoms') else [cap]) if g.area > least and g.bounds[1] < 200])
     caps = snow(a, 26, 700)
     plinth = [
         (tones[1], pg('70,706 640,706 640,742 70,742')), (tones[2], pg('96,742 614,742 614,960 96,960')), (tones[1], pg('540,742 614,742 614,960 540,960'), pg('140,780 500,780 500,924 140,924')), (tones[2], pg('152,792 488,792 488,912 152,912')), (tones[3], pg('70,706 640,706 640,718 70,718'), pg('40,960 670,960 670,976 40,976')), (tones[1], pg('40,976 670,976 670,1010 40,1010')),
         ('#f4f8fc', sm('60,712 90,690 170,696 260,688 360,697 450,688 560,694 630,690 652,712 640,730 610,720 580,734 530,718 460,728 400,716 330,728 260,716 200,732 150,718 100,730'), sm('30,966 60,944 110,950 96,960 330,962 614,960 610,948 660,946 682,966 660,980 560,970 420,980 300,970 160,982 60,976'))]
     save('statue-of-a-family', [halo(two, 7, tones[0]), *two, ('#f4f8fc', cut(caps, 500)), *plinth])
 
-ALL = {'house-elf': elf, 'silver-lynx': lynx, 'chest-on-little-legs': luggage, 'clay-golem': golem, 'flash-camera': flash, 'tiny-fairy': fairy, 'car-in-a-tree': tree_car, 'statue-of-a-family': statue}
+def crowns():
+    # The chest of the treasure without its coins: the trunk of travelling actors, with the crowns they play kings in and the real one on top.
+    from pen import OUT
+    chest = [(c, d) for c, d in re.findall(r'<path fill="(#[0-9a-f]{6})"[^>]*? d="([^"]*)"', (OUT / 'treasure-chest.svg').read_text())][:6]
+    crown = [(c, d) for c, d in re.findall(r'<path fill="(#[0-9a-f]{6})"[^>]*? d="([^"]*)"', (OUT / 'crown.svg').read_text())]
+    absolute = lambda d: ''.join(P([(float(a), float(b)) for a, b in re.findall(r'(-?[\d.]+) (-?[\d.]+)', r)]) for r in d.split('Z') if r.strip())
+    chest, crown = [[(c, absolute(d)) for c, d in q] for q in (chest, crown)]
+    def put(x, y, s, r, tone={}, least=0): return [(tone.get(c, c), T(d, x=x, y=y, s=s, r=r)) for c, d in crown if area([(c, d)]).area > least]
+    tin = {'#d3a13a': '#9aa3ab', '#ecc870': '#c4cbd0', '#a5752a': '#737c85', '#7f2426': '#2c4a63', '#a8322d': '#3d6f8e', '#f1e3c4': '#e3e7ea', '#2f5b45': '#7f2426', '#3d6f8e': '#a8322d', '#5f8fae': '#c4573a', '#c4573a': '#5f8fae'}
+    copper = {'#d3a13a': '#b5673a', '#ecc870': '#d99468', '#a5752a': '#834322', '#7f2426': '#2f5b45', '#a8322d': '#4b7d5f', '#2f5b45': '#efe5d2'}
+    save('trunk-of-crowns', [*chest, *put(72, 132, .46, -12, tin, 900), *put(376, 78, .46, 12, copper, 900), *put(172, 46, .6, 0, {}, 500), ('#d3a13a', B(36, 316, 608, 30)), ('#ecc870', B(40, 318, 600, 7)), ('#d3a13a', pg('286,330 394,330 394,360 286,360'))])
+
+def wolf():
+    # The wolf, sitting on nothing but looking up: only its neck and head are turned.
+    from pen import OUT
+    parts = [(c, ''.join(P([(float(a), float(b)) for a, b in re.findall(r'(-?[\d.]+) (-?[\d.]+)', r)]) for r in d.split('Z') if r.strip())) for c, d in re.findall(r'<path fill="(#[0-9a-f]{6})"[^>]*? d="([^"]*)"', (OUT / 'wolf.svg').read_text())]
+    x0, y0 = 890, 330
+    def turn(d, r=-34):
+        a = math.radians(r); out = ''
+        for ring in rings(d):
+            q = []
+            for x, y in ring:
+                # nothing behind the shoulders moves, the head does so altogether, and the neck comes along
+                k = max(0, min(1, (x - 740) / 170)) * max(0, min(1, (560 - y) / 190)); k = k * k * (3 - 2 * k)
+                c, s = math.cos(a * k), math.sin(a * k)
+                q.append((x0 + (x - x0) * c - (y - y0) * s, y0 + (x - x0) * s + (y - y0) * c + 120))
+            out += P(q)
+        return out
+    save('wolf-looking-up', [(c, turn(d)) for c, d in parts])
+
+ALL = {'trunk-of-crowns': crowns, 'wolf-looking-up': wolf, 'house-elf': elf, 'silver-lynx': lynx, 'chest-on-little-legs': luggage, 'clay-golem': golem, 'flash-camera': flash, 'tiny-fairy': fairy, 'car-in-a-tree': tree_car, 'statue-of-a-family': statue}
 if __name__ == '__main__':
     for n in sys.argv[1:] or ALL: ALL[n]()

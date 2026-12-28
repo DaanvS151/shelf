@@ -159,12 +159,17 @@ interface Put {
   at: [number, number];
   high: number;
   worth: number;
+  /** It hangs over the ground, so high: what is lower than that stands under it. */
+  under?: number;
 }
 const LOOK = Math.tan(0.38); // from how high one looks down on the book: what stands further back comes out above what is in front
 /** How much of this one goes behind the other, or of the other behind this one. */
 function hides(a: Put, b: Put): number {
   const wide = Math.min(a.at[1], b.at[1]) - Math.max(a.at[0], b.at[0]);
   if (wide <= 0) return 0;
+  // What is lower than the crown of the tree stands under it; further to the front it comes out lower.
+  const [ahead, tree] = a.under ? [b, a] : [a, b];
+  if (tree.under && !ahead.under && ahead.high - Math.max(0, ahead.row.z - tree.row.z) * LOOK < tree.under) return 0;
   if (a.row === b.row) return wide;
   const [front, back] = a.row.z > b.row.z ? [a, b] : [b, a];
   const foot = (p: Put) => p.row.on((p.at[0] + p.at[1]) / 2);
@@ -212,12 +217,18 @@ export function compose(opening: Opening, seed: string): Scene {
   /** The people among them. */
   const clear: Put[] = [];
   /** In the first of these rows where it hides nobody. */
-  const put = (where: Row[], side: Side | undefined, { wide, high, worth }: { wide: number; high: number; worth: number }, make: (x: number, y: number, lift: number) => Card[], beside = 0) => {
+  const put = (where: Row[], side: Side | undefined, { wide, high, worth, tree }: { wide: number; high: number; worth: number; /** They sit in it: how far the ground is under it, and how far its trunk stands to the left. */ tree?: { under: number; left: number } }, make: (x: number, y: number, lift: number) => Card[], beside = 0, faces?: 'left' | 'right') => {
     const want = HOME[side ?? SIDES[(count * 2 + 1) % 3]];
     const at = (want || (d() < 0.5 ? -beside : beside)) + (d() - 0.5) * 0.08;
     const [{ row, x }] = where.map((row, n) => ({ row, ...spot(row, at, wide, high, worth, near), n })).sort((a, b) => (Math.abs(a.covers - b.covers) < 0.01 ? a.n - b.n : a.covers - b.covers));
-    near.push({ row, at: [x - wide / 2 - 0.01, x + wide / 2 + 0.01], high, worth });
+    near.push({ row, at: [x - wide / 2 - 0.01, x + wide / 2 + 0.01], high, worth, under: tree?.under });
     if (worth === 1) clear.push(near.at(-1)!);
+    if (tree) {
+      const trunk = x + (faces === 'left' || (!faces && x > 0.05) ? 1 : -1) * tree.left;
+      const it: Put = { row, at: [trunk - tree.under * 0.24, trunk + tree.under * 0.24], high: tree.under, worth };
+      near.push(it);
+      clear.push(it);
+    }
     const all = cards.get(row) ?? [];
     cards.set(row, [...all, ...make(x, row.on(x), 0.012 + (all.length % 5) * 0.004)]);
     count++;
@@ -242,7 +253,8 @@ export function compose(opening: Opening, seed: string): Scene {
     const own = near ? Math.max(0.09, beside(t) * row.tall * LARGE * (row === rows.air ? 1.3 : 1)) : small && sized(t) ? Math.min(0.42, Math.max(0.13, beside(t) * row.tall * LARGE * 1.45)) : Math.max(row === rows.air ? 0.14 : small ? 0.2 : 0.12, t.high * row.tall);
     // A tower doesn't stick out of the book, and a lorry leaves room for whoever stands beside it.
     const most = row === rows.back ? 0.66 : HOVERS.has(name) ? 0.24 : home && large ? 0.98 : near && (t.real ?? t.high * MAN) >= 3 ? 0.9 : 0.74;
-    const broad = near ? (opening.people?.length ? 0.82 : 0.95) : !large && (t.high < 0.6 || small) ? 0.46 : 0.95;
+    // What was asked for large and is as high as a house may be nearly as wide as the stage: a tyrannosaur is mostly tail.
+    const broad = near ? (opening.people?.length ? (large && (t.real ?? 0) >= 5 ? 1.15 : 0.82) : 0.95) : !large && (t.high < 0.6 || small) ? 0.46 : 0.95;
     const homely = row === rows.middle && !far && !small && (home ? 1.42 : BEASTS.has(name) ? 1.32 : 0);
     const drawn = () => (far ? AWAY : 1) * Math.min(row === rows.back ? 0.66 : HOVERS.has(name) ? 0.24 : homely && large && home ? 0.98 : home && homely ? 0.84 : homely && large ? 0.66 : 0.74, (homely || 1) * Math.max(row === rows.air ? 0.14 : small ? 0.2 : 0.12, t.high * row.tall) * (large ? Math.max(1.7, Math.min(3.2, 0.36 / Math.max(0.12, t.high * row.tall))) : 1), ((!large && (t.high < 0.6 || small) ? 0.46 : 0.95) * 1000) / t.wide);
     const whole = byEye ? drawn() : (far ? AWAY : 1) * Math.min(most, own * (large ? Math.max(1.7, Math.min(3.2, 0.36 / own)) : 1), (broad * 1000) / t.wide);
@@ -273,8 +285,13 @@ export function compose(opening: Opening, seed: string): Scene {
     const book = seed.replace(/\d$/, '');
     const f = figureOf(who, p, dice(`${book}/${p.who?.toLowerCase() ?? `${who}${nth}`}`), dice(`${seed}/${count}`), carriedOf(p.holds, byEye));
     // A crowd is small enough already: any smaller and they are dolls.
-    const size = (p.far ? (TOGETHER.includes(who) ? 0.82 : AWAY) : 1) * Math.min((rows.front.tall * LARGE * f.high) / 600, 0.7 / f.top, 0.92 / f.wide);
-    put(over ? [{ ...over, on: (x) => over.on(x) - f.top * size }] : where, p.at, { wide: f.wide * size, high: f.top * size, worth: 1 }, (x, y, lift) => {
+    const large = (p.far ? (TOGETHER.includes(who) ? 0.82 : AWAY) : 1) * Math.min((rows.front.tall * LARGE * f.high) / 600, 0.92 / f.wide);
+    // Somebody up in a tree: that is higher than they are, and what waits for them stands before it, if there is room for a tree there.
+    const tree = POSES[p.does ?? '']?.seat === 'branch';
+    const grown = Math.min(large, 0.98 / f.top);
+    const roomy = tree && !over && spot(rows.middle, HOME[p.at ?? 'middle'], f.wide * grown, f.top * grown, 1, near).covers < 0.2;
+    const size = roomy ? grown : Math.min(large, ((p.far ? (TOGETHER.includes(who) ? 0.82 : AWAY) : 1) * 0.7) / f.top);
+    put(over ? [{ ...over, on: (x) => over.on(x) - f.top * size }] : roomy ? [rows.middle] : where, p.at, { wide: f.wide * size, high: f.top * size, worth: 1, tree: tree ? { under: 250 * size, left: 128 * size } : undefined }, (x, y, lift) => {
       const flip = p.faces ? p.faces === 'left' : x > 0.05;
       if (/candle|lantern|torch|lamp/.test(p.holds ?? '') && mood.dark > 0.3 && (!lamp || lamp.much < 1.5)) lamp = { at: [x + (flip ? -1 : 1) * 0.1, y + f.top * size * 0.6, rows.front.z + 0.24], colour: '#ffb066', much: 1.5 };
       const light = LIGHTS[p.holds ?? ''];
@@ -285,7 +302,7 @@ export function compose(opening: Opening, seed: string): Scene {
       return f.leaves.map(({ colour, shapes, up, reads }, k) => ({
         shapes: shapes.map(({ ring, holes }) => ({ ring: at(ring, reads), holes: holes?.map((h) => at(h, reads)) })), tone: { ...mood.bare(colour, rows.front.far), high: rows.front.tall * 0.4, glow: seen(mood) + shineOf(colour, mood.dark) }, lift: lift + up, thick: k ? 0.0008 : 0.003, part: `${who}${count}`, move: { how: 'rock', far: 0.012, takes: 4.5 + (count % 3), about: [x, over ? y + f.top * size : y], after: count * 1.7 },
       }));
-    }, 0.1);
+    }, 0.1, p.faces);
   }
   // In a room the small things stand on a table, those on one side together.
   const tabled = TABLES.has(opening.place) ? all.filter((t) => later(t) && TABLETOP.has(t.name) && !t.large) : [];

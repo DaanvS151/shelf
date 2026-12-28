@@ -1,0 +1,786 @@
+[
+ {
+  "key": "ebbc12b8",
+  "P1": 4,
+  "P2": 5,
+  "P3": 4,
+  "P4": 4,
+  "P5": 4,
+  "W1": 5,
+  "W2": 4,
+  "W3": 5,
+  "W4": 5,
+  "W5": 4,
+  "faults": [
+   {
+    "opening": 2,
+    "line": "P1",
+    "what": "she sits by a big loom, not at embroidery, and nothing shows him in it"
+   },
+   {
+    "opening": 3,
+    "line": "P3",
+    "what": "the town is small and half behind the tree; nothing says it lacks a bridge"
+   },
+   {
+    "opening": 2,
+    "line": "P4",
+    "what": "a castle hall with banners for a plain stone house"
+   },
+   {
+    "opening": 1,
+    "line": "P5",
+    "what": "the creature reads as a sad house-elf rather than a small black hairy thing"
+   },
+   {
+    "opening": 2,
+    "line": "W2",
+    "what": "tells the turn of a very short story"
+   },
+   {
+    "opening": 1,
+    "line": "W5",
+    "what": "three separate tales; Faerie isn't named until the second"
+   }
+  ],
+  "looked_up": true
+ },
+ {
+  "key": "ae5b081c",
+  "P1": 4,
+  "P2": 5,
+  "P3": 4,
+  "P4": 4,
+  "P5": 4,
+  "W1": 5,
+  "W2": 4,
+  "W3": 4,
+  "W4": 5,
+  "W5": 4,
+  "faults": [
+   {
+    "opening": 1,
+    "line": "P1",
+    "what": "nothing in the picture hints at the burnt barn or the oath"
+   },
+   {
+    "opening": 2,
+    "line": "P3",
+    "what": "the elephant is no taller than somebody on the ground would be"
+   },
+   {
+    "opening": 1,
+    "line": "P4",
+    "what": "fine as an inn, but it looks like a fishing pub"
+   },
+   {
+    "opening": 3,
+    "line": "P5",
+    "what": "Rand's red tunic with bare legs is a bit childish for a chief"
+   },
+   {
+    "opening": 3,
+    "line": "W2",
+    "what": "the sword comes in chapter 21, just inside the first half"
+   },
+   {
+    "opening": 1,
+    "line": "W3",
+    "what": "'because a farmer's barn has burnt down': who burnt it is left to guess"
+   },
+   {
+    "opening": 3,
+    "line": "W3",
+    "what": "'the rest' of a sword needs a second thought"
+   },
+   {
+    "opening": 3,
+    "line": "W5",
+    "what": "new people in each; only Elayne links the last two"
+   }
+  ],
+  "looked_up": true
+ },
+ {
+  "key": "f1ff2379",
+  "P1": 4,
+  "P2": 5,
+  "P3": 4,
+  "P4": 4,
+  "P5": 4,
+  "W1": 5,
+  "W2": 4,
+  "W3": 5,
+  "W4": 5,
+  "W5": 5,
+  "faults": [
+   {
+    "opening": 2,
+    "line": "P1",
+    "what": "no wave or floating island to be seen, and the belly isn't being scratched"
+   },
+   {
+    "opening": 2,
+    "line": "P3",
+    "what": "the dragon sits in a broken eggshell, as if just hatched"
+   },
+   {
+    "opening": 2,
+    "line": "P4",
+    "what": "jungle with a waterfall; nothing floats"
+   },
+   {
+    "opening": 3,
+    "line": "P5",
+    "what": "Weston in a straw hat looks like a farmer"
+   },
+   {
+    "opening": 3,
+    "line": "W2",
+    "what": "tells of Weston's coming, which the blurb does as well"
+   }
+  ],
+  "looked_up": false
+ },
+ {
+  "key": "f42fbfc4",
+  "P1": 4,
+  "P2": 5,
+  "P3": 4,
+  "P4": 5,
+  "P5": 4,
+  "W1": 4,
+  "W2": 5,
+  "W3": 4,
+  "W4": 5,
+  "W5": 4,
+  "faults": [
+   {
+    "opening": 1,
+    "line": "P1",
+    "what": "Ahab holds a handful of coins, not one"
+   },
+   {
+    "opening": 2,
+    "line": "P1",
+    "what": "slate says AB and the card has lines on it, so charity and No Trust don't show"
+   },
+   {
+    "opening": 2,
+    "line": "P3",
+    "what": "barber and stranger stand wide apart for 'beside him'"
+   },
+   {
+    "opening": 2,
+    "line": "P5",
+    "what": "the stranger's fur hat can't be made out"
+   },
+   {
+    "opening": 2,
+    "line": "W1",
+    "what": "barber hangs his sign near the stranger, not quite beside him"
+   },
+   {
+    "opening": 1,
+    "line": "W3",
+    "what": "'He walks the deck on another' makes you look back for the leg"
+   },
+   {
+    "opening": 1,
+    "line": "W5",
+    "what": "three books, so three starts; each is named, which helps"
+   }
+  ],
+  "looked_up": false
+ },
+ {
+  "key": "f59a3351",
+  "P1": 4,
+  "P2": 4,
+  "P3": 3,
+  "P4": 4,
+  "P5": 4,
+  "W1": 5,
+  "W2": 4,
+  "W3": 4,
+  "W4": 5,
+  "W5": 4,
+  "faults": [
+   {
+    "opening": 3,
+    "line": "P3",
+    "what": "the warrior 'more than eight feet tall' is exactly as tall as Eragon, only broader"
+   },
+   {
+    "opening": 1,
+    "line": "P3",
+    "what": "the black mountain is barely taller than the people in front of it"
+   },
+   {
+    "opening": 1,
+    "line": "P1",
+    "what": "Roran crouches in full view, not behind the rock; nobody who prays lacks a limb"
+   },
+   {
+    "opening": 1,
+    "line": "P2",
+    "what": "the worshippers cover most of the mountain"
+   },
+   {
+    "opening": 3,
+    "line": "P4",
+    "what": "African savanna with thorn trees"
+   },
+   {
+    "opening": 1,
+    "line": "P5",
+    "what": "worshippers in bright coloured robes"
+   },
+   {
+    "opening": 3,
+    "line": "W2",
+    "what": "goes some way into the book"
+   },
+   {
+    "opening": 1,
+    "line": "W3",
+    "what": "'to please it' is said of a mountain, slightly odd"
+   },
+   {
+    "opening": 2,
+    "line": "W5",
+    "what": "jumps to Nasuada without saying who the rebels are"
+   }
+  ],
+  "looked_up": false
+ },
+ {
+  "key": "a9ab51ad",
+  "P1": 5,
+  "P2": 4,
+  "P3": 4,
+  "P4": 4,
+  "P5": 4,
+  "W1": 3,
+  "W2": 4,
+  "W3": 4,
+  "W4": 4,
+  "W5": 4,
+  "faults": [
+   {
+    "opening": 2,
+    "line": "W1",
+    "what": "the talk overheard over a basket of vegetables isn't in anything I could find; only that he sells produce, is taken for a traitor, and passes on information"
+   },
+   {
+    "opening": 3,
+    "line": "W1",
+    "what": "riding out at night with a gun, and nobody greeting him, isn't found either; only the title points to it"
+   },
+   {
+    "opening": 1,
+    "line": "P3",
+    "what": "the neighbour is taller than the house next to her"
+   },
+   {
+    "opening": 1,
+    "line": "P2",
+    "what": "sack and neighbour stand in the middle of the sale"
+   },
+   {
+    "opening": 1,
+    "line": "P4",
+    "what": "green hills and cypresses, not very South African"
+   },
+   {
+    "opening": 2,
+    "line": "P5",
+    "what": "the two British are hard to tell apart"
+   },
+   {
+    "opening": 2,
+    "line": "W2",
+    "what": "tells that he is a spy, as the synopsis does"
+   },
+   {
+    "opening": 3,
+    "line": "W3",
+    "what": "'the man nobody will greet' is a little bookish"
+   },
+   {
+    "opening": 1,
+    "line": "W4",
+    "what": "plain start; nothing yet that only this book has"
+   },
+   {
+    "opening": 2,
+    "line": "W5",
+    "what": "same farmer, basket and soldier as in 1"
+   }
+  ],
+  "looked_up": true
+ },
+ {
+  "key": "8ba3b4c5",
+  "P1": 4,
+  "P2": 4,
+  "P3": 4,
+  "P4": 4,
+  "P5": 4,
+  "W1": 4,
+  "W2": 4,
+  "W3": 4,
+  "W4": 5,
+  "W5": 4,
+  "faults": [
+   {
+    "opening": 2,
+    "line": "P1",
+    "what": "Whiskeyjack stands by while she reads; he isn't there in the book nor in that sentence"
+   },
+   {
+    "opening": 3,
+    "line": "P1",
+    "what": "the assassin points and has his bow on his back; no shot to be seen"
+   },
+   {
+    "opening": 1,
+    "line": "P2",
+    "what": "the rioting city can't be seen"
+   },
+   {
+    "opening": 3,
+    "line": "P3",
+    "what": "the assassin is as tall as the houses and stands in the street"
+   },
+   {
+    "opening": 2,
+    "line": "P4",
+    "what": "carpets and teapot are too cosy for a siege camp"
+   },
+   {
+    "opening": 1,
+    "line": "P5",
+    "what": "Whiskeyjack has the same looks years later"
+   },
+   {
+    "opening": 3,
+    "line": "W1",
+    "what": "it is a crossbow bolt, not an arrow"
+   },
+   {
+    "opening": 3,
+    "line": "W2",
+    "what": "tells how he escapes the shot"
+   },
+   {
+    "opening": 1,
+    "line": "W3",
+    "what": "'Whiskeyjack, who is one' takes a second to place"
+   },
+   {
+    "opening": 3,
+    "line": "W5",
+    "what": "a new person in a new city; only the army links him"
+   }
+  ],
+  "looked_up": true
+ },
+ {
+  "key": "7319daec",
+  "P1": 4,
+  "P2": 5,
+  "P3": 4,
+  "P4": 4,
+  "P5": 4,
+  "W1": 4,
+  "W2": 4,
+  "W3": 4,
+  "W4": 5,
+  "W5": 4,
+  "faults": [
+   {
+    "opening": 2,
+    "line": "P1",
+    "what": "she writes with a quill on one sheet; no pile of tests"
+   },
+   {
+    "opening": 2,
+    "line": "P3",
+    "what": "quill and inkwells in a school of the 1990s"
+   },
+   {
+    "opening": 1,
+    "line": "P4",
+    "what": "an old-fashioned school rather than a day care"
+   },
+   {
+    "opening": 1,
+    "line": "P5",
+    "what": "one parent only; the woman looks like an office clerk"
+   },
+   {
+    "opening": 2,
+    "line": "W1",
+    "what": "that the cheating teachers stay behind is the authors' guess, not a finding"
+   },
+   {
+    "opening": 3,
+    "line": "W2",
+    "what": "gives the answer to the riddle on the cover, about their mothers"
+   },
+   {
+    "opening": 1,
+    "line": "W3",
+    "what": "'it makes them pay' and 'More of them come late than before' are a little stiff"
+   },
+   {
+    "opening": 3,
+    "line": "W5",
+    "what": "three cases; only Chicago links two of them"
+   }
+  ],
+  "looked_up": false
+ },
+ {
+  "key": "84ce5eb5",
+  "P1": 3,
+  "P2": 5,
+  "P3": 3,
+  "P4": 4,
+  "P5": 4,
+  "W1": 4,
+  "W2": 5,
+  "W3": 4,
+  "W4": 4,
+  "W5": 4,
+  "faults": [
+   {
+    "opening": 1,
+    "line": "P1",
+    "what": "the goalkeeper stands upright with one arm up and goes for nothing; he isn't in front of the goal"
+   },
+   {
+    "opening": 1,
+    "line": "P3",
+    "what": "the goal is behind and between them while both stand near the centre circle, so this can't be a penalty"
+   },
+   {
+    "opening": 3,
+    "line": "P4",
+    "what": "an athletics track with a hurdle for kabaddi"
+   },
+   {
+    "opening": 3,
+    "line": "P5",
+    "what": "running clothes with race numbers"
+   },
+   {
+    "opening": 1,
+    "line": "W1",
+    "what": "keepers go as the ball is struck, or a moment before, hardly 'while the other one is still running up'"
+   },
+   {
+    "opening": 1,
+    "line": "W3",
+    "what": "'the other one' has not been mentioned yet; in 3 'to prove it' hangs loose"
+   },
+   {
+    "opening": 2,
+    "line": "W4",
+    "what": "well known to anybody who follows baseball"
+   },
+   {
+    "opening": 3,
+    "line": "W5",
+    "what": "three sports; the link in the third is thin"
+   }
+  ],
+  "looked_up": false
+ },
+ {
+  "key": "aa17ad0b",
+  "P1": 4,
+  "P2": 5,
+  "P3": 4,
+  "P4": 5,
+  "P5": 4,
+  "W1": 5,
+  "W2": 4,
+  "W3": 5,
+  "W4": 5,
+  "W5": 5,
+  "faults": [
+   {
+    "opening": 3,
+    "line": "P1",
+    "what": "Vinculus sits beside the hedge, not under it"
+   },
+   {
+    "opening": 1,
+    "line": "P1",
+    "what": "one statue for a cathedral full of them, and no friends"
+   },
+   {
+    "opening": 3,
+    "line": "P3",
+    "what": "barefoot in rags in the snow, and the hedge is a clipped garden block"
+   },
+   {
+    "opening": 2,
+    "line": "P5",
+    "what": "Vinculus is dressed like a caveman"
+   },
+   {
+    "opening": 3,
+    "line": "W2",
+    "what": "the prophecy about Strange, well inside the first half"
+   }
+  ],
+  "looked_up": false
+ },
+ {
+  "key": "9ca6e319",
+  "P1": 4,
+  "P2": 5,
+  "P3": 4,
+  "P4": 4,
+  "P5": 4,
+  "W1": 4,
+  "W2": 4,
+  "W3": 4,
+  "W4": 5,
+  "W5": 4,
+  "faults": [
+   {
+    "opening": 2,
+    "line": "P1",
+    "what": "nothing shows that it is about Mandela"
+   },
+   {
+    "opening": 3,
+    "line": "P3",
+    "what": "green slime in the cauldron, and a sea behind the workhouse"
+   },
+   {
+    "opening": 1,
+    "line": "P4",
+    "what": "a town outside the windows; the school is in the country"
+   },
+   {
+    "opening": 2,
+    "line": "P5",
+    "what": "the tall dark boy can't be placed among his classmates in the book"
+   },
+   {
+    "opening": 2,
+    "line": "W1",
+    "what": "that the boys argue is found, that it is in class is not"
+   },
+   {
+    "opening": 3,
+    "line": "W2",
+    "what": "says that he gets the part"
+   },
+   {
+    "opening": 2,
+    "line": "W3",
+    "what": "'Spud has a father who swears the man's a communist' is a roundabout way to say his father does"
+   },
+   {
+    "opening": 2,
+    "line": "W5",
+    "what": "the three share only Spud"
+   }
+  ],
+  "looked_up": true
+ },
+ {
+  "key": "a6074430",
+  "P1": 4,
+  "P2": 5,
+  "P3": 4,
+  "P4": 3,
+  "P5": 4,
+  "W1": 4,
+  "W2": 4,
+  "W3": 3,
+  "W4": 5,
+  "W5": 4,
+  "faults": [
+   {
+    "opening": 3,
+    "line": "W3",
+    "what": "'The ones who play it are waiting for their leave as well': 'it' is the game of the opening before, and 'as well' refers to nothing"
+   },
+   {
+    "opening": 3,
+    "line": "P4",
+    "what": "a farmyard with vines, a well, goats and a cat; the words are about a mined road, and no road is to be seen"
+   },
+   {
+    "opening": 2,
+    "line": "P4",
+    "what": "a tall dormitory with arched windows for men who sleep in a bunker"
+   },
+   {
+    "opening": 3,
+    "line": "P1",
+    "what": "he crawls, but nothing shows that he looks for something"
+   },
+   {
+    "opening": 1,
+    "line": "P3",
+    "what": "shields and cannonballs in a fort of today"
+   },
+   {
+    "opening": 1,
+    "line": "P5",
+    "what": "uniforms of a hundred years ago"
+   },
+   {
+    "opening": 2,
+    "line": "W1",
+    "what": "the game and the trophy are found; that Erez has men out at first light is likely but not found"
+   },
+   {
+    "opening": 1,
+    "line": "W2",
+    "what": "the friend's death is near the start; fine, but it is told"
+   },
+   {
+    "opening": 3,
+    "line": "W5",
+    "what": "hooks on to 2 with a clumsy sentence"
+   }
+  ],
+  "looked_up": true
+ },
+ {
+  "key": "d719b923",
+  "P1": 4,
+  "P2": 4,
+  "P3": 4,
+  "P4": 4,
+  "P5": 4,
+  "W1": 3,
+  "W2": 4,
+  "W3": 4,
+  "W4": 4,
+  "W5": 4,
+  "faults": [
+   {
+    "opening": 1,
+    "line": "W1",
+    "what": "in the book Silas finds the whole party on a June morning, with sledges full of goods, a superintendent and an interpreter; not one Italian with a suitcase"
+   },
+   {
+    "opening": 1,
+    "line": "P1",
+    "what": "one man where a whole party arrives"
+   },
+   {
+    "opening": 2,
+    "line": "P2",
+    "what": "tent and two people side by side, nothing to look at first"
+   },
+   {
+    "opening": 3,
+    "line": "P3",
+    "what": "the bird stands behind her arm as if she holds it"
+   },
+   {
+    "opening": 2,
+    "line": "P4",
+    "what": "palms and a waterfall for the Knysna forest"
+   },
+   {
+    "opening": 3,
+    "line": "P5",
+    "what": "'his wife' of 2 can't be placed by somebody who only sees 3"
+   },
+   {
+    "opening": 3,
+    "line": "W2",
+    "what": "tells how his first refusal ends"
+   },
+   {
+    "opening": 3,
+    "line": "W3",
+    "what": "first sentence is about worms, the second about Silas; the link takes a moment"
+   },
+   {
+    "opening": 2,
+    "line": "W4",
+    "what": "quieter than the other two"
+   },
+   {
+    "opening": 2,
+    "line": "W5",
+    "what": "same forest as in 1"
+   }
+  ],
+  "looked_up": true
+ },
+ {
+  "key": "80475e16",
+  "P1": 4,
+  "P2": 4,
+  "P3": 4,
+  "P4": 4,
+  "P5": 4,
+  "W1": 5,
+  "W2": 4,
+  "W3": 4,
+  "W4": 4,
+  "W5": 3,
+  "faults": [
+   {
+    "opening": 1,
+    "line": "W5",
+    "what": "the hunt is where the book starts, in 1889; 2 and 3 are years earlier, but nothing says so, so you think he leaves the elephant to go and work"
+   },
+   {
+    "opening": 1,
+    "line": "P3",
+    "what": "the biggest elephant in the forest is hardly taller than Saul"
+   },
+   {
+    "opening": 1,
+    "line": "P1",
+    "what": "no hunters, and he is already right behind the elephant he has to find"
+   },
+   {
+    "opening": 2,
+    "line": "P2",
+    "what": "two people at the sides and an empty floor between them"
+   },
+   {
+    "opening": 1,
+    "line": "P4",
+    "what": "palms and a waterfall for the Knysna forest"
+   },
+   {
+    "opening": 2,
+    "line": "P5",
+    "what": "Saul looks neat for a woodcutter's son who works in the yard"
+   },
+   {
+    "opening": 3,
+    "line": "W2",
+    "what": "the gold comes well into the book"
+   },
+   {
+    "opening": 2,
+    "line": "W3",
+    "what": "'never lets them out of his books' may be read as reading books, with English after it"
+   },
+   {
+    "opening": 3,
+    "line": "W4",
+    "what": "diggers and tents could be any gold rush"
+   }
+  ],
+  "looked_up": true
+ }
+]

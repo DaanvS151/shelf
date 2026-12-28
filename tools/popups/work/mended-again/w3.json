@@ -1,0 +1,732 @@
+{
+ "65303d36-fc12-575a-9d18-36a5243c0e32": {
+  "title": "The Lies of Locke Lamora",
+  "openings": [
+   {
+    "say": "The Thiefmaker buys orphans and teaches them to pick pockets. One night he leads thirty new ones to his graveyard hill, and finds he has one more than he paid for. That's Locke.",
+    "place": "graveyard",
+    "time": "night",
+    "weather": "fog",
+    "things": [],
+    "people": [
+     {
+      "who": "the Thiefmaker",
+      "what": "old man",
+      "at": "left",
+      "colour": "brown",
+      "skin": "light",
+      "does": "leading",
+      "holds": "lantern",
+      "faces": "left",
+      "looks": [
+       "grey hair",
+       "long hair",
+       "thin",
+       "tunic"
+      ]
+     },
+     {
+      "who": "the orphans",
+      "what": "children",
+      "at": "middle",
+      "colour": "blue",
+      "skin": "light",
+      "does": "walking",
+      "far": true,
+      "looks": [
+       "rags"
+      ]
+     },
+     {
+      "who": "Locke",
+      "what": "boy",
+      "at": "right",
+      "colour": "grey",
+      "skin": "light",
+      "does": "sneaking",
+      "looks": [
+       "tousled hair",
+       "brown hair",
+       "thin",
+       "rags",
+       "barefoot"
+      ]
+     }
+    ]
+   },
+   {
+    "place": "glass cellar",
+    "time": "night",
+    "weather": "clear",
+    "things": [],
+    "people": [
+     {
+      "who": "Locke",
+      "what": "boy",
+      "at": "left",
+      "colour": "grey",
+      "skin": "light",
+      "does": "sitting",
+      "feels": "amazed",
+      "holds": "cup",
+      "looks": [
+       "tousled hair",
+       "brown hair",
+       "thin",
+       "rags",
+       "barefoot"
+      ]
+     },
+     {
+      "who": "Father Chains",
+      "what": "priest",
+      "at": "right",
+      "colour": "white",
+      "skin": "light",
+      "does": "sitting",
+      "holds": "goblet",
+      "looks": [
+       "stout",
+       "beard",
+       "brown hair",
+       "robe"
+      ]
+     }
+    ],
+    "say": "Locke steals so much that he's sold on to a blind priest who begs on the temple steps. The priest sees perfectly well. In the cellar he dines like a duke, and he teaches his boys to rob the rich."
+   },
+   {
+    "say": "Some years later Locke plays a foreign merchant. His own gang pretends to strangle him just as a rich nobleman comes by. The grateful merchant then offers his rescuer a share in a cargo of brandy.",
+    "place": "venice",
+    "time": "day",
+    "weather": "clear",
+    "things": [
+     {
+      "what": "barrel",
+      "at": "middle"
+     }
+    ],
+    "people": [
+     {
+      "who": "Locke",
+      "what": "young man",
+      "at": "left",
+      "colour": "grey",
+      "skin": "light",
+      "does": "talking",
+      "feels": "glad",
+      "looks": [
+       "short hair",
+       "brown hair",
+       "thin",
+       "coat"
+      ]
+     },
+     {
+      "who": "the nobleman",
+      "what": "gentleman",
+      "at": "right",
+      "colour": "purple",
+      "skin": "brown",
+      "does": "talking",
+      "holds": "purse",
+      "looks": [
+       "parted hair",
+       "black hair",
+       "cloak",
+       "tunic"
+      ]
+     }
+    ]
+   }
+  ],
+  "changed": "3 is now the talk after the staged strangling, told clearly, with a barrel of brandy between the two; 1 without the candles, Locke apart from the others",
+  "stuck": "The orphans in 1 are still neat children in bright clothes (that is how the group is drawn)"
+ },
+ "2cc8849c-bb57-5a75-86e2-89e82432709d": {
+  "title": "The Dragon Reborn",
+  "openings": [
+   {
+    "say": "Perrin's friend Rand, the Dragon Reborn, has run off alone, and Perrin goes after him. Behind an inn a man is kept locked up who thinks he's a wolf. Perrin hears wolves too, and he lets him out.",
+    "place": "prison",
+    "time": "night",
+    "weather": "clear",
+    "things": [],
+    "people": [
+     {
+      "who": "Noam",
+      "what": "man",
+      "at": "left",
+      "colour": "grey",
+      "skin": "light",
+      "does": "crawling",
+      "faces": "right",
+      "looks": [
+       "tousled hair",
+       "long hair",
+       "brown hair",
+       "rags",
+       "barefoot",
+       "beard"
+      ]
+     },
+     {
+      "who": "Perrin",
+      "what": "young man",
+      "at": "right",
+      "colour": "gold",
+      "skin": "light",
+      "does": "reaching out",
+      "feels": "sad",
+      "looks": [
+       "tousled hair",
+       "brown hair",
+       "beard",
+       "stout",
+       "tunic"
+      ]
+     }
+    ]
+   },
+   {
+    "place": "castle hall",
+    "time": "night",
+    "weather": "clear",
+    "things": [],
+    "people": [
+     {
+      "who": "Mat",
+      "what": "young man",
+      "at": "middle",
+      "colour": "green",
+      "skin": "light",
+      "does": "in bed",
+      "feels": "shouting",
+      "holds": "knife",
+      "looks": [
+       "tousled hair",
+       "brown hair",
+       "thin",
+       "coat"
+      ]
+     },
+     {
+      "who": "Siuan",
+      "what": "young woman",
+      "at": "left",
+      "colour": "blue",
+      "skin": "light",
+      "does": "reaching out",
+      "feels": "stern",
+      "holds": "wand",
+      "looks": [
+       "bob",
+       "black hair",
+       "long dress"
+      ]
+     },
+     {
+      "who": "one of the women",
+      "what": "woman",
+      "at": "right",
+      "colour": "green",
+      "skin": "light",
+      "does": "reaching out",
+      "looks": [
+       "loose hair",
+       "brown hair",
+       "long dress"
+      ]
+     }
+    ],
+    "say": "Far away their friend Mat can't let go of a cursed dagger, and it's killing him. In the White Tower the women who do magic break its hold, while he yells in a language that died out ages ago."
+   },
+   {
+    "place": "castle",
+    "time": "day",
+    "weather": "clear",
+    "things": [],
+    "people": [
+     {
+      "who": "Mat",
+      "what": "young man",
+      "at": "middle",
+      "colour": "green",
+      "skin": "light",
+      "does": "hitting",
+      "holds": "staff",
+      "looks": [
+       "tousled hair",
+       "brown hair",
+       "thin",
+       "coat"
+      ]
+     },
+     {
+      "who": "Galad",
+      "what": "young man",
+      "at": "left",
+      "colour": "white",
+      "skin": "light",
+      "does": "fighting",
+      "holds": "sword",
+      "looks": [
+       "short hair",
+       "black hair",
+       "tall",
+       "shirt"
+      ]
+     },
+     {
+      "who": "Gawyn",
+      "what": "young man",
+      "at": "right",
+      "colour": "red",
+      "skin": "light",
+      "does": "fighting",
+      "holds": "sword",
+      "looks": [
+       "short hair",
+       "blond hair",
+       "shirt"
+      ]
+     }
+    ],
+    "say": "Mat's legs are still shaking, but he needs money. He bets two of the best young swordsmen that he can beat them both with a quarterstaff. They refuse, until their teacher puts up the money for them."
+   }
+  ],
+  "changed": "1 in a cell behind bars whose gate stands open, Noam bearded; 2 in a hall with Mat in the middle and a woman on each side; 3 told before the bout, without the teacher's remark",
+  "stuck": "1: Noam is coming out between the bars, not sitting behind them; 3: steel swords for practice swords"
+ },
+ "f5a82b77-bb86-538d-b0a3-f8e6ef37aea9": {
+  "title": "Digital Fortress",
+  "openings": [
+   {
+    "say": "On a square in Seville, in the blazing sun, Ensei Tankado sinks to the ground with a pain in his chest. He holds his gold ring up to the strangers who bend over him, and nobody understands why.",
+    "place": "square in seville",
+    "time": "day",
+    "weather": "clear",
+    "things": [],
+    "people": [
+     {
+      "who": "Ensei Tankado",
+      "what": "man",
+      "at": "middle",
+      "colour": "white",
+      "skin": "light",
+      "does": "sitting on the ground",
+      "holds": "ring",
+      "looks": [
+       "short hair",
+       "black hair",
+       "shirt",
+       "thin"
+      ]
+     },
+     {
+      "who": "a stranger",
+      "what": "old man",
+      "at": "right",
+      "colour": "blue",
+      "skin": "light",
+      "does": "crouching",
+      "feels": "amazed",
+      "looks": [
+       "balding",
+       "grey hair",
+       "shirt"
+      ]
+     },
+     {
+      "who": "another stranger",
+      "what": "woman",
+      "at": "left",
+      "colour": "red",
+      "skin": "light",
+      "does": "frightened",
+      "looks": [
+       "pinned up hair",
+       "black hair",
+       "dress"
+      ]
+     }
+    ]
+   },
+   {
+    "say": "Susan Fletcher breaks codes for the NSA in America, with a secret computer that can open any message. Now her commander shows her one that it can't get into. The code is the work of Tankado.",
+    "place": "computer hall",
+    "time": "day",
+    "weather": "clear",
+    "things": [],
+    "people": [
+     {
+      "who": "Susan Fletcher",
+      "what": "woman",
+      "at": "left",
+      "colour": "teal",
+      "skin": "light",
+      "does": "standing",
+      "feels": "amazed",
+      "looks": [
+       "long hair",
+       "brown hair",
+       "blouse"
+      ]
+     },
+     {
+      "who": "Commander Strathmore",
+      "what": "man",
+      "at": "right",
+      "colour": "grey",
+      "skin": "light",
+      "does": "pointing",
+      "feels": "stern",
+      "looks": [
+       "balding",
+       "grey hair",
+       "suit"
+      ]
+     }
+    ]
+   },
+   {
+    "say": "The ring may hold the key. So Susan's fiancé David Becker, a language professor, is sent to Seville to fetch it. In the morgue he asks for the dead man's things, and there's no ring among them.",
+    "place": "mortuary",
+    "time": "day",
+    "weather": "clear",
+    "things": [],
+    "people": [
+     {
+      "who": "David Becker",
+      "what": "man",
+      "colour": "brown",
+      "skin": "light",
+      "looks": [
+       "short hair",
+       "brown hair",
+       "suit"
+      ],
+      "at": "left",
+      "does": "thinking",
+      "feels": "amazed"
+     },
+     {
+      "who": "the policeman",
+      "what": "policeman",
+      "at": "right",
+      "colour": "blue",
+      "skin": "light",
+      "does": "hands on hips",
+      "feels": "stern",
+      "looks": [
+       "short hair",
+       "black hair",
+       "moustache",
+       "peaked cap"
+      ]
+     }
+    ]
+   }
+  ],
+  "changed": "Tankado light-skinned; 2 and 3 told without the fifteen hours, the Saturday and the pale line, which no synopsis had",
+  "stuck": ""
+ },
+ "33d480a2-3270-5aa2-8470-6753f91fe854": {
+  "title": "Artemis Fowl and the Arctic Incident",
+  "openings": [
+   {
+    "say": "Artemis Fowl is thirteen, a genius and a crook. The school counsellor is trying to find out what he feels when his phone rings. There's news of his father, whose ship was sunk two years ago.",
+    "place": "library",
+    "time": "day",
+    "weather": "clear",
+    "things": [],
+    "people": [
+     {
+      "who": "Artemis",
+      "what": "teenage boy",
+      "colour": "grey",
+      "skin": "light",
+      "looks": [
+       "parted hair",
+       "black hair",
+       "thin",
+       "suit"
+      ],
+      "at": "left",
+      "does": "in an armchair",
+      "holds": "phone",
+      "feels": "amazed"
+     },
+     {
+      "who": "the counsellor",
+      "what": "man",
+      "at": "right",
+      "colour": "green",
+      "skin": "light",
+      "does": "sitting",
+      "holds": "pen",
+      "looks": [
+       "short hair",
+       "brown hair",
+       "glasses",
+       "jersey"
+      ]
+     }
+    ]
+   },
+   {
+    "say": "Under the earth goblins are getting guns that run on human batteries. Holly Short of the fairy police suspects Artemis. His bodyguard is twice her size, but by magic she has him lay down his weapons.",
+    "place": "mansion hall",
+    "time": "night",
+    "weather": "clear",
+    "things": [
+     {
+      "what": "revolver",
+      "at": "middle"
+     }
+    ],
+    "people": [
+     {
+      "who": "Holly Short",
+      "what": "elf",
+      "at": "middle",
+      "colour": "green",
+      "skin": "brown",
+      "does": "pointing",
+      "feels": "stern",
+      "looks": [
+       "short hair",
+       "red hair",
+       "uniform"
+      ],
+      "far": true,
+      "faces": "right"
+     },
+     {
+      "who": "Butler",
+      "what": "man",
+      "at": "right",
+      "colour": "black",
+      "skin": "light",
+      "does": "arms up",
+      "looks": [
+       "bald",
+       "tall",
+       "stout",
+       "suit"
+      ],
+      "feels": "amazed"
+     },
+     {
+      "who": "Artemis",
+      "what": "teenage boy",
+      "colour": "grey",
+      "skin": "light",
+      "looks": [
+       "parted hair",
+       "black hair",
+       "thin",
+       "suit"
+      ],
+      "at": "left",
+      "does": "arms crossed"
+     }
+    ]
+   },
+   {
+    "say": "The fairies have a machine that reads in your eyes all you've seen, and it clears Artemis. He'll find out for Commander Root who sells the goblins their batteries, if they help him fetch his father.",
+    "place": "fairy police station",
+    "time": "night",
+    "weather": "clear",
+    "things": [],
+    "people": [
+     {
+      "who": "Artemis",
+      "what": "teenage boy",
+      "colour": "grey",
+      "skin": "light",
+      "looks": [
+       "parted hair",
+       "black hair",
+       "thin",
+       "suit"
+      ],
+      "at": "middle",
+      "does": "reaching out",
+      "faces": "right"
+     },
+     {
+      "who": "Commander Root",
+      "what": "elf",
+      "at": "right",
+      "far": true,
+      "colour": "green",
+      "skin": "light",
+      "does": "reaching out",
+      "holds": "pipe",
+      "feels": "stern",
+      "looks": [
+       "short hair",
+       "grey hair",
+       "small",
+       "stout",
+       "uniform"
+      ]
+     }
+    ]
+   }
+  ],
+  "changed": "3 names Artemis and says what the bargain is, the two stand closer; 2 Butler is amazed instead of smiling",
+  "stuck": "2: Holly is small and at the back"
+ },
+ "d86a3357-858e-5fa7-94e4-5d39c12e30ec": {
+  "title": "The Dark Tower",
+  "openings": [
+   {
+    "say": "Father Callahan walks into a New York restaurant where the guests are monsters. He's looking for his friend Susannah. He holds up a little carved turtle, and not one of them can look away.",
+    "place": "tea room",
+    "time": "night",
+    "weather": "clear",
+    "things": [
+     {
+      "what": "werewolf",
+      "at": "middle"
+     }
+    ],
+    "people": [
+     {
+      "who": "a guest",
+      "what": "man",
+      "at": "left",
+      "colour": "white",
+      "does": "sitting",
+      "looks": [
+       "bird’s head",
+       "shirt"
+      ],
+      "skin": "light"
+     },
+     {
+      "who": "another guest",
+      "what": "man",
+      "at": "right",
+      "colour": "red",
+      "does": "sitting",
+      "looks": [
+       "beast’s head",
+       "shirt"
+      ],
+      "skin": "light"
+     },
+     {
+      "who": "Father Callahan",
+      "what": "priest",
+      "at": "middle",
+      "colour": "black",
+      "skin": "light",
+      "does": "reaching high",
+      "holds": "turtle",
+      "feels": "stern",
+      "looks": [
+       "short hair",
+       "grey hair"
+      ]
+     }
+    ]
+   },
+   {
+    "say": "Two more of Susannah's friends are in Maine, in 1977. Eddie and Roland the gunslinger ask old John Cullum to start a company for them. He gets a cross, and tips from the future on which shares to buy.",
+    "place": "road",
+    "time": "day",
+    "weather": "clear",
+    "things": [
+     {
+      "what": "fifties car",
+      "at": "right"
+     }
+    ],
+    "people": [
+     {
+      "who": "Eddie",
+      "what": "young man",
+      "at": "left",
+      "colour": "brown",
+      "skin": "light",
+      "does": "talking",
+      "looks": [
+       "tousled hair",
+       "brown hair",
+       "flying jacket"
+      ]
+     },
+     {
+      "who": "Roland",
+      "what": "man",
+      "at": "middle",
+      "colour": "blue",
+      "skin": "light",
+      "does": "talking",
+      "holds": "cross",
+      "looks": [
+       "long hair",
+       "grey hair",
+       "tall",
+       "thin",
+       "shirt",
+       "cowboy hat"
+      ]
+     },
+     {
+      "who": "John Cullum",
+      "what": "old man",
+      "at": "right",
+      "colour": "green",
+      "skin": "light",
+      "does": "talking",
+      "looks": [
+       "short hair",
+       "white hair",
+       "baseball cap",
+       "shirt"
+      ]
+     }
+    ]
+   },
+   {
+    "say": "Under the restaurant the boy Jake runs into a tunnel that shows you what you fear most. He's in a jungle, with a dinosaur out of an old film. Only Oy, the animal at his side, sees an empty tunnel.",
+    "place": "jungle",
+    "time": "day",
+    "weather": "rain",
+    "things": [
+     {
+      "what": "tyrannosaurus",
+      "at": "left",
+      "large": true
+     },
+     {
+      "what": "billy-bumbler",
+      "at": "right"
+     }
+    ],
+    "people": [
+     {
+      "who": "Jake",
+      "what": "boy",
+      "colour": "blue",
+      "skin": "light",
+      "looks": [
+       "tousled hair",
+       "blond hair",
+       "shirt"
+      ],
+      "at": "right",
+      "does": "crouching",
+      "feels": "afraid"
+     }
+    ]
+   }
+  ],
+  "changed": "1 in a restaurant with three monsters, without Jake; 2 with John Cullum by his car instead of the telephone and the sandwich; 3 tyrannosaur far larger, no butterfly, and Oy explained",
+  "stuck": ""
+ }
+}

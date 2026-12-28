@@ -1,0 +1,551 @@
+[
+ {
+  "key": "60ba06f5",
+  "P1": 5,
+  "P2": 5,
+  "P3": 5,
+  "P4": 4,
+  "P5": 5,
+  "W1": 3,
+  "W2": 5,
+  "W3": 3,
+  "W4": 4,
+  "W5": 5,
+  "faults": [
+   {
+    "opening": 2,
+    "line": "W1",
+    "what": "Corporal Viljoen could not be found anywhere online (LitNet, Wikipedia and Goodreads say nothing of this book's plot); not contradicted, only unconfirmed"
+   },
+   {
+    "opening": 3,
+    "line": "W1",
+    "what": "the bullies in the barracks could not be found either; the five Owls, Vaatjie, Berrie and Kranskop are confirmed"
+   },
+   {
+    "opening": 1,
+    "line": "W3",
+    "what": "'and round Vaatjie and Berrie' reads as the preposition 'round' until the verb comes; 'a whole row of adventures' is not idiomatic"
+   },
+   {
+    "opening": 3,
+    "line": "P4",
+    "what": "the bunkhouse has a saddle, a lasso, a horseshoe and cowboy hats: a ranch more than barracks"
+   },
+   {
+    "opening": 3,
+    "line": "W4",
+    "what": "bullies in a dormitory could be many school or army stories"
+   }
+  ],
+  "looked_up": true
+ },
+ {
+  "key": "a9e51d8c",
+  "P1": 4,
+  "P2": 4,
+  "P3": 4,
+  "P4": 5,
+  "P5": 5,
+  "W1": 3,
+  "W2": 5,
+  "W3": 4,
+  "W4": 4,
+  "W5": 5,
+  "faults": [
+   {
+    "opening": 2,
+    "line": "W1",
+    "what": "the lorry is not his only company: a hitch-hiking priest, Bernardo Bravo, travels with him in his Henschel lorry"
+   },
+   {
+    "opening": 1,
+    "line": "P1",
+    "what": "the oxen are loose and stand apart from the wagon; the front one has an udder"
+   },
+   {
+    "opening": 1,
+    "line": "P2",
+    "what": "the farmer covers the head of the front ox"
+   },
+   {
+    "opening": 1,
+    "line": "P3",
+    "what": "an ox team that is not harnessed to anything"
+   },
+   {
+    "opening": 2,
+    "line": "W3",
+    "what": "'is black, he's an Afrikaner, and an old wreck of a lorry is ...' is three things that don't belong in one list"
+   },
+   {
+    "opening": 1,
+    "line": "W4",
+    "what": "history of the trek in general; nobody from the novel is in it yet"
+   }
+  ],
+  "looked_up": true
+ },
+ {
+  "key": "e2c73c50",
+  "P1": 4,
+  "P2": 5,
+  "P3": 5,
+  "P4": 4,
+  "P5": 4,
+  "W1": 4,
+  "W2": 4,
+  "W3": 4,
+  "W4": 5,
+  "W5": 5,
+  "faults": [
+   {
+    "opening": 1,
+    "line": "P1",
+    "what": "Tamas peers past a single soldier; 'full of soldiers' has to be imagined"
+   },
+   {
+    "opening": 3,
+    "line": "P4",
+    "what": "a counting-house, not an army camp; as near as it gets"
+   },
+   {
+    "opening": 3,
+    "line": "P5",
+    "what": "the general wears the same blue as Tamas in 1"
+   },
+   {
+    "opening": 3,
+    "line": "W1",
+    "what": "he goes into the camp on another errand (to help free Taniel) and hopes it leads to his son; the words make it look like one plan"
+   },
+   {
+    "opening": 3,
+    "line": "W2",
+    "what": "the general who sells gunpowder is a discovery, though a small one"
+   },
+   {
+    "opening": 3,
+    "line": "W3",
+    "what": "two threads, the son and the gunpowder, side by side without a link"
+   }
+  ],
+  "looked_up": true
+ },
+ {
+  "key": "64046054",
+  "P1": 4,
+  "P2": 5,
+  "P3": 5,
+  "P4": 5,
+  "P5": 5,
+  "W1": 4,
+  "W2": 5,
+  "W3": 4,
+  "W4": 4,
+  "W5": 4,
+  "faults": [
+   {
+    "opening": 3,
+    "line": "P1",
+    "what": "the book is in her hands, not propped open beside the dish"
+   },
+   {
+    "opening": 1,
+    "line": "W1",
+    "what": "nothing says which recipes are in it; the chicken is an example, and harmless"
+   },
+   {
+    "opening": 3,
+    "line": "W3",
+    "what": "'it comes out of the oven': 'it' is the live hen of 2, which gives a small jolt"
+   },
+   {
+    "opening": 3,
+    "line": "W4",
+    "what": "fits many cookery books with pictures"
+   },
+   {
+    "opening": 3,
+    "line": "W5",
+    "what": "from a live hen under the arm to the oven in one step"
+   }
+  ],
+  "looked_up": false
+ },
+ {
+  "key": "861ed1fc",
+  "P1": 4,
+  "P2": 4,
+  "P3": 5,
+  "P4": 4,
+  "P5": 4,
+  "W1": 4,
+  "W2": 5,
+  "W3": 5,
+  "W4": 5,
+  "W5": 4,
+  "faults": [
+   {
+    "opening": 1,
+    "line": "P1",
+    "what": "the lyre can hardly be seen, so the music is lost"
+   },
+   {
+    "opening": 1,
+    "line": "P2",
+    "what": "Ariel is pale against the sea and the palms"
+   },
+   {
+    "opening": 2,
+    "line": "P4",
+    "what": "a pillared hall with a chequered floor rather than a Scottish castle"
+   },
+   {
+    "opening": 1,
+    "line": "P5",
+    "what": "Ariel's wings and lyre look like a rucksack"
+   },
+   {
+    "opening": 3,
+    "line": "W1",
+    "what": "he gave it to two of his three daughters, not simply 'to his daughters'"
+   },
+   {
+    "opening": 3,
+    "line": "W5",
+    "what": "three separate stories, which is what the book is"
+   }
+  ],
+  "looked_up": true
+ },
+ {
+  "key": "816cb654",
+  "P1": 5,
+  "P2": 4,
+  "P3": 4,
+  "P4": 4,
+  "P5": 5,
+  "W1": 3,
+  "W2": 5,
+  "W3": 4,
+  "W4": 5,
+  "W5": 5,
+  "faults": [
+   {
+    "opening": 3,
+    "line": "W1",
+    "what": "that parents wrote in to complain about talking with food in the mouth was not found in six interviews and profiles; not contradicted. The more than 50,000 votes are confirmed (AV Club)"
+   },
+   {
+    "opening": 3,
+    "line": "P2",
+    "what": "three little tables; the one with the wine stands in front of Dan's legs"
+   },
+   {
+    "opening": 3,
+    "line": "P3",
+    "what": "each has a table of his own, and the wine a third"
+   },
+   {
+    "opening": 2,
+    "line": "P4",
+    "what": "a kitchen at home with a hearth, not a television studio"
+   },
+   {
+    "opening": 2,
+    "line": "W3",
+    "what": "'The people at home may vote, over fifty thousand votes come in, and the two of them win' runs three sentences together"
+   }
+  ],
+  "looked_up": true
+ },
+ {
+  "key": "b923f703",
+  "P1": 4,
+  "P2": 4,
+  "P3": 4,
+  "P4": 5,
+  "P5": 5,
+  "W1": 5,
+  "W2": 5,
+  "W3": 4,
+  "W4": 5,
+  "W5": 4,
+  "faults": [
+   {
+    "opening": 2,
+    "line": "P1",
+    "what": "the children made the bomb, but only Charles is there"
+   },
+   {
+    "opening": 2,
+    "line": "P2",
+    "what": "the blast is as big as the cottage and draws all the attention"
+   },
+   {
+    "opening": 2,
+    "line": "P3",
+    "what": "the blast is right beside Aunty Grace and as high as the house"
+   },
+   {
+    "opening": 3,
+    "line": "W3",
+    "what": "'in the snow and far too cold' is clumsy"
+   },
+   {
+    "opening": 3,
+    "line": "W5",
+    "what": "a jump to another man in another country, though 'the bombs are real' bridges it"
+   }
+  ],
+  "looked_up": true
+ },
+ {
+  "key": "adee59b2",
+  "P1": 5,
+  "P2": 5,
+  "P3": 5,
+  "P4": 5,
+  "P5": 5,
+  "W1": 5,
+  "W2": 5,
+  "W3": 4,
+  "W4": 5,
+  "W5": 5,
+  "faults": [
+   {
+    "opening": 1,
+    "line": "W3",
+    "what": "'The captain reproaches him': him could be Billy or the lieutenant for a moment"
+   }
+  ],
+  "looked_up": false
+ },
+ {
+  "key": "f96f9e83",
+  "P1": 4,
+  "P2": 5,
+  "P3": 5,
+  "P4": 4,
+  "P5": 5,
+  "W1": 3,
+  "W2": 5,
+  "W3": 4,
+  "W4": 5,
+  "W5": 5,
+  "faults": [
+   {
+    "opening": 2,
+    "line": "W1",
+    "what": "in book 3 Menelaus's sword has already broken on Paris's helmet; when Aphrodite snatches Paris away he is coming at him with a spear, so 'from under his sword' is wrong"
+   },
+   {
+    "opening": 2,
+    "line": "P1",
+    "what": "follows the words, so Menelaus has a whole sword too"
+   },
+   {
+    "opening": 2,
+    "line": "P4",
+    "what": "an olive grove with houses and goats, not the open ground between two armies"
+   },
+   {
+    "opening": 1,
+    "line": "W3",
+    "what": "'Achilles, his best man' sounds like a wedding"
+   }
+  ],
+  "looked_up": true
+ },
+ {
+  "key": "dbe0cfd1",
+  "P1": 4,
+  "P2": 5,
+  "P3": 5,
+  "P4": 5,
+  "P5": 5,
+  "W1": 4,
+  "W2": 5,
+  "W3": 4,
+  "W4": 4,
+  "W5": 4,
+  "faults": [
+   {
+    "opening": 2,
+    "line": "P1",
+    "what": "he has an open book but isn't writing"
+   },
+   {
+    "opening": 1,
+    "line": "W1",
+    "what": "true of the subject and in line with what the book covers; the scenes themselves are examples"
+   },
+   {
+    "opening": 3,
+    "line": "W3",
+    "what": "'a boy is one of his mother's family' has to be read twice; in 2 'the language, and some' changes from one to many"
+   },
+   {
+    "opening": 1,
+    "line": "W4",
+    "what": "could be any introduction to the subject"
+   },
+   {
+    "opening": 3,
+    "line": "W5",
+    "what": "2 and 3 are both sitting on the ground and listening"
+   }
+  ],
+  "looked_up": true
+ },
+ {
+  "key": "f4a701bf",
+  "P1": 5,
+  "P2": 4,
+  "P3": 4,
+  "P4": 5,
+  "P5": 5,
+  "W1": 5,
+  "W2": 5,
+  "W3": 4,
+  "W4": 5,
+  "W5": 5,
+  "faults": [
+   {
+    "opening": 2,
+    "line": "P2",
+    "what": "one hen is half hidden behind the bed, the other next to a cat"
+   },
+   {
+    "opening": 2,
+    "line": "P3",
+    "what": "the bed stands on the ridge of the tiles"
+   },
+   {
+    "opening": 3,
+    "line": "W3",
+    "what": "'brother Fear has run away' and 'the white man' both make you stop for a moment"
+   }
+  ],
+  "looked_up": false
+ },
+ {
+  "key": "f4dd0dbb",
+  "P1": 4,
+  "P2": 5,
+  "P3": 4,
+  "P4": 5,
+  "P5": 5,
+  "W1": 5,
+  "W2": 5,
+  "W3": 5,
+  "W4": 5,
+  "W5": 4,
+  "faults": [
+   {
+    "opening": 1,
+    "line": "P1",
+    "what": "the prisoners look at each other, and the shadows are behind them"
+   },
+   {
+    "opening": 1,
+    "line": "P3",
+    "what": "the fire is in front of the prisoners and the chains can hardly be seen"
+   },
+   {
+    "opening": 2,
+    "line": "W5",
+    "what": "three separate stories, held together by Socrates"
+   }
+  ],
+  "looked_up": false
+ },
+ {
+  "key": "2f4267c2",
+  "P1": 4,
+  "P2": 4,
+  "P3": 4,
+  "P4": 5,
+  "P5": 5,
+  "W1": 5,
+  "W2": 5,
+  "W3": 4,
+  "W4": 5,
+  "W5": 5,
+  "faults": [
+   {
+    "opening": 2,
+    "line": "P1",
+    "what": "dinner has only one of the family at it"
+   },
+   {
+    "opening": 1,
+    "line": "P2",
+    "what": "Maurice falls across the cottage and close to Paula"
+   },
+   {
+    "opening": 1,
+    "line": "P3",
+    "what": "the haystack is hardly higher than the man on it, and Maurice falls from higher than its top; in 3 the stack stands at the water's edge"
+   },
+   {
+    "opening": 1,
+    "line": "W3",
+    "what": "it isn't said that Paula is the governess"
+   }
+  ],
+  "looked_up": true
+ },
+ {
+  "key": "36cb623c",
+  "P1": 3,
+  "P2": 4,
+  "P3": 5,
+  "P4": 4,
+  "P5": 5,
+  "W1": 4,
+  "W2": 5,
+  "W3": 4,
+  "W4": 4,
+  "W5": 4,
+  "faults": [
+   {
+    "opening": 2,
+    "line": "P1",
+    "what": "there is no bowl: the mother holds a red pot with its lid on, and the girl with the egg is at the other side of the kitchen, holding it towards the paper"
+   },
+   {
+    "opening": 2,
+    "line": "P2",
+    "what": "the stand with the paper is in the middle, between the two"
+   },
+   {
+    "opening": 2,
+    "line": "P4",
+    "what": "a kitchen with an open hearth, a little old for this book"
+   },
+   {
+    "opening": 2,
+    "line": "W1",
+    "what": "fits the title and the magazine; the kitchen scenes are examples"
+   },
+   {
+    "opening": 2,
+    "line": "W3",
+    "what": "'all of them at once would curdle it': 'it' has nothing to point to"
+   },
+   {
+    "opening": 3,
+    "line": "W4",
+    "what": "apart from the prize it could be any book of cakes"
+   },
+   {
+    "opening": 2,
+    "line": "W5",
+    "what": "from Carmen Niehaus to a family that wasn't mentioned before"
+   }
+  ],
+  "looked_up": true
+ }
+]

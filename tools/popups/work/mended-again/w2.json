@@ -1,0 +1,712 @@
+{
+ "477e5a52-a824-58ff-accd-c1c1438d31cb": {
+  "title": "The Restaurant at the End of the Universe",
+  "openings": [
+   {
+    "place": "starship bridge",
+    "time": "night",
+    "weather": "clear",
+    "things": [],
+    "people": [
+     {
+      "who": "Arthur Dent",
+      "what": "man",
+      "colour": "red",
+      "skin": "light",
+      "looks": [
+       "short hair",
+       "brown hair",
+       "dressing gown",
+       "tall"
+      ],
+      "at": "left",
+      "does": "sitting",
+      "holds": "cup",
+      "feels": "sad"
+     }
+    ],
+    "say": "All that Arthur Dent wants is a real cup of tea. He explains it to the spaceship's drinks machine, which calls in the ship's computer to help. When the Vogons attack, it's still thinking about tea."
+   },
+   {
+    "place": "corridor",
+    "time": "day",
+    "weather": "clear",
+    "things": [
+     {
+      "what": "tank",
+      "at": "right",
+      "colour": "black",
+      "large": true
+     },
+     {
+      "what": "robot",
+      "at": "left",
+      "colour": "white",
+      "far": true
+     }
+    ],
+    "people": [],
+    "say": "Zaphod, whose ship it is, runs on ahead and leaves Marvin the robot behind to stop a tank. When it hears that Marvin was given no weapon at all, it's so angry for him that it shoots at the walls."
+   },
+   {
+    "place": "night club",
+    "time": "night",
+    "weather": "clear",
+    "things": [
+     {
+      "what": "cow",
+      "at": "left",
+      "colour": "brown",
+      "large": true
+     }
+    ],
+    "people": [
+     {
+      "who": "Arthur Dent",
+      "what": "man",
+      "colour": "red",
+      "skin": "light",
+      "looks": [
+       "short hair",
+       "brown hair",
+       "dressing gown",
+       "tall"
+      ],
+      "at": "right",
+      "does": "at a table",
+      "feels": "afraid"
+     }
+    ],
+    "say": "Arthur and his friends ask for the nearest place to eat, and land in the restaurant at the end of time. The dish of the day walks up to the table and offers its shoulder. Arthur orders a green salad."
+   }
+  ],
+  "changed": "2: the tank fills the corridor and is twice as high as Marvin (now the thing 'robot', far, instead of a person); words tie Zaphod to Arthur by the ship. 3: 'Arthur and his friends'; the cow's muzzle is clear of the lamp.",
+  "stuck": "2: Marvin is still a plain tin robot, and the tank isn't shown shooting. 3: nothing of the end of time outside the window."
+ },
+ "4b4d1f58-8a09-50b8-ab2c-95391a132070": {
+  "title": "Words of Radiance",
+  "openings": [
+   {
+    "place": "broken plain",
+    "time": "day",
+    "weather": "clear",
+    "things": [
+     {
+      "what": "tent",
+      "at": "left",
+      "colour": "brown"
+     },
+     {
+      "what": "tent",
+      "at": "right",
+      "colour": "grey"
+     }
+    ],
+    "people": [
+     {
+      "who": "Kaladin",
+      "what": "man",
+      "colour": "blue",
+      "skin": "brown",
+      "looks": [
+       "loose hair",
+       "black hair",
+       "uniform",
+       "tall",
+       "tattoos"
+      ],
+      "at": "left",
+      "does": "sitting",
+      "feels": "sad"
+     },
+     {
+      "who": "the tattooist",
+      "what": "woman",
+      "at": "middle",
+      "colour": "green",
+      "skin": "brown",
+      "does": "reaching out",
+      "holds": "pen",
+      "looks": [
+       "bun",
+       "black hair",
+       "long dress",
+       "stout"
+      ],
+      "faces": "left"
+     }
+    ],
+    "say": "Kaladin was a slave, and now he's captain of the prince's guard. His men have their slave marks covered with tattoos that spell freedom. But the ink runs off Kaladin's skin, and his marks are back."
+   },
+   {
+    "place": "arena",
+    "time": "day",
+    "weather": "clear",
+    "things": [],
+    "people": [
+     {
+      "who": "Adolin",
+      "what": "knight",
+      "at": "left",
+      "colour": "blue",
+      "skin": "light",
+      "does": "fighting",
+      "holds": "sword",
+      "looks": [
+       "armour",
+       "blond hair",
+       "tousled hair",
+       "bare head"
+      ]
+     },
+     {
+      "who": "his opponent",
+      "what": "knight",
+      "at": "right",
+      "colour": "grey",
+      "skin": "light",
+      "does": "collapsing",
+      "looks": [
+       "knight’s helmet",
+       "armour"
+      ]
+     }
+    ],
+    "say": "One of those he guards is Adolin, the prince's son, who is fighting a duel to win a magic sword. He hammers away like a smith on purpose, so that the others will call it luck and take him on as well."
+   },
+   {
+    "place": "dry plain",
+    "time": "day",
+    "weather": "clear",
+    "things": [
+     {
+      "what": "covered wagon",
+      "at": "left"
+     }
+    ],
+    "people": [
+     {
+      "who": "Shallan",
+      "what": "young woman",
+      "colour": "blue",
+      "skin": "light",
+      "looks": [
+       "long hair",
+       "red hair",
+       "long dress",
+       "barefoot"
+      ],
+      "at": "left",
+      "does": "pointing",
+      "feels": "stern"
+     },
+     {
+      "who": "Kaladin",
+      "what": "man",
+      "colour": "blue",
+      "skin": "brown",
+      "looks": [
+       "loose hair",
+       "black hair",
+       "uniform",
+       "tall",
+       "tattoos",
+       "barefoot"
+      ],
+      "at": "right",
+      "does": "standing",
+      "holds": "pair of boots",
+      "feels": "angry"
+     }
+    ],
+    "say": "Shallan is to marry Adolin, whom she's never met. On the way there she's passed off as a foreign princess, plays along, and orders a captain to give up his boots. It's Kaladin, and he obeys."
+   }
+  ],
+  "changed": "1: a camp of plain tents on the bare broken rock; red brands on Kaladin's forehead, the tattooist close to him; 'tattoos that spell freedom'. 2: begins from Kaladin, who guards Adolin. 3: 'for practice' is out, she is passed off as a princess; on a dry stone plain, so not the place of 1. Needs the corrected look 'tattoos' from this worktree.",
+  "stuck": "The pen is large, and the ink running off can't be seen, only the marks."
+ },
+ "253659c3-6507-543b-a3cc-4469e63f50fe": {
+  "title": "Royal Assassin",
+  "openings": [
+   {
+    "place": "coast",
+    "time": "night",
+    "weather": "clear",
+    "things": [
+     {
+      "what": "burning house",
+      "at": "left"
+     },
+     {
+      "what": "viking ship",
+      "at": "right"
+     }
+    ],
+    "people": [
+     {
+      "who": "Molly",
+      "what": "teenage girl",
+      "at": "middle",
+      "colour": "red",
+      "skin": "light",
+      "does": "running",
+      "feels": "afraid",
+      "looks": [
+       "long hair",
+       "brown hair",
+       "long dress"
+      ]
+     },
+     {
+      "who": "a raider",
+      "what": "man",
+      "at": "left",
+      "does": "running",
+      "holds": "torch",
+      "faces": "right",
+      "colour": "black",
+      "skin": "light",
+      "looks": [
+       "beard",
+       "brown hair",
+       "round iron helmet",
+       "tunic",
+       "cloak"
+      ]
+     }
+    ],
+    "say": "Fitz is the old king's secret assassin, and lies ill far off in the mountains. In a dream he sees raiders burn a town by the sea, and Molly, the girl he loves, is running about in the middle of it."
+   },
+   {
+    "place": "market",
+    "time": "day",
+    "weather": "cloudy",
+    "things": [
+     {
+      "what": "wolf cub in a cage",
+      "at": "middle"
+     }
+    ],
+    "people": [
+     {
+      "who": "Fitz",
+      "what": "teenage boy",
+      "at": "left",
+      "colour": "blue",
+      "skin": "light",
+      "does": "reaching out",
+      "looks": [
+       "tousled hair",
+       "black hair",
+       "tunic"
+      ],
+      "feels": "sad",
+      "holds": "coins"
+     },
+     {
+      "who": "the trader",
+      "what": "man",
+      "at": "right",
+      "colour": "orange",
+      "skin": "light",
+      "does": "arguing",
+      "looks": [
+       "moustache",
+       "brown hair",
+       "hood",
+       "tunic",
+       "stout"
+      ]
+     }
+    ],
+    "say": "The dream drives him back to the castle. At the market there Fitz buys a starved young wolf out of a cage. He means to feed it up and let it go, for nobody may know that he can talk with animals."
+   },
+   {
+    "place": "forest",
+    "time": "dusk",
+    "weather": "snow",
+    "things": [
+     {
+      "what": "wolf",
+      "at": "middle"
+     }
+    ],
+    "people": [
+     {
+      "who": "Fitz",
+      "what": "teenage boy",
+      "at": "left",
+      "colour": "blue",
+      "skin": "light",
+      "does": "sitting on the ground",
+      "looks": [
+       "tousled hair",
+       "black hair",
+       "tunic"
+      ],
+      "feels": "amazed"
+     },
+     {
+      "who": "a starving man",
+      "what": "man",
+      "at": "right",
+      "does": "running",
+      "faces": "right",
+      "colour": "brown",
+      "skin": "light",
+      "feels": "afraid",
+      "looks": [
+       "rags",
+       "long hair",
+       "brown hair",
+       "beard",
+       "thin"
+      ]
+     }
+    ],
+    "say": "Fitz tries to send the wolf back to the wild. But when starving men fall on him in the snowy woods, it bursts in and saves him, and then tells him for the first time that it's called Nighteyes."
+   }
+  ],
+  "about": "FitzChivalry is a prince's illegitimate son, raised in the stables and trained to kill for the crown. He comes back to Buckkeep in a hard winter, with raiders on the coast, a sick king and an uncle at court who hates him. Kettricken, a lonely young queen from the mountains, needs a friend there, and a wolf wants to be one to Fitz. It is the second book of the Farseer Trilogy, between Assassin's Apprentice and Assassin's Quest.",
+  "changed": "1: now the dream itself, raiders burning a town by the sea with Molly in it (Wikipedia and the facts file). 2: 'The dream drives him back'. 3: the cold nose is out; the wolf saves him from starving men and then tells his name (chapter 11 summary at elliottrwi.com, read again); the attacker runs off. New 'about' with 'illegitimate'.",
+  "stuck": "2: the gabled houses are a little late for this world. The king's hand in the fire is in the publisher's extract of chapter 1 at reactormag.com, but in no summary, so it is left out."
+ },
+ "ae62fddb-dbd3-5725-9876-7eeb250522ec": {
+  "title": "Ship of Magic",
+  "openings": [
+   {
+    "place": "southern harbour",
+    "time": "day",
+    "weather": "clear",
+    "things": [
+     {
+      "what": "living figurehead",
+      "at": "middle",
+      "large": true
+     }
+    ],
+    "people": [
+     {
+      "who": "Althea",
+      "what": "young woman",
+      "at": "right",
+      "colour": "teal",
+      "skin": "light",
+      "does": "reaching out",
+      "looks": [
+       "black hair",
+       "tunic",
+       "long hair"
+      ],
+      "feels": "amazed",
+      "faces": "left"
+     }
+    ],
+    "say": "Althea has sailed on her family's ship for years. It's built of magic wood, and today the carved woman on its bow opens her eyes and speaks to her. But her sister gets the ship, and Althea has to go."
+   },
+   {
+    "place": "coast",
+    "time": "night",
+    "weather": "clear",
+    "things": [
+     {
+      "what": "blind ship on the beach",
+      "at": "right",
+      "large": true
+     }
+    ],
+    "people": [
+     {
+      "who": "Brashen",
+      "what": "young man",
+      "at": "left",
+      "colour": "red",
+      "skin": "light",
+      "does": "waving",
+      "looks": [
+       "short hair",
+       "black hair",
+       "moustache",
+       "jersey"
+      ],
+      "holds": "sack"
+     }
+    ],
+    "say": "Brashen, the old mate, has lost his place on board as well, and has nowhere to sleep. At night he calls to an old ship chained up on the beach. It's blind, but it knows his voice and lets him in."
+   },
+   {
+    "place": "ship’s deck",
+    "time": "day",
+    "weather": "snow",
+    "things": [
+     {
+      "what": "barrel",
+      "at": "right"
+     },
+     {
+      "what": "iceberg",
+      "at": "right",
+      "far": true
+     }
+    ],
+    "people": [
+     {
+      "who": "Althea",
+      "what": "young woman",
+      "at": "left",
+      "colour": "teal",
+      "skin": "light",
+      "does": "digging",
+      "looks": [
+       "black hair",
+       "tunic",
+       "ponytail",
+       "cap"
+      ],
+      "holds": "broom"
+     },
+     {
+      "who": "Brashen",
+      "what": "young man",
+      "at": "middle",
+      "colour": "red",
+      "skin": "light",
+      "does": "arms crossed",
+      "looks": [
+       "short hair",
+       "black hair",
+       "moustache",
+       "jersey"
+      ],
+      "feels": "stern"
+     }
+    ],
+    "say": "To prove she's a sailor, Althea dresses as a boy, calls herself Athel and signs on with a hunting ship to the cold north. The second mate turns out to be Brashen, and he warns her not to be noticed."
+   }
+  ],
+  "changed": "1: only Althea and the figurehead, which is now in the middle against the sea; she loses her place. 2: 'Brashen, the old mate'. 3: 'the second mate'; Althea sweeps snow off the deck instead of hauling a loose rope, iceberg and snow for the cold north; no more parade jackets.",
+  "stuck": "1: the figurehead stays brown and grey."
+ },
+ "2aa18608-2f12-5ddb-8d37-e995f94635f6": {
+  "title": "The Wind in the Willows",
+  "openings": [
+   {
+    "place": "stream",
+    "time": "day",
+    "weather": "clear",
+    "things": [
+     {
+      "what": "gentleman mole",
+      "at": "left"
+     },
+     {
+      "what": "rowing boat",
+      "at": "middle",
+      "colour": "blue",
+      "large": true
+     },
+     {
+      "what": "water vole",
+      "at": "right"
+     }
+    ],
+    "people": [],
+    "say": "One fine morning the Mole gives up his spring-cleaning and digs his way out into the sun. He comes to a river, the first he's ever seen. The Water Rat lives there, and takes him out in his boat."
+   },
+   {
+    "place": "road",
+    "time": "day",
+    "weather": "clear",
+    "things": [
+     {
+      "what": "caravan in the ditch",
+      "at": "left"
+     },
+     {
+      "what": "toad in the road",
+      "at": "right",
+      "large": true
+     }
+    ],
+    "people": [],
+    "say": "Toad takes the two of them travelling in his yellow caravan. A motor-car roars past, and the caravan lands in the ditch. Toad just sits in the road and gazes after the car, as happy as can be."
+   },
+   {
+    "place": "forest",
+    "time": "night",
+    "weather": "snow",
+    "things": [
+     {
+      "what": "hobbit house",
+      "at": "left",
+      "colour": "white"
+     },
+     {
+      "what": "badger",
+      "at": "middle"
+     },
+     {
+      "what": "water vole",
+      "at": "right"
+     },
+     {
+      "what": "gentleman mole",
+      "at": "right"
+     }
+    ],
+    "people": [],
+    "say": "Lost in the snow in the Wild Wood, the Mole cuts his leg on a door-scraper. The Rat is delighted: a scraper means a door. He digs like mad and finds it, and gruff old Mr Badger lets them in."
+   }
+  ],
+  "changed": "1: the boat is large enough for both and lies free between them. 3: the door is in a white snowy mound with lit windows (hobbit house, white) instead of standing loose. Words unchanged.",
+  "stuck": "3: the digging and the scraper are only in the words."
+ },
+ "646b31ff-1966-5e9b-8761-d097291c6357": {
+  "title": "Elantris",
+  "openings": [
+   {
+    "place": "ruined splendid city",
+    "time": "dawn",
+    "weather": "cloudy",
+    "things": [],
+    "people": [
+     {
+      "who": "Raoden",
+      "what": "young man",
+      "skin": "light",
+      "at": "right",
+      "colour": "white",
+      "does": "running",
+      "feels": "afraid",
+      "holds": "basket",
+      "looks": [
+       "bald",
+       "grey skin",
+       "shirt"
+      ],
+      "faces": "right"
+     },
+     {
+      "who": "a hungry man",
+      "what": "man",
+      "at": "left",
+      "colour": "brown",
+      "skin": "light",
+      "does": "running",
+      "looks": [
+       "bald",
+       "grey skin",
+       "rags",
+       "thin"
+      ],
+      "faces": "right"
+     },
+     {
+      "who": "a hungry woman",
+      "what": "woman",
+      "at": "middle",
+      "does": "running",
+      "far": true,
+      "faces": "right",
+      "colour": "grey",
+      "skin": "light",
+      "looks": [
+       "bald",
+       "grey skin",
+       "rags",
+       "thin"
+      ]
+     }
+    ],
+    "say": "Prince Raoden wakes up grey and blotched, without a heartbeat. Anyone this happens to is counted as dead, and shut up in Elantris with a basket of food. The starving people inside chase him for it."
+   },
+   {
+    "place": "ballroom",
+    "time": "day",
+    "weather": "clear",
+    "things": [],
+    "people": [
+     {
+      "who": "Sarene",
+      "what": "young woman",
+      "colour": "black",
+      "skin": "light",
+      "looks": [
+       "long hair",
+       "blond hair",
+       "tall",
+       "thin",
+       "gown"
+      ],
+      "at": "left",
+      "does": "painting at an easel"
+     },
+     {
+      "who": "the king",
+      "what": "king",
+      "at": "right",
+      "colour": "purple",
+      "skin": "light",
+      "does": "pointing",
+      "feels": "angry",
+      "looks": [
+       "short hair",
+       "grey hair",
+       "crown",
+       "royal robe"
+      ]
+     }
+    ],
+    "say": "His bride Sarene arrives to find that she's a widow. At court she plays the silly girl, so that nobody minds her listening. The king tells her to move her easel, so she shifts a little and paints on."
+   },
+   {
+    "place": "ruined splendid city",
+    "time": "day",
+    "weather": "clear",
+    "things": [
+     {
+      "what": "covered wagon",
+      "at": "left",
+      "far": true
+     }
+    ],
+    "people": [
+     {
+      "who": "Sarene",
+      "what": "young woman",
+      "colour": "black",
+      "skin": "light",
+      "looks": [
+       "long hair",
+       "blond hair",
+       "tall",
+       "thin",
+       "gown"
+      ],
+      "at": "left",
+      "does": "reaching out",
+      "feels": "glad",
+      "holds": "bread"
+     },
+     {
+      "who": "Raoden",
+      "what": "young man",
+      "skin": "light",
+      "at": "right",
+      "colour": "white",
+      "does": "drinking",
+      "looks": [
+       "bald",
+       "grey skin",
+       "shirt"
+      ],
+      "holds": "bread"
+     }
+    ],
+    "say": "Sarene takes a wagon of food into Elantris, where nobody dares to go. The people won't touch it until one of them shows that it's safe. It's Raoden, and he doesn't tell her that he's her husband."
+   }
+  ],
+  "changed": "1: a real chase, all three run the same way; Raoden wears a white shirt in 1 and 3, the hungry ones brown and grey rags; clearer sentence. 2: she shifts a little and paints on. 3: the slip and the catch are out; told instead is what the Coppermind summary of chapter 23 has, that the people only take the food after he shows that it is safe.",
+  "stuck": "1 and 3 are the same place at another hour, as the story has it."
+ }
+}

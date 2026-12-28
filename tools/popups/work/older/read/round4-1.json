@@ -1,0 +1,443 @@
+[
+ {
+  "key": "c392bc69",
+  "P1": 4,
+  "P2": 5,
+  "P3": 4,
+  "P4": 4,
+  "P5": 4,
+  "W1": 5,
+  "W2": 5,
+  "W3": 4,
+  "W4": 5,
+  "W5": 4,
+  "faults": [
+   {
+    "opening": 1,
+    "line": "P1",
+    "what": "the candlestick stands by itself on a little table; the bishop points at Valjean instead of bringing it"
+   },
+   {
+    "opening": 3,
+    "line": "P3",
+    "what": "the boat and the old man stand on ground beside the water, the oar is hidden behind his hair and looks like a staff"
+   },
+   {
+    "opening": 1,
+    "line": "P4",
+    "what": "a rich parlour with an electric standard lamp and family portraits, for a poor bishop in 1815"
+   },
+   {
+    "opening": 3,
+    "line": "P5",
+    "what": "the dead are cheerful villagers in bright clothes, with children, though white was asked for"
+   },
+   {
+    "opening": 3,
+    "line": "W3",
+    "what": "'an old man with burning eyes to row them to Hell. He hits the slow ones': a lot in one breath"
+   },
+   {
+    "opening": 3,
+    "line": "W5",
+    "what": "three separate stories, as the book is; only 'in the first', 'in another' tie them together"
+   }
+  ],
+  "looked_up": false
+ },
+ {
+  "key": "e8489277",
+  "P1": 4,
+  "P2": 4,
+  "P3": 3,
+  "P4": 4,
+  "P5": 4,
+  "W1": 4,
+  "W2": 5,
+  "W3": 5,
+  "W4": 5,
+  "W5": 4,
+  "faults": [
+   {
+    "opening": 3,
+    "line": "P1",
+    "what": "the carpenter hammers at the wall under the gable, not at the roof the words speak of"
+   },
+   {
+    "opening": 3,
+    "line": "P2",
+    "what": "the carpenter is small and lost in front of the house wall"
+   },
+   {
+    "opening": 3,
+    "line": "P3",
+    "what": "the carpenter isn't on the ladder: it stands short and to the left of him, and he hangs in the air in front of the window above the log pile"
+   },
+   {
+    "opening": 1,
+    "line": "P4",
+    "what": "a crossing among skyscrapers where the words say the side of a motorway"
+   },
+   {
+    "opening": 3,
+    "line": "P4",
+    "what": "her father's house is a log cabin with a mossy roof, for a bungalow in California"
+   },
+   {
+    "opening": 2,
+    "line": "P5",
+    "what": "the deputy's long brown uniform and Kathy's gown look a good deal older than 1999"
+   },
+   {
+    "opening": 3,
+    "line": "W1",
+    "what": "sources have two carpenters on the roof, building a widow's walk; the ladder wasn't found"
+   },
+   {
+    "opening": 3,
+    "line": "W5",
+    "what": "openings 2 and 3 are in the same street, with a different house in it"
+   }
+  ],
+  "looked_up": true
+ },
+ {
+  "key": "c4562f0a",
+  "P1": 4,
+  "P2": 5,
+  "P3": 5,
+  "P4": 5,
+  "P5": 4,
+  "W1": 5,
+  "W2": 5,
+  "W3": 5,
+  "W4": 5,
+  "W5": 4,
+  "faults": [
+   {
+    "opening": 3,
+    "line": "P1",
+    "what": "the woman only stands with a stern look; nothing shows it is about the stories"
+   },
+   {
+    "opening": 1,
+    "line": "P5",
+    "what": "the stranger isn't noticeably ugly"
+   },
+   {
+    "opening": 3,
+    "line": "W5",
+    "what": "2 and 3 are both Horowitz in a library, and 1 is a story within the book"
+   }
+  ],
+  "looked_up": true
+ },
+ {
+  "key": "1ddd4466",
+  "P1": 4,
+  "P2": 5,
+  "P3": 5,
+  "P4": 4,
+  "P5": 5,
+  "W1": 4,
+  "W2": 5,
+  "W3": 4,
+  "W4": 4,
+  "W5": 5,
+  "faults": [
+   {
+    "opening": 1,
+    "line": "P1",
+    "what": "only two of the five Owls, and that the teacher is gone has to be read from an empty chair"
+   },
+   {
+    "opening": 2,
+    "line": "P4",
+    "what": "the small town looks like the Wild West rather than South Africa"
+   },
+   {
+    "opening": 2,
+    "line": "W1",
+    "what": "that a gang is behind both is drawn from the title; the synopsis gives only the two disappearances"
+   },
+   {
+    "opening": 2,
+    "line": "W3",
+    "what": "'that's not the work of a few schoolboys' makes you wonder who said it was"
+   },
+   {
+    "opening": 2,
+    "line": "W4",
+    "what": "stolen goods and a gang could be many a boys' book"
+   }
+  ],
+  "looked_up": true
+ },
+ {
+  "key": "9caa7fb9",
+  "P1": 4,
+  "P2": 4,
+  "P3": 5,
+  "P4": 4,
+  "P5": 4,
+  "W1": 4,
+  "W2": 5,
+  "W3": 4,
+  "W4": 5,
+  "W5": 5,
+  "faults": [
+   {
+    "opening": 3,
+    "line": "P1",
+    "what": "three women in a kitchen; nothing of the men, or of cleaning"
+   },
+   {
+    "opening": 3,
+    "line": "P2",
+    "what": "Sofia's finger all but touches the back of Cecelia's head"
+   },
+   {
+    "opening": 2,
+    "line": "P4",
+    "what": "a green churchyard with cypresses, for a farm in the dry Roggeveld"
+   },
+   {
+    "opening": 3,
+    "line": "P5",
+    "what": "Louise and Cecelia aren't named in the words, so you can't tell who they are"
+   },
+   {
+    "opening": 3,
+    "line": "W1",
+    "what": "sources say Sofia cleans for the three families and helped bring up the children; that Ses was one of them was not found in so many words"
+   },
+   {
+    "opening": 2,
+    "line": "W3",
+    "what": "'eleven of them' has to be carried back to the months in the sentence before"
+   }
+  ],
+  "looked_up": true
+ },
+ {
+  "key": "33965444",
+  "P1": 4,
+  "P2": 5,
+  "P3": 4,
+  "P4": 4,
+  "P5": 4,
+  "W1": 5,
+  "W2": 5,
+  "W3": 5,
+  "W4": 5,
+  "W5": 4,
+  "faults": [
+   {
+    "opening": 2,
+    "line": "P1",
+    "what": "the fire that got away is a second small campfire on bare rock, not in the forest"
+   },
+   {
+    "opening": 3,
+    "line": "P3",
+    "what": "the pig is as large as the boys who carry it, and its back nearly drags on the ground"
+   },
+   {
+    "opening": 2,
+    "line": "P4",
+    "what": "a flat rock with forest behind it, not the top of a mountain"
+   },
+   {
+    "opening": 1,
+    "line": "P5",
+    "what": "Ralph in a buttoned blue jacket and long trousers, Piggy in a waistcoat and tie, not schoolboys in shorts"
+   },
+   {
+    "opening": 3,
+    "line": "W5",
+    "what": "openings 2 and 3 are at the same rock"
+   }
+  ],
+  "looked_up": false
+ },
+ {
+  "key": "42cfb727",
+  "P1": 4,
+  "P2": 5,
+  "P3": 5,
+  "P4": 5,
+  "P5": 5,
+  "W1": 4,
+  "W2": 5,
+  "W3": 4,
+  "W4": 4,
+  "W5": 4,
+  "faults": [
+   {
+    "opening": 2,
+    "line": "P1",
+    "what": "nothing in the picture says recipes; she might be writing a letter"
+   },
+   {
+    "opening": 3,
+    "line": "W1",
+    "what": "285 recipes, Bets se brood and the whisked bread with cheese or raisins are confirmed; the page numbers were not found"
+   },
+   {
+    "opening": 3,
+    "line": "W3",
+    "what": "'another, which you whisk together, and you can make that one again' is a mouthful"
+   },
+   {
+    "opening": 1,
+    "line": "W4",
+    "what": "opening 1 is about the magazine and would do for any of the series"
+   },
+   {
+    "opening": 2,
+    "line": "W5",
+    "what": "it goes from the reader to the compiler and back to the reader"
+   }
+  ],
+  "looked_up": true
+ },
+ {
+  "key": "ea8daf84",
+  "P1": 4,
+  "P2": 5,
+  "P3": 4,
+  "P4": 5,
+  "P5": 5,
+  "W1": 5,
+  "W2": 5,
+  "W3": 5,
+  "W4": 5,
+  "W5": 5,
+  "faults": [
+   {
+    "opening": 3,
+    "line": "P1",
+    "what": "nothing of the stolen antimatter; the cardinals stroll in the street and aren't being locked in"
+   },
+   {
+    "opening": 2,
+    "line": "P3",
+    "what": "an atom as high as a wheelchair stands on the floor"
+   }
+  ],
+  "looked_up": false
+ },
+ {
+  "key": "f85faab1",
+  "P1": 4,
+  "P2": 4,
+  "P3": 4,
+  "P4": 4,
+  "P5": 4,
+  "W1": 4,
+  "W2": 5,
+  "W3": 4,
+  "W4": 4,
+  "W5": 5,
+  "faults": [
+   {
+    "opening": 3,
+    "line": "P1",
+    "what": "that supplies are short isn't to be seen: the shelves are full of bottles"
+   },
+   {
+    "opening": 2,
+    "line": "P2",
+    "what": "Blue stands in front of the tail of the dinosaur, close behind Maxie"
+   },
+   {
+    "opening": 1,
+    "line": "P3",
+    "what": "the spear meets the sick man's hand, so it looks as if he is taking it from her"
+   },
+   {
+    "opening": 2,
+    "line": "P4",
+    "what": "a mummy case and a vase, which the Natural History Museum hasn't got"
+   },
+   {
+    "opening": 1,
+    "line": "P5",
+    "what": "the friends, and the children in 2, wear neat frocks and braces of the 1930s, not what is left after a year on the run"
+   },
+   {
+    "opening": 2,
+    "line": "W1",
+    "what": "'behind locked doors' was not found; the rest agrees with the synopsis and the series"
+   },
+   {
+    "opening": 3,
+    "line": "W3",
+    "what": "'the children Maxie meets there are at work in the museum's laboratories, to find out what the illness is' is long"
+   },
+   {
+    "opening": 1,
+    "line": "W4",
+    "what": "opening 1 could be any book about the sick and the survivors"
+   }
+  ],
+  "looked_up": true
+ },
+ {
+  "key": "653a5f1a",
+  "P1": 3,
+  "P2": 5,
+  "P3": 4,
+  "P4": 4,
+  "P5": 5,
+  "W1": 5,
+  "W2": 5,
+  "W3": 5,
+  "W4": 5,
+  "W5": 4,
+  "faults": [
+   {
+    "opening": 1,
+    "line": "P1",
+    "what": "there is no cat on the fence, nor any chalk sign, and that sign is what the opening is about; in 2 and 3 the symbol is there"
+   },
+   {
+    "opening": 1,
+    "line": "P3",
+    "what": "the horse beside the woman is no bigger than a dog"
+   },
+   {
+    "opening": 1,
+    "line": "P4",
+    "what": "a ranch with a windmill, and a freshly half-painted fence; hobos went along the railway"
+   },
+   {
+    "opening": 3,
+    "line": "W5",
+    "what": "three separate symbols; only 'five years later' ties 3 to 2"
+   }
+  ],
+  "looked_up": true
+ },
+ {
+  "key": "bc3324a5",
+  "P1": 5,
+  "P2": 5,
+  "P3": 4,
+  "P4": 5,
+  "P5": 5,
+  "W1": 5,
+  "W2": 5,
+  "W3": 5,
+  "W4": 5,
+  "W5": 5,
+  "faults": [
+   {
+    "opening": 3,
+    "line": "P3",
+    "what": "the bottle and the murderer are over the sleeping king's legs, and the footlights run up against his body"
+   }
+  ],
+  "looked_up": false
+ }
+]

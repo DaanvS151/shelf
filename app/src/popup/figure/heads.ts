@@ -76,6 +76,9 @@ export function dress(p: Pen, h: Head): void {
   }
   const hair = hides === 'all' || h.looks.includes('spines') ? undefined : hides === 'top' ? underHat(h.hair) : HAIR[h.hair];
   hair?.on?.(p);
+  // With a hat on the marks are on the cheek, or else the hair is stroked back from them.
+  if (h.looks.includes('tattoos') && hats.length) p.line('#2c4a5c', '4,14,2 10,20,3.5 18,14,2', '3,22,2 10,29,3.5 19,22,2');
+  else if (h.looks.includes('tattoos')) p.add('skin', '0,-14! 2,-27 10,-37 22,-38 31,-31 33,-20 32,-13!').line('#6b1f1c', '6,-18,3.6 6,-31,3.6', '6,-25,3.4 12,-30,3.4', '17,-18,3.6 13,-26,3.6 18,-34,3.6', '24,-18,3.6 27,-26,3.6 22,-33,3.6');
   if ((hair?.ear || (hair && h.ears === 'pointed')) && !h.looks.includes('face in shadow')) ear(p, h);
   if (hides !== 'all' || h.ears === 'none') h.mark?.(p);
   // Turned about the nape.

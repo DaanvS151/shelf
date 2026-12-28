@@ -12,4 +12,7 @@ for f in sorted(glob.glob(B+'draw/*.json')):
             t[i]['openings'][int(n)-1]=o
 try: exec(open(B+'patch.py').read())
 except FileNotFoundError: pass
+# what was mended after a second reader, the last word
+for f in sorted(glob.glob(B+'mend/*.json')):
+    for i,v in json.load(open(f)).items(): (W if i in W else O)[i]={'openings':v['openings']}
 json.dump(W,open(B+'w2.json','w'),ensure_ascii=False,indent=1);json.dump(O,open(B+'old.json','w'),ensure_ascii=False,indent=1);print(len(W),len(O))

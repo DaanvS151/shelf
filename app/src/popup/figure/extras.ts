@@ -86,11 +86,11 @@ export const EXTRAS: Record<string, Extra> = {
   'boxing gloves': { dress: (o) => ({ ...o, handAs: (p, b, { wrist: [x, y], bend }) => void p.at({ x, y, rot: -bend[1], size: b.build.head > 1.2 ? 1 : b.her ? 0.92 : 1.05 }, (q) => q.add('light', '-14,-20! 14,-20! 15,-2! -15,-2!').add('#a8322d', '-15,-4! -23,14 -24,34 -12,48 8,50 24,40 26,18 15,-4!').add('#c65a4c', '10,0! 24,4 34,18 32,32 20,34 14,24 8,14!').line('dark', '-13,-14,2.5 13,-14,2.5')) }) },
   /** Sewn on the breast, for everybody to see. */
   'letter A': { on: onChest((p, { her }) => p.at({ x: her ? 10 : 18, y: her ? 62 : 72, size: her ? 1.36 : 1.5 }, (q) => q.open(GOLD, '-25,24! -25,15! -19,12.5! -7.5,-24! 11.5,-24! 23,12.5! 29,15! 29,24! 7,24! 7,15.5! 11,13! 9.5,8! -4.5,8! -6,13! -2,15.5! -2,24!', '-1,-3! 6,-3! 2.5,-14!').open('#b3202a', '-22,21! -22,17! -16,14! -5,-21! 9,-21! 20,14! 26,17! 26,21! 10,21! 10,17! 14,14! 12,5! -7,5! -9,14! -5,17! -5,21!', '-4,0! 9,0! 2.5,-19!'))) },
-  /** On the arms, the chest and the neck; the sleeves are rolled up for it. */
+  /** On the arms, the chest and the neck; the sleeves are rolled up for it, but not those of a uniform. What is on the face: heads.ts. */
   tattoos: {
-    dress: (o) => ({ ...o, gloves: undefined, sleeve: { ...o.sleeve, to: Math.min(o.sleeve?.to ?? 1, 0.36), cuff: o.sleeve?.to === 0 ? undefined : o.sleeve?.cuff }, plate: (p, b, arm, near) => { o.plate?.(p, b, arm, near); inkArm(p, b, arm, near); } }),
+    dress: (o) => (o.buttoned ? o : { ...o, gloves: undefined, sleeve: { ...o.sleeve, to: Math.min(o.sleeve?.to ?? 1, 0.36), cuff: o.sleeve?.to === 0 ? undefined : o.sleeve?.cuff }, plate: (p, b, arm, near) => { o.plate?.(p, b, arm, near); inkArm(p, b, arm, near); } }),
     on: (p, b, o) => { if (o.sleeve?.to === 0) onChest((q) => q.line(INK, '-34,54,3 -26,40,4 -14,54,3 -4,40,4 8,54,3 18,40,4 30,54,3 40,42,3', '-30,66,3 -20,56,4 -10,66,3 2,56,4 12,66,3 24,56,4 34,66,3').open(INK, '6,76 26,96 6,116 -14,96', '6,83 19,96 6,109 -7,96').dots(INK, 5, [6, 96]))(p, b); },
-    last: (p, b) => void p.at(b.head, (q) => q.line(INK, '4,14,2 10,20,3.5 18,14,2', '3,22,2 10,29,3.5 19,22,2', '-16,48,2 -6,56,4 4,50,2', '-17,58,2 -6,66,4 5,60,2')),
+    last: (p, b) => void p.at(b.head, (q) => q.line(INK, '-16,48,2 -6,56,4 4,50,2', '-17,58,2 -6,66,4 5,60,2')),
   },
   chains: { over: (p, b) => chains(p, b) },
   'wooden leg': {

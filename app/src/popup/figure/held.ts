@@ -42,6 +42,8 @@ export interface Held {
   palms?: boolean;
   /** The other hand is on it too, so many further along it (in its own measures). */
   also?: [number, number];
+  /** One points with it, so it is in the hand that is stretched out. */
+  aims?: boolean;
 }
 const WOOD: Paper = '#7a5233';
 const METAL: Paper = '#9aa3ab';
@@ -109,8 +111,8 @@ export const HELD: Record<string, Held> = {
   /** As tall as the chest, with a blade on both sides. It stands beside them on the ground. */
   'battle axe': { hand: 'far', far: [34, 66], long: true, head: 150, draw: (p, down) => void p.line(WOOD, `0,-196,11 0,0,11 0,${down - 4},10`).add(METAL, '-11,-176! 11,-176! 11,-124! -11,-124!', '0,-222! 9,-194! -9,-194!', '7,-172! 24,-166 44,-184 58,-200! 72,-150 58,-100! 44,-116 24,-134 7,-128!', '-7,-172! -24,-166 -44,-184 -58,-200! -72,-150 -58,-100! -44,-116 -24,-134 -7,-128!').add(lit(METAL), '50,-191! 58,-200! 72,-150 58,-100! 50,-109! 60,-150', '-50,-191! -58,-200! -72,-150 -58,-100! -50,-109! -60,-150') },
   hammer: { hand: 'far', far: [50, 126], turns: true, draw: both(lines([WOOD, '0,-18,9 0,72,9']), draw([METAL, '-28,62! 22,62! 34,70! 34,84! 22,90! -28,90!'], [dim(METAL), '-28,62! -18,62! -18,90! -28,90!'])) },
-  sword: { hand: 'far', far: [62, 124], turns: true, draw: both(draw([lit(METAL), '-9,26! 9,26! 8,176! 0,204! -8,176!'], [dim(METAL), '0,26! 9,26! 8,176! 0,204!']), lines([BRASS, '-32,24,10 32,24,10', '0,-18,10 0,20,9'])) },
-  knife: { hand: 'far', far: [50, 112], turns: true, draw: both(draw([METAL, '-8,20! 10,20! 9,78 -2,106! -8,76']), lines(['dark', '0,-14,11 0,22,11'])) },
+  sword: { aims: true, hand: 'far', far: [62, 124], turns: true, draw: both(draw([lit(METAL), '-9,26! 9,26! 8,176! 0,204! -8,176!'], [dim(METAL), '0,26! 9,26! 8,176! 0,204!']), lines([BRASS, '-32,24,10 32,24,10', '0,-18,10 0,20,9'])) },
+  knife: { aims: true, hand: 'far', far: [50, 112], turns: true, draw: both(draw([METAL, '-8,20! 10,20! 9,78 -2,106! -8,76']), lines(['dark', '0,-14,11 0,22,11'])) },
   shield: { hand: 'near', near: [20, 74], covers: true, draw: shield(['light', '-53,4! 0,-40! 53,4! 52,28! 0,-14! -52,28!'], [BRASS, '-5,34! 5,34! 13,44! 5,54! -5,54! -13,44!']) },
   /** Tall and oval, of cowhide laced to a stick: of a warrior in Africa. */
   'hide shield': { hand: 'near', near: [26, 78], covers: true, draw: (p) => void p.at({ x: 26, y: 8, rot: 5 }, (q) => void q.line(WOOD, '0,-166,8 0,232,8').add('#4a3226', '0,-196! 13,-176 9,-150! -9,-150! -13,-176').add('#5a3a28', '0,-138 40,-112 60,-40 62,50 44,142 0,204 -44,142 -62,50 -60,-40 -40,-112').add('#e8d6b2', '0,-130 35,-106 53,-38 55,48 38,136 0,194 -38,136 -55,48 -53,-38 -35,-106').add('#7a4a30', '-53,-38! -35,-106 -14,-124! -10,-84 -24,-52 -20,-16 -40,6 -55,10!', '55,48! 38,136 14,176! 12,132 26,100 20,66 38,44', '12,-92 34,-74 32,-44 16,-50', '-34,60 -18,78 -22,110 -36,96').add(dim('#e8d6b2'), '53,-38! 55,48! 43,48 41,-36').line('#5a3a28', ...[-84, -56, -28, 0, 28, 56, 84, 112, 140].map((y) => `-9,${y},6 9,${y},6`)).line(PALE, '0,-128,4 0,192,4')) },
@@ -126,7 +128,7 @@ export const HELD: Record<string, Held> = {
   /** From the mantelpiece, caught just in time. */
   'mantel clock': { hand: 'far', near: [40, 78], far: [94, 78], draw: (p) => void p.at({ x: 6, y: -8, rot: 14 }, (q) => void q.add('#54331f', '-62,42! 62,42! 62,54! -62,54!').add(WOOD, '-52,42! -46,0 -30,-46 0,-64 30,-46 46,0 52,42!').at({ y: -8 }, (r) => void r.add(BRASS, round(34)).add(PAGE, round(28)).line('dark', '0,0,5 0,-19,4', '0,0,5 14,7,4'))) },
   gun: { hand: 'near', near: [14, 76], far: [62, 92], also: [70, -26], draw: (p) => void p.at({ rot: -22 }, both(draw([WOOD, '-86,-6! -84,26! -20,12 10,8! 78,4! 78,-6! 0,-8']), lines(['dark', '0,-8,9 186,-8,8', '4,6,4 14,16,4']))) },
-  pistol: { hand: 'far', far: [82, 92], turns: true, draw: (p) => void p.at({ size: 1.35 }, draw([METAL, '-6,2! 8,2! 10,10! 10,72! 0,72! -2,24! -8,22!', '-4,24! -14,26 -13,42 0,40! -1,34! -7,35 -8,30 -3,29!'], [WOOD, '-4,4! -2,25! -25,31! -27,14!'])) },
+  pistol: { aims: true, hand: 'far', far: [82, 92], turns: true, draw: (p) => void p.at({ size: 1.35 }, draw([METAL, '-6,2! 8,2! 10,10! 10,72! 0,72! -2,24! -8,22!', '-4,24! -14,26 -13,42 0,40! -1,34! -7,35 -8,30 -3,29!'], [WOOD, '-4,4! -2,25! -25,31! -27,14!'])) },
   bat: { hand: 'near', shoulder: true, near: [14, 108], carry: [-54, 0], as: { batting: { rot: -26 } }, draw: draw(['#c89a5c', '-6,26! 6,26! 7,-20 15,-96 14,-180 0,-198 -14,-180 -15,-96 -7,-20', '-11,20! 11,20! 11,30! -11,30!']) },
   'cricket bat': { hand: 'far', far: [16, 20], seated: [40, 76], as: { batting: { rot: 154 } }, draw: draw(['dark', '-6,-26! 6,-26! 6,46! -6,46!'], ['#d9b57a', '-7,40! 7,40! 19,54! 20,182! 14,190! -14,190! -20,182! -19,54!']) },
   racket: { hand: 'far', far: [60, 136], turns: true, draw: (p) => void p.at({ size: 1.15 }, (q) => void q.line(WOOD, '0,-14,10 0,62,9').open(WOOD, '0,54 28,76 32,116 0,148 -32,116 -28,76', '0,64 21,82 23,114 0,137 -23,114 -21,82').line(METAL, '-11,72,2 -11,130,2', '0,64,2 0,138,2', '11,72,2 11,130,2', '-24,88,2 24,88,2', '-25,102,2 25,102,2', '-22,118,2 22,118,2')) },
@@ -157,7 +159,7 @@ export const HELD: Record<string, Held> = {
   brush: { hand: 'far', far: [66, 100], draw: (p) => void p.at({ rot: 50 }, both(lines([WOOD, '0,44,6 0,-46,8']), draw([METAL, '-6,-44! 6,-44! 7,-58! -7,-58!'], ['main', '-8,-56! 8,-56! 10,-70 2,-92! -8,-74']))) },
   whip: { hand: 'far', far: [80, 128], draw: lines([WOOD, '0,14,8 6,-40,7'], ['dark', '6,-40,8 60,-110,7 130,-70,6 170,-120,4']) },
   rope: { hand: 'far', far: [30, 80], seated: [30, 100], draw: (p) => void p.open('#9a6f3c', '-2,-10 26,4 38,46 26,92 0,102 -24,88 -32,44 -20,4', '2,4 18,16 26,46 18,80 0,88 -14,78 -20,44 -10,14').line('dark', '30,20,3 20,24,3', '35,46,3 24,48,3', '29,74,3 19,72,3', '-26,24,3 -14,28,3', '-30,50,3 -18,52,3', '-22,76,3 -12,70,3') },
-  wand: { hand: 'far', far: [70, 118], turns: true, draw: both(lines(['dark', '0,-8,6 0,74,4']), draw([GLOW, '0,70! 5,84! 20,84! 9,93! 14,108! 0,99! -14,108! -9,93! -20,84! -5,84!'])) },
+  wand: { aims: true, hand: 'far', far: [70, 118], turns: true, draw: both(lines(['dark', '0,-8,6 0,74,4']), draw([GLOW, '0,70! 5,84! 20,84! 9,93! 14,108! 0,99! -14,108! -9,93! -20,84! -5,84!'])) },
   skull: { hand: 'far', far: [44, 108], draw: (p) => void p.at({ x: 2, y: -2, size: 1.15 }, (q) => void q.add(BONE, '0,-62 30,-42 32,-16 22,-8! 22,8! -10,10! -12,-6 -28,-16 -28,-44').add('dark', '14,-38 23,-28 14,-18 5,-28', '26,-20! 31,-12! 24,-12!').line('dark', '-4,2,2.5 20,1,2.5')) },
   /** With a spirit in it, whose eyes are two points of orange light. */
   'glowing skull': { hand: 'far', far: [44, 108], draw: (p) => void p.at({ x: 4, y: -2, size: 1.42 }, (q) => void q.add(BONE, '-6,-68 20,-66 38,-50 41,-30! 36,-20! 39,-10! 33,-4 31,8! 26,17 4,17 -4,8! -5,-6! -20,-10 -32,-26 -31,-50').add('#b9a67c', '-31,-50! -32,-26 -20,-10 -5,-6! -4,8! 3,16! 3,-2 -6,-18 -18,-28 -21,-50 -14,-65!')

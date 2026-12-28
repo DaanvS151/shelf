@@ -1,0 +1,704 @@
+[
+ {
+  "key": "cbc6a891",
+  "P1": 4,
+  "P2": 5,
+  "P3": 4,
+  "P4": 4,
+  "P5": 4,
+  "W1": 4,
+  "W2": 4,
+  "W3": 4,
+  "W4": 5,
+  "W5": 5,
+  "faults": [
+   {
+    "opening": 1,
+    "line": "P4",
+    "what": "hopscotch chalked on a boys' boarding-school yard, and the car looks newer than 1991"
+   },
+   {
+    "opening": 1,
+    "line": "P1",
+    "what": "nothing shows the new diary"
+   },
+   {
+    "opening": 3,
+    "line": "P3",
+    "what": "Noah's raised hand lies on his own head"
+   },
+   {
+    "opening": 3,
+    "line": "P1",
+    "what": "Spud is dressed more as an angel than as a dove"
+   },
+   {
+    "opening": 2,
+    "line": "P5",
+    "what": "the girls' long skirts look older than 1991"
+   },
+   {
+    "opening": 2,
+    "line": "W1",
+    "what": "'without much to show for it' is thin: readers call the Mermaid his girlfriend, whom he loses"
+   },
+   {
+    "opening": 3,
+    "line": "W1",
+    "what": "it is a house play"
+   },
+   {
+    "opening": 2,
+    "line": "W2",
+    "what": "both girls named as in the book's middle, small"
+   },
+   {
+    "opening": 2,
+    "line": "W3",
+    "what": "'the pair of them' ends a little flat"
+   }
+  ],
+  "looked_up": true
+ },
+ {
+  "key": "cd5c66ba",
+  "P1": 4,
+  "P2": 4,
+  "P3": 4,
+  "P4": 4,
+  "P5": 5,
+  "W1": 3,
+  "W2": 4,
+  "W3": 4,
+  "W4": 5,
+  "W5": 5,
+  "faults": [
+   {
+    "opening": 1,
+    "line": "W1",
+    "what": "Rat doesn't run the gang. The author's own character list has him as the guild's Fist, its enforcer; Ja'laliel is its head"
+   },
+   {
+    "opening": 1,
+    "line": "P4",
+    "what": "a roomy flagged cellar with coal and wine, not the mud under a tavern floor"
+   },
+   {
+    "opening": 1,
+    "line": "P1",
+    "what": "no mud and no floor above him"
+   },
+   {
+    "opening": 1,
+    "line": "P2",
+    "what": "small dark figure among a lot of cellar"
+   },
+   {
+    "opening": 2,
+    "line": "P3",
+    "what": "a lantern balanced on a roof ridge"
+   },
+   {
+    "opening": 3,
+    "line": "W2",
+    "what": "'after that' lets you guess that Rat is dead"
+   },
+   {
+    "opening": 3,
+    "line": "W3",
+    "what": "'After that' and 'he starts badly' need a second to place"
+   }
+  ],
+  "looked_up": true
+ },
+ {
+  "key": "8f3d7728",
+  "P1": 4,
+  "P2": 5,
+  "P3": 4,
+  "P4": 4,
+  "P5": 5,
+  "W1": 3,
+  "W2": 4,
+  "W3": 5,
+  "W4": 4,
+  "W5": 5,
+  "faults": [
+   {
+    "opening": 3,
+    "line": "W1",
+    "what": "not halfway: Mrs Glynne comes on the third day of a tour of two to three weeks"
+   },
+   {
+    "opening": 3,
+    "line": "P4",
+    "what": "dusk in the village street; in the book it is at the hotel, before lunch"
+   },
+   {
+    "opening": 2,
+    "line": "P1",
+    "what": "nothing of the money or the riddle, only the tour"
+   },
+   {
+    "opening": 2,
+    "line": "P3",
+    "what": "the bus is small beside the two ladies and stands on the lawn"
+   },
+   {
+    "opening": 3,
+    "line": "W2",
+    "what": "says that the sisters were arranged beforehand, small"
+   },
+   {
+    "opening": 2,
+    "line": "W4",
+    "what": "the lady from the tour could be anybody"
+   }
+  ],
+  "looked_up": true
+ },
+ {
+  "key": "e19aa9f4",
+  "P1": 4,
+  "P2": 5,
+  "P3": 4,
+  "P4": 4,
+  "P5": 2,
+  "W1": 3,
+  "W2": 5,
+  "W3": 4,
+  "W4": 5,
+  "W5": 4,
+  "faults": [
+   {
+    "opening": 2,
+    "line": "P5",
+    "what": "Loeloeraai is bald and blue here. In the book he looks like an angel, with golden hair, beard and robe, and sandals"
+   },
+   {
+    "opening": 2,
+    "line": "W1",
+    "what": "'he has come to find out what people on earth are like' not found anywhere; what is told is that he preaches love and tolerance and won't hand over his knowledge"
+   },
+   {
+    "opening": 2,
+    "line": "P1",
+    "what": "the ship is a golden egg in the book, here a green saucer"
+   },
+   {
+    "opening": 2,
+    "line": "P4",
+    "what": "an old farm in the country; he lands in the garden in Oudtshoorn"
+   },
+   {
+    "opening": 3,
+    "line": "P3",
+    "what": "one cow, loose, for an ox wagon"
+   },
+   {
+    "opening": 1,
+    "line": "W3",
+    "what": "'to keep up with the neighbours. He buys an old circus elephant' leaves out that the tram is to be the holiday house"
+   },
+   {
+    "opening": 3,
+    "line": "W5",
+    "what": "from the stories to the anthem is a jump, fair for collected works"
+   }
+  ],
+  "looked_up": true
+ },
+ {
+  "key": "e3cd2647",
+  "P1": 3,
+  "P2": 4,
+  "P3": 4,
+  "P4": 4,
+  "P5": 5,
+  "W1": 3,
+  "W2": 5,
+  "W3": 4,
+  "W4": 3,
+  "W5": 4,
+  "faults": [
+   {
+    "opening": 3,
+    "line": "P1",
+    "what": "she shades her eyes and looks right, away from the Southern Cross, which hangs behind her head"
+   },
+   {
+    "opening": 2,
+    "line": "W1",
+    "what": "'as much thought as she ever gave the young German' is made up; all we have is that her faith becomes important to her"
+   },
+   {
+    "opening": 2,
+    "line": "W4",
+    "what": "could stand under any novel about faith"
+   },
+   {
+    "opening": 3,
+    "line": "W1",
+    "what": "strictly, you needn't be home to see the Cross, small"
+   },
+   {
+    "opening": 2,
+    "line": "P4",
+    "what": "a poor room with broken plaster that nothing in the book asks for"
+   },
+   {
+    "opening": 2,
+    "line": "P2",
+    "what": "the kneeling figure is pushed to the right, by the stove"
+   },
+   {
+    "opening": 3,
+    "line": "P3",
+    "what": "lantern in the middle of the road"
+   },
+   {
+    "opening": 1,
+    "line": "W3",
+    "what": "'All that happened in Orion' stumbles if you don't know that it is a book"
+   },
+   {
+    "opening": 3,
+    "line": "W5",
+    "what": "the last opening is about the titles, not her story"
+   }
+  ],
+  "looked_up": false
+ },
+ {
+  "key": "af75edfd",
+  "P1": 4,
+  "P2": 4,
+  "P3": 4,
+  "P4": 4,
+  "P5": 5,
+  "W1": 4,
+  "W2": 4,
+  "W3": 4,
+  "W4": 5,
+  "W5": 4,
+  "faults": [
+   {
+    "opening": 2,
+    "line": "P3",
+    "what": "the burning house is a small cottage in the middle of the street, hardly higher than the men"
+   },
+   {
+    "opening": 2,
+    "line": "P4",
+    "what": "half-timbered cottage, not a Baker Street terrace"
+   },
+   {
+    "opening": 2,
+    "line": "P1",
+    "what": "no body and no sign that he is being arrested but the pointing"
+   },
+   {
+    "opening": 3,
+    "line": "P2",
+    "what": "Watson stands small and dark against the bookcase"
+   },
+   {
+    "opening": 3,
+    "line": "W1",
+    "what": "the letters came from America, small; that he takes them for Holmes's is right"
+   },
+   {
+    "opening": 3,
+    "line": "W2",
+    "what": "lets you wonder whether Holmes lives, but only as Watson's belief"
+   },
+   {
+    "opening": 3,
+    "line": "W3",
+    "what": "'whoever cares to puzzle it out' has a loose 'it'"
+   },
+   {
+    "opening": 3,
+    "line": "W5",
+    "what": "goes back to before the fire, so the order is prison, fire, before the fire"
+   }
+  ],
+  "looked_up": true
+ },
+ {
+  "key": "d81f7d3d",
+  "P1": 4,
+  "P2": 4,
+  "P3": 4,
+  "P4": 4,
+  "P5": 3,
+  "W1": 4,
+  "W2": 4,
+  "W3": 4,
+  "W4": 4,
+  "W5": 5,
+  "faults": [
+   {
+    "opening": 3,
+    "line": "P5",
+    "what": "the boy with glasses walks out. In the book the one with glasses is little Jorsie, who stays; the sportsman Berrie du Toit leaves"
+   },
+   {
+    "opening": 1,
+    "line": "P5",
+    "what": "three boys of one height; the Owls are five and Jorsie is much the smallest"
+   },
+   {
+    "opening": 2,
+    "line": "P1",
+    "what": "one Owl and one gangster, where the words have several of both"
+   },
+   {
+    "opening": 3,
+    "line": "P2",
+    "what": "three figures bunched up on the right half"
+   },
+   {
+    "opening": 1,
+    "line": "P3",
+    "what": "the owl on the ground is as high as the boy's knee, like a statue"
+   },
+   {
+    "opening": 2,
+    "line": "P4",
+    "what": "the car is older than the book, about 1950"
+   },
+   {
+    "opening": 2,
+    "line": "W1",
+    "what": "that the gangsters are grown men isn't in what we have, but safe"
+   },
+   {
+    "opening": 3,
+    "line": "W2",
+    "what": "says that one Owl leaves, but that is the title"
+   },
+   {
+    "opening": 1,
+    "line": "W4",
+    "what": "a gang with a name could be many books"
+   },
+   {
+    "opening": 2,
+    "line": "W3",
+    "what": "'these are grown men, against a handful of schoolboys' hangs a little"
+   }
+  ],
+  "looked_up": true
+ },
+ {
+  "key": "f9429e0b",
+  "P1": 3,
+  "P2": 4,
+  "P3": 4,
+  "P4": 4,
+  "P5": 5,
+  "W1": 4,
+  "W2": 4,
+  "W3": 4,
+  "W4": 5,
+  "W5": 4,
+  "faults": [
+   {
+    "opening": 1,
+    "line": "P1",
+    "what": "the words are about windows open day and night; all four are shut, and a stove glows in the middle"
+   },
+   {
+    "opening": 3,
+    "line": "P1",
+    "what": "three people in a sitting room; nobody else of the patients who are got together"
+   },
+   {
+    "opening": 3,
+    "line": "P2",
+    "what": "Naomi stands over Leo's legs"
+   },
+   {
+    "opening": 3,
+    "line": "P3",
+    "what": "a globe on the floor, on the rug"
+   },
+   {
+    "opening": 2,
+    "line": "P4",
+    "what": "drip stand and red-cross cap look later than 1916; no basement"
+   },
+   {
+    "opening": 1,
+    "line": "W1",
+    "what": "'no warm coat' not found word for word, but he arrives freezing and without winter things"
+   },
+   {
+    "opening": 3,
+    "line": "W2",
+    "what": "gives who loves whom, which starts early"
+   },
+   {
+    "opening": 3,
+    "line": "W3",
+    "what": "'ill too but rich' has to be read twice"
+   },
+   {
+    "opening": 3,
+    "line": "W5",
+    "what": "Eudora is gone again after 2"
+   }
+  ],
+  "looked_up": true
+ },
+ {
+  "key": "0c1b9b2c",
+  "P1": 4,
+  "P2": 4,
+  "P3": 4,
+  "P4": 4,
+  "P5": 4,
+  "W1": 4,
+  "W2": 4,
+  "W3": 4,
+  "W4": 5,
+  "W5": 5,
+  "faults": [
+   {
+    "opening": 3,
+    "line": "P1",
+    "what": "Good only looks in a mirror: no razor, no grin, no teeth, and he wears trousers"
+   },
+   {
+    "opening": 2,
+    "line": "P1",
+    "what": "Good is missing in the desert"
+   },
+   {
+    "opening": 2,
+    "line": "P2",
+    "what": "two dark figures far apart with nothing between them"
+   },
+   {
+    "opening": 1,
+    "line": "P3",
+    "what": "Quatermain is as small as a boy beside the others"
+   },
+   {
+    "opening": 1,
+    "line": "P4",
+    "what": "sailing ships and a mast; it is a steamer in the 1880s"
+   },
+   {
+    "opening": 3,
+    "line": "P5",
+    "what": "the big green feather crown looks more like carnival than the black plumes of the book"
+   },
+   {
+    "opening": 2,
+    "line": "P5",
+    "what": "Sir Henry crosses the desert in suit and tie"
+   },
+   {
+    "opening": 3,
+    "line": "W1",
+    "what": "small: a knife is thrown at Good before the teeth"
+   },
+   {
+    "opening": 3,
+    "line": "W2",
+    "what": "says that they get through the desert, a third into the book"
+   },
+   {
+    "opening": 2,
+    "line": "W3",
+    "what": "'long before the other side the water is gone' is turned round"
+   }
+  ],
+  "looked_up": false
+ },
+ {
+  "key": "a1301f15",
+  "P1": 4,
+  "P2": 5,
+  "P3": 4,
+  "P4": 4,
+  "P5": 4,
+  "W1": 4,
+  "W2": 4,
+  "W3": 4,
+  "W4": 5,
+  "W5": 4,
+  "faults": [
+   {
+    "opening": 3,
+    "line": "P1",
+    "what": "nothing in the picture tells what the man is accused of"
+   },
+   {
+    "opening": 2,
+    "line": "P3",
+    "what": "the suitcase stands by itself on the moving walkway behind him"
+   },
+   {
+    "opening": 1,
+    "line": "P4",
+    "what": "thorn trees and antelope, more East Africa than the Cape"
+   },
+   {
+    "opening": 3,
+    "line": "P5",
+    "what": "the accused's brown shirt looks like a uniform jacket"
+   },
+   {
+    "opening": 1,
+    "line": "W1",
+    "what": "right as to year, farm and flight; other sources write Zara"
+   },
+   {
+    "opening": 3,
+    "line": "W2",
+    "what": "the hammer man is from further on in the book"
+   },
+   {
+    "opening": 1,
+    "line": "W3",
+    "what": "'over the border' without saying of what"
+   },
+   {
+    "opening": 2,
+    "line": "W5",
+    "what": "two centuries' jump between 1 and 2, though the words bridge it"
+   }
+  ],
+  "looked_up": true
+ },
+ {
+  "key": "a4dd6488",
+  "P1": 4,
+  "P2": 4,
+  "P3": 4,
+  "P4": 4,
+  "P5": 4,
+  "W1": 5,
+  "W2": 4,
+  "W3": 4,
+  "W4": 5,
+  "W5": 4,
+  "faults": [
+   {
+    "opening": 1,
+    "line": "P1",
+    "what": "two priests of the three; the second comes from in front"
+   },
+   {
+    "opening": 3,
+    "line": "P1",
+    "what": "a cup and an empty table, no dishes"
+   },
+   {
+    "opening": 1,
+    "line": "P2",
+    "what": "second priest and rickshaw crowd in behind Passepartout"
+   },
+   {
+    "opening": 3,
+    "line": "P3",
+    "what": "candlestick on a tiny table of its own"
+   },
+   {
+    "opening": 1,
+    "line": "P4",
+    "what": "electric wires and a bicycle rickshaw in 1872"
+   },
+   {
+    "opening": 2,
+    "line": "P5",
+    "what": "tie under the fur hat for an Icelandic guide"
+   },
+   {
+    "opening": 2,
+    "line": "W3",
+    "what": "'Others go down instead of round' only works if you remember the sentence before"
+   },
+   {
+    "opening": 1,
+    "line": "W2",
+    "what": "small events only, though from inside the books"
+   },
+   {
+    "opening": 3,
+    "line": "W5",
+    "what": "three separate books, held together by a thread"
+   }
+  ],
+  "looked_up": false
+ },
+ {
+  "key": "84885354",
+  "P1": 4,
+  "P2": 4,
+  "P3": 4,
+  "P4": 4,
+  "P5": 3,
+  "W1": 4,
+  "W2": 5,
+  "W3": 4,
+  "W4": 5,
+  "W5": 4,
+  "faults": [
+   {
+    "opening": 2,
+    "line": "P5",
+    "what": "Oscar Wilde reads as a young woman: hair down to the waist, smooth face, slim"
+   },
+   {
+    "opening": 3,
+    "line": "P5",
+    "what": "Barker's dark tunic, blue trousers and peaked cap look like an older war, not a signalman in the desert in the 1940s"
+   },
+   {
+    "opening": 2,
+    "line": "P1",
+    "what": "the letter isn't thrown; he reads it, and the window is on the ground floor"
+   },
+   {
+    "opening": 3,
+    "line": "P1",
+    "what": "he reads a letter where the words have him write"
+   },
+   {
+    "opening": 1,
+    "line": "P2",
+    "what": "the sandals are tiny"
+   },
+   {
+    "opening": 2,
+    "line": "P3",
+    "what": "the window is a booth standing in the street"
+   },
+   {
+    "opening": 1,
+    "line": "P4",
+    "what": "no rain falls, only cloud"
+   },
+   {
+    "opening": 2,
+    "line": "W1",
+    "what": "the author's own page calls the Wilde story apocryphal; the words tell it as fact"
+   },
+   {
+    "opening": 3,
+    "line": "W3",
+    "what": "'In the war' doesn't say which"
+   },
+   {
+    "opening": 3,
+    "line": "W5",
+    "what": "three separate stories by nature of the book"
+   }
+  ],
+  "looked_up": true
+ }
+]

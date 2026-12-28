@@ -239,6 +239,7 @@ squirrel | 0.4 | chipmunk | real 0.25
 beaver | 0.45 | beavers, otter | real 0.35
 fox | 0.6 | vixen | real 0.5
 wolf | 0.8 | wolves, jackal, coyote, hyena | real 0.85
+wolf looking up | 0.8 | howling wolf, wolf under a tree | close real 0.85
 bear | 0.85 | brown bear, grizzly | real 1.3
 polar bear | 0.9 | | real 1.5
 deer | 1.25 | stag, reindeer, elk, moose | real 1.6
@@ -529,6 +530,7 @@ compass | 0.6 | north, sextant, navigation | real 0.1
 spyglass | 0.4 | | real 0.15
 key | 0.6 | keys, skeleton key, padlock, lock | real 0.1
 treasure chest | 0.7 | treasure, chest of gold, chest, trunk | lit real 0.6
+trunk of crowns | 0.7 | chest of crowns, trunk of actors, crowns in a chest | lit close real 0.75
 coins | 0.6 | coin, money, fortune, gold, gold bars, treasure hoard, money bag, loot | real 0.1
 diamond | 0.5 | jewel, gem, gemstone, jewels, emerald, ruby | lit real 0.04
 gift | 0.5 | present, presents | real 0.25

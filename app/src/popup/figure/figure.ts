@@ -147,6 +147,9 @@ function person(kind: string, told: Told, d: Dice, now: Dice, carried?: Carried)
   if (waits) Object.assign(set, { touch: [[50, -92], undefined], turn: [74, undefined], hands: ['flat', 'open'], near: [-20, 60] } satisfies Partial<Pose>);
   // What takes both arms does so in a leap as well, and what is looked at closely is held low, or it hides the face.
   if ((thing?.clasped || (thing && carried && pose === POSES.studying)) && pose.own) Object.assign(set, { own: false, near: thing.near, far: thing.far, hands: ['fist', 'fist'] } satisfies Partial<Pose>);
+  // Who points with a wand or a sword has it in the hand that points.
+  const aims = !!thing?.aims && set.hands?.[1] === 'point' && told.does === 'pointing';
+  if (aims) set.hands = ['fist', 'fist'];
   if (thing && set.own) set.hands = ((thing.shoulder && pose.hand === 'far') || (pose.hand ?? thing.hand) === 'near') && thing.long !== 'up' ? ['fist', pose.hands?.[1] ?? 'open'] : [pose.hands?.[0] ?? 'open', 'fist'];
   // Whoever just stands there with crossed arms uses one of them for what they hold.
   const busy = pose.busy && !(thing && pose.plain);
@@ -172,7 +175,7 @@ function person(kind: string, told: Told, d: Dice, now: Dice, carried?: Carried)
   const wayOf = (a: Arm) => set.turn?.[a === b.near ? 0 : 1] ?? a.bend[1];
   const grip = (a: Arm): Point => [a.wrist[0] + Math.sin((wayOf(a) * Math.PI) / 180) * 9, a.wrist[1] + Math.cos((wayOf(a) * Math.PI) / 180) * 9];
   // A flag is what one waves with.
-  const holder = thing && (thing.shoulder && pose.hand === 'far' ? 'near' : thing.long === 'up' && pose.own ? 'far' : (pose.hand ?? thing.hand ?? 'far'));
+  const holder = aims ? 'far' : thing && (thing.shoulder && pose.hand === 'far' ? 'near' : thing.long === 'up' && pose.own ? 'far' : (pose.hand ?? thing.hand ?? 'far'));
   const holding = holder === 'near' ? b.near : b.far;
 
   const touch = [...(set.touch ?? [undefined, undefined])];

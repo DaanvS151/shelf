@@ -149,7 +149,7 @@ const ladder: { behind: Draw; over: Draw } = {
 };
 
 /** From the feet that hang down to the ground. */
-const TREE = 172;
+const TREE = 262;
 const tree: { behind: Draw; over: Draw } = {
   behind: (p, b, ground) => {
     const low = ground + TREE * legsOf(b);

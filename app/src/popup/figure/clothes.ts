@@ -35,6 +35,8 @@ export interface Outfit {
   /** On top of a sleeve: a shoulder plate, or what hangs from it. */
   plate?: (p: Pen, b: Body, arm: Arm, near: boolean) => void;
   gloves?: Paper;
+  /** Its sleeves aren't rolled up for anything. */
+  buttoned?: boolean;
   /** Bands round the arms and the legs. */
   hoops?: Paper;
   /** How far down the leg the boots begin, and how thick the legs are in it. */
@@ -291,7 +293,7 @@ export const OUTFITS = {
       p.add('second', '-17,-12! 0,-4 17,-13! 22,2 3,13 -20,3!').add('dark', '3,-5! 4,13!  -1,12! -1,-4!');
       belt(p, b.her, 'dark', b.her ? 118 : 142);
     },
-    sleeve: { wide: [39, 32, 25], cuff: 'second' },
+    sleeve: { wide: [39, 32, 25], cuff: 'second' }, buttoned: true,
   },
   /** Of a common soldier of 1914: a belt over a tunic, and boots to the knee. */
   'field uniform': {
