@@ -127,6 +127,18 @@ describe('a change', () => {
     expect(server.received.map((op) => [op.kind, 'copy' in op && op.copy])).toEqual([['take_out', 'dune'], ['take_out', 'emma'], ['copy_notes', 'emma']]);
   });
 
+  it('is there when it says so, also one that comes just as nothing was waiting', async () => {
+    const app = await opened();
+    const before = app.sync(); // has nothing to send
+    await app.change({ kind: 'take_out', copy: 'dune' });
+    expect(server.received).toHaveLength(1);
+    await before;
+    expect(await app.caughtUp()).toBe(true);
+    server.instead = away;
+    await app.change({ kind: 'take_out', copy: 'emma' });
+    expect(await app.caughtUp()).toBe(false); // so nothing else may go before it
+  });
+
   it('keeps its number when the answer is lost, so the server can tell it had it already', async () => {
     const app = await opened();
     server.losesAnswers = true;

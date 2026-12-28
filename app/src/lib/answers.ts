@@ -2,7 +2,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Offline } from '../api';
 import { toast } from '../components/Toasts';
-import { change, sync } from '../data/store';
+import { caughtUp, change, sync } from '../data/store';
 import type { Id } from '../data/types';
 import { tick } from './hooks';
 import { drop, type Step } from './round';
@@ -52,6 +52,7 @@ export function useAnswers(more: (steps: Step[]) => boolean) {
     setSteps((all) => [...all, step]);
     const hush = toast(said, { action: { label: 'Undo', run: step.undo } });
     const send = async () => {
+      if (!(await caughtUp())) throw new Offline(); // the answer before this one is still to be taken back
       for (const [id, answer] of answers) {
         await answer();
         sent.push(id);

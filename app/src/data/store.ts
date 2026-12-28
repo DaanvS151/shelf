@@ -198,11 +198,26 @@ function reverse(op: Undoable & { id: string }, answer: Answer): Change {
 }
 
 function send(): Promise<void> {
-  sending ??= flush().finally(() => (sending = undefined));
+  if (!sending && !outbox.length) return Promise.resolve();
+  sending ??= flush();
   return sending;
 }
 
+/** Sends what waits. Whether nothing waits any more: what goes to the server by itself may not overtake a change. */
+export async function caughtUp() {
+  await send();
+  return !outbox.length;
+}
+
 async function flush() {
+  try {
+    await emptied();
+  } finally {
+    sending = undefined; // at once: a change that comes a moment later would otherwise take this for its own
+  }
+}
+
+async function emptied() {
   while (outbox.length) {
     // What was taken back is undone first; only then comes what was done after it.
     const back = outbox.findIndex((op) => op.undone);
