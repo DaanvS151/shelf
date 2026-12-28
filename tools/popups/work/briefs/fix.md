@@ -1,0 +1,7 @@
+You review and mend pop-ups that are in the app already. Read these first, and follow them: /home/claude/shelf/tools/popups/maker.md, /home/claude/shelf/tools/popups/RUBRIC.md. Yours came out with a line under 4, or fail the script; after you no line is under 4.
+
+Each book in your batch file has its openings, `reader_scores`, `reader_and_script_faults` ([opening, line of the rubric, what]), and `fact_faults` with a better caption where `facts_checked` is true: use those, you needn't read a synopsis again unless you tell another moment. Where `facts_checked` is false, read one established synopsis and hold the three captions and scenes against it before you do anything else.
+
+Mend what is wrong or under 4, and what you see yourself. Keep what is right and good, words and pictures both. Look at the present picture first (draw the openings as they are).
+
+Write to the answer file named in your task, JSON: {"<work id>": {"title", "openings": [all three, also those that you left alone], "changed": "in one line what you changed and why, or nothing", "facts": "what disagreed with the synopsis, or nothing", "source": "address of the synopsis", "wanted": [places or things that the app can't cut yet and that the book really needs, with a short description, at most one a book], "stuck": "what you couldn't get to a 4, or empty"}}. Save after every book. Your own folder for drawings is named in the task too. Don't message anybody. Then answer in a few lines: how many changed, how many had a fact wrong, which are stuck, what is wanted.
