@@ -1,8 +1,9 @@
-"""The picture of every room for the list of genres, side by side in one file: python doors.py
+"""The picture of every room for the list of genres, side by side in one file: python doors.py [names]
 A part of each room.webp round where the first view looks. Run it after a room is made; the order is that of the names."""
 import io
 import json
 import struct
+import sys
 from pathlib import Path
 
 from PIL import Image
@@ -28,7 +29,7 @@ def door(path):
     return picture.resize((WIDE, HIGH), Image.LANCZOS, (x, y, x + wide, y + tall))
 
 
-rooms = sorted((APP / "public/genres").glob("*.bin"))
+rooms = [p for p in sorted((APP / "public/genres").glob("*.bin")) if p.stem in sys.argv[1:] or not sys.argv[1:]]
 sheet = Image.new("RGB", (WIDE * len(rooms), HIGH))
 for n, path in enumerate(rooms):
     sheet.paste(door(path), (n * WIDE, 0))
