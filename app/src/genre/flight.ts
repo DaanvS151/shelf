@@ -67,6 +67,7 @@ const SETTLE = 0.42;
 const LAST = 6.05; // the last of all is set down before you
 const APART = 0.22;
 const GENTLY = 0.6;
+const TURNS = 0.6; // before it is at its place it begins to turn to how it will stand
 export const LONGEST = 6.8;
 /** Whoever has seen it before begins here: they come from behind you. */
 export const AGAIN = OPENS + ENTERS - 0.05;
@@ -170,9 +171,56 @@ const [head, belly, wing, speed, pull] = [0, 1, 2, 3, 4].map(() => new Vector3()
 const flying = new Quaternion();
 const matrix = new Matrix4();
 
+const knot = (at: number[], t: number) => {
+  let n = 0;
+  while (t > at[n + 1]) n++;
+  return n;
+};
+/** Where it is between two knots. */
+function curve({ at, p, v }: Path, n: number, s: number, o: Three) {
+  const long = at[n + 1] - at[n];
+  const [s2, s3] = [s * s, s * s * s];
+  const [a, b, c, d] = [2 * s3 - 3 * s2 + 1, s3 - 2 * s2 + s, 3 * s2 - 2 * s3, s3 - s2];
+  for (let i = 0; i < 3; i++) o[i] = a * p[n][i] + b * long * v[n][i] + c * p[n + 1][i] + d * long * v[n + 1][i];
+}
+
+/** How it is turned in the air: its head goes first, its covers are below, and it leans into a bend as a bird does. */
+function heads(path: Path, t: number, o: Three, out: Quaternion) {
+  const { at, p, v } = path;
+  const n = knot(at, t);
+  const long = at[n + 1] - at[n];
+  const s = (t - at[n]) / long;
+  curve(path, n, s, o);
+  const s2 = s * s;
+  const [a, b, c, d] = [6 * s2 - 6 * s, 3 * s2 - 4 * s + 1, 6 * s - 6 * s2, 3 * s2 - 2 * s];
+  const along = (i: number) => (a * p[n][i] + c * p[n + 1][i]) / long + b * v[n][i] + d * v[n + 1][i];
+  speed.set(along(0), along(1), along(2));
+  // How the way bends: from a little before to a little after, or it would lean over with a jerk at every knot.
+  const bends = (i: number) => {
+    const at_ = (u: number) => {
+      const m = knot(at, u);
+      const w = at[m + 1] - at[m];
+      const r = (u - at[m]) / w;
+      return ((6 * r * r - 6 * r) * p[m][i] + (6 * r - 6 * r * r) * p[m + 1][i]) / w + (3 * r * r - 4 * r + 1) * v[m][i] + (3 * r * r - 2 * r) * v[m + 1][i];
+    };
+    const [from, to] = [Math.max(at[1] + 1e-4, t - 0.12), Math.min(at[7], t + 0.12)];
+    return (at_(to) - at_(from)) / (to - from);
+  };
+  pull.set(bends(0), bends(1) * 0.3, bends(2)).clampLength(0, 14).multiplyScalar(0.08);
+  const fast = speed.length();
+  head.copy(speed).setY(speed.y * 0.75 + 0.12 * fast + 0.05).normalize();
+  // Up for a bird; the covers turn to you a little, so that you see which book it is.
+  belly.set(o[0], o[1] * 0.4, o[2]).normalize().multiplyScalar(mix(0.42, 1.15, smooth(at[4], at[6], t))).add(pull);
+  belly.y += 1;
+  belly.x += 0.22 * path.lean;
+  belly.addScaledVector(head, -belly.dot(head)).normalize().negate();
+  wing.crossVectors(head, belly);
+  out.setFromRotationMatrix(matrix.makeBasis(wing, head, belly));
+}
+
 /** Where a book is at this moment. */
 export function sample(path: Path, t: number, into: Now = nowhere()): Now {
-  const { at, p, v, heavy } = path;
+  const { at, p, heavy } = path;
   const { p: o, q } = into;
   into.out = clamp((t - at[0]) / (at[1] - at[0]), 0, 1);
   into.there = smooth(at[5] + 0.1, at[7], t);
@@ -193,43 +241,28 @@ export function sample(path: Path, t: number, into: Now = nowhere()): Now {
     for (let i = 0; i < 3; i++) o[i] -= (p[1][i] - p[0][i]) * 0.04 * stir;
     return into;
   }
-  let n = 0;
-  while (t > at[n + 1]) n++;
-  const long = at[n + 1] - at[n];
-  let s = (t - at[n]) / long;
-  if (n === 7) return arrive(path, s, into);
-  if (n === 0) s = s * s * (2.3 - 1.3 * s); // from standstill
-  const [s2, s3] = [s * s, s * s * s];
-  const [a, b, c, d] = [2 * s3 - 3 * s2 + 1, s3 - 2 * s2 + s, 3 * s2 - 2 * s3, s3 - s2];
-  for (let i = 0; i < 3; i++) o[i] = a * p[n][i] + b * long * v[n][i] + c * p[n + 1][i] + d * long * v[n + 1][i];
-  if (n === 0) {
+  if (t > at[7]) return arrive(path, (t - at[7]) / (at[8] - at[7]), into);
+  if (t < at[1]) {
+    let s = (t - at[0]) / (at[1] - at[0]);
     q.copy(path.row).slerp(path.drawn, s * s);
+    s = s * s * (2.3 - 1.3 * s); // from standstill
+    curve(path, 0, s, o);
     return into;
   }
-
-  // In the air: its head goes first, its covers are below, and it leans into a bend as a bird does.
-  const [da, db, dc, dd] = [6 * s2 - 6 * s, 3 * s2 - 4 * s + 1, 6 * s - 6 * s2, 3 * s2 - 2 * s];
-  const [ea, eb, ec, ed] = [12 * s - 6, 6 * s - 4, 6 - 12 * s, 6 * s - 2];
-  const along = (i: number) => (da * p[n][i] + dc * p[n + 1][i]) / long + db * v[n][i] + dd * v[n + 1][i];
-  const bends = (i: number) => ((ea * p[n][i] + ec * p[n + 1][i]) / long + eb * v[n][i] + ed * v[n + 1][i]) / long;
-  speed.set(along(0), along(1), along(2));
-  pull.set(bends(0), bends(1) * 0.3, bends(2));
-  const fast = speed.length();
-  head.copy(speed).setY(speed.y * 0.75 + 0.12 * fast + 0.05).normalize();
-  // Up for a bird; the covers turn to you a little, so that you see which book it is.
-  belly.set(o[0], o[1] * 0.4, o[2]).normalize()
-    .multiplyScalar(mix(0.42, 1.15, smooth(at[4], at[6], t)))
-    .add(pull.clampLength(0, 14).multiplyScalar(0.08));
-  belly.y += 1;
-  belly.x += 0.22 * path.lean;
-  belly.addScaledVector(head, -belly.dot(head)).normalize().negate();
-  wing.crossVectors(head, belly);
-  flying.setFromRotationMatrix(matrix.makeBasis(wing, head, belly));
-  const flies = smooth(at[1], at[1] + 0.34, t) * (1 - smooth(at[7] - 0.46, at[7] - 0.04, t));
-  q.copy(t < at[4] ? path.drawn : path.before).slerp(flying, flies);
+  // While it slows down, which way it goes says nothing any more: it turns from how it flew to how it will stand.
+  const lands = at[7] - TURNS;
+  if (t > lands) {
+    heads(path, lands, o, flying);
+    q.copy(flying).slerp(path.before, smooth(lands, at[7], t));
+  } else {
+    heads(path, t, o, flying);
+    q.copy(path.drawn).slerp(flying, smooth(at[1], at[1] + 0.4, t));
+  }
+  const n = knot(at, t);
+  curve(path, n, (t - at[n]) / (at[n + 1] - at[n]), o);
 
   // It beats hard when it goes up, glides on the way in, and spreads its covers to slow down before it shuts them.
-  const beats = path.beat * (t - at[1]) * TURN + path.phase * smooth(at[1], at[2], t);
+  const beats = path.beat * (t - at[1]) * TURN + (path.phase - TURN / 2) * smooth(at[1], at[3], t);
   const hard = mix(1, 0.4, smooth(at[5], at[6], t)) * mix(1.15, 1, smooth(at[1], at[2], t));
   const opens = smooth(at[1] - 0.02, at[1] + 0.26, t) * (1 - smooth(at[7] - 0.44, at[7] - 0.02, t));
   const beat = Math.sin(beats - 0.45 * Math.sin(beats)); // down faster than up

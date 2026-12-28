@@ -35,7 +35,7 @@ describe('the flight', () => {
       for (let t = step; t < LONGEST; t += step) {
         const now = sample(path, t);
         expect(Math.hypot(...now.p.map((v, i) => v - was.p[i]))).toBeLessThan(0.09);
-        expect(now.q.angleTo(was.q)).toBeLessThan(0.3);
+        expect(now.q.angleTo(was.q)).toBeLessThan(now.p[2] < 0 ? 0.15 : 0.5); // behind you it may turn faster
         expect(Math.abs(now.open - was.open)).toBeLessThan(0.2); // the fastest beat of a thin book is 0.165
         expect(Math.hypot(now.q.x, now.q.y, now.q.z, now.q.w)).toBeCloseTo(1, 4);
         was = now;
