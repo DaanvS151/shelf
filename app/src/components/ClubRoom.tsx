@@ -59,6 +59,11 @@ export function ClubRoom({ room, onCall, className = '' }: { room: Persona[]; /*
             </g>
             {/* Over the figure, and as wide as it looks: what is cut away of a picture would still catch the finger. */}
             {onCall && (
+              <text y={-high - 16} textAnchor="middle">
+                {p.called}
+              </text>
+            )}
+            {onCall && (
               <rect
                 x={-REACH}
                 y={-high - 12}

@@ -1,0 +1,120 @@
+/* The genres as sections of a shop, two side by side, and the books of one of them. */
+.genres {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+  gap: 9px;
+  max-width: 760px;
+  margin-inline: auto;
+  padding: 14px var(--side) 48px; /* clear of what the bar draws under itself */
+}
+.genre {
+  display: grid;
+  grid-template-rows: auto auto 74px;
+  overflow: hidden;
+  padding: 9px 12px 0;
+  border-radius: var(--round);
+  background: var(--card);
+  box-shadow: 0 1px 3px rgb(10 25 40 / 0.12);
+  transition: scale var(--quick);
+}
+.genre:active {
+  scale: 0.97;
+}
+.genre > b {
+  overflow: hidden;
+  font: 600 17px/1.25 var(--title);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.genre > b + span {
+  color: var(--ink-2);
+  font-size: 13.5px;
+  line-height: 1.3;
+}
+/* Three covers, the first one in front. The card cuts off their feet. */
+.genre__books {
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  padding-top: 7px;
+}
+.genre__books > .cover {
+  z-index: 0;
+  transition: rotate var(--quick);
+}
+.genre__books:not(.genre__books--row) > .cover:nth-child(1) {
+  z-index: 1;
+  order: 2;
+}
+.genre__books:not(.genre__books--row) > .cover:nth-child(2) {
+  order: 1;
+  margin: 6px -20px 0 0;
+  rotate: -5deg;
+}
+.genre__books:not(.genre__books--row) > .cover:nth-child(3) {
+  order: 3;
+  margin: 6px 0 0 -20px;
+  rotate: 5deg;
+}
+/* Fewer covers: spines stand beside them. */
+.genre__books--row {
+  justify-content: flex-start;
+  gap: 2px;
+}
+.genre__books--row > .cover {
+  margin-right: 4px;
+}
+.genre__books--row > .spine {
+  margin-top: auto;
+}
+
+.genre-one {
+  display: grid;
+  gap: 14px;
+}
+.genre-one > .button {
+  justify-self: stretch;
+}
+.genre-one > .chips {
+  gap: 7px;
+}
+main .page > .genre-one > .chips > button {
+  min-height: 44px;
+  padding-inline: 11px; /* three on one line of a phone */
+}
+.genre-one > .coverwall {
+  margin-top: 6px;
+}
+.genre-one__book {
+  position: relative;
+}
+/* A spine and its title page make one book. */
+.genre-one__bound {
+  display: flex;
+}
+.genre-one__bound > .cover {
+  aspect-ratio: auto;
+  height: 156px;
+  border-radius: 0 4px 4px 0;
+}
+.genre-one__bound > .spine {
+  border-radius: 2px 0 0 2px;
+}
+.genre-one__book > small {
+  position: absolute;
+  inset: auto 0 0;
+  padding: 4px 6px 5px;
+  border-radius: 0 0 4px 2px;
+  background: rgb(20 16 20 / 0.82);
+  color: #fff;
+  font-size: 12.5px;
+  font-weight: 600;
+  line-height: 1.2;
+  text-align: center;
+}
+@media (prefers-reduced-motion: reduce) {
+  .genre,
+  .genre__books > .cover {
+    transition: none;
+  }
+}

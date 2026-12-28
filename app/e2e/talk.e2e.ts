@@ -65,7 +65,7 @@ test('what they tell about themselves is noted once, and can be taken back', asy
   const noted = phone.locator('.noted');
   await expect(noted).toContainText('Noted: likes short books');
   await expect(noted).toContainText('Noted: you loved Emma');
-  await expect(noted).toContainText('You can see and change what your librarians know under More.');
+  await expect(noted).toContainText('You can see and change this under Settings.');
   const known = async () => (await atHome(phone, 'Emma')).library.memories ?? [];
   const emma = async () => (await atHome(phone, 'Emma')).library.states.find((s) => s.work === work.id);
   await expect.poll(known).toMatchObject([{ text: 'Likes short books', by: 'nell' }]);
@@ -84,7 +84,7 @@ test('what they tell about themselves is noted once, and can be taken back', asy
 
 test('you can see, change, remove and write down what the librarians know', async ({ phone }) => {
   await phone.goto('/more');
-  await phone.getByRole('link', { name: 'What your librarians know' }).tap();
+  await phone.getByRole('link', { name: 'What they know about you' }).tap();
   const facts = phone.getByRole('list', { name: 'What they know' }).getByRole('listitem');
   await expect(phone.getByRole('main')).toContainText('Nothing yet.');
   const line = phone.getByRole('textbox', { name: 'Tell them something about you' });
@@ -96,7 +96,7 @@ test('you can see, change, remove and write down what the librarians know', asyn
   await expect(facts).toHaveText([/^Likes long booksWritten by you, today/, /^Reads in bed/]);
   // What is half typed is there again, also after a tap on the tab.
   await line.fill('Not after ten');
-  await menu(phone, 'More').tap();
+  await menu(phone, 'Librarian').tap();
   await expect(line).toHaveCount(0);
   await phone.goBack();
   await expect(line).toHaveValue('Not after ten');

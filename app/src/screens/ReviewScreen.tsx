@@ -97,7 +97,7 @@ export default function ReviewScreen({
         {bar}
         <Empty title={later.length ? `${plural(later.length, 'book')} left for later` : round.length ? 'All done' : 'No books to check'}>
           <p>{settled.length ? `${checked} ` : ''}
-            {later.length ? `You find ${later.length === 1 ? 'it' : 'them'} again under Scan, My shelves.` : round.length ? '' : 'I have no questions about your books at the moment.'}</p>
+            {later.length ? `You find ${later.length === 1 ? 'it' : 'them'} again under Camera, Scan shelves.` : round.length ? '' : 'I have no questions about your books at the moment.'}</p>
           <p className="buttons">
             {later.length > 0 && (
               <button type="button" className="button" onClick={() => setSteps(settled)}>

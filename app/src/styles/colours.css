@@ -1,0 +1,234 @@
+/* The books by colour (screens/ColoursScreen.tsx) and by year (screens/YearsScreen.tsx). */
+
+/* ------------------------------------------------------------------- by colour */
+
+/* The row scrolls within the strip: what hangs under the strip in some looks must not be cut off. */
+.swatches__row {
+  display: flex;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  margin-inline: calc(var(--side) * -1);
+  padding-inline: calc(var(--side) - 8px);
+  scrollbar-width: none;
+}
+.swatches button {
+  position: relative;
+  display: grid;
+  flex: none;
+  gap: 4px;
+  justify-items: center;
+  width: 56px;
+  padding: 5px 0 3px;
+  font-size: 12.5px;
+  font-weight: 550;
+  line-height: 1.2;
+}
+.swatches i {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 1px rgb(128 128 128 / 0.35), inset 0 -5px 8px rgb(0 0 0 / 0.16);
+  transition: scale var(--quick);
+}
+.swatches button:active i {
+  scale: 0.92;
+}
+.swatches [aria-current] {
+  font-weight: 750;
+}
+.swatches [aria-current] i {
+  outline: 2.5px solid currentColor;
+  outline-offset: 2.5px;
+  scale: 0.88;
+}
+
+.rainbow {
+  max-width: 760px;
+  margin-inline: auto;
+  padding: 30px var(--side) 48px;
+}
+.rainbow section + section {
+  margin-top: 30px;
+}
+.rainbow h2 {
+  margin-bottom: 8px;
+  font-size: 24px;
+}
+.rainbow h2 small {
+  margin-left: 4px;
+  color: var(--ink-2);
+  font: 450 14.5px var(--ui);
+}
+.rainbow__board {
+  display: flex;
+  gap: 1px;
+  align-items: flex-end;
+  height: calc(var(--tall) + 24px); /* 12 above the tallest, and the board */
+  padding-bottom: 12px;
+  background:
+    linear-gradient(var(--board-edge) 2px, var(--board) 2px) 0 100% / 100% 12px no-repeat,
+    linear-gradient(rgb(0 0 0 / 0.34), rgb(0 0 0 / 0.1) 26px, rgb(0 0 0 / 0.05) 70%, rgb(0 0 0 / 0.2)) var(--back);
+}
+.rainbow ul {
+  --back: color-mix(in srgb, var(--board) 45%, var(--bg));
+  overflow: hidden;
+  border-radius: 6px;
+}
+.rainbow__book {
+  display: flex;
+  flex: none;
+  align-items: flex-end;
+  height: 100%;
+  touch-action: manipulation;
+}
+.rainbow__book > .spine {
+  transition: translate var(--quick);
+}
+.rainbow__book:active > .spine {
+  translate: 0 -8px;
+}
+.rainbow__book.is-out > .spine {
+  opacity: 0.4;
+  filter: grayscale(1);
+}
+
+/* ---------------------------------------------------------------- through time */
+
+.when p {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  font-size: 14px;
+  line-height: 1.3;
+}
+.when p b {
+  font: 600 18px/1.3 var(--title);
+}
+.when__bars {
+  display: flex;
+  align-items: flex-end;
+  height: 46px;
+  margin-inline: -4px;
+  padding-top: 8px;
+  cursor: ew-resize;
+  touch-action: pan-y;
+}
+.when__bars i {
+  flex: 1;
+  display: flex;
+  align-items: flex-end;
+  height: 100%;
+}
+.when__bars i::before {
+  content: '';
+  width: 100%;
+  max-width: 26px;
+  height: calc(4px + (100% - 4px) * var(--high));
+  margin-inline: auto;
+  border: solid transparent;
+  border-width: 0 1.5px;
+  border-radius: 4px 4px 0 0;
+  background: currentColor padding-box;
+  opacity: 0.42;
+  transition: opacity var(--quick);
+}
+.when__bars i.is-now::before {
+  opacity: 1;
+}
+.when__years {
+  position: relative;
+  height: 16px;
+  margin-inline: -4px;
+  border-top: 1px solid currentColor;
+  font-size: 12px;
+  line-height: 16px;
+}
+.when__years span {
+  position: absolute;
+  padding-left: 2px;
+}
+
+.years {
+  max-width: 760px;
+  margin-inline: auto;
+  padding: 28px var(--side) 48px;
+}
+.years__say {
+  margin-bottom: 26px;
+  color: var(--ink-2);
+}
+/* A line runs down along the years, with a knot at each of them. */
+.years section {
+  position: relative;
+  padding-bottom: 18px;
+}
+.years h3 {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  margin-bottom: 12px;
+  font-size: 32px;
+  line-height: 40px;
+}
+.years section::before,
+.years h3::before {
+  content: '';
+  position: absolute;
+  left: -11px;
+  width: 2px;
+  background: var(--line);
+}
+.years section::before {
+  inset-block: 0;
+}
+.years section:first-of-type::before {
+  top: 20px;
+}
+.years h3::before {
+  left: -15px;
+  width: 10px;
+  height: 10px;
+  margin-top: 16px;
+  border-radius: 50%;
+  background: var(--ribbon);
+}
+.years h3 small {
+  color: var(--ink-2);
+  font: 450 14.5px var(--ui);
+}
+.years__century {
+  margin: 18px 0 4px;
+  color: var(--ink-2);
+  font: 650 15px/22px var(--ui);
+}
+.years__covers {
+  display: grid;
+  grid-template-columns: repeat(var(--across), 74px);
+  grid-auto-rows: 131px;
+  row-gap: 14px;
+  justify-content: space-between;
+  height: calc(var(--rows) * 145px);
+  content-visibility: auto;
+  contain-intrinsic-height: auto calc(var(--rows) * 145px);
+}
+.years__covers a {
+  display: grid;
+  gap: 3px;
+  text-align: center;
+}
+.years__covers a:active {
+  scale: 0.96;
+}
+.years__covers span:last-child {
+  color: var(--ink-2);
+  font-size: 12.5px;
+  line-height: 17px;
+}
+.years__rest {
+  padding-top: 6px;
+  color: var(--ink-2);
+}
+/* With few books there is no strip, and the page begins under what hangs from the bar. */
+.topbar + :is(.rainbow, .years) {
+  padding-top: 50px;
+}

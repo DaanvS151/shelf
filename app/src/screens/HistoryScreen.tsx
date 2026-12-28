@@ -62,7 +62,7 @@ export default function HistoryScreen({ library }: { library: Library }) {
   const many = (looks?.length ?? 0) > FEW;
   return (
     <main>
-      <TopBar title="History" back="/more" />
+      <TopBar title="History" back="/lens" />
       <div className="page history">
         {many && (
           <>
@@ -161,7 +161,7 @@ function Looked({ look, library, onOpen, onDrop }: { look: LookedUp; library: Li
   if (!first) return null;
   const { verdict: v, told } = first;
   const title = rest.length ? `${v.title} and ${rest.length} more` : v.title;
-  const cover = v.work ? library.book(v.work)?.work.cover : undefined;
+  const cover = v.work ? library.book(v.work)?.front : undefined;
   // A barcode is on the back, and one back looks much like another.
   const front = look.isbn && (cover || v.coverUrl);
   return (

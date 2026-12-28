@@ -222,7 +222,7 @@ select:focus {
 /* The first three of them, and the way to the rest. */
 .choice--first {
   grid-auto-flow: row;
-  grid-template-columns: 1.3fr 1fr 1fr 44px;
+  grid-template-columns: 1.4fr 1fr 1fr;
 }
 .choice button {
   min-height: 42px;
@@ -237,10 +237,6 @@ select:focus {
   display: grid;
   place-items: center;
   color: var(--ink);
-}
-.choice--first svg {
-  width: 20px;
-  height: 20px;
 }
 .choice button[aria-pressed='true'] {
   background: light-dark(#ffffff, #42525f);
@@ -402,6 +398,17 @@ select:focus {
   font-size: 14.5px;
 }
 
+.round--named {
+  display: grid;
+  gap: 1px;
+  align-content: center;
+  justify-items: center;
+}
+.round--named small {
+  font-size: 11.5px;
+  font-weight: 600;
+  line-height: 1;
+}
 .nav {
   position: fixed;
   inset: auto 0 0;

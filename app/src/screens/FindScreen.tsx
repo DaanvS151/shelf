@@ -253,7 +253,7 @@ export default function FindScreen({ library, wanted, asked }: { library: Librar
               <X />
             </button>
           )}
-          <span className="finder__say">{live && !told.on && target && (knows ? `Point at the whole ${target.unit.name.toLowerCase()}` : 'One moment')}</span>
+          <span className="finder__say">{live && !told.on && target && (knows ? `Looking. Point at the whole ${target.unit.name.toLowerCase()}` : 'One moment')}</span>
           <span className="finder__more">
             <SoundButton />
           </span>
@@ -261,7 +261,7 @@ export default function FindScreen({ library, wanted, asked }: { library: Librar
       </Finder>
       <div className="lens__panel">
         <section className={`sought${found ? ' is-found' : ''}`} aria-live="polite">
-          <Cover title={title} author={book.authors[0]?.name} image={book.work.cover} colour={target?.item.colour} width={44} />
+          <Cover title={title} author={book.authors[0]?.name} image={book.front} colour={target?.item.colour} width={44} />
           <div>
             <h2>{failed ? 'I can’t place this photo' : waits ? 'Looking' : (told.on && words?.head) || title}</h2>
             <p>{failed ? 'Stand back, so the whole bookcase is in the picture, and hold the phone upright.' : (told.on && words?.line) || line}</p>

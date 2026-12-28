@@ -125,8 +125,30 @@
   padding: calc(16px + env(safe-area-inset-top)) var(--side) 0;
 }
 .wall__top h1 {
+  flex: 1;
   font-size: 32px;
   letter-spacing: -0.01em;
+}
+.wall__settings {
+  display: grid;
+  flex: none;
+  gap: 2px;
+  place-content: center;
+  justify-items: center;
+  width: 62px;
+  height: 48px;
+  margin-right: -8px;
+  border-radius: 16px;
+  background: color-mix(in srgb, var(--bg) 80%, transparent);
+  color: var(--ink);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1;
+  pointer-events: auto;
+}
+.wall__settings svg {
+  width: 21px;
+  height: 21px;
 }
 .wall__search {
   padding: 14px var(--side) 0;
@@ -193,7 +215,7 @@
 }
 .hero {
   position: relative;
-  height: clamp(260px, calc(var(--tall, 100dvh) * 0.5), 560px);
+  height: clamp(190px, calc(var(--tall, 100dvh) * 0.3), 420px);
   overflow: hidden;
 }
 .hero__rooms {
@@ -446,23 +468,6 @@
 }
 
 /* Four ways into all the books. */
-.ways {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr) 1.25fr; /* the last one has two words */
-  gap: 8px;
-}
-.ways a {
-  display: grid;
-  place-items: center;
-  min-height: 44px;
-  border-radius: var(--round);
-  background: var(--soft);
-  font-size: 14.5px;
-  font-weight: 600;
-}
-.ways a:active {
-  scale: 0.97;
-}
 .ask {
   display: flex;
   align-items: center;
@@ -997,31 +1002,6 @@ svg.opinion,
   font-size: 14.5px;
   font-weight: 600;
 }
-.where__find {
-  display: flex;
-  align-items: center;
-  gap: 14px;
-  margin-top: 12px;
-  padding: 12px 14px;
-  border-radius: var(--round);
-  background: var(--soft);
-  font-weight: 600;
-}
-.where__find > span {
-  flex: 1;
-}
-.where__find small {
-  display: block;
-  color: var(--ink-2);
-  font-size: 14px;
-  font-weight: 400;
-}
-.where__find > svg:first-child {
-  color: var(--action);
-}
-.where__find > svg:last-child {
-  color: var(--ink-2);
-}
 .place {
   position: relative;
   aspect-ratio: 4 / 3;
@@ -1105,15 +1085,16 @@ svg.opinion,
 }
 .actions {
   display: grid;
-  grid-auto-flow: column;
-  grid-auto-columns: 1fr;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 8px;
 }
 .actions button {
   display: grid;
   justify-items: center;
+  align-content: center;
   gap: 4px;
-  padding: 11px 4px 9px;
+  min-height: 62px;
+  padding: 8px 4px 7px;
   border-radius: var(--round);
   background: var(--soft);
   font-size: 14px;
@@ -1122,9 +1103,26 @@ svg.opinion,
 .actions button:active {
   scale: 0.96;
 }
-.actions .is-main {
-  background: var(--action);
-  color: var(--on-action);
+.actions svg {
+  width: 24px;
+  height: 24px;
+}
+.reach {
+  display: grid;
+  gap: 10px;
+  margin-block: -14px;
+}
+.book__main {
+  width: 100%;
+  min-height: 54px;
+  font-size: 17px;
+}
+.yours__more {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 40px;
+  margin-inline: auto;
 }
 .about p {
   font: 400 17px/1.6 var(--title);
@@ -1292,7 +1290,8 @@ svg.opinion,
   background: var(--bg);
 }
 .orders .choice {
-  grid-template-columns: repeat(3, 1fr) 1.35fr;
+  grid-template-columns: repeat(5, auto);
+  justify-content: stretch;
 }
 .chips--row {
   flex-wrap: nowrap;
@@ -1753,4 +1752,8 @@ svg.opinion,
   margin-right: 12px;
   border-radius: 999px;
   background: var(--action);
+}
+
+.home > .page {
+  padding-top: 12px;
 }

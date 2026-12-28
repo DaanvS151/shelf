@@ -1,4 +1,4 @@
-/** Everything that isn't a book: wishes, people and their phones, places, and the librarian. */
+/** What isn't a book: the settings, the wish list, and people with their phones. */
 import { Check, ChevronRight, Heart, LogOut, MonitorSmartphone, Pencil, Plus, RotateCcw, Share2, Trash2, UserPlus, Wrench } from 'lucide-react';
 import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, type FormEvent, type ReactNode } from 'react';
 import { api, type Device } from '../api';
@@ -19,7 +19,6 @@ import { keep } from '../lib/keep';
 import { dress as putOn, lookNow, LOOKS } from '../lib/look';
 import { callMe } from '../lib/memory';
 import { persona } from '../lib/persona';
-import { awayLine } from '../lib/placing';
 import { isProblem } from '../lib/problems';
 import { go, note } from '../lib/router';
 import { capital, plural, volumeNumber, when } from '../lib/text';
@@ -31,14 +30,14 @@ import { inShopOrder, listToSend, seriesOf, toComplete } from '../lib/wishes';
 export default function MoreScreens({ library, which, add }: { library: Library; which: 'more' | 'wishes' | 'people'; add?: string }) {
   if (which === 'wishes') return <Wishes library={library} add={add} />;
   if (which === 'people') return <People library={library} />;
-  return <More library={library} />;
+  return <Settings library={library} />;
 }
 
 const PREVIEW = import.meta.env.MODE === 'demo';
 
 const fail = (error: unknown) => toast((error as Error).message, { bad: true });
 
-// ---------------------------------------------------------------------------------- more
+// ------------------------------------------------------------------------------ settings
 
 function Row({ to, onClick, icon, title, line }: { to?: string; onClick?: () => void; icon?: ReactNode; title: string; line?: ReactNode }) {
   const inner = (
@@ -70,7 +69,7 @@ const THEMES = [
   ['dark', 'Dark'],
 ] as const;
 
-function More({ library }: { library: Library }) {
+function Settings({ library }: { library: Library }) {
   const { data: about } = useLoad(api.about, []);
   const [theme, setTheme] = useState(keep.get('theme') ?? '');
   const [look, setLook] = useState(lookNow());
@@ -80,12 +79,6 @@ function More({ library }: { library: Library }) {
   const [leaving, setLeaving] = useState(false);
   const me = library.data.people.find((p) => p.id === library.data.me);
   const owner = me?.role === 'owner';
-  const done = library.owned.filter((b) => b.mine?.status === 'read');
-  const reading = [
-    { show: 'reading', books: library.underway, as: 'reading' },
-    { show: 'want', books: library.wanted, as: 'to read' },
-    { show: 'read', books: done, as: 'read' },
-  ].filter(({ books }) => books.length);
   const problems = useLog().filter((line) => isProblem(line) && Date.now() - Date.parse(line.last ?? line.at) < WEEK).length;
   const wrong = <Row to="/problems" icon={<Wrench aria-hidden />} title="Problems on this phone" line={problems ? `${problems} in the last week` : 'None in the last week'} />;
   const dress = (to: string) => {
@@ -100,27 +93,32 @@ function More({ library }: { library: Library }) {
   };
   return (
     <main>
-      <header className="wall wall--plain">
-        <div className="page page--head">
-          <h1>More</h1>
-          <p>
-            {plural(library.owned.length, 'title')} in {plural(library.data.units.length, 'bookcase')}.{me?.name && ` You are ${me.name}.`}
-          </p>
-        </div>
-      </header>
+      <TopBar title="Settings" />
       <div className="page">
-        <div className="sets">
-          <Row to="/wishes" title="Wish list" line={library.data.wishlist.length ? plural(library.data.wishlist.length, 'book') : 'Books to look out for'} />
-          {reading.length ? (
-            <Row to={`/books?show=${reading[0].show}`} title="Your reading" line={reading.map(({ books, as }) => `${books.length} ${as}`).join(', ')} />
-          ) : (
-            <Row to="/taste" title="Your reading" line="A quick round to say what you have read" />
+        <Section title="How it looks">
+          {LOOKS.length > 1 && (
+            <div className="looks" role="group" aria-label="Design">
+              {LOOKS.map(({ key, name, line }) => (
+                <button key={key} type="button" aria-pressed={look === key} data-look={key || 'study'} onClick={() => redo(key)}>
+                  <span className="looks__card" aria-hidden>
+                    <i />
+                    <b>Aa</b>
+                    <u />
+                  </span>
+                  {name}
+                  <small>{line}</small>
+                </button>
+              ))}
+            </div>
           )}
-          {library.owned.length > 0 && <Row to="/next" title="What next?" line="Choose a book from your shelves" />}
-          <Row to="/lent" title="Off the shelves" line={awayLine(library) || 'Everything is where it belongs'} />
-          <Row to="/history" title="History" line="Books you looked up and shelves you scanned" />
-          <Row to="/people" title="People and phones" line={library.data.people.map((p) => p.name).filter(Boolean).join(', ') || 'Say what you are called'} />
-        </div>
+          <Choice label="Light or dark">
+            {THEMES.map(([key, name]) => (
+              <button key={key} type="button" aria-pressed={theme === key} onClick={() => dress(key)}>
+                {name}
+              </button>
+            ))}
+          </Choice>
+        </Section>
 
         <Section title="The librarian">
           <div className="sets">
@@ -133,7 +131,7 @@ function More({ library }: { library: Library }) {
             <Row
               to="/you"
               icon={<Heart className="set__heart" aria-hidden />}
-              title="What your librarians know"
+              title="What they know about you"
               line={library.memories.length ? `${plural(library.memories.length, 'thing')} about you. Tell them more` : 'Tell them what you like'}
             />
           </div>
@@ -162,38 +160,11 @@ function More({ library }: { library: Library }) {
           </Choice>
         </Section>
 
-        <Section title="Places">
+        <Section title="The house">
           <div className="sets">
-            {library.data.units.map((u) => (
-              <Row key={u.id} to={`/unit/${u.id}`} title={capital(u.name)} line={library.rooms.get(u.room)?.name} />
-            ))}
-            <Row to="/places/new" icon={<Plus aria-hidden />} title="Add a place" />
+            <Row to="/people" title="People and phones" line={me?.name ? [`You are ${me.name}.`, ...library.data.people.filter((p) => p !== me && p.name).map((p) => `${p.name} is here too.`)].join(' ') : 'Say what you are called'} />
+            <Row to="/bookcases" title="Bookcases" line={library.data.units.map((u) => capital(u.name)).join(', ') || 'Add the first one'} />
           </div>
-        </Section>
-
-        <Section title="How it looks">
-          {LOOKS.length > 1 && (
-            <div className="looks" role="group" aria-label="Design">
-              {LOOKS.map(({ key, name, line }) => (
-                <button key={key} type="button" aria-pressed={look === key} data-look={key || 'study'} onClick={() => redo(key)}>
-                  <span className="looks__card" aria-hidden>
-                    <i />
-                    <b>Aa</b>
-                    <u />
-                  </span>
-                  {name}
-                  <small>{line}</small>
-                </button>
-              ))}
-            </div>
-          )}
-          <Choice label="Light or dark">
-            {THEMES.map(([key, name]) => (
-              <button key={key} type="button" aria-pressed={theme === key} onClick={() => dress(key)}>
-                {name}
-              </button>
-            ))}
-          </Choice>
         </Section>
 
         {!PREVIEW && (
@@ -360,7 +331,7 @@ function Wishes({ library, add }: { library: Library; add?: string }) {
   };
   return (
     <main>
-      <TopBar title="Wish list" back="/more" />
+      <TopBar title="Wish list" back="/books" />
       <div className="page">
         {wishes.length ? (
           <ul className="wishes">
@@ -447,7 +418,7 @@ function Wishes({ library, add }: { library: Library; add?: string }) {
           </div>
         </Sheet>
       )}
-      {adding !== undefined && <BookPicker title="Which book would you like?" start={adding} eager onClose={() => setAdding(undefined)} onPick={pick} />}
+      {adding !== undefined && <BookPicker title="Which book would you like?" use={(book) => `Put ${book} on the wish list`} start={adding} eager onClose={() => setAdding(undefined)} onPick={pick} />}
       {ours && (
         <Sheet title={ours.have ? 'You have this one' : 'You probably have this one'} onClose={() => setOurs(undefined)}>
           <div className="stack">

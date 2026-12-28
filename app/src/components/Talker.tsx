@@ -337,7 +337,7 @@ export function Noted({ library, notes }: { library: Library; notes: Note[] }) {
           </li>
         ))}
       </ul>
-      {notes.some(({ first }) => first) && <small>You can see and change what your librarians know under More.</small>}
+      {notes.some(({ first }) => first) && <small>You can see and change this under Settings.</small>}
     </div>
   );
 }
@@ -534,7 +534,7 @@ export function TypeQuestion({
 }
 
 /** Whether answers are read aloud. In the chat (`talk`) that goes for a typed question too, and what was answered just now is read at once. */
-export function SoundButton({ talk }: { talk?: Talk }) {
+export function SoundButton({ talk, named }: { talk?: Talk; /** With its name under it, where there is room. */ named?: boolean }) {
   const spoken = useTalkBy() === "voice" || !talk || (talk.aloud && !talk.typed && talk.phase !== "idle");
   const on = useSyncExternalStore(onSound, () => (spoken ? settings.sound : settings.reads));
   const turn = () => {
@@ -551,8 +551,9 @@ export function SoundButton({ talk }: { talk?: Talk }) {
     talk.read();
   };
   return (
-    <button type="button" className="round" aria-label="Read answers aloud" aria-pressed={on} onClick={turn}>
+    <button type="button" className={`round${named ? " round--named" : ""}`} aria-label="Read answers aloud" aria-pressed={on} onClick={turn}>
       {on ? <Volume2 /> : <VolumeX />}
+      {named && <small aria-hidden>{on ? "Aloud" : "Silent"}</small>}
     </button>
   );
 }

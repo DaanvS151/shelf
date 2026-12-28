@@ -359,7 +359,7 @@
 /* ---------------------------------------------------------------------------- home */
 
 :root[data-look='lamplight'] .home > .wall--room {
-  --sky: calc(128px + env(safe-area-inset-top));
+  --sky: calc(108px + env(safe-area-inset-top));
   background: var(--bg);
 }
 :root[data-look='lamplight'] .wall__top h1 {
@@ -461,60 +461,11 @@
   background: var(--wallpaper) 50% 0 var(--wall);
 }
 /* Asking and the four ways to all the books are one chest of drawers. */
-:root[data-look='lamplight'] .wall__ask {
-  --behind: var(--card);
-  position: relative;
-  margin: 14px var(--seam) 0;
-  padding: 11px 16px 10px 13px;
-  border-radius: 5px 5px 0 0;
-  background: var(--card);
-  box-shadow: inset 0 1.5px 0 var(--lit), 0 0 0 var(--seam) var(--chest);
-  color: var(--ink);
-}
-:root[data-look='lamplight'] .wall__ask b {
-  font: 700 19px/1.25 var(--title);
-}
-:root[data-look='lamplight'] .wall__ask small {
-  color: var(--ink-2);
-}
-:root[data-look='lamplight'] .wall__ask > svg {
-  color: var(--brass);
-}
-:root[data-look='lamplight'] .wall__ask.has-answer {
-  --behind: var(--ribbon-solid);
-  background: var(--ribbon-solid);
-  color: #fff;
-}
-:root[data-look='lamplight'] .wall__ask.has-answer :is(small, svg) {
-  color: inherit;
-}
 :root[data-look='lamplight'] .home > .wall:not(.wall--slim) {
   padding-bottom: 0;
 }
 :root[data-look='lamplight'] .home > .page {
-  padding-top: var(--seam);
-}
-:root[data-look='lamplight'] .ways {
-  position: relative;
-  z-index: 1;
-  gap: var(--seam);
-  margin-inline: var(--seam);
-  border-radius: 0 0 5px 5px;
-  background: var(--chest);
-  box-shadow: 0 0 0 var(--seam) var(--chest), 0 10px 12px -2px var(--cast);
-}
-:root[data-look='lamplight'] .ways a {
-  min-height: 56px;
-  padding-bottom: 7px;
-  border-radius: 2px;
-  background: radial-gradient(circle at 50% calc(100% - 9px), var(--brass) 3px, transparent 3.6px), var(--card);
-  box-shadow: inset 0 1.5px 0 var(--lit);
-  color: var(--ink);
-  font-size: 15.5px;
-  font-weight: 650;
-}
-:root[data-look='lamplight'] .ways a:active {
-  background-color: var(--soft);
+  padding-top: 12px;
 }
 @media (max-width: 380px) {
   :root[data-look='lamplight'] .hero {
@@ -523,7 +474,7 @@
 }
 @media (max-width: 639px) {
   :root[data-look='lamplight'] .hero {
-    height: calc(var(--sky) + 26px + clamp(204px, calc(var(--tall, 100dvh) * 0.325), 400px));
+    height: calc(var(--sky) + 26px + clamp(156px, calc(var(--tall, 100dvh) * 0.25), 400px));
   }
 }
 @media (min-width: 640px) {
@@ -558,14 +509,8 @@
   :root[data-look='lamplight'] .wall--room .wall__search {
     margin-top: 0;
   }
-  :root[data-look='lamplight'] .wall__ask {
-    border-radius: 5px;
-  }
   :root[data-look='lamplight'] .home > .page {
     padding-top: 22px;
-  }
-  :root[data-look='lamplight'] .ways {
-    border-radius: 5px;
   }
 }
 :root[data-look='lamplight'] .ask {
@@ -638,8 +583,7 @@
   margin-inline: var(--seam);
   border-radius: 3px;
 }
-:root[data-look='lamplight'] :is(.set, .wide):active,
-:root[data-look='lamplight'] .where__find:active {
+:root[data-look='lamplight'] :is(.set, .wide):active {
   background: var(--soft);
 }
 :root[data-look='lamplight'] .set__text b,
@@ -647,7 +591,7 @@
   font-size: 16.5px;
   font-weight: 650;
 }
-:root[data-look='lamplight'] :is(.set, .wide, .askrow, .where__find, .ask) > svg:last-child {
+:root[data-look='lamplight'] :is(.set, .wide, .askrow, .ask) > svg:last-child {
   color: var(--brass);
 }
 /* A list of books is a bookcase: every cover stands on a board of its own, with its title beside it. */
@@ -802,7 +746,7 @@
 :root[data-look='lamplight'] .switch input:checked {
   background: light-dark(#235843, #3f7a5c);
 }
-:root[data-look='lamplight'] :is(.askrow, .where__find) {
+:root[data-look='lamplight'] .askrow {
   --behind: var(--card);
   padding: 14px 16px;
   border: 0 solid;
@@ -1037,7 +981,7 @@
 }
 :root[data-look='lamplight'] .actions button {
   gap: 6px;
-  padding: 14px 4px 12px;
+  padding: 9px 4px 8px;
   border: 0 solid;
   border-radius: 3px;
   border-image: var(--tag) 14 fill / 13px;
@@ -1164,7 +1108,7 @@
   line-height: 1.42;
 }
 /* no last word alone on a line */
-:root[data-look='lamplight'] :is(.wall__ask small, .opening .chips > *) {
+:root[data-look='lamplight'] .opening .chips > * {
   text-wrap: balance;
 }
 :root[data-look='lamplight'] .opening .chips {

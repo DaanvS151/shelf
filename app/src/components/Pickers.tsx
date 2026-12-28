@@ -1,6 +1,6 @@
 /** Choosing a shelf on a drawing of the bookcase, and naming a book by hand. */
 import { ChevronRight, RotateCw } from 'lucide-react';
-import { useEffect, useRef, useState, type KeyboardEvent } from 'react';
+import { useEffect, useRef, useState, type KeyboardEvent, type ReactNode } from 'react';
 import { api } from '../api';
 import { fold, sortable, type Library } from '../data/library';
 import type { Candidate, Id, Item, Unit } from '../data/types';
@@ -161,6 +161,8 @@ export function Closer({ item, title }: { item: Item; title: string }) {
 }
 
 interface Searching {
+  /** What the button says that takes what was typed as it is. */
+  use?: (book: string) => string;
   start?: string;
   /** Who wrote it, as far as we know. More names go with an "&" between them. */
   by?: string;
@@ -177,16 +179,17 @@ interface Searching {
 }
 
 /** Search the open catalogue, or take the title as typed. */
-export function BookPicker({ title, onClose, item, ...search }: Omit<Searching, 'quick' | 'begin'> & { title: string; onClose: () => void; /** The spine it is about: nobody can read what a sheet covers. */ item?: Item }) {
+export function BookPicker({ title, onClose, item, foot, ...search }: Omit<Searching, 'quick' | 'begin'> & { title: string; foot?: ReactNode; onClose: () => void; /** The spine it is about: nobody can read what a sheet covers. */ item?: Item }) {
   return (
     <Sheet title={title} onClose={onClose}>
       {item && <Closer item={item} title="" />}
       <BookSearch {...search} />
+      {foot}
     </Sheet>
   );
 }
 
-export function BookSearch({ start = '', by: wrote = '', eager = false, options = [], onPick, library, quick = false, begin = false }: Searching) {
+export function BookSearch({ start = '', by: wrote = '', eager = false, options = [], onPick, use = (book) => `Use ${book}`, library, quick = false, begin = false }: Searching) {
   const [name, setName] = useState(start);
   const [author, setAuthor] = useState(wrote);
   /** The writer of the old title. Of another one that may be somebody else, so then it is only offered. */
@@ -304,8 +307,8 @@ export function BookSearch({ start = '', by: wrote = '', eager = false, options 
             <ChevronRight aria-hidden />
           </button>
         ))}
-        {found && !shown.length && !busy && <p>{isbn ? 'No book found with this ISBN. Type its title instead.' : 'No book found by that name. You can still use what you typed.'}</p>}
-        {trouble && !busy && <p>{trouble}{!isbn && ' You can still use what you typed.'}</p>}
+        {found && !shown.length && !busy && <p>{isbn ? 'No book found with this ISBN. Type its title instead.' : 'No book found by that name. You can go on with what you typed.'}</p>}
+        {trouble && !busy && <p>{isbn ? trouble : 'I couldn’t look it up just now. You can go on with what you typed.'}</p>}
       </div>
       {isbn || (quick && plain.length < 2) ? null : shown.length > 0 && plain.length > 1 ? (
         <button type="button" className="textlink" onClick={() => (isFilled && !untouched ? (setName(start), setAuthor('')) : onPick(typed))}>
@@ -313,7 +316,7 @@ export function BookSearch({ start = '', by: wrote = '', eager = false, options 
         </button>
       ) : (
         <button type="button" className="button button--soft" disabled={plain.length < 2} onClick={() => onPick(typed)}>
-          {plain.length > 1 ? `Use “${plain}”${by && ` by ${by}`}` : 'Type a title first'}
+          {plain.length > 1 ? use(`“${plain}”${by && ` by ${by}`}`) : 'Type a title first'}
         </button>
       )}
     </div>

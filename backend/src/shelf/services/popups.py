@@ -111,6 +111,25 @@ class PopupWriter:
             logger.warning("couldn't look up %s for its pop-up book: %r", asked.title, error)
             return None
 
+    def made(self, library_id: uuid.UUID) -> list[uuid.UUID]:
+        """The books in the house that have one."""
+        with self.sessions() as db:
+            return list(
+                db.scalars(
+                    select(Work.id)
+                    .where(
+                        func.jsonb_array_length(Work.popup["openings"]) > 0,
+                        Work.id.in_(
+                            select(Copy.work_id).where(
+                                Copy.library_id == library_id,
+                                Copy.status != CopyStatus.REMOVED,
+                            )
+                        ),
+                    )
+                    .order_by(Work.id)
+                )
+            )
+
     def _stored(self, work_id: uuid.UUID) -> dict[str, Any] | None:
         with self.sessions() as db:
             return db.scalar(select(Work.popup).where(Work.id == work_id))

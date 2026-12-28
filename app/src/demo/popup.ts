@@ -29,6 +29,15 @@ export async function scenesOf(id: Id): Promise<Recipe> {
   return before?.openings?.length ? before : { openings: [] };
 }
 
+/** Which books have some. */
+export async function all(): Promise<Id[]> {
+  const here = await ready().catch((error: unknown) => {
+    shipped = undefined;
+    throw error;
+  });
+  return Object.keys(here).filter((id) => here[id].openings.length);
+}
+
 export async function forget() {
   const mine = await account().catch(() => undefined);
   const found = await mine?.list(LIST).catch(() => undefined);

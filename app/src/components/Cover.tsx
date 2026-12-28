@@ -83,7 +83,7 @@ export function BookCover({ book, width, copy }: { book: Book; width: number; co
     <Cover
       title={book.work.title}
       author={book.byline}
-      image={book.copies.find((c) => c.id === copy)?.front ?? book.work.cover}
+      image={book.copies.find((c) => c.id === copy)?.front ?? book.front}
       colour={place?.colour}
       width={width}
       held={`cover-${book.work.id}`}

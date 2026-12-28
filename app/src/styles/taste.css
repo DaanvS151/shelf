@@ -374,30 +374,7 @@
 }
 
 /* On Home, until the round was done or this was put away. */
-.invite {
-  position: relative;
-}
 /* Room for the button on top of it; each design has its own padding. */
-.invite .ask__text {
-  margin-right: 34px;
-}
-.invite .ask > svg {
-  flex: none;
-  width: 24px;
-  height: 24px;
-  color: var(--ribbon);
-  fill: currentColor;
-}
-.invite .round {
-  position: absolute;
-  top: 50%;
-  right: 6px;
-  color: var(--ink-2);
-  translate: 0 -50%;
-}
-.invite .round svg {
-  width: 18px;
-}
 /* Under More: as wide as the portrait above it. */
 .set > .set__heart {
   flex: none;

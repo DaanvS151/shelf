@@ -1,0 +1,159 @@
+/* Home: what the app can do, as tiles; and the walls of covers behind some of them. */
+:root {
+  --t0: light-dark(#8a6a4a, #a98a68);
+  --t1: light-dark(#b3202c, #e0626a);
+  --t2: light-dark(#36566f, #7ba0bb);
+  --t3: light-dark(#d0962f, #e0b055);
+  --t4: light-dark(#fffaf0, #f3ead9);
+  --t5: light-dark(#a9b6bd, #5b6b77);
+}
+.tileart {
+  width: 52px;
+  height: 39px;
+  flex: none;
+}
+.tileart .t0 {
+  fill: var(--t0);
+}
+.tileart .t1 {
+  fill: var(--t1);
+}
+.tileart .t2 {
+  fill: var(--t2);
+}
+.tileart .t3 {
+  fill: var(--t3);
+}
+.tileart .t4 {
+  fill: var(--t4);
+}
+.tileart .t5 {
+  fill: var(--t5);
+}
+.tileart .glow {
+  fill: color-mix(in srgb, var(--t3) 45%, transparent);
+}
+.tileart .spark {
+  fill: var(--t3);
+}
+.tileart .wrap {
+  fill: #c39a68;
+}
+.tileart :is(.line, .mark, .beam, .string, .ask) {
+  fill: none;
+  stroke: var(--t2);
+  stroke-width: 2.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.tileart .line--thin {
+  stroke-width: 1.4;
+}
+.tileart .mark {
+  stroke: #fff;
+  stroke-width: 2.2;
+}
+.tileart .beam {
+  stroke: var(--t1);
+  stroke-width: 1.8;
+}
+.tileart .string {
+  stroke: var(--t1);
+  stroke-width: 1.8;
+}
+.tileart .ask {
+  stroke: #4a3a2a;
+  stroke-width: 1.6;
+}
+.tiles {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+.tile {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-height: 64px;
+  padding: 7px 6px 7px 9px;
+  border-radius: 14px;
+  background: var(--card);
+  box-shadow: 0 1px 3px rgb(10 25 40 / 0.12);
+  color: var(--ink);
+  font-size: 15px;
+  font-weight: 650;
+  line-height: 1.2;
+  text-align: left;
+}
+.tile > span:last-child {
+  min-width: 0;
+  text-wrap: balance;
+}
+.tile > .host {
+  flex: none;
+  width: 52px;
+  display: grid;
+  place-items: center;
+}
+.tile:active {
+  scale: 0.97;
+}
+.tile.has-answer {
+  background: var(--ribbon-solid);
+  color: #fff;
+}
+.tiles--small {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.tiles--small .tile {
+  flex-direction: column;
+  justify-content: center;
+  gap: 5px;
+  padding: 10px 4px 9px;
+  font-size: 14.5px;
+  text-align: center;
+}
+@media (min-width: 640px) {
+  .tiles {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .tiles--small {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+}
+.tiles + .section {
+  margin-top: -14px;
+}
+.tiles + .section > header {
+  margin-bottom: 8px;
+}
+.pick__else {
+  margin-top: 14px;
+  color: var(--ink-2);
+}
+.mylists small {
+  color: var(--ink-2);
+  font-size: 13px;
+}
+.mylists [aria-pressed='true'] small {
+  color: inherit;
+}
+.seek__head {
+  margin-bottom: 4px;
+  font-size: 19px;
+}
+/* Covers side by side, all as wide, standing on one line. */
+.coverwall {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(100px, 1fr));
+  gap: 18px 12px;
+  align-items: end;
+  justify-items: center;
+}
+.coverwall > * {
+  content-visibility: auto;
+  contain-intrinsic-size: 104px 156px;
+}
+.coverwall > :active {
+  scale: 0.97;
+}

@@ -36,7 +36,8 @@ export function restNear(angle: number): number {
 export function Held({ book, item }: { book: Book; item?: Item }) {
   const { work } = book;
   const [thick, tall] = item?.box || item?.size ? sizeOf(item) : [24, 200];
-  const height = clamp(tall * 0.98, 172, 224);
+  // On a low screen the buttons under it have to be in sight too.
+  const height = innerHeight < 700 ? clamp(tall * 0.8, 144, 176) : clamp(tall * 0.98, 172, 224);
   const width = Math.round((height * 2) / 3);
   const depth = clamp((thick / tall) * height, 9, 66);
   const cloth = item?.colour ?? clothFor(work.title);

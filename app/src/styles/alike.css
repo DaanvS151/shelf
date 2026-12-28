@@ -1,0 +1,22 @@
+/* More like this, on the page of a book (components/Alike.tsx). The row itself is .covers. */
+.alike {
+  align-items: flex-start;
+  overscroll-behavior-x: contain;
+}
+.alike > .alike__book {
+  display: grid;
+  gap: 4px;
+  width: 96px;
+  color: var(--ink-2);
+  font-size: 13px;
+  line-height: 1.3;
+  text-wrap: balance;
+  overflow-wrap: break-word;
+}
+.alike__book > .cover {
+  margin-bottom: 5px;
+}
+.alike__away {
+  color: var(--ink);
+  font-weight: 600;
+}

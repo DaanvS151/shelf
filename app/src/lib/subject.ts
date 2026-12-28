@@ -248,6 +248,9 @@ export const pointsAtBook = (question: string) => POINTS.test(question);
 export const lastBook = (library: Library, since = 0): Book | undefined =>
   trail().filter((s) => s.at > since).flatMap((s) => subject(library, s.key)?.book ?? [])[0];
 
+/** The books they looked at just now, the last one first. */
+export const lastBooks = (library: Library): Book[] => trail().flatMap((s) => (s.key.startsWith('book:') && library.book(s.key.slice(5))) || []);
+
 // ----------------------------------------------------------------------- for the librarian
 
 /** What there is to know from the history of this person (lib/looks.ts), which needs far more than this does. */

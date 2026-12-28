@@ -1,0 +1,486 @@
+/* What hangs under the bar at the top, and what stands on the menu, differs per look. */
+.sur {
+  --clear: 2px;
+  --low: 12px;
+}
+[data-look='karoo'] .sur {
+  --clear: 28px;
+  --low: 24px;
+}
+[data-look='garden'] .sur {
+  --clear: 28px;
+  --low: 24px;
+}
+[data-look='lamplight'] .sur {
+  --clear: 12px;
+}
+[data-look='paper'] .sur {
+  --clear: 14px;
+  --low: 30px;
+}
+[data-look='study'] .sur {
+  --clear: 20px;
+}
+/* "Surprise me" and "Blind date": one screen without scrolling, a stage in the middle and the buttons under the thumb. */
+.sur {
+  display: flex;
+  flex-direction: column;
+  max-width: 760px;
+  height: calc(100dvh - var(--nav));
+  min-height: 480px;
+  margin-inline: auto;
+}
+.sur > :not(.sur-stage) {
+  flex: none;
+}
+.sur-kinds.chips--row {
+  position: relative;
+  margin: 0;
+  padding-block: 2px 10px;
+}
+.sur > .topbar {
+  margin-bottom: var(--clear);
+}
+.sur-kinds > * {
+  min-height: 44px;
+}
+.sur-stage {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  touch-action: pan-y;
+}
+.sur-said {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+/* the wheel */
+.sur-wheel {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  transition: opacity 0.42s 0.12s;
+}
+@media (min-width: 760px) {
+  .sur-wheel {
+    border-radius: var(--round);
+  }
+}
+.sur-wheel[data-gone='true'] {
+  opacity: 0;
+}
+.sur-wheel__row {
+  position: absolute;
+  bottom: 14px;
+  left: 0;
+  display: flex;
+  align-items: flex-end;
+  width: max-content;
+  will-change: transform;
+}
+.sur-wheel .spine {
+  flex: none;
+  min-width: 0;
+}
+.sur-wheel .sur-out {
+  visibility: hidden; /* it has just stepped out */
+}
+.sur-wheel__board {
+  position: absolute;
+  inset: auto 0 0;
+  height: 14px;
+  background: linear-gradient(var(--board-edge) 2px, var(--board) 2px);
+}
+.sur-wheel__mark {
+  position: absolute;
+  bottom: -1px;
+  left: 50%;
+  width: 16px;
+  height: 21px;
+  margin-left: -8px;
+  background: var(--ribbon);
+  clip-path: polygon(50% 0, 100% 40%, 100% 100%, 0 100%, 0 40%);
+}
+
+/* the book that came out of it */
+.sur-found {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 14px;
+  padding: 4px var(--side);
+}
+.sur-found__book {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  perspective: 1100px;
+}
+.sur-turn {
+  position: relative;
+  z-index: 1;
+  display: block;
+  flex: none;
+  transform-style: preserve-3d;
+}
+.sur-turn__front {
+  display: block;
+}
+.sur-turn .cover {
+  height: 100%;
+}
+.sur-turn__front,
+.sur-turn__front img {
+  height: 100%;
+}
+.sur-turn__spine {
+  position: absolute;
+  top: 0;
+}
+.sur-found__text {
+  display: grid;
+  gap: 5px;
+  animation: sur-in 0.4s both;
+}
+.sur-found__text b {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 5;
+  padding-bottom: 0.1em;
+  font: 600 22px/1.2 var(--title);
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+}
+:root[data-look='karoo'] .sur-found__text b {
+  font-weight: 400;
+}
+.sur-found__text > span {
+  color: var(--ink-2);
+  font-size: 15px;
+  line-height: 1.4;
+}
+.sur-found__text > .bookrow__place {
+  margin-top: 4px;
+}
+.sur-found__about {
+  font-size: 15.5px;
+  line-height: 1.45;
+  text-wrap: pretty;
+  animation: sur-in 0.4s both;
+}
+@keyframes sur-in {
+  from {
+    translate: 0 10px;
+    opacity: 0;
+  }
+}
+
+/* the buttons */
+.sur-found__do,
+.sur-do {
+  display: grid;
+  grid-auto-columns: 1fr;
+  grid-auto-flow: column;
+  gap: 8px;
+}
+.sur-found__do {
+  transition: opacity 0.25s;
+}
+.sur-found__do[data-ready='false'] {
+  opacity: 0;
+}
+:root[data-look] .sur-found__do .button {
+  min-height: 48px;
+  padding: 8px 4px;
+  white-space: nowrap;
+  font-size: 14.5px;
+}
+.sur-found__do svg {
+  width: 19px;
+  height: 19px;
+}
+.sur-do {
+  padding: 10px var(--side) var(--low);
+}
+:root[data-look] .sur-do .button {
+  min-height: 56px;
+  font-size: 17px;
+}
+:root:has(.sur) .toasts {
+  inset: calc(66px + env(safe-area-inset-top)) 14px auto;
+  flex-direction: column;
+}
+
+/* ------------------------------------------------------------------------------ blind date */
+
+.blind-hint {
+  padding: 0 var(--side) 4px;
+  color: var(--ink-2);
+  font-size: 15px;
+  line-height: 1.4;
+  text-wrap: balance;
+}
+.blind .sur-stage {
+  overflow-x: clip;
+}
+.blind-deck {
+  position: absolute;
+  top: 8px;
+  left: 50%;
+  translate: calc(-50% - 7px) 0;
+}
+.blind-place {
+  position: absolute;
+  inset: 0;
+  transition: transform 0.34s cubic-bezier(0.2, 0.8, 0.2, 1), opacity 0.3s;
+  animation: blind-come 0.4s cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
+}
+.blind-place--0 {
+  touch-action: pan-y;
+  cursor: pointer;
+}
+.blind-place[data-held] {
+  transition: none;
+}
+.blind-place--1 {
+  transform: rotate(3.4deg) translate(5px, 2px);
+}
+.blind-place--2 {
+  transform: rotate(-3.6deg) translate(-5px, 3px);
+}
+.blind-place:not(.blind-place--0) {
+  pointer-events: none;
+}
+.blind-deck[data-opening='true'] .blind-place:not(.blind-place--0) {
+  opacity: 0;
+}
+@keyframes blind-come {
+  from {
+    transform: translateY(40px);
+    opacity: 0;
+  }
+}
+.blind-parcel {
+  position: relative;
+  perspective: 1000px;
+  filter: drop-shadow(0 8px 12px rgb(0 0 0 / 0.32));
+}
+.blind-parcel[data-opening='true'] {
+  filter: none;
+}
+.blind-parcel > * {
+  position: absolute;
+}
+.blind-parcel svg {
+  display: block;
+  overflow: visible;
+  max-width: none;
+}
+.blind-parcel__sides {
+  top: 0;
+  left: 0;
+}
+.blind-parcel__front,
+.blind-half,
+.blind-half > * {
+  inset: 0;
+}
+.blind-parcel__front {
+  border-radius: 2px;
+  overflow: hidden;
+  box-shadow: inset 1px 1px 0 rgb(255 240 212 / 0.4), inset -1px -1px 0 rgb(40 18 2 / 0.3);
+}
+.blind-half > * {
+  position: absolute;
+}
+.blind-half__edge {
+  background: #f3e6cb;
+  animation: blind-show 0.05s 0.4s backwards; /* not to be seen before it tears */
+}
+.blind-string {
+  inset: 0;
+}
+
+/* the label */
+.blind-tag {
+  left: 50%;
+  width: calc(100% - 28px);
+  margin-left: calc(-50% + 14px);
+  filter: drop-shadow(0 2px 3px rgb(30 14 2 / 0.45));
+  transform: rotate(-1.2deg);
+  transform-origin: 50% 0;
+}
+.blind-tag__card {
+  position: relative;
+  padding: 26px 15px 14px;
+  background: linear-gradient(170deg, #fbf3e0, #f0e2c5);
+  clip-path: polygon(30px 0, calc(100% - 30px) 0, 100% 24px, 100% 100%, 0 100%, 0 24px);
+  color: #33230f;
+  font-family: 'Literata Variable', 'Literata', Georgia, serif;
+  text-align: center;
+}
+.blind-tag__hole {
+  position: absolute;
+  top: 7px;
+  left: 50%;
+  width: 14px;
+  height: 14px;
+  margin-left: -7px;
+  border: 3.5px solid #b98f58;
+  border-radius: 50%;
+  background: #7a5630;
+}
+.blind-tag__card b {
+  display: block;
+  font-size: 21px;
+  font-weight: 650;
+  line-height: 1.2;
+  text-wrap: balance;
+}
+.blind-tag__facts {
+  margin-top: 4px;
+  color: #6d4f2c;
+  font-size: 13.5px;
+  line-height: 1.35;
+}
+.blind-tag__facts span + span::before {
+  content: ' · ';
+}
+@media (width < 376px) {
+  .blind-tag__facts span {
+    display: block;
+  }
+  .blind-tag__facts span + span::before {
+    content: none;
+  }
+}
+.blind-tag__about {
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 1.5px solid #cdb185;
+  font-size: 15px;
+  line-height: 1.4;
+  text-align: left;
+  text-wrap: pretty;
+}
+.blind-blot {
+  position: relative;
+  display: inline-block;
+  height: 0.92em;
+  margin: 0 1px;
+  vertical-align: -0.12em;
+  background: #33230f;
+  border-radius: 38% 62% 55% 45% / 60% 42% 58% 40%;
+}
+.blind-blot--1 {
+  border-radius: 58% 42% 40% 60% / 46% 60% 40% 54%;
+  rotate: -1.4deg;
+}
+.blind-blot--2 {
+  rotate: 1.2deg;
+}
+.blind-hush {
+  position: absolute;
+  overflow: hidden;
+  width: 1px;
+  height: 1px;
+  clip-path: inset(50%);
+}
+
+/* it opens: the bow comes loose, the label falls, and the paper tears down the middle */
+[data-opening='true'] .blind-bow__tie {
+  animation: blind-loose 0.3s cubic-bezier(0.5, 0, 0.8, 0.4) forwards;
+}
+[data-opening='true'] .blind-string--across {
+  animation: blind-across 0.34s 0.16s cubic-bezier(0.5, 0, 0.9, 0.5) forwards;
+}
+[data-opening='true'] .blind-string--down {
+  animation: blind-down 0.34s 0.2s cubic-bezier(0.5, 0, 0.9, 0.5) forwards;
+}
+[data-opening='true'] .blind-tag {
+  animation: blind-fall 0.52s 0.12s cubic-bezier(0.5, 0, 0.9, 0.5) forwards;
+}
+[data-opening='true'] .blind-parcel__sides {
+  animation: blind-fade 0.22s 0.42s forwards;
+}
+.blind-half--left {
+  transform-origin: 0 100%;
+  animation: blind-left 0.78s 0.4s forwards;
+}
+.blind-half--right {
+  transform-origin: 100% 100%;
+  animation: blind-right 0.78s 0.4s forwards;
+}
+@keyframes blind-loose {
+  60% {
+    opacity: 1;
+  }
+  to {
+    transform: scale(0.15, 0.4) translateY(30px);
+    opacity: 0;
+  }
+}
+@keyframes blind-across {
+  to {
+    transform: translateX(70%);
+    opacity: 0;
+  }
+}
+@keyframes blind-down {
+  to {
+    transform: translateY(60%);
+    opacity: 0;
+  }
+}
+@keyframes blind-fall {
+  70% {
+    opacity: 1;
+  }
+  to {
+    transform: translateY(110%) rotate(11deg);
+    opacity: 0;
+  }
+}
+@keyframes blind-show {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes blind-fade {
+  to {
+    opacity: 0;
+  }
+}
+@keyframes blind-left {
+  30% {
+    transform: rotate(-4deg);
+    animation-timing-function: cubic-bezier(0.5, 0, 0.7, 0.6);
+  }
+  75% {
+    opacity: 1;
+  }
+  to {
+    transform: translate(-16%, 5%) rotate(-11deg) rotateY(-96deg);
+    opacity: 0;
+  }
+}
+@keyframes blind-right {
+  30% {
+    transform: rotate(4deg);
+    animation-timing-function: cubic-bezier(0.5, 0, 0.7, 0.6);
+  }
+  75% {
+    opacity: 1;
+  }
+  to {
+    transform: translate(16%, 5%) rotate(11deg) rotateY(96deg);
+    opacity: 0;
+  }
+}

@@ -330,6 +330,12 @@ async def their_taste(
         raise HTTPException(409, "They can't answer right now. Try again in a moment") from exc
 
 
+@router.get("/popups")
+async def popups(services: ServicesDep, visitor: VisitorDep) -> list[uuid.UUID]:
+    """The books that have a pop-up book already."""
+    return await asyncio.to_thread(services.popups.made, visitor.library_id)
+
+
 @router.get("/works/{work_id}/popup")
 async def popup(
     work_id: uuid.UUID, services: ServicesDep, room: RoomDep, visitor: VisitorDep

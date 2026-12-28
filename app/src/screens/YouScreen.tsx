@@ -114,7 +114,7 @@ export default function YouScreen({ library }: { library: Library }) {
   };
   return (
     <main>
-      <TopBar title="What your librarians know" back="/more" />
+      <TopBar title="What your librarians know" back="/ask" />
       <div className="page known">
         <p>They use this when they choose a book for you. Nobody else in the house can see it.</p>
         <Line label="Tell them something about you" button="Add" example="For example: likes short books" save={add} />

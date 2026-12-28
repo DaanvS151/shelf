@@ -47,8 +47,6 @@ export interface Round {
   begun?: boolean;
   /** You stopped, with enough to go on. */
   done?: boolean;
-  /** The card on Home was put away. */
-  away?: boolean;
   /** Tapped once: like. Twice: not for me. */
   kinds: Record<string, 'like' | 'not'>;
   own: string;
@@ -297,10 +295,10 @@ export function decide(before: Told, at: number, keepIt: boolean): Told {
   return next;
 }
 
-/** Whether Home says that there is such a round: until it was done or put away, and only when there is something to ask. */
+/** Whether they are asked to do such a round: until it was done, and only when there is something to ask. */
 export function mayInvite(library: Library): 'new' | 'begun' | undefined {
-  const { done, away, begun, steps } = round();
-  if (done || away || open(library).length < 5) return undefined;
+  const { done, begun, steps } = round();
+  if (done || open(library).length < 5) return undefined;
   if (begun && steps.length) return 'begun';
   return library.owned.filter(said).length < PLENTY ? 'new' : undefined;
 }

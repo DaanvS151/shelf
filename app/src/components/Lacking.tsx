@@ -20,8 +20,9 @@ export function WishHeart({ library, series, volume: { title }, volume }: { libr
     toast(`${title} is on the wish list`, { action: { label: 'Undo', run: () => void undo() } });
   };
   return (
-    <button type="button" className="round heart" aria-pressed={Boolean(listed)} aria-label={listed ? `Take ${title} off the wish list` : `Add ${title} to the wish list`} onClick={() => (listed ? takeOffList(listed) : wish())}>
-      <Heart />
+    <button type="button" className="round round--named heart" aria-pressed={Boolean(listed)} aria-label={listed ? `Take ${title} off the wish list` : `Add ${title} to the wish list`} onClick={() => (listed ? takeOffList(listed) : wish())}>
+      <Heart aria-hidden />
+      <small aria-hidden>{listed ? 'On list' : 'Wish'}</small>
     </button>
   );
 }

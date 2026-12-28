@@ -1,5 +1,5 @@
 /** Talking with the librarian as a chat. In the book club whoever has something to say joins in. */
-import { ArrowDown, ArrowLeft, ArrowUp, Camera, ChevronDown, Keyboard, Mic, RotateCcw, Square, SquarePen, X } from 'lucide-react';
+import { ArrowDown, ArrowLeft, ArrowUp, Camera, ChevronDown, Heart, Keyboard, Mic, RotateCcw, Square, SquarePen, Users, X } from 'lucide-react';
 import { Fragment, lazy, Suspense, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
 import { flushSync } from 'react-dom';
 import { Link } from '../components/Bits';
@@ -20,7 +20,6 @@ import { cameBack, go, goBack, reducedMotion, useCover, useTabAgain } from '../l
 import { onScreen, subject, type Subject } from '../lib/subject';
 import { atHome } from '../lib/athome';
 import { answeredLater, arrived, canHear, useSpeaker, useTalk, useWait, type Exchange, type Said } from '../lib/talk';
-import { mayInvite, tellThem } from '../lib/taste';
 import { talkBy, useTalkBy } from '../lib/talkby';
 import { warmUp } from '../lib/voice';
 import { dropTalk, useEarlier, type EarlierTalk } from '../lib/talks';
@@ -92,6 +91,8 @@ export default function AskScreen({ library, ask, about }: { library: Library; a
   // Others may have come since the last answer, or some have gone.
   const last = lines.findLastIndex((e) => e.said.length > 0);
   const news = last < 0 ? undefined : arrived(lines[last], room);
+  /** Whoever is called by name answers alone. */
+  const called = room.find((p) => text.startsWith(`${p.called},`));
   /** With only somebody's name in the field, the rest can be said aloud. */
   const calling = room.some((p) => text.trim() === `${p.called},`);
 
@@ -209,10 +210,11 @@ export default function AskScreen({ library, ask, about }: { library: Library; a
             <small>{many ? (room.length > 3 ? `${COUNT[room.length]} librarians` : room.map((p) => p.called).join(', ')) : (room[0].from ?? 'Your librarian')}</small>
           </span>
         </button>
-        <SoundButton talk={talk} />
+        <SoundButton talk={talk} named />
         {lines.length > 0 && (
-          <button type="button" className="round" aria-label="New conversation" onClick={anew}>
+          <button type="button" className="round round--named" aria-label="New conversation" onClick={anew}>
             <SquarePen />
+            <small aria-hidden>New</small>
           </button>
         )}
       </header>
@@ -229,7 +231,7 @@ export default function AskScreen({ library, ask, about }: { library: Library; a
         }}
       >
         {!lines.length && (!busy || (talk.phase === 'listening' && !talk.heard)) ? (
-          <Opening library={library} room={room} topic={topic} onAsk={send} onEgg={setEgg} onCall={call} writing={writing} earlier={earlier} onOpen={talk.bringBack} />
+          <Opening library={library} room={room} topic={topic} onAsk={send} onEgg={setEgg} onCall={call} onChoose={() => setChoosing(true)} writing={writing} earlier={earlier} onOpen={talk.bringBack} />
         ) : (
           <ol aria-live="polite" aria-busy={busy}>
             {lines.map((exchange, n) => (
@@ -293,6 +295,14 @@ export default function AskScreen({ library, ask, about }: { library: Library; a
               </button>
             ))}
           </div>
+        )}
+        {many && called && !busy && (
+          <p className="chat__only">
+            Only {called.called} will answer
+            <button type="button" onClick={() => (setText((t) => t.slice(called.called.length + 1).trimStart()), field.current?.focus())}>
+              Ask everybody
+            </button>
+          </p>
         )}
         {talk.ear && (
           <p className="chat__ear" role="status">
@@ -507,7 +517,7 @@ function Lines({ library, exchange, cards: above, later, more, topic, speaker, a
 /** A few questions that make sense for this library; others tomorrow. */
 function starters(library: Library, room: Persona[]): string[] {
   const day = Math.floor(Date.now() / 864e5);
-  const known = library.owned.filter((b) => b.work.about && b.work.cover);
+  const known = library.owned.filter((b) => b.work.about && b.front);
   const book = known.length ? known[(day * 7) % known.length] : undefined;
   const gaps = library.data.series.filter((s) => {
     const { have, missing } = library.stock(s);
@@ -516,7 +526,7 @@ function starters(library: Library, room: Persona[]): string[] {
   const series = gaps.length ? gaps[day % gaps.length] : undefined;
   const someone = room[day % room.length];
   return [
-    room.length > 1 ? 'Which book here should everybody read once?' : 'Something short that is really good',
+    'What should I read tonight?',
     book && `Is *${plain(book.work.title)}* any good?`,
     room.length > 1 ? `${someone.called}, which book would you give a friend?` : 'Which of my books have I forgotten about?',
     series && `What are we missing from *${plain(series.name)}*?`,
@@ -530,13 +540,14 @@ interface OpeningProps {
   onAsk: (question: string) => void;
   onEgg: (who: string) => void;
   onCall: (p: Persona) => void;
+  onChoose: () => void;
   /** The faces are over the keyboard then. */
   writing: boolean;
   earlier: EarlierTalk[];
   onOpen: (id: string) => void;
 }
 
-function Opening({ library, room, topic, onAsk, onEgg, onCall, writing, earlier, onOpen }: OpeningProps) {
+function Opening({ library, room, topic, onAsk, onEgg, onCall, onChoose, writing, earlier, onOpen }: OpeningProps) {
   const questions = useMemo(() => topic?.questions ?? starters(library, room), [library, room.length, topic]); // eslint-disable-line react-hooks/exhaustive-deps
   const many = room.length > 1;
   return (
@@ -553,21 +564,26 @@ function Opening({ library, room, topic, onAsk, onEgg, onCall, writing, earlier,
           <img src={portrait(room[0].key)} alt="" width={600} height={600} />
         </button>
       )}
-      <h2>{topic ? topic.title : many ? 'Ask the book club' : room[0].name}</h2>
+      {/* The club has its name over it already. */}
+      <h2 className={topic || !many ? undefined : 'unseen'}>{topic ? topic.title : many ? 'Ask the book club' : room[0].name}</h2>
       <p>
         {topic
           ? topic.line
           : many
-            ? <>Ask them anything about your books. One or more of them will answer.<span className="opening__tap"> Tap somebody to ask only them.</span></>
+            ? <>One or more of them will answer.<span className="opening__tap"> Tap somebody to ask only them.</span></>
             : room[0].line}
       </p>
-      <Chips questions={questions} onAsk={onAsk} />
-      {!topic && mayInvite(library) && (
-        <Link className="textlink" to="/taste">
-          {tellThem(room)}
-        </Link>
+      {!topic && (
+        <nav className="opening__ways" aria-label="Your librarians">
+          <button type="button" onClick={onChoose}>
+            <Users aria-hidden /> Who answers
+          </button>
+          <Link to="/you">
+            <Heart aria-hidden /> What they know
+          </Link>
+        </nav>
       )}
-      {!keep.get('held') && <p className="hint">Hold the {many ? 'Book club' : 'Librarian'} button below to change who answers.</p>}
+      <Chips questions={questions} onAsk={onAsk} />
       {earlier.length > 0 && <Earlier library={library} talks={earlier} onOpen={onOpen} />}
     </div>
   );

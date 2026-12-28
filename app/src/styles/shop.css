@@ -101,10 +101,11 @@
 
 /* The clock beside the loudspeaker: what was looked up before. */
 .finder__top:has(.finder__more > :nth-child(2)) {
-  grid-template-columns: 44px 1fr 88px;
+  grid-template-columns: 44px 1fr auto;
 }
 .finder__more {
   display: flex;
+  gap: 4px;
 }
 
 /* On a narrow phone the name under the voices takes two lines, rather than stick out at the side. */

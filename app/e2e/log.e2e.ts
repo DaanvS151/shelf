@@ -1,6 +1,6 @@
 /** The log of what goes wrong (src/lib/diary.ts): it has what a repair needs, and nothing private. */
 import type { Page } from '@playwright/test';
-import { expect, menu, searchBox, test } from './house';
+import { expect, searchBox, test, toSettings } from './house';
 
 // These go wrong on purpose.
 test.use({ forgiven: /secretly|volumes|status of 500|status of 403/ });
@@ -29,7 +29,7 @@ const goWrong = (page: Page) =>
   });
 
 async function toProblems(page: Page) {
-  await menu(page, 'More').tap();
+  await toSettings(page);
   await page.getByRole('link', { name: 'Problems on this phone' }).tap();
   await expect(page.getByRole('heading', { name: 'Problems on this phone' })).toBeVisible();
 }

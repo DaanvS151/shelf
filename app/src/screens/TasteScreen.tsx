@@ -275,7 +275,7 @@ function End({ library }: { library: Library }) {
           <p className="lead">
             {count
               ? `You said something about ${plural(count, 'book')}. ${room.length > 1 ? 'The book club' : room[0].key === 'plain' ? 'The librarian' : room[0].name} will think of it when you ask what to read.`
-              : 'You can do this whenever you like. It is under More, in What your librarians know.'}
+              : 'You can do this whenever you like. It is under Settings, in What they know about you.'}
           </p>
         </header>
         {(waiting || told) && (

@@ -1,4 +1,4 @@
-import { BookOpenText, Box, Ellipsis, ScanLine } from 'lucide-react';
+import { Box, Camera, House, LibraryBig } from 'lucide-react';
 import { lazy, Suspense, useEffect, useState, type ReactNode } from 'react';
 import { Empty, Link } from './components/Bits';
 import { Company } from './components/Company';
@@ -26,7 +26,7 @@ import { useAnswerWaits } from './lib/talk';
 import { started } from './lib/watch';
 import { askHome } from './lib/voice';
 import { BookScreen } from './screens/BookScreen';
-import { AllSeriesScreen, AuthorScreen, BooksScreen, ItemScreen, LentScreen, Lost, SeriesScreen, ShelfScreen, UnitScreen } from './screens/BrowseScreens';
+import { AllSeriesScreen, AuthorScreen, BookcasesScreen, BooksScreen, ItemScreen, LentScreen, Lost, SeriesScreen, ShelfScreen, UnitScreen } from './screens/BrowseScreens';
 import { HomeScreen } from './screens/HomeScreen';
 import { JoinScreen, WelcomeScreen } from './screens/JoinScreen';
 
@@ -35,6 +35,13 @@ const AskScreen = lazy(rest.AskScreen);
 const LensScreen = lazy(loadLens);
 const FindScreen = lazy(loadFind);
 const TypedScreen = lazy(loadTyped);
+const FindBookScreen = lazy(rest.FindBookScreen);
+const PopUpsScreen = lazy(rest.PopUpsScreen);
+const GenresScreen = lazy(rest.GenresScreen);
+const SurpriseScreen = lazy(rest.SurpriseScreen);
+const BlindDateScreen = lazy(rest.BlindDateScreen);
+const ColoursScreen = lazy(rest.ColoursScreen);
+const YearsScreen = lazy(rest.YearsScreen);
 const LibrariansScreen = lazy(rest.LibrariansScreen);
 const HistoryScreen = lazy(rest.HistoryScreen);
 const YouScreen = lazy(rest.YouScreen);
@@ -122,7 +129,7 @@ function Screen({ route, library }: { route: Route; library: Library }): ReactNo
     case 'home':
       return <HomeScreen library={library} route={route} />;
     case 'books':
-      return <BooksScreen library={library} sort={query.get('sort')} show={query.get('show')} kind={query.get('kind')} />;
+      return <BooksScreen library={library} sort={query.get('sort')} show={query.get('show')} />;
     case 'book':
       return <BookScreen library={library} id={params.id} copyId={query.get('copy') ?? undefined} />;
     case 'all-series':
@@ -143,6 +150,24 @@ function Screen({ route, library }: { route: Route; library: Library }): ReactNo
       return <ExploreScreen library={library} item={query.get('item') ?? undefined} unit={query.get('unit') ?? undefined} />;
     case 'lens':
       return query.get('find') ? <FindScreen key={route.query.toString()} library={library} wanted={query.get('find')!} asked={query.get('copy') ?? undefined} /> : <LensScreen key={route.query.toString()} library={library} />;
+    case 'find':
+      return <FindBookScreen library={library} />;
+    case 'popups':
+      return <PopUpsScreen library={library} />;
+    case 'genres':
+      return <GenresScreen library={library} />;
+    case 'genre':
+      return <GenresScreen key={params.id} library={library} genre={params.id} />;
+    case 'surprise':
+      return <SurpriseScreen library={library} />;
+    case 'blind':
+      return <BlindDateScreen library={library} />;
+    case 'colours':
+      return <ColoursScreen library={library} />;
+    case 'years':
+      return <YearsScreen library={library} />;
+    case 'bookcases':
+      return <BookcasesScreen library={library} />;
     case 'typed':
       return <TypedScreen library={library} route={route} />;
     case 'ask':
@@ -182,11 +207,11 @@ function Screen({ route, library }: { route: Route; library: Library }): ReactNo
 
 /** What isn't in here (a book, a shelf, a writer) opens from everywhere, and belongs to where you came from. */
 const TABS = [
-  { to: '/', label: 'Library', icon: BookOpenText, names: ['home', 'books', 'all-series', 'unnamed'] },
-  { to: '/explore', label: 'Explore', icon: Box, names: ['explore'] },
-  { to: '/ask', label: 'Librarian', names: ['ask', 'librarians'] },
-  { to: '/lens', label: 'Scan', icon: ScanLine, names: ['lens', 'typed', 'scan'] },
-  { to: '/more', label: 'More', icon: Ellipsis, names: ['more', 'next', 'wishes', 'people', 'lent', 'you', 'problems'] },
+  { to: '/', label: 'Home', icon: House, names: ['home', 'next', 'surprise', 'blind', 'colours', 'years', 'more', 'people', 'problems'] },
+  { to: '/books', label: 'Books', icon: LibraryBig, names: ['books', 'genres', 'genre', 'all-series', 'popups', 'wishes', 'lent', 'bookcases', 'unnamed'] },
+  { to: '/ask', label: 'Librarian', names: ['ask', 'librarians', 'you'] },
+  { to: '/lens', label: 'Camera', icon: Camera, names: ['find', 'lens', 'typed', 'scan', 'history'] },
+  { to: '/explore', label: '3D room', icon: Box, names: ['explore'] },
 ];
 /** Under which tab each screen in the history was opened, and which one is lit now. */
 const tabs: string[] = [];
@@ -221,7 +246,7 @@ function Nav({ now, questions }: { now: string; questions: number }) {
             </span>
             {to === '/ask' && many ? 'Book club' : label}
             {waits[to] && to !== now && <i className="nav__badge nav__badge--news" aria-label="An answer is waiting" />}
-            {label === 'Scan' && questions > 0 && !(waits[to] && to !== now) && <i className="nav__badge">{questions}</i>}
+            {to === '/lens' && questions > 0 && !(waits[to] && to !== now) && <i className="nav__badge">{questions}</i>}
           </Link>
         ))}
       </nav>

@@ -182,7 +182,7 @@ from the shelf. Don't suggest what they have read, what they gave up on or what 
 unless they ask for it. Never act as if you remember something that isn't here and wasn't said in \
 this talk. When they ask what you know about them, tell them in your own words, and no stronger, \
 the few things that matter most, with one or two of the books they loved, not all of it, and that \
-they can change it under More. The numbers are only for your marks.
+they can change it under Settings. The numbers are only for your marks.
 
 {known}"""
 NOTHING_KNOWN = "Nothing yet."

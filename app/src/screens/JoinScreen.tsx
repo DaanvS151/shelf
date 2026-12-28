@@ -50,7 +50,7 @@ export function WelcomeScreen() {
   return (
     <Door title="Shelf">
       <p>
-        This library is private. Ask the owner for a link: on their phone, More, then People and phones. Scan the code
+        This library is private. Ask the owner for a link: on their phone, Settings, then People and phones. Scan the code
         with your camera, or paste the link here.
       </p>
       <form

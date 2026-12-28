@@ -51,7 +51,7 @@ describe('an answer that never comes', () => {
   it('is given up after a while, which is in the log, also when whoever was asked doesn’t listen', async () => {
     const given = inTime(90, () => new Promise(() => undefined)).catch((e: Error) => e.message);
     await vi.advanceTimersByTimeAsync(91_000);
-    expect(await given).toContain('didn’t answer');
+    expect(await given).toContain('There was no answer');
     expect(log.lines.at(-1)).toMatchObject({ kind: 'answer', facts: { why: 'too late', seconds: 90 } });
     expect(await inTime(90, async () => 'Yes.')).toBe('Yes.');
   });
@@ -66,15 +66,15 @@ describe('what went wrong', () => {
         return error;
       }
     })();
-    expect(explain(garbled).message).toBe('Claude’s answer couldn’t be read. Try again.');
-    expect(() => listed(['Dune'], 'books')).toThrow('couldn’t be read');
+    expect(explain(garbled).message).toBe('That didn’t work this time. Try again.');
+    expect(() => listed(['Dune'], 'books')).toThrow('didn’t work this time');
     expect(log.lines.at(-1)).toMatchObject({ kind: 'answer', facts: { why: 'garbled' } });
   });
   it('is put down to this app when this app stumbled, and to the connection when that broke', () => {
     vi.spyOn(console, 'warn').mockImplementation(() => undefined);
     expect(explain(new TypeError("Cannot read properties of undefined (reading 'x')")).message).toContain('in this app');
-    expect(explain(new TypeError('Failed to fetch')).message).toContain('didn’t answer');
+    expect(explain(new TypeError('Failed to fetch')).message).toContain('There was no answer');
     expect(explain({ code: 'prompt_too_large' }).message).toContain('too much at once');
-    expect(explain({ code: 'upstream_error' }).message).toContain('didn’t answer');
+    expect(explain({ code: 'upstream_error' }).message).toContain('There was no answer');
   });
 });

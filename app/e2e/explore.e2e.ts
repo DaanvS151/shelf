@@ -49,7 +49,7 @@ test('the shelves are there in 3D; a tap takes a book out, and another one opens
   test.slow(); // drawn without a graphics card
   await phone.clock.setFixedTime(new Date(2026, 5, 1, 12)); // late in the evening the room is too dark to count colours in
   await phone.reload();
-  await menu(phone, 'Explore').tap();
+  await menu(phone, '3D room').tap();
   await expect(phone.locator('main.is-ready')).toBeVisible({ timeout: 60_000 });
   const room = await look(phone);
   expect(new Set(room.map((d) => `${d.red >> 4} ${d.green >> 4} ${d.blue >> 4}`)).size).toBeGreaterThan(40);
@@ -64,8 +64,8 @@ test('the shelves are there in 3D; a tap takes a book out, and another one opens
   expect(await phone.evaluate(() => (history.state as { path: string }).path)).not.toContain('item=');
 
   // Away and back: the room is still there, so nobody waits for it again.
-  await menu(phone, 'Library').tap();
-  await menu(phone, 'Explore').tap();
+  await menu(phone, 'Home').tap();
+  await menu(phone, '3D room').tap();
   await expect(phone.locator('main.is-ready canvas')).toBeVisible({ timeout: 1_000 });
   await phone.getByRole('button', { name: 'Whole bookcase' }).tap();
 
@@ -81,7 +81,7 @@ test('the shelves are there in 3D; a tap takes a book out, and another one opens
   await expect(whereabouts(phone)).toContainText('Left section: 2nd from the left');
 
   // It was opened here, so the bar still says so. Back it goes step by step: the book, the search, the whole bookcase.
-  await expect(menu(phone, 'Explore')).toHaveAttribute('aria-current', 'page');
+  await expect(menu(phone, '3D room')).toHaveAttribute('aria-current', 'page');
   await phone.goBack();
   await expect(phone.getByRole('heading', { name: 'The Hobbit', level: 2 })).toBeVisible();
   await phone.goBack();
@@ -101,7 +101,7 @@ test('the shelves are there in 3D; a tap takes a book out, and another one opens
 
 test('what isn’t on the shelves can be asked about or wished for from the room', async ({ phone }) => {
   test.slow();
-  await menu(phone, 'Explore').tap();
+  await menu(phone, '3D room').tap();
   await expect(room(phone)).toBeVisible({ timeout: 60_000 });
   const search = phone.getByRole('searchbox');
   await search.fill('zebra');
@@ -122,7 +122,7 @@ test('two librarians show them round, and the tour waits for whoever does someth
   });
   await phone.evaluate(() => localStorage.setItem('company', 'vimes,granny'));
   await phone.reload();
-  await menu(phone, 'Explore').tap();
+  await menu(phone, '3D room').tap();
   await phone.getByRole('button', { name: 'Tour', exact: true }).tap({ timeout: 60_000 });
   await phone.getByRole('button', { name: 'Start' }).tap();
   const tour = phone.getByRole('region', { name: 'A tour of your shelves' });
@@ -150,7 +150,7 @@ test('an ornament is found like a book: the room goes there, and it plays', asyn
   const owl = library.items.find((i) => !i.copy && i.kind !== 'prop')!;
   expect((await phone.request.post(`/api/items/${owl.id}/not-a-book`, { data: { label: 'owl' } })).ok()).toBe(true);
   await openAfresh(phone);
-  await menu(phone, 'Explore').tap();
+  await menu(phone, '3D room').tap();
   await expect(room(phone)).toBeVisible({ timeout: 60_000 });
   await phone.getByRole('searchbox').fill('owl');
   await expect(phone.getByText('1 ornament here')).toBeVisible();
@@ -260,7 +260,7 @@ test.describe('with a connection that comes and goes', () => {
     test.slow();
     let off = true;
     await phone.route('**/rooms/**', (route) => (off ? route.abort() : route.continue()));
-    await menu(phone, 'Explore').tap();
+    await menu(phone, '3D room').tap();
     await expect(phone.getByRole('heading', { name: 'The room didn’t load' })).toBeVisible({ timeout: 60_000 });
     await phone.getByRole('button', { name: 'Try again' }).tap();
     await expect(phone.getByRole('heading', { name: 'The room didn’t load' })).toBeVisible();
@@ -319,7 +319,7 @@ test.describe('on a screen with fine dots', () => {
     test.slow();
     await phone.clock.setFixedTime(new Date(2026, 5, 1, 12)); // at dusk the light changes every minute
     await phone.reload();
-    await menu(phone, 'Explore').tap();
+    await menu(phone, '3D room').tap();
     await expect(room(phone)).toBeVisible({ timeout: 60_000 });
     await phone.touchscreen.tap(206, 130); // on the wall: then the hint is gone, which moves the picture a little
     const whole = await atRest(phone);
@@ -362,13 +362,13 @@ test('the room is as you left it, whatever you did elsewhere', async ({ phone })
   const owl = library.items.find((i) => !i.copy && i.kind !== 'prop')!;
   expect((await phone.request.post(`/api/items/${owl.id}/not-a-book`, { data: { label: 'owl' } })).ok()).toBe(true);
   await openAfresh(phone);
-  await menu(phone, 'Explore').tap();
+  await menu(phone, '3D room').tap();
   await expect(room(phone)).toBeVisible({ timeout: 60_000 });
 
   // A thumb still rests on the picture while the other hand taps the menu.
   const thumb = await phone.context().newCDPSession(phone);
   await thumb.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: 60, y: 660, id: 1 }] });
-  await menu(phone, 'Library').evaluate((link: HTMLElement) => link.click());
+  await menu(phone, 'Home').evaluate((link: HTMLElement) => link.click());
   await expect(phone.locator('canvas')).toBeHidden();
   await thumb.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
 
@@ -403,10 +403,10 @@ test('the room is as you left it, whatever you did elsewhere', async ({ phone })
   // The browser took the room away while it was out of sight: it is made again.
   await visit(`/explore?unit=${library.units[0].id}`);
   const before = (await phone.locator('canvas').elementHandle())!;
-  await menu(phone, 'More').tap();
+  await menu(phone, 'Books').tap();
   await expect(phone.locator('canvas')).toBeHidden();
   await before.evaluate((canvas) => (canvas as HTMLCanvasElement).getContext('webgl2')!.getExtension('WEBGL_lose_context')!.loseContext());
-  await menu(phone, 'Explore').tap();
+  await menu(phone, '3D room').tap();
   await expect(room(phone)).toBeVisible({ timeout: 60_000 });
   expect(await phone.getByRole('application').evaluate(isLost)).toBe(false); // the last picture of the old one may still lie over it
 });

@@ -216,7 +216,7 @@ Remove the old icon of the preview from the home screen, so that nobody goes on 
 | Do this on a phone | It works when |
 |---|---|
 | Open **More** | The number of titles is right, and it says your name |
-| More, **Your reading**, **Off the shelves**, **What your librarians know** | They hold what you did in the preview |
+| Home, **My lists**, **Lent out and away**; Settings, **What they know about you** | They hold what you did in the preview |
 | Search for a book and open its page | You see its spine and its shelf |
 | Open a room in 3D | The books stand in it |
 | Photograph one shelf and press **Done** | The spines get outlines, and names. The first photo can take minutes |

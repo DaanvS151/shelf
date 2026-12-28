@@ -385,7 +385,7 @@
     text-shadow: none;
   }
   & .hero {
-    --top: calc(118px + env(safe-area-inset-top));
+    --top: calc(102px + env(safe-area-inset-top));
     --bed: 62px;
     --frame: light-dark(#fffdf5, #86a595);
     --frame-dark: light-dark(#b7b199, #213f31);
@@ -446,7 +446,7 @@
   }
   @media (max-width: 639px) {
     & .hero {
-      height: calc(var(--top) + clamp(262px, calc(var(--tall, 100dvh) * 0.385), 470px));
+      height: calc(var(--top) + clamp(176px, calc(var(--tall, 100dvh) * 0.27), 470px));
     }
   }
   & .search {
@@ -477,44 +477,7 @@
   & .wall--room .wall__search {
     margin-top: 8px;
   }
-  & .wall__ask {
-    --behind: var(--card);
-    gap: 11px;
-    margin-top: 10px;
-    padding: 9px 14px 9px 12px;
-    border-radius: 28px 5px 28px 5px;
-    background: var(--card);
-    color: var(--ink);
-  }
-  & .wall__ask b {
-    font: 700 18.5px/1.25 var(--title);
-  }
-  & .wall__ask :is(small, svg) {
-    color: var(--ink-2);
-  }
-  & .wall__ask.has-answer {
-    --behind: var(--ribbon-solid);
-    background: var(--ribbon-solid);
-    color: #fff;
-  }
-  & .wall__ask.has-answer :is(small, svg) {
-    color: inherit;
-  }
   /* four leaves on one stalk */
-  & .ways {
-    gap: 6px;
-  }
-  & .ways a {
-    min-height: 54px;
-    border-radius: 24px 6px 24px 6px;
-    background: light-dark(#d5e4c6, #2a5239);
-    color: var(--ink);
-    font-weight: 700;
-  }
-  & .ways a:nth-child(even) {
-    border-radius: 6px 24px 6px 24px;
-    background: light-dark(#e3ecd2, #21412f);
-  }
   & .home > .page {
     padding-top: 10px;
   }
@@ -605,11 +568,11 @@
   & .set:has(> .faces) {
     padding-left: 14px;
   }
-  & :is(.set, .wide, .askrow, .ask, .where__find, .ways a):active {
+  & :is(.set, .wide, .askrow, .ask):active {
     background: var(--soft);
   }
   /* no single word on a line of its own */
-  & :is(.set__text > span, .looks small, .wall__ask small, .opening button) {
+  & :is(.set__text > span, .looks small, .opening button) {
     text-wrap: balance;
   }
   & .where__shelf p {
@@ -987,13 +950,9 @@
   & .where__shelf p {
     margin-top: 4px;
   }
-  & .where__find {
-    padding: 15px 16px 15px 18px;
-    border-radius: 28px 5px 28px 5px;
-  }
   & .actions button {
     gap: 6px;
-    padding: 14px 4px 12px;
+    padding: 9px 4px 8px;
     border-radius: 24px 7px 24px 7px;
     font-weight: 700;
   }

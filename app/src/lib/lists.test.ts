@@ -12,11 +12,11 @@ const library = new Library({
 } as unknown as Snapshot);
 
 it.each([
-  ['lent out', 'Off the shelves', '1 book', '/lent'],
+  ['lent out', 'Lent out and away', '1 book', '/lent'],
   ['Wish list', 'Wish list', 'Nothing at the moment', '/wishes'],
   ['reading', 'Reading', '1 book', '/books?show=reading'],
-  ['crime', 'Crime', '1 book', '/books?kind=crime'],
-  ['detective stories', 'Crime', '1 book', '/books?kind=crime'],
+  ['crime', 'Crime', '1 book', '/genre/crime'],
+  ['detective stories', 'Crime', '1 book', '/genre/crime'],
 ])('"%s" opens a list', (typed, name, line, to) => {
   expect(listsFor(typed, library)).toEqual([{ name, line, to }]);
 });

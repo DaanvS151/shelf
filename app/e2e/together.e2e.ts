@@ -5,7 +5,7 @@ test('what one person does, the other sees on coming back to the app', async ({ 
   await openBook(phone, 'Dune');
   await phone.getByRole('group', { name: 'Have you read it?' }).getByRole('button', { name: 'Read', exact: true }).tap();
   await phone.getByRole('group', { name: 'Your rating' }).getByRole('button', { name: '4 stars' }).tap();
-  await phone.getByRole('button', { name: 'Take out' }).tap();
+  await phone.getByRole('button', { name: 'I took it out' }).tap();
   await expect(whereabouts(phone)).toContainText('Belongs in the study');
   await expect(whereabouts(partner)).not.toContainText('Belongs in the');
 

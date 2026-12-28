@@ -1,12 +1,13 @@
 /** "Tell your librarian what you like": the round through the books, on a phone in one hand. */
 import type { Locator, Page } from '@playwright/test';
 import type { Snapshot } from '../src/data/types';
-import { expect, openLibrary, test } from './house';
+import { expect, menu, openLibrary, test } from './house';
 
 test.use({ serviceWorkers: 'allow', forgiven: /ERR_INTERNET_DISCONNECTED|ERR_FAILED/ });
 
 const INVITE = 'Tell your librarian what you like';
-const invite = (page: Page) => page.locator('.invite');
+const invite = (page: Page) => page.getByRole('main').getByRole('link', { name: INVITE });
+const toNext = (page: Page) => page.getByRole('link', { name: 'What shall I read next?' }).tap();
 const now = (page: Page) => page.locator('.pile__card.is-now');
 const title = (page: Page) => now(page).getByRole('heading').innerText();
 const say = (page: Page, what: string) => page.getByRole('button', { name: what, exact: true }).tap();
@@ -33,7 +34,8 @@ async function answer(page: Page, what: string): Promise<string> {
 }
 
 async function begin(page: Page) {
-  await invite(page).getByRole('link').tap();
+  await toNext(page);
+  await invite(page).tap();
   await expect(page.getByRole('heading', { name: INVITE })).toBeVisible();
   await say(page, 'On to your books');
   await expect(now(page)).toBeVisible();
@@ -52,7 +54,8 @@ const free = (what: Locator) =>
   );
 
 test('a round through the books: one tap each, and at the end what they make of it', async ({ phone }) => {
-  await invite(phone).getByRole('link').tap();
+  await toNext(phone);
+  await invite(phone).tap();
   const own = phone.getByRole('textbox');
   await own.fill('I like dystopian science fiction');
   await say(phone, 'On to your books');
@@ -116,7 +119,8 @@ test('a double tap is one answer, also when the finger is slow', async ({ phone 
 });
 
 test('nothing lies over anything: a phone on its side, the keyboard, and the end', async ({ phone }) => {
-  await invite(phone).getByRole('link').tap();
+  await toNext(phone);
+  await invite(phone).tap();
   const kinds = phone.locator('.kinds button');
   const places = () => kinds.evaluateAll((all) => all.map((b) => [b.getBoundingClientRect().left, b.getBoundingClientRect().width].map(Math.round)));
   await expect(kinds.first()).toBeVisible();
@@ -165,8 +169,9 @@ test('it goes on where it stopped, also after the app was closed', async ({ phon
   await expect.poll(async () => Object.keys(await marks(phone))).toHaveLength(1);
 
   await openLibrary(phone);
+  await toNext(phone);
   await expect(invite(phone)).toContainText('1 book so far. Go on where you stopped');
-  await invite(phone).getByRole('link').tap();
+  await invite(phone).tap();
   await expect(now(phone).getByRole('heading')).toHaveText(here);
   await phone.getByRole('button', { name: 'Undo' }).tap();
   await expect(now(phone).getByRole('heading')).toHaveText(skipped);
@@ -175,13 +180,9 @@ test('it goes on where it stopped, also after the app was closed', async ({ phon
   await expect(invite(phone)).toBeVisible();
 });
 
-test('put away on the first page it stays away, and is still under More', async ({ phone }) => {
-  await invite(phone).getByRole('button', { name: 'Put this away' }).tap();
-  await expect(invite(phone)).toHaveCount(0);
-  await openLibrary(phone);
-  await expect(invite(phone)).toHaveCount(0);
-  await phone.getByRole('navigation', { name: 'Main' }).getByRole('link', { name: 'More' }).tap();
-  await phone.getByRole('link', { name: 'What your librarians know' }).tap();
+test('there is always a way to it, from what they know about you', async ({ phone }) => {
+  await menu(phone, 'Librarian').tap();
+  await phone.getByRole('link', { name: 'What they know' }).tap();
   await phone.getByRole('link', { name: INVITE }).tap();
   await expect(phone.getByRole('heading', { name: INVITE })).toBeVisible();
 });

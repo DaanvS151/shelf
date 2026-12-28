@@ -39,11 +39,11 @@ test.describe('without the app kept on the phone', () => {
     await phone.waitForTimeout(2000); // a moment on the first screen
     await phone.waitForLoadState('networkidle');
     await context.setOffline(true);
-    await menu(phone, 'More').tap();
+    await menu(phone, 'Books').tap();
     await phone.getByRole('link', { name: 'Wish list' }).tap();
     await expect(phone.getByRole('button', { name: 'Wish for a book' })).toBeVisible();
-    await menu(phone, 'Scan').tap();
-    await expect(phone.getByRole('link', { name: 'My shelves' })).toBeVisible();
+    await menu(phone, 'Camera').tap();
+    await expect(phone.getByRole('link', { name: 'Scan shelves' })).toBeVisible();
     await menu(phone, 'Librarian').tap();
     await expect(phone.getByRole('textbox', { name: 'Your question' })).toBeVisible();
   });
@@ -88,7 +88,7 @@ test('a change stays on the screen when older news from the server comes in late
   });
   await phone.evaluate(() => document.dispatchEvent(new Event('visibilitychange')));
   await asked;
-  await Promise.all([phone.waitForResponse('**/api/ops'), phone.getByRole('button', { name: 'Take out' }).tap()]);
+  await Promise.all([phone.waitForResponse('**/api/ops'), phone.getByRole('button', { name: 'I took it out' }).tap()]);
   await expect(whereabouts(phone)).toContainText('Belongs in the study');
   arrive();
   await expect(phone.getByText('Partner has read it')).toBeVisible();

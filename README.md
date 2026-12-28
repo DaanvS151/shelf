@@ -80,7 +80,7 @@ and shows the books it names. You choose who answers: one of the app's own libra
 of a novel, or the book club: up to six of them who talk it over, each with a voice of their own.
 They remember what you tell them about yourself. "Tell your librarian what you like" is a quick round
 through your books, with a tap for each: read it, loved it, not for me, want to read. What they know
-is under More, where you can change it.
+is under Settings, where you can change it.
 
 **Walk through the rooms.** Both rooms in 3D, modelled from the photos, by daylight or lamplight,
 with the real spines on the shelves. A search lights books up; a tap takes one down. The whole

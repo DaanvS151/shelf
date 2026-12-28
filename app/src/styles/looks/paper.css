@@ -393,7 +393,7 @@
 }
 /* The name is on the great cloud; beside it the sky is open, and a ship goes by. */
 :root[data-look='paper'] .hero {
-  --sky: calc(176px + env(safe-area-inset-top));
+  --sky: calc(146px + env(safe-area-inset-top));
   --at: 14px;
   padding: var(--sky) 14px 0;
   background:
@@ -472,69 +472,15 @@
   margin-top: 12px;
 }
 /* Asking and the four ways to all the books: a card with four tabs that stand out from behind it. */
-:root[data-look='paper'] .wall__ask {
-  --behind: var(--card);
-  position: relative;
-  z-index: 1;
-  margin-top: 12px;
-  padding: 11px 16px 11px 12px;
-  border-radius: 18px;
-  background: var(--card);
-  color: var(--ink);
-  box-shadow: var(--sheet);
-}
-:root[data-look='paper'] .wall__ask b {
-  font: 400 20px/1.25 var(--title);
-}
-:root[data-look='paper'] .wall__ask :is(small, svg) {
-  color: var(--ink-2);
-}
-:root[data-look='paper'] .wall__ask.has-answer {
-  --behind: var(--ribbon-solid);
-  background: var(--ribbon-solid);
-  color: #fff;
-}
-:root[data-look='paper'] .wall__ask.has-answer :is(small, svg) {
-  color: inherit;
-}
 :root[data-look='paper'] .home > .wall:not(.wall--slim) {
   padding-bottom: 0;
 }
-:root[data-look='paper'] .ways {
-  gap: 7px;
-  padding-inline: 10px;
-}
-:root[data-look='paper'] .ways a {
-  position: relative;
-  min-height: 68px;
-  padding-top: 13px;
-  border-radius: 0 0 16px 16px;
-  color: light-dark(#1a2a47, #fff3df);
-  font-weight: 600;
-  box-shadow: var(--sheet);
-}
-:root[data-look='paper'] .ways a:nth-child(1) {
-  background: light-dark(#f7c9bb, #8a3a2c);
-}
-:root[data-look='paper'] .ways a:nth-child(2) {
-  background: light-dark(#fbdf9d, #74551f);
-}
-:root[data-look='paper'] .ways a:nth-child(3) {
-  background: light-dark(#cbe2b4, #27655a);
-}
-:root[data-look='paper'] .ways a:nth-child(4) {
-  background: light-dark(#b8e0e4, #286080);
-}
-:root[data-look='paper'] .ways a:active {
-  filter: brightness(0.94);
-}
 :root[data-look='paper'] .home > .page {
-  margin-top: -12px;
-  padding-top: 0;
+  padding-top: 12px;
 }
 @media (max-width: 639px) {
   :root[data-look='paper'] .hero {
-    height: calc(var(--sky) + clamp(206px, calc(var(--tall, 100dvh) * 0.335), 420px));
+    height: calc(var(--sky) + clamp(156px, calc(var(--tall, 100dvh) * 0.25), 420px));
   }
 }
 @media (min-width: 640px) {
@@ -566,16 +512,7 @@
     margin-top: 0;
   }
   :root[data-look='paper'] .home > .page {
-    margin-top: 0;
     padding-top: 22px;
-  }
-  :root[data-look='paper'] .ways {
-    padding-inline: 0;
-  }
-  :root[data-look='paper'] .ways a {
-    min-height: 52px;
-    padding-top: 0;
-    border-radius: 16px;
   }
 }
 :root[data-look='paper'] .ask {
@@ -646,11 +583,11 @@
   margin-top: -15px;
   box-shadow: var(--sheet), var(--under);
 }
-:root[data-look='paper'] :is(.set, .wide, .askrow, .ask, .where__find):active {
+:root[data-look='paper'] :is(.set, .wide, .askrow, .ask):active {
   background: var(--soft);
 }
 /* No single word on a line of its own. */
-:root[data-look='paper'] :is(.set__text > :not(b), .wall__ask small, .askrow > span, .looks small) {
+:root[data-look='paper'] :is(.set__text > :not(b), .askrow > span, .looks small) {
   text-wrap: balance;
 }
 :root[data-look='paper'] .where__shelf p {
@@ -1041,15 +978,9 @@
 :root[data-look='paper'] .where > p {
   margin-top: 8px;
 }
-:root[data-look='paper'] .where__find {
-  padding: 15px 16px 15px 18px;
-  border-radius: 18px;
-  background: var(--card);
-  box-shadow: var(--sheet);
-}
 :root[data-look='paper'] .actions button {
   gap: 6px;
-  padding: 14px 4px 12px;
+  padding: 9px 4px 8px;
   border-radius: 16px;
   background: var(--card);
   box-shadow: var(--sheet);

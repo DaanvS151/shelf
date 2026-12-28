@@ -335,7 +335,7 @@ docker compose exec app shelf log --days 30 --kind answer
 ```
 
 There are never titles, questions, answers, names, notes or photos in it. It does say which phone,
-by the name under More, **People and phones**. On the phone itself it is under More, **Problems on
+by the name under Settings, **People and phones**. On the phone itself it is under Settings, **Problems on
 this phone**, where it can be cleared, here as well, and switched off.
 
 ## What never to do

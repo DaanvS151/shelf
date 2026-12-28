@@ -357,7 +357,7 @@ The app fills in today only for what happens today: starting on a book, and fini
 reading. What was marked as read in any other way, also before there were dates, has none until you
 give one. Putting a book back that you are reading asks once whether you have finished it.
 
-**A removed book** stays in the snapshot under `removed`, and *Off the shelves* lists it with a button
+**A removed book** stays in the snapshot under `removed`, and *Lent out and away* lists it with a button
 to put it back. Not what a closer photo showed to be misread, nor a book that was bought again.
 
 **Pictures** are fetched in the size the screen needs and kept, up to 6000 of them. The app itself
@@ -426,7 +426,7 @@ are saved without a tap, but only once the answer is complete, and one line unde
 Undo ([`lib/noting.ts`](../app/src/lib/noting.ts)). The line stays with that answer, and shows how it
 is now: "Noted" or "Forgotten". What you take back, the model is told not to note again in that talk.
 In the book club only the one who answers first writes such marks. Everything can be seen, changed and
-removed under More, "What your librarians know", which is also the way to the round below. The marks are tested on both sides with
+removed under Settings, "What your librarians know", which is also the way to the round below. The marks are tested on both sides with
 `backend/tests/ai/memory_marks.json`, the section with `about_them.json` beside it.
 
 **Tempo.** A spoken question gets the model with as little thinking as it can do, a typed one a bit
@@ -509,7 +509,7 @@ read the one before it; a book you want to read is only left out when it isn't a
 the librarians and the stars you gave count. *This one* is the ordinary mark "Reading", so it reaches
 the server like any other, and for that day Home shows large where the book stands. Once you no longer
 read anything the choice begins anew. Put away with the cross it comes back when you finish a book or
-give up on one, and it is always under More, at `/next`. Which books were held out is kept with your
+give up on one, and it is always on Home, at `/next`. Which books were held out is kept with your
 other choices on the phone ([`lib/keep.ts`](../app/src/lib/keep.ts)).
 
 What is said of a book, its kinds and its length are stored with the work. `shelf whatnext FILE` puts
@@ -785,10 +785,10 @@ the shelves is drawn into the light on the phone (`occupied.ts`).
 The home screen begins with a whole bookcase in its room
 ([`components/Hero.tsx`](../app/src/components/Hero.tsx)). First that is a picture, so it is there at
 once. When the phone has been left alone for a moment the 3D takes its place, leans over a little to
-look, and stops by itself. It is the same room as in Explore, only at another place on the page
+look, and stops by itself. It is the same room as in the 3D view, only at another place on the page
 ([`twin/kept.ts`](../app/src/twin/kept.ts)), so a tap on it steps right in. With reduced motion, when
 the phone saves data, or without 3D, the picture stays. With another app in front the room is left
-alone too, and after two minutes it goes. The same picture is what you see in Explore until the room
+alone too, and after two minutes it goes. The same picture is what you see in the 3D view until the room
 is there.
 
 The app makes that picture itself, for any bookcase, by day and in the evening: whenever the 3D view
@@ -1003,13 +1003,13 @@ a count, and there are 250 at most.
 
 At home the phone hands them to the server, and `shelf log` shows them
 ([SERVER](SERVER.md#what-went-wrong-on-a-phone)). In the preview they are a document with the
-account. On the phone itself they are under More, "Problems on this phone", to read, clear or switch
+account. On the phone itself they are under Settings, "Problems on this phone", to read, clear or switch
 off. A new screen needs a name in [`lib/problems.ts`](../app/src/lib/problems.ts).
 
 ## Who gets in
 
 The server isn't on the internet: phones reach it over Tailscale. On top of that every phone signs
-in once with a link or QR code that works one time, for 24 hours. The owner makes them under More,
+in once with a link or QR code that works one time, for 24 hours. The owner makes them under Settings,
 "People and phones", and can sign a phone out from there. The very first one comes from
 `uv run shelf link`. There are no passwords, and the database only holds hashes of links and tokens
 ([`services/access.py`](../backend/src/shelf/services/access.py)).

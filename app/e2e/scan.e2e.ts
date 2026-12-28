@@ -42,10 +42,10 @@ test('a scan that is ready says so, wherever they are by then', async ({ phone }
   await phone.getByRole('button', { name: 'Done' }).tap();
   await phone.getByRole('link', { name: 'Back to the library' }).tap({ timeout: 30_000 });
   await expect(phone.getByRole('link', { name: 'Reading your photos' })).toBeVisible();
-  await menu(phone, 'More').tap();
+  await menu(phone, 'Books').tap();
   reading = false;
   await expect(phone.getByRole('status')).toContainText('Your scan is ready', { timeout: 30_000 });
-  await menu(phone, 'Library').tap();
+  await menu(phone, 'Home').tap();
   await phone.getByRole('link', { name: 'Your scan is ready' }).tap();
   await expect(phone.getByRole('heading', { name: '1 book recognised', level: 1 })).toBeVisible();
   await phone.getByRole('button', { name: 'Back' }).tap();
@@ -460,9 +460,9 @@ test('a shelf with books without a name has the camera at hand, and that shelf i
   await expect(phone.getByRole('button', { name: 'Right section', exact: true })).toBeVisible();
 });
 
-test('a book without a name gets one in the round from Home, as a volume of a set, with one way back', async ({ phone }) => {
+test('a book without a name gets one in the round from the bookcases, as a volume of a set, with one way back', async ({ phone }) => {
   const nameless = phone.getByRole('link', { name: 'Name books yourself' });
-  await phone.goto('/');
+  await phone.goto('/bookcases');
   await nameless.tap();
   await phone.getByRole('link', { name: 'Go through them one at a time' }).tap();
   await expect(phone.getByText('2 to go')).toBeVisible();

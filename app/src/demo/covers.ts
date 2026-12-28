@@ -83,7 +83,7 @@ export async function covered(books: Verdict[], library: Library, photo?: Blob):
   if (books.length > FEW) return books;
   return Promise.all(
     books.map(async (book) => {
-      if (book.coverUrl || (book.work && library.book(book.work)?.work.cover)) return book;
+      if (book.coverUrl || (book.work && library.book(book.work)?.front)) return book;
       const coverUrl = (await soon(published(book), PATIENCE * 1000)) ?? (photo && (await photographed(book, photo).catch(missed('the front in the photo', undefined))));
       return coverUrl ? { ...book, coverUrl } : book;
     }),

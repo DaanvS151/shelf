@@ -3,7 +3,7 @@ import { choosePhoto, expect, menu, openAfresh, openBook, searchBox, test, where
 import { misfits } from './misfits';
 
 test('a photo of a book in the hand: we have it, and there it stands', async ({ phone }) => {
-  await menu(phone, 'Scan').tap();
+  await menu(phone, 'Camera').tap();
   await choosePhoto(phone.getByText('Choose a photo'), 'in-the-hand');
   const answer = phone.getByRole('article');
   await expect(answer).toContainText('You have it');
@@ -14,7 +14,7 @@ test('a photo of a book in the hand: we have it, and there it stands', async ({ 
 });
 
 test('a shelf in a shop: what fills a gap, what is new, what is at home already', async ({ phone }) => {
-  await menu(phone, 'Scan').tap();
+  await menu(phone, 'Camera').tap();
   await choosePhoto(phone.getByText('Choose a photo'), 'in-the-shop');
   await expect(phone.getByRole('heading', { name: '3 books, 2 you don’t have' })).toBeVisible();
   const answers = phone.getByRole('article');
@@ -45,8 +45,8 @@ test('a shelf in a shop: what fills a gap, what is new, what is at home already'
   await expect(answers.nth(1).getByRole('button', { name: 'I bought it' })).toHaveCount(0);
 
   // The eye is for the next book.
-  await menu(phone, 'Library').tap();
-  await menu(phone, 'Scan').tap();
+  await menu(phone, 'Home').tap();
+  await menu(phone, 'Camera').tap();
   await expect(phone.getByText('Choose a photo')).toBeVisible();
   await expect(answers).toHaveCount(0);
 
@@ -58,31 +58,31 @@ test('a shelf in a shop: what fills a gap, what is new, what is at home already'
 test('a tab that is tapped while it is open goes to its start, on every one of them', async ({ phone }) => {
   let camera = 0;
   phone.on('filechooser', () => camera++);
-  await menu(phone, 'Scan').tap();
+  await menu(phone, 'Camera').tap();
   await choosePhoto(phone.getByText('Choose a photo'), 'in-the-hand');
   await expect(phone.getByRole('article')).toContainText('You have it');
   const chosen = camera;
-  await menu(phone, 'Scan').dblclick();
+  await menu(phone, 'Camera').dblclick();
   await expect(phone.getByText('Choose a photo')).toBeVisible();
   await expect(phone.getByRole('article')).toHaveCount(0);
   expect(camera).toBe(chosen); // it doesn't open the camera of the phone
   // What was looked up isn't gone.
   await phone.getByRole('link', { name: 'Your history' }).tap();
   await expect(phone.getByRole('main')).toContainText('The Hobbit');
-  await menu(phone, 'Scan').tap();
+  await menu(phone, 'Camera').tap();
   await expect(phone.getByText('Choose a photo')).toBeVisible();
 
-  await menu(phone, 'Library').tap();
+  await menu(phone, 'Home').tap();
   await searchBox(phone).fill('emma');
   await expect(phone.getByRole('link', { name: /^Emma/ }).first()).toBeVisible();
-  await menu(phone, 'Library').tap();
+  await menu(phone, 'Home').tap();
   await expect(searchBox(phone)).toHaveValue('');
 
-  await menu(phone, 'More').tap();
+  await menu(phone, 'Books').tap();
   await phone.getByRole('link', { name: 'Wish list' }).tap();
   await expect(phone.getByRole('button', { name: 'Wish for a book' })).toBeVisible();
-  await menu(phone, 'More').tap();
-  await expect(phone.getByRole('heading', { name: 'More', level: 1 })).toBeVisible();
+  await menu(phone, 'Books').tap();
+  await expect(phone.getByRole('heading', { name: '6 titles', level: 1 })).toBeVisible();
 
   // A question that is half typed stays.
   await menu(phone, 'Librarian').tap();
@@ -94,7 +94,7 @@ test('a tab that is tapped while it is open goes to its start, on every one of t
 });
 
 test('a new photo starts afresh, whatever was picked in the last one', async ({ phone }) => {
-  await menu(phone, 'Scan').tap();
+  await menu(phone, 'Camera').tap();
   await choosePhoto(phone.getByText('Choose a photo'), 'in-the-shop');
   await phone.getByRole('button', { name: /^Dune:/ }).tap();
   await expect(phone.locator('.mark.is-marked')).toHaveCount(1);
@@ -105,7 +105,7 @@ test('a new photo starts afresh, whatever was picked in the last one', async ({ 
 });
 
 test('the second half of a double tap does not press what the first one put there', async ({ phone }) => {
-  await menu(phone, 'Scan').tap();
+  await menu(phone, 'Camera').tap();
   await choosePhoto(phone.getByText('Choose a photo'), 'in-the-shop');
   const card = phone.getByRole('article').filter({ hasText: 'Piranesi' });
   const wish = card.getByRole('button', { name: 'Wish list' });
@@ -119,7 +119,7 @@ test('the second half of a double tap does not press what the first one put ther
 });
 
 test('a button in the list stays under the finger, and a tap beside it picks the book', async ({ phone }) => {
-  await menu(phone, 'Scan').tap();
+  await menu(phone, 'Camera').tap();
   await choosePhoto(phone.getByText('Choose a photo'), 'in-the-shop');
   const card = phone.getByRole('listitem').filter({ hasText: 'Piranesi' });
   const bought = card.getByRole('button', { name: 'I bought it' });
@@ -140,7 +140,7 @@ test('a button in the list stays under the finger, and a tap beside it picks the
 });
 
 test('a book that the server refuses is not said to be in the library', async ({ phone }) => {
-  await menu(phone, 'Scan').tap();
+  await menu(phone, 'Camera').tap();
   await choosePhoto(phone.getByText('Choose a photo'), 'in-the-shop');
   const card = phone.getByRole('article').filter({ hasText: 'Piranesi' });
   await phone.route('**/api/ops', async (route) => {
@@ -158,14 +158,14 @@ test('a book that the server refuses is not said to be in the library', async ({
 });
 
 test('a book that was bought and then taken out again can be bought once more', async ({ phone }) => {
-  await menu(phone, 'Scan').tap();
+  await menu(phone, 'Camera').tap();
   await choosePhoto(phone.getByText('Choose a photo'), 'in-the-shop');
   const card = phone.getByRole('article').filter({ hasText: 'Piranesi' });
   await card.getByRole('button', { name: 'I bought it' }).tap();
   await phone.getByRole('button', { name: 'Decide later' }).tap();
   await expect(card).toContainText('You have it');
   await card.getByRole('link', { name: 'Open' }).tap();
-  await phone.getByRole('button', { name: 'More', exact: true }).tap();
+  await phone.getByRole('button', { name: 'Change' }).tap();
   await phone.getByText("We don't have this any more").tap();
   await expect(phone.locator('.lens')).toBeVisible();
   await expect(card).toContainText(/Not (found )?in your library/);
@@ -173,7 +173,7 @@ test('a book that was bought and then taken out again can be bought once more', 
 });
 
 test('a book that is tapped once more in the photo comes back into the list', async ({ phone }) => {
-  await menu(phone, 'Scan').tap();
+  await menu(phone, 'Camera').tap();
   await choosePhoto(phone.getByText('Choose a photo'), 'in-the-shop');
   const list = phone.locator('.verdicts');
   await list.evaluate((ul) => (ul.style.maxHeight = '120px')); // a small phone
@@ -188,7 +188,7 @@ test('a book that is tapped once more in the photo comes back into the list', as
 });
 
 test('back closes the talk before the photo, also when the photo came last', async ({ phone }) => {
-  await menu(phone, 'Scan').tap();
+  await menu(phone, 'Camera').tap();
   // A large photo takes a while to open.
   await phone.evaluate(() => {
     const open = window.createImageBitmap.bind(window) as (photo: ImageBitmapSource) => Promise<ImageBitmap>;
@@ -213,9 +213,9 @@ test('back closes the talk before the photo, also when the photo came last', asy
 
 test('a wish can be bought, and a book that was away is back, with the first button', async ({ phone }) => {
   await openBook(phone, 'Dune');
-  await phone.getByRole('button', { name: 'Take out' }).tap();
+  await phone.getByRole('button', { name: 'I took it out' }).tap();
   await expect(whereabouts(phone)).toContainText('Off the shelf');
-  await menu(phone, 'Scan').tap();
+  await menu(phone, 'Camera').tap();
   await choosePhoto(phone.getByText('Choose a photo'), 'in-the-shop');
   const wish = phone.getByRole('article').filter({ hasText: 'Piranesi' });
   await wish.getByRole('button', { name: 'Wish list' }).tap();
@@ -235,13 +235,13 @@ test('a wish can be bought, and a book that was away is back, with the first but
 test.describe('without an answer', () => {
   test.use({ forgiven: /Failed to load resource/ });
   test('nothing to read, or no connection: the title can be typed at once', async ({ phone }) => {
-    await menu(phone, 'Scan').tap();
+    await menu(phone, 'Camera').tap();
     await choosePhoto(phone.getByText('Choose a photo'), 'second-bookcase');
     await expect(phone.getByRole('button', { name: 'New photo' })).toBeVisible();
     await phone.getByRole('button', { name: 'Type the title' }).tap();
     await expect(typeBox(phone)).toBeFocused();
 
-    await menu(phone, 'Scan').tap();
+    await menu(phone, 'Camera').tap();
     await phone.route('**/api/lens*', (route) => route.abort());
     await choosePhoto(phone.getByText('Choose a photo'), 'in-the-shop');
     await expect(phone.getByRole('heading', { name: 'No connection' })).toBeVisible();
@@ -266,7 +266,7 @@ const typeBox = (phone: Page) => phone.getByRole('searchbox', { name: 'Title, wr
 test('a title is typed: what we have is there at once, and what we don’t is looked up', async ({ phone }) => {
   const asked: string[] = [];
   phone.on('request', (r) => void (r.url().includes('/api/catalogue') && asked.push(r.url())));
-  await menu(phone, 'Scan').tap();
+  await menu(phone, 'Camera').tap();
   await phone.getByRole('link', { name: 'Type the title' }).tap();
   await expect(typeBox(phone)).toBeFocused();
   const answer = phone.getByRole('article');
@@ -309,7 +309,7 @@ test('a title is typed: what we have is there at once, and what we don’t is lo
 test.describe('typed without a connection', () => {
   test.use({ forgiven: /Failed to load resource|ERR_/ });
   test('our own books are there, and the rest waits', async ({ phone }) => {
-    await menu(phone, 'Scan').tap();
+    await menu(phone, 'Camera').tap();
     await phone.getByRole('link', { name: 'Type the title' }).tap();
     await phone.context().setOffline(true);
     await typeBox(phone).fill('emma');
@@ -326,7 +326,7 @@ test.describe('typed without a connection', () => {
   test('after trouble it is one tap to try again', async ({ phone }) => {
     let asked = 0;
     await phone.route('**/api/catalogue*', (route) => (asked++ ? route.continue() : route.fulfill({ status: 502, json: { detail: 'The catalogue is away' } })));
-    await menu(phone, 'Scan').tap();
+    await menu(phone, 'Camera').tap();
     await phone.getByRole('link', { name: 'Type the title' }).tap();
     await typeBox(phone).fill('Lolita');
     await phone.getByRole('button', { name: 'Try again' }).tap();
@@ -336,7 +336,7 @@ test.describe('typed without a connection', () => {
   });
   test('asked for another book when there is none, it says so', async ({ phone }) => {
     await phone.route('**/api/catalogue*', (route) => route.fulfill({ json: [] }));
-    await menu(phone, 'Scan').tap();
+    await menu(phone, 'Camera').tap();
     await phone.getByRole('link', { name: 'Type the title' }).tap();
     await typeBox(phone).fill('hobb');
     await phone.getByRole('button', { name: 'It’s another book: look it up' }).tap();
@@ -347,7 +347,7 @@ test.describe('typed without a connection', () => {
 
 test('a number nobody knows: the front is photographed, and the next time the number is enough', async ({ phone }) => {
   const number = '9781485701156';
-  await menu(phone, 'Scan').tap();
+  await menu(phone, 'Camera').tap();
   await phone.getByRole('link', { name: 'Type the title' }).tap();
   await typeBox(phone).fill('978148570');
   await expect(phone.getByText('This one isn’t complete yet')).toBeVisible();
@@ -419,7 +419,7 @@ test('the librarian answers bit by bit, and the book it names can be opened', as
 });
 
 test('what was looked up is in the history of this person, and opens again with its photo', async ({ phone, partner }) => {
-  await menu(phone, 'Scan').tap();
+  await menu(phone, 'Camera').tap();
   await choosePhoto(phone.getByText('Choose a photo'), 'in-the-hand');
   await expect(phone.getByRole('article')).toContainText('You have it');
   await choosePhoto(phone.getByRole('button', { name: 'Next book' }), 'in-the-shop');
@@ -448,8 +448,8 @@ test('what was looked up is in the history of this person, and opens again with 
   await expect(phone.getByRole('button', { name: /^Remove The Hobbit/ })).toBeVisible();
 
   // The other person has a history of their own.
-  await menu(partner, 'More').tap();
-  await partner.getByRole('link', { name: /^History/ }).tap();
+  await menu(partner, 'Camera').tap();
+  await partner.getByRole('link', { name: 'Your history' }).tap();
   await expect(partner.getByRole('link', { name: /Shelf scan/ }).first()).toBeVisible();
   await expect(partner.getByRole('button', { name: /^Remove/ })).toHaveCount(0);
 

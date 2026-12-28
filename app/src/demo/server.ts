@@ -362,6 +362,8 @@ async function answer(path: string, init: RequestInit): Promise<Response> {
       return new Response(ask({ text: word('text') ?? '', conversation: word('conversation') ?? '', photos: form?.getAll('photo').filter((v) => v instanceof Blob), voice: word('voice') === 'true', persona: word('persona'), screen: word('screen'), others: word('others'), thought: word('thought'), since: word('since'), before: word('before') }, library, extra.prompts, init.signal));
     case 'POST club':
       return json(await inTheClub(body as unknown as ClubAsked, library, extra.prompts, init.signal));
+    case 'GET popups':
+      return json(await popups.all());
     case 'GET works':
       return json(await popups.scenesOf(id));
     case 'POST taste':

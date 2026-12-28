@@ -162,8 +162,9 @@ export default function LensScreen({ library }: { library: Library }) {
       <span className="finder__say">{viewing && looking.loose && 'Now the front cover'}</span>
       <span className="finder__more">
         {!look && !inTalk && (
-          <Link to="/history" className="round" aria-label="Your history">
+          <Link to="/history" className="round round--named" aria-label="Your history">
             <History />
+            <small aria-hidden>History</small>
           </Link>
         )}
         {!viewing && <SoundButton />}
@@ -263,15 +264,17 @@ export default function LensScreen({ library }: { library: Library }) {
             </>
           ) : (
             <>
-              {looking.loose && <p className="lens__type">{another}</p>}
-              <PhotoButton onPhotos={photographed} className="round" label="Choose a photo">
+              <p className="lens__type">{looking.loose ? another : 'Show the front of a book, or its barcode'}</p>
+              <PhotoButton onPhotos={photographed} className="round round--named" label="Choose a photo">
                 <Images aria-hidden />
+                <small aria-hidden>Photos</small>
               </PhotoButton>
               <button type="button" className="shutter" aria-label="Do I have this?" disabled={state !== 'on'} onClick={() => void press()} />
               <span className="lens__side">
                 <TorchButton camera={camera} />
-                <Link to="/lens/type" className="round" aria-label="Type the title">
+                <Link to="/lens/type" className="round round--named" aria-label="Type the title">
                   <Keyboard aria-hidden />
+                  <small aria-hidden>Type</small>
                 </Link>
               </span>
             </>

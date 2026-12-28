@@ -24,22 +24,31 @@ async function walk(page: Page): Promise<Stop[]> {
   const { id, authors } = works.find((w: { title: string }) => w.title === 'Dune');
   const unread = items.find((i: { copy?: string; question?: unknown }) => !i.copy && !i.question);
   return [
-    ['/', 'Books to look out for'],
+    ['/', 'What shall I read next?'],
+    ['/find', 'Choose a book.'],
+    ['/popups', 'Pop-up books'],
+    ['/bookcases', 'Add a bookcase'],
+    ['/genres', 'Family stories'],
+    ['/genre/family', 'Pick one for me'],
+    ['/surprise', 'Another one'],
+    ['/blind', 'Blind date'],
+    ['/colours', 'By colour'],
+    ['/years', 'Through time'],
     ['/books', '6 titles'],
     ['/books', 'Which book do you have?', tap('Add a book')],
     ['/?q=children', 'Not here, number 3'],
     [`/book/${id}`, 'Want to read'],
     [`/book/${id}`, 'Gave up', tap('Stars, notes and more')],
-    [`/book/${id}`, "We don't have this any more", tap('More')],
-    [`/book/${id}`, 'Which book is it?', tap('More', 'Correct the title or author')],
-    [`/book/${id}`, 'Where it has been', tap('More', 'Where it has been')],
+    [`/book/${id}`, "We don't have this any more", tap('Change')],
+    [`/book/${id}`, 'Which book is it?', tap('Change', 'Correct the title or author')],
+    [`/book/${id}`, 'Where it has been', tap('Change', 'Where it has been')],
     [`/book/${id}`, 'Who is borrowing it?', tap('Lend')],
     [`/book/${id}`, 'Where does it stand now?', tap('Move')],
     ['/?q=nothing like it', 'Nothing found for “nothing like it”'],
     ['/series', 'With gaps'],
     [`/series/${series[0].id}`, 'You have numbers 1 and 2. Look for 3.'],
     ['/?q=dune', 'Look for 3.'],
-    ['/?q=lent out', 'Off the shelves'],
+    ['/?q=lent out', 'Lent out and away'],
     [`/author/${authors[0]}`, '2 books on your shelves'],
     [`/unit/${units[0].id}`, 'About this place'],
     [`/shelf/${units[0].compartments[0].id}`, 'The Guernsey Literary and Potato Peel Pie Society'],
@@ -113,7 +122,7 @@ test('two fingers never zoom the page itself: in a 3D room there would be no way
   await phone.goto('/');
   await expect(phone.getByRole('navigation', { name: 'Main' })).toBeVisible();
   const bar = phone.getByRole('navigation', { name: 'Main' });
-  expect(await pinch(bar.getByRole('link', { name: 'Library' }))).toBe(1);
+  expect(await pinch(bar.getByRole('link', { name: 'Home' }))).toBe(1);
   expect(await pinch(phone.getByRole('main'))).toBe(1);
   expect(await pinch(phone.getByRole('main'), 100)).toBe(1); // together first, and then apart
 });
@@ -167,7 +176,7 @@ for (const look of ['study', 'lamplight', 'garden', 'paper', 'karoo', 'simple'])
     const { works } = await get('/api/snapshot');
     const { id } = works.find((w: { title: string }) => w.title === 'Dune');
     await phone.goto(`/book/${id}`);
-    await phone.getByRole('link', { name: /about it$/ }).tap();
+    await phone.getByRole('button', { name: 'Ask about it' }).tap();
     const question = await box(phone.locator('.opening .chips > *').first());
     expect.soft(question.y + question.height).toBeLessThan((await box(phone.locator('.composer'))).y);
 

@@ -1,16 +1,17 @@
 /** A bookcase in its room, search, and every way to the books. */
-import { ChevronDown, ChevronRight, Heart, Search, X } from 'lucide-react';
-import { memo, useCallback, useDeferredValue, useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
+import { ChevronDown, ChevronRight, Search, Settings, X } from 'lucide-react';
+import { memo, useCallback, useDeferredValue, useEffect, useMemo, useRef, useState, type ComponentType, type CSSProperties } from 'react';
 import { AddBook } from '../components/AddBook';
 import { AsideRow } from '../components/AsideRow';
-import { BookRow, Empty, GhostRow, howSure, Link, PlaceLine, Section, VolumeShelf } from '../components/Bits';
-import { BookCover } from '../components/Cover';
+import { BookRow, Empty, GhostRow, howSure, Link, PlaceLine, Section } from '../components/Bits';
 import { Host } from '../components/Faces';
 import { Hero } from '../components/Hero';
 import { SeriesFound, WishHeart } from '../components/Lacking';
+import { MyLists } from '../components/MyLists';
 import { Reading } from '../components/Reading';
 import { ShelfRow } from '../components/ShelfRow';
 import { Spine } from '../components/Spine';
+import * as Art from '../components/TileArt';
 import { toast } from '../components/Toasts';
 import { AllOfThem, Taken, useNext, WhatNext } from '../components/WhatNext';
 import { sortable, type Book, type Found, type Hit, type Library, type Place } from '../data/library';
@@ -19,15 +20,13 @@ import { useStore } from '../data/store';
 import { bounds, sizeOf } from '../lib/geometry';
 import { useSideways, useSize, useTall } from '../lib/hooks';
 import { nameOf, persona, useRoom } from '../lib/persona';
-import { mayInvite, round, save, tellThem } from '../lib/taste';
 import { useAnswerWaits } from '../lib/talk';
 import { go, note, push, type Route } from '../lib/router';
 import { wished } from '../lib/wishes';
 import { listsFor } from '../lib/lists';
-import { guessOf } from '../lib/round';
-import { countLine } from '../lib/stock';
 import { brief, capital, plural, theSeries, volumeNumber } from '../lib/text';
 import { goesOn, isDue, putAway, takenOf } from '../lib/whatnext';
+import '../styles/tiles.css';
 
 export function HomeScreen({ library, route }: { library: Library; route: Route }) {
   const { online, waiting } = useStore();
@@ -44,7 +43,6 @@ export function HomeScreen({ library, route }: { library: Library; route: Route 
   const field = useRef<HTMLInputElement>(null);
   const found = useMemo(() => library.find(wanted, MOST), [library, wanted]);
   const searching = Boolean(text.trim() && wanted.trim()); // home stays until there is something to show
-  const answer = useAnswerWaits('talk');
   const tall = useTall();
   const rooms = library.data.units.length > 0 && !searching;
 
@@ -75,6 +73,9 @@ export function HomeScreen({ library, route }: { library: Library; route: Route 
         {!searching && (
           <div className="wall__top">
             <h1>{library.data.library.name}</h1>
+            <Link to="/more" className="wall__settings">
+              <Settings aria-hidden /> Settings
+            </Link>
           </div>
         )}
         {rooms && <Hero library={library} />}
@@ -108,16 +109,6 @@ export function HomeScreen({ library, route }: { library: Library; route: Route 
               </button>
             )}
           </form>
-          {!searching && (
-            <Link to="/ask" className={`wall__ask${answer ? ' has-answer' : ''}`}>
-              <Host room={persona.room} size={42} />
-              <span>
-                <b>{answer ? `${capital(nameOf(persona.room))} answered` : `Ask ${nameOf(persona.room)}`}</b>
-                <small>{answer ? 'Tap to read it' : 'About a book, or what to read next'}</small>
-              </span>
-              <ChevronRight aria-hidden />
-            </Link>
-          )}
         </div>
       </header>
       {!online && (
@@ -351,40 +342,7 @@ function span(place: Place): [width: number, height: number] {
 
 // ------------------------------------------------------------------------------- the rest
 
-/** The round in which you say what you like. Put away or done, there is still a way to it under More, on the page with what your librarians know. */
-function Invite({ library, onPut }: { library: Library; onPut: () => void }) {
-  const room = useRoom();
-  const invite = mayInvite(library);
-  if (!invite) return null;
-  const put = (away: boolean) => {
-    save({ away });
-    onPut();
-  };
-  return (
-    <div className="invite">
-      <Link to="/taste" className="ask">
-        <Heart aria-hidden />
-        <span className="ask__text">
-          <b>{tellThem(room)}</b>
-          <span>{invite === 'begun' ? `${plural(round().count, 'book')} so far. Go on where you stopped` : 'A quick round through your books'}</span>
-        </span>
-      </Link>
-      <button
-        type="button"
-        className="round"
-        aria-label="Put this away"
-        onClick={() => {
-          put(true);
-          toast('You can still find this under More, in What your librarians know', { action: { label: 'Undo', run: () => put(false) } });
-        }}
-      >
-        <X />
-      </button>
-    </div>
-  );
-}
-
-/** Puts the three away. They are still under More, and come back by themselves once a book is finished. */
+/** Puts the three away. There is a tile for them, and they come back by themselves once a book is finished. */
 function PutAway({ onPut }: { onPut: () => void }) {
   const put = (away: boolean) => {
     putAway(away);
@@ -397,7 +355,7 @@ function PutAway({ onPut }: { onPut: () => void }) {
       aria-label="Put What next? away"
       onClick={() => {
         put(true);
-        toast('You can still find this under More', { action: { label: 'Undo', run: () => put(false) } });
+        toast('You can still find this under “What shall I read next?”', { action: { label: 'Undo', run: () => put(false) } });
       }}
     >
       <X />
@@ -405,17 +363,68 @@ function PutAway({ onPut }: { onPut: () => void }) {
   );
 }
 
-/** Every way in; then what is going on now, the shelves to walk along, the bookcases, and what isn't here. */
+/** What people come for, in the words they would use. Everything the app can do is one tap from here. */
+const TODO: [to: string, name: string, art: ComponentType][] = [
+  ['/find', 'Find a book on the shelf', Art.FindArt],
+  ['/lens', 'Do I have this book?', Art.HaveArt],
+  ['/next', 'What shall I read next?', Art.NextArt],
+  ['/scan', 'Scan my shelves', Art.ScanArt],
+];
+const BROWSE: [to: string, name: string, art: ComponentType][] = [
+  ['/genres', 'Genres', Art.GenresArt],
+  ['/popups', 'Pop-up books', Art.PopUpsArt],
+  ['/surprise', 'Surprise me', Art.SurpriseArt],
+  ['/blind', 'Blind date', Art.BlindArt],
+  ['/colours', 'By colour', Art.ColoursArt],
+  ['/years', 'Through time', Art.YearsArt],
+];
+
+function Tiles({ library }: { library: Library }) {
+  const [adding, setAdding] = useState(false);
+  const room = useRoom();
+  const answer = useAnswerWaits('talk');
+  const tile = ([to, name, Picture]: (typeof TODO)[number]) => (
+    <Link key={to} to={to} className="tile">
+      <Picture />
+      <span>{name}</span>
+    </Link>
+  );
+  return (
+    <>
+      <nav className="tiles" aria-label="What you can do">
+        {TODO.slice(0, 3).map(tile)}
+        <Link to="/ask" className={`tile${answer ? ' has-answer' : ''}`}>
+          <Host room={room} size={46} />
+          <span>{answer ? `${capital(nameOf(room))} answered` : `Ask ${nameOf(room)}`}</span>
+        </Link>
+        {TODO.slice(3).map(tile)}
+        <button type="button" className="tile" onClick={() => setAdding(true)}>
+          <Art.AddArt />
+          <span>Add a book</span>
+        </button>
+      </nav>
+      {adding && <AddBook library={library} onClose={() => setAdding(false)} />}
+      {library.owned.length > 0 && (
+        <Section title="Look around">
+          <nav className="tiles tiles--small" aria-label="Look around">
+            {BROWSE.map(tile)}
+          </nav>
+        </Section>
+      )}
+      <Section title="My lists" more={<Link to="/books">All {plural(library.owned.length, 'book')}</Link>}>
+        <MyLists library={library} />
+      </Section>
+    </>
+  );
+}
+
+/** The tiles; then what is going on now, and the shelves to walk along. */
 function Front({ library }: { library: Library }) {
   const [, look] = useState(0);
   const again = () => look((n) => n + 1);
   const next = useNext(library, isDue(library));
   useEffect(() => goesOn(library));
   const questions = library.questions;
-  const nameless = library.unread;
-  const guesses = nameless.filter((i) => guessOf(library, i)).length;
-  const gaps = library.gaps;
-  const wishes = library.data.wishlist.length;
   if (!library.data.units.length && !library.owned.length) {
     return (
       <Empty title="Nothing on the shelves yet">
@@ -430,18 +439,12 @@ function Front({ library }: { library: Library }) {
   }
   const taken = takenOf(library);
   const underway = taken ? [taken, ...library.underway.filter((book) => book !== taken)] : library.underway;
-  const wanted = next ? [] : library.wanted;
   const aside = library.aside;
   const above = [...underway, ...(next?.three ?? []).map(({ book }) => book)];
   const others = aside.filter((copy) => !above.some((book) => book.copies.includes(copy))); // a book stands here once
   return (
     <div className="page">
-      <nav className="ways" aria-label="All books">
-        <Link to="/books">Titles</Link>
-        <Link to="/books?sort=author">Authors</Link>
-        <Link to="/series">Series</Link>
-        <Link to="/books?sort=new">Just added</Link>
-      </nav>
+      <Tiles library={library} />
 
       <Reading library={library} />
 
@@ -495,22 +498,8 @@ function Front({ library }: { library: Library }) {
         </Section>
       )}
 
-      <Invite library={library} onPut={again} />
-
-      {wanted.length > 0 && (
-        <Section title="Next to read" more={wanted.length > 3 && <Link to="/books?show=want">All {wanted.length}</Link>}>
-          <div className="covers">
-            {wanted.slice(0, 10).map((book) => (
-              <Link key={book.work.id} to={`/book/${book.work.id}`} aria-label={book.work.title}>
-                <BookCover book={book} width={84} />
-              </Link>
-            ))}
-          </div>
-        </Section>
-      )}
-
       {others.length > 0 && (
-        <Section title="Off the shelves" more={others.length > 3 && <Link to="/lent">All {aside.length}</Link>}>
+        <Section title="Lent out and away" more={others.length > 3 && <Link to="/lent">All {aside.length}</Link>}>
           <ul>
             {others.slice(0, 3).map((copy) => (
               <AsideRow key={copy.id} library={library} copy={copy} />
@@ -521,67 +510,6 @@ function Front({ library }: { library: Library }) {
 
       <Walk library={library} />
 
-      <Section title="Bookcases">
-        <div className="wides">
-          {library.data.units.map((unit) => {
-            const items = unit.compartments.flatMap((c) => library.itemsOn(c.id)).filter((i) => i.kind === 'book');
-            const known = items.filter((i) => i.copy).length;
-            return (
-              <Link key={unit.id} to={`/unit/${unit.id}`} className="wide">
-                <span>
-                  {capital(unit.name)}
-                  <small>
-                    {library.rooms.get(unit.room)?.name}, {known < items.length ? `${known} of ${plural(items.length, 'book')} recognised` : plural(items.length, 'book')}
-                  </small>
-                </span>
-                <ChevronRight aria-hidden />
-              </Link>
-            );
-          })}
-          {!library.data.units.length && (
-            <Link to="/places/new" className="wide">
-              <span>
-                Add a bookcase
-                <small>One photo of the whole thing, and I read the spines</small>
-              </span>
-              <ChevronRight aria-hidden />
-            </Link>
-          )}
-          {nameless.length > 0 && (
-            <Link to="/unnamed" className="wide">
-              <span>
-                Name books yourself
-                <small>
-                  {plural(nameless.length, 'book')} without a name{guesses > 0 && `. For ${guesses} I have a suggestion`}
-                </small>
-              </span>
-              <ChevronRight aria-hidden />
-            </Link>
-          )}
-        </div>
-      </Section>
-
-      {(gaps.length > 0 || wishes > 0) && (
-        <Section title="Books to look out for" more={gaps.length > 0 && <Link to="/series">All series</Link>}>
-          {gaps.length > 0 && (
-            <div className="gaps">
-              {gaps.slice(0, 6).map(({ series }) => (
-                <Link key={series.id} to={`/series/${series.id}`} className="gap">
-                  <VolumeShelf library={library} series={series} limit={12} />
-                  <b>{series.name}</b>
-                  <span>{countLine(library, series)}</span>
-                </Link>
-              ))}
-            </div>
-          )}
-          <Link to="/wishes" className="wide gap-above">
-            <span>
-              Wish list <small>{wishes ? plural(wishes, 'book') : 'nothing on it yet'}</small>
-            </span>
-            <ChevronRight aria-hidden />
-          </Link>
-        </Section>
-      )}
     </div>
   );
 }

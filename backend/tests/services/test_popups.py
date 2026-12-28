@@ -254,3 +254,11 @@ def test_a_phone_gets_it_and_only_of_a_book_that_is_here(home: Home, phone: Test
         assert phone.get(f"/api/works/{stranger}/popup").status_code == 404
     phone.cookies.clear()
     assert phone.get(address).status_code == 401
+
+
+def test_the_phone_hears_which_books_have_one(home: Home):
+    first, second = (work(home, title) for title in TITLES[:2])
+    written(home, {first: GOOD, second: NOBODY})
+    writer = PopupWriter(home.sessions, Scissors(role=False))  # type: ignore[arg-type]
+    assert writer.made(home.library) == [first]
+    assert writer.made(uuid.uuid4()) == []

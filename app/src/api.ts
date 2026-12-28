@@ -394,6 +394,8 @@ export const api = {
     json<Record<string, unknown>>('/api/club', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(asked), signal }),
 
   /** The scenes that stand up out of a book (popup/recipe.ts). The first time they may still have to be written. */
+  /** The books that have some. */
+  popups: () => json<Id[]>('/api/popups'),
   popup: (work: Id) => json<Recipe>(`/api/works/${work}/popup`),
   /** What one of the librarians makes of everything you marked, and what they would like to remember (lib/taste.ts). */
   taste: (who: string) => json<{ say?: unknown; remember?: unknown }>('/api/taste', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ who }) }),

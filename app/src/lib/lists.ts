@@ -15,7 +15,7 @@ const withThis = (library: Library, is: (reading: Reading) => boolean) => librar
 
 /** What each list may be called, and where it is. */
 const LISTS: [called: RegExp, name: string, to: string, (library: Library) => number][] = [
-  [/^(lent|lent out|loans?|on loan|borrowed|off the shel(f|ves)|taken out)$/, 'Off the shelves', '/lent', (l) => l.aside.length],
+  [/^(lent|lent out|loans?|on loan|borrowed|off the shel(f|ves)|taken out)$/, 'Lent out and away', '/lent', (l) => l.aside.length],
   [/^(wish|wishes|wish ?list|wanted)$/, 'Wish list', '/wishes', (l) => l.data.wishlist.length],
   [/^(reading|(books )?(im|i am|you are) reading|reading now)$/, 'Reading', '/books?show=reading', (l) => withThis(l, (r) => r.status === 'reading')],
   [/^(want to read|to read|unread)$/, 'Want to read', '/books?show=want', (l) => withThis(l, (r) => r.status === 'want')],
@@ -46,6 +46,6 @@ function kinds(library: Library, typed: string[]): List[] {
     const called = calledBy(kind);
     if (!typed.every((w) => called.some((one) => one.startsWith(w)))) return [];
     const n = library.owned.filter((b) => kindsOf(b).includes(key)).length;
-    return n ? [{ name, line: count(n), to: `/books?kind=${key}` }] : [];
+    return n ? [{ name, line: count(n), to: `/genre/${key}` }] : [];
   });
 }

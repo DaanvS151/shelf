@@ -67,15 +67,15 @@ const SAID: Record<string, string> = {
   refused: 'Claude won’t answer that question. Try asking something else.',
   offline: 'No connection. Try again when you are online.',
   prompt_too_large: 'That was too much at once. Start a new conversation and ask again.',
-  empty_completion: 'Claude had no answer to that. Ask it in other words.',
-  garbled: 'Claude’s answer couldn’t be read. Try again.',
+  empty_completion: 'There was no answer to that. Ask it in other words.',
+  garbled: 'That didn’t work this time. Try again.',
   ours: 'Something went wrong in this app, not with Claude. Reload the page and try again.',
   nobody: 'This part needs Claude. Open the preview in a browser where you are signed in to claude.ai.',
 };
 
 export class Trouble extends Error {
   constructor(readonly kind: string) {
-    super(SAID[kind] ?? 'Claude didn’t answer. Try again in a moment.');
+    super(SAID[kind] ?? 'There was no answer. Try again in a moment.');
     heardOf(this);
   }
 }

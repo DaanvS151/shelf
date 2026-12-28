@@ -13,6 +13,8 @@ export interface Book {
   copies: Copy[];
   /** Where the copies stand, in the same order as `copies` (undefined when not on a shelf). */
   places: (Item | undefined)[];
+  /** The picture of its front: of the title, or else of our own copy. */
+  front?: string;
   /** How far I am with it, and what I thought of it. */
   mine?: Reading;
 }
@@ -277,6 +279,20 @@ export class Library {
 
   // ------------------------------------------------------------------ lookups
 
+  /** Fronts of several books at once: a binding of a set, which doesn't say which book it is. */
+  private get plain(): Set<string> {
+    if (!this.bindings) {
+      const of = new Map<string, Id>();
+      this.bindings = new Set();
+      for (const { front, work } of this.copies.values()) {
+        if (!front) continue;
+        if (of.has(front) && of.get(front) !== work) this.bindings.add(front);
+        else of.set(front, work);
+      }
+    }
+    return this.bindings;
+  }
+
   book(workId: Id): Book | undefined {
     const known = this.books.get(workId);
     if (known) return known;
@@ -290,6 +306,7 @@ export class Library {
       byline: names(authors.map((a) => a.name)),
       copies,
       places: copies.map((c) => this.itemOf.get(c.id)),
+      front: work.cover ?? copies.find((c) => c.front && !this.plain.has(c.front))?.front,
       mine: this.reading(workId),
     };
     this.books.set(workId, book);
@@ -696,6 +713,7 @@ export class Library {
   }
 
   /** What there is to read about each book, to look for words that are in no title. Made when somebody first needs it. */
+  private bindings?: Set<string>;
   private read?: { book: Book; name: string; all: string }[];
 
   /** Books with most of these words in what is known about them, the rarest words first. */

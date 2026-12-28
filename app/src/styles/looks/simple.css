@@ -267,7 +267,7 @@
 }
 /* The room is a photo in a frame of air: the name stands over it and the rooms under it, nothing on it. */
 :root[data-look='simple'] .hero {
-  height: calc(clamp(228px, calc(var(--tall, 100dvh) * 0.35), 440px) + 48px);
+  height: calc(clamp(160px, calc(var(--tall, 100dvh) * 0.25), 440px) + 48px);
 }
 :root[data-look='simple'] .hero__rooms {
   /* It is made taller than what is seen of it: the room that is kept free above and below is cut off, and the bookcase is larger. */
@@ -323,26 +323,6 @@
 :root[data-look='simple'] .wall--slim .wall__search {
   padding-block: calc(16px + env(safe-area-inset-top)) 12px;
 }
-:root[data-look='simple'] .wall__ask {
-  --behind: var(--bg);
-  min-height: 64px;
-  margin-top: 12px;
-  padding: 8px 0;
-  background: none;
-  color: var(--ink);
-}
-:root[data-look='simple'] .wall__ask :is(small, svg) {
-  color: var(--ink-2);
-}
-:root[data-look='simple'] .wall__ask.has-answer {
-  --behind: var(--action);
-  padding: 8px 16px 8px 12px;
-  background: var(--action);
-  color: var(--on-action);
-}
-:root[data-look='simple'] .wall__ask.has-answer :is(small, svg) {
-  color: inherit;
-}
 :root[data-look='simple'] .home > .wall:not(.wall--slim) {
   padding-bottom: 0;
 }
@@ -384,10 +364,6 @@
   :root[data-look='simple'] .wall--room .wall__search {
     padding-top: 24px;
   }
-}
-:root[data-look='simple'] .ways a {
-  border-radius: 22px;
-  background: var(--soft);
 }
 :root[data-look='simple'] .ask {
   padding: 16px;
@@ -447,7 +423,7 @@
   gap: 12px;
   margin-top: 24px;
 }
-:root[data-look='simple'] :is(.set__text b, .wide, .wall__ask b, .askrow, .where__find) {
+:root[data-look='simple'] :is(.set__text b, .wide, .askrow) {
   font-size: 16.5px;
   font-weight: 600;
 }
@@ -575,7 +551,7 @@
 :root[data-look='simple'] .switch input:checked {
   background: light-dark(#4a5b39, #7f9164);
 }
-:root[data-look='simple'] :is(.askrow, .where__find) {
+:root[data-look='simple'] .askrow {
   --behind: var(--soft);
   min-height: 68px;
   margin-top: 24px;
@@ -586,12 +562,8 @@
 :root[data-look='simple'] .askrow > span {
   text-wrap: balance;
 }
-:root[data-look='simple'] .page > .askrow,
-:root[data-look='simple'] .spot > .where__find {
+:root[data-look='simple'] .page > .askrow {
   margin-top: 0;
-}
-:root[data-look='simple'] .where__find small {
-  font-size: 14.5px;
 }
 :root[data-look='simple'] :is(.badge, .badge.is-gap, .badge.is-wish) {
   background: light-dark(#4a5b39, #bccba3);
@@ -753,7 +725,7 @@
 }
 :root[data-look='simple'] .actions button {
   gap: 8px;
-  padding: 14px 4px 12px;
+  padding: 9px 4px 8px;
   border-radius: 14px;
 }
 :root[data-look='simple'] :is(.place, .unitphoto) {

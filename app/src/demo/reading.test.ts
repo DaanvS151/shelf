@@ -101,7 +101,7 @@ describe('reading a photo', () => {
   it('gives up after three tries', async () => {
     const down: Answer = async () => { throw { code: 'upstream_error' }; };
     claude(down, down, down);
-    await expect(read()).rejects.toThrow('Claude didn’t answer');
+    await expect(read()).rejects.toThrow('There was no answer');
     expect(asked).toHaveLength(3);
   });
 

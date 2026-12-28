@@ -126,11 +126,17 @@ export const whereabouts = (page: Page) => page.locator('.where');
 /** The menu at the bottom. */
 /** To where your own shelves are scanned. */
 export async function myShelves(page: Page) {
-  await menu(page, 'Scan').tap();
-  await page.getByRole('link', { name: 'My shelves' }).tap();
+  await menu(page, 'Camera').tap();
+  await page.getByRole('link', { name: 'Scan shelves' }).tap();
 }
 
 export const menu = (page: Page, name: string) => page.getByRole('navigation', { name: 'Main' }).getByRole('link', { name });
+
+/** The settings, from Home. */
+export async function toSettings(page: Page) {
+  await menu(page, 'Home').tap();
+  await page.getByRole('link', { name: 'Settings' }).tap();
+}
 
 /** Taps a button that asks for a photo, and chooses one that is on this phone. */
 export const choosePhoto = (button: Locator, name: string) => choosePhotos(button, name);

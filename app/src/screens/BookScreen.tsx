@@ -1,18 +1,19 @@
 /** One book: where it is, what it is about, and what you can do with it. */
-import { ArrowUpFromLine, Box as Cube, Camera, Check, ChevronDown, ChevronRight, HandHeart, MoreVertical, Move, Star, Undo2 } from 'lucide-react';
+import { ArrowUpFromLine, Box as Cube, Camera, Check, ChevronDown, HandHeart, Move, Pencil, Star, Undo2 } from 'lucide-react';
 import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import { api } from '../api';
 import { About } from '../components/About';
-import { AskRow } from '../components/AskRow';
 import { BookPicker, ShelfPicker } from '../components/Pickers';
 import { copiesOf, Empty, Link, partOfWork, Section, statusLine, TopBar, VolumeShelf } from '../components/Bits';
 import { BookCover, letters } from '../components/Cover';
+import { Host } from '../components/Faces';
 import { Held } from '../components/Held';
 import { isThere, Neighbours } from '../components/Neighbours';
 import { PlaceLink } from '../components/PlaceLink';
 import { PopUpRow } from '../components/PopUpRow';
 import { PlacePhoto } from '../components/PlacePhoto';
 import { ReadWhen } from '../components/ReadWhen';
+import { Alike } from '../components/Alike';
 import { Sheet } from '../components/Sheet';
 import { SlipsInBook } from '../components/Slips';
 import { Spine } from '../components/Spine';
@@ -20,8 +21,9 @@ import { toast } from '../components/Toasts';
 import type { Book, Library } from '../data/library';
 import { change } from '../data/store';
 import { heldIn } from '../data/types';
-import type { Candidate, Copy, Id, Item, ReadStatus, Series, Work } from '../data/types';
+import type { Candidate, Copy, Id, Item, ReadStatus, Series } from '../data/types';
 import { useLoad } from '../lib/hooks';
+import { persona } from '../lib/persona';
 import { borrowers, lendTo, putBack, putOn, takeOut } from '../lib/placing';
 import { go, goBack } from '../lib/router';
 import { capital, numbers, plural, shelfFirst, volumeNumber, when, whoIs } from '../lib/text';
@@ -65,8 +67,6 @@ export function BookScreen({ library, id, copyId }: { library: Library; id: stri
   const asked = library.copies.get(copyId ?? '');
   const book = library.book(asked && asked.work !== id && !asked.contents?.includes(id) ? asked.work : id);
   const [open, setOpen] = useState<'lend' | 'move' | 'menu' | 'wrong' | 'history'>();
-  /** How each copy was found on opening its page. */
-  const [came] = useState(() => new Map<Id, boolean>());
   const [allCopies, setAllCopies] = useState(false);
   if (!book) {
     return (
@@ -115,48 +115,66 @@ export function BookScreen({ library, id, copyId }: { library: Library; id: stri
   const series = [...new Set(works.flatMap((w) => library.seriesWith(w)))];
   /** Without a place it can't be taken from there, or go back to it. */
   const homeless = copy && !item && (copy.status === 'on_shelf' || copy.status === 'out');
-  /** What isn't on its shelf is mostly here to go back, so then the buttons come first. They don't jump from under a finger when that changes. */
-  if (copy && !came.has(copy.id)) came.set(copy.id, copy.status === 'lent' || copy.status === 'out' || Boolean(homeless));
-  const isAway = copy && came.get(copy.id);
   const undoable = (text: string, what: Parameters<typeof change>[0], undo?: Parameters<typeof change>[0]) => {
     void change(what);
     toast(text, undo && { action: { label: 'Undo', run: () => void change(undo) } });
   };
 
-  const actions = copy && (
+  const away = copy && (copy.status === 'lent' || copy.status === 'out' || (copy.status === 'missing' && !item?.box));
+  const sought = item?.box && !away;
+  /** What they most likely came for: to have it in their hand, or to put it back. */
+  const main = copy && (homeless ? (
+    <button type="button" className="button book__main" onClick={() => setOpen('move')}>
+      <Move aria-hidden /> Put it on a shelf
+    </button>
+  ) : away ? (
+    <button type="button" className="button book__main" onClick={() => putBack(library, copy)}>
+      <Undo2 aria-hidden /> It's back
+    </button>
+  ) : sought ? (
+    <Link className="button book__main" to={`/lens?find=${work.id}&copy=${copy.id}`}>
+      <Camera aria-hidden /> Find it with the camera
+    </Link>
+  ) : null);
+  const actions = (
     <div className="actions">
-      {homeless ? (
-        <button type="button" className="is-main" onClick={() => setOpen('move')}>
-          <Move aria-hidden />
-          Put it on a shelf
-        </button>
-      ) : copy.status === 'on_shelf' ? (
-        <button type="button" onClick={() => takeOut(library, copy)}>
-          <ArrowUpFromLine aria-hidden />
-          Take out
-        </button>
-      ) : (
-        <button type="button" className="is-main" onClick={() => putBack(library, copy)}>
-          <Undo2 aria-hidden />
-          It's back
+      <button type="button" onClick={() => go(`/ask?about=${encodeURIComponent(`book:${work.id}`)}`)}>
+        <Host room={persona.room} size={24} />
+        Ask about it
+      </button>
+      {item && (
+        <button type="button" onClick={() => go(`/explore?item=${item.id}`)}>
+          <Cube aria-hidden />
+          See in 3D
         </button>
       )}
-      {(copy.status === 'on_shelf' || copy.status === 'out') && (
+      {copy && (copy.status === 'on_shelf' || copy.status === 'out') && (
         <button type="button" onClick={() => setOpen('lend')}>
           <HandHeart aria-hidden />
           Lend
         </button>
       )}
-      {!homeless && (
+      {copy?.status === 'on_shelf' && !homeless && (
+        <button type="button" onClick={() => takeOut(library, copy)}>
+          <ArrowUpFromLine aria-hidden />I took it out
+        </button>
+      )}
+      {copy?.status === 'missing' && sought && (
+        <button type="button" onClick={() => putBack(library, copy)}>
+          <Undo2 aria-hidden />
+          It's back
+        </button>
+      )}
+      {copy && !homeless && (
         <button type="button" onClick={() => setOpen('move')}>
           <Move aria-hidden />
           Move
         </button>
       )}
-      {item && (
-        <button type="button" onClick={() => go(`/explore?item=${item.id}`)}>
-          <Cube aria-hidden />
-          In 3D
+      {copy && (
+        <button type="button" onClick={() => setOpen('menu')}>
+          <Pencil aria-hidden />
+          Change
         </button>
       )}
     </div>
@@ -165,11 +183,7 @@ export function BookScreen({ library, id, copyId }: { library: Library; id: stri
   return (
     <main className="book">
       <div className="wall wall--book">
-        <TopBar>
-          <button type="button" className="round" aria-label="More" onClick={() => setOpen('menu')}>
-            <MoreVertical />
-          </button>
-        </TopBar>
+        <TopBar />
         <div className="book__head">
           <div className="book__holds">
             <Held key={copy?.id ?? work.id} book={book} item={item} />
@@ -205,21 +219,19 @@ export function BookScreen({ library, id, copyId }: { library: Library; id: stri
           </Empty>
         )}
 
-        <PopUpRow work={work.id} />
+        {main && <div className="reach">{main}</div>}
 
-        {isAway && actions}
+        <Yours library={library} book={book} />
+
+        {actions}
+
+        <PopUpRow work={work.id} />
 
         {work.about && (
           <Section title="About the book">
             <About text={work.about} lines={6} source={ABOUT_BY[work.aboutBy ?? ''] ?? 'From Open Library'} />
           </Section>
         )}
-
-        <Yours library={library} book={book} />
-
-        {!isAway && actions}
-
-        <AskRow about={`book:${work.id}`} />
 
         {(copy?.contents?.length ?? 0) > 0 && !inside && (
           <Section title="In this volume">
@@ -233,7 +245,7 @@ export function BookScreen({ library, id, copyId }: { library: Library; id: stri
           </Section>
         )}
 
-        {copy && <Spot library={library} work={work} copy={copy} item={item} />}
+        {item && <Spot library={library} title={work.title} item={item} />}
 
         {book.copies.length > 1 && (
           <Section title={copiesOf(book)}>
@@ -276,6 +288,8 @@ export function BookScreen({ library, id, copyId }: { library: Library; id: stri
             </Link>
           );
         })}
+
+        {!inside && <Alike library={library} book={book} />}
 
         {book.authors.slice(0, 2).map((author) => {
           const { books } = writtenBy(library, author.id);
@@ -349,25 +363,13 @@ export function BookScreen({ library, id, copyId }: { library: Library; id: stri
   );
 }
 
-/** The photo it stands on, what is beside it there, and the way to look for it. */
-function Spot({ library, work: { id, title }, copy, item }: { library: Library; work: Work; copy: Copy; item?: Item }) {
-  const unit = item && library.shelves.get(item.shelf)?.unit;
-  const sought = item?.box && (copy.status === 'on_shelf' || copy.status === 'missing');
-  if (!item && !sought) return null;
+/** The photo it stands on, and what is beside it there. */
+function Spot({ library, title, item }: { library: Library; title: string; item: Item }) {
+  const unit = library.shelves.get(item.shelf)?.unit;
   return (
     <div className="spot">
-      {item && unit && <PlacePhoto item={item} unit={unit} near={isThere(item)} alt={`${title} on the shelf`} />}
-      {item && <Neighbours library={library} item={item} />}
-      {sought && (
-        <Link className="where__find" to={`/lens?find=${id}&copy=${copy.id}`}>
-          <Camera aria-hidden />
-          <span>
-            Find it with the camera
-            <small>Point at the bookcase and it lights up</small>
-          </span>
-          <ChevronRight aria-hidden />
-        </Link>
-      )}
+      {unit && <PlacePhoto item={item} unit={unit} near={isThere(item)} alt={`${title} on the shelf`} />}
+      <Neighbours library={library} item={item} />
     </div>
   );
 }
@@ -451,12 +453,12 @@ function Yours({ library, book }: { library: Library; book: Book }) {
             {label}
           </button>
         ))}
-        {!open && (
-          <button type="button" aria-label="Stars, notes and more" aria-expanded={false} onClick={() => setOpen(true)}>
-            <ChevronDown aria-hidden />
-          </button>
-        )}
       </div>
+      {!open && (
+        <button type="button" className="textlink yours__more" aria-expanded={false} onClick={() => setOpen(true)}>
+          Stars, notes and more <ChevronDown aria-hidden />
+        </button>
+      )}
       {(mine?.status === 'read' || mine?.status === 'reading') && <ReadWhen mine={mine} />}
       {open && (
         <>

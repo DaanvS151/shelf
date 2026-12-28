@@ -20,6 +20,19 @@ export function recipeFor(work: Id): Promise<Recipe> {
   return coming;
 }
 
+let some: Promise<Set<Id>> | undefined;
+/** The books that have one; undefined until that is known. */
+export function usePopUps(): Set<Id> | undefined {
+  const [known, setKnown] = useState<Set<Id>>();
+  useEffect(() => {
+    let gone = false;
+    some ??= api.popups().then((ids) => new Set(ids));
+    some.then((ids) => !gone && setKnown(ids), () => (some = undefined));
+    return () => void (gone = true);
+  }, []);
+  return known;
+}
+
 const PREVIEW = import.meta.env.MODE === 'demo';
 
 /** Whether there is one of this book; undefined as long as that isn't known. The server at home can have one written, so there it is always yes. */

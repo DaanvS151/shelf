@@ -75,7 +75,7 @@ async function lookBehind(page: Page, { n, name, ink, enough }: Doubt): Promise<
  */
 function measure(): { faults: string[]; doubts: Doubt[] } {
   /** Spines, boards and marks on a photo are as big as they are. */
-  const TO_SCALE = '.row__book, .stage__shelf, .boardline, .mark';
+  const TO_SCALE = '.row__book, .stage__shelf, .boardline, .mark, .rainbow__book';
 
   const found: string[] = [];
   const doubts: Doubt[] = [];

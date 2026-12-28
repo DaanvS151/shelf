@@ -957,7 +957,18 @@ details.more[open] > summary::after {
   color: #17222c;
 }
 .scanfor .nav__badge {
-  position: static;
+  top: -5px;
+  right: 4px;
+  left: auto;
+}
+/* The word under the picture has to be read on any photo. */
+.finder__top .round--named {
+  width: auto;
+  min-width: 44px;
+  padding-inline: 8px;
+  border-radius: 14px;
+  background: rgb(5 9 12 / 0.66);
+  color: #fff;
 }
 .lens .scanfor {
   position: absolute;
@@ -984,7 +995,11 @@ details.more[open] > summary::after {
 }
 .lens.is-live .round,
 .shooting:not(:has(.shooting__ways)) .round {
-  background: rgb(5 9 12 / 0.62);
+  width: auto;
+  min-width: 44px;
+  padding-inline: 8px;
+  border-radius: 14px;
+  background: rgb(5 9 12 / 0.66);
   color: #fff;
 }
 .lens.is-live .lens__controls {

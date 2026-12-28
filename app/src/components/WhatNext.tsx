@@ -41,7 +41,7 @@ export function useNext(library: Library, wanted: boolean): Next | undefined {
 /** The way to all books of the kind that was chosen, or to everything they want to read. */
 export function AllOfThem({ library, next: { kind, three } }: { library: Library; next: Next }) {
   const wanted = library.wanted.length;
-  if (kind) return <Link to={`/books?kind=${kind.key}`}>All {library.owned.filter((b) => kindsOf(b).includes(kind.key)).length}</Link>;
+  if (kind) return <Link to={`/genre/${kind.key}`}>All {library.owned.filter((b) => kindsOf(b).includes(kind.key)).length}</Link>;
   if (wanted > three.filter(({ book }) => book.mine?.status === 'want').length) return <Link to="/books?show=want">{wanted > 1 && 'All '}{wanted} to read</Link>;
   return null;
 }

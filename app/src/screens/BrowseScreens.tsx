@@ -4,6 +4,7 @@ import { lazy, Suspense, useEffect, useLayoutEffect, useMemo, useRef, useState, 
 import { api } from '../api';
 import { About } from '../components/About';
 import { AskRow } from '../components/AskRow';
+import { OtherLists } from '../components/MyLists';
 import { AddBook } from '../components/AddBook';
 import { AsideRow } from '../components/AsideRow';
 import { BookRow, Empty, GhostRow, Link, pageOf, Section, statusLine, TopBar, VolumeShelf } from '../components/Bits';
@@ -34,7 +35,6 @@ import { inItsYear, lastFirst, LONG_AGO } from '../lib/reading';
 import { address, cameBack, go, goBack, note } from '../lib/router';
 import { couldBe } from '../lib/same';
 import { capital, plural, shelfFirst, surnameIn, volumeNumber, when, yearIn } from '../lib/text';
-import { kindsOf, KINDS } from '../lib/kinds';
 import { countLine, signOf, stockLine } from '../lib/stock';
 import { wished } from '../lib/wishes';
 import { guessOf } from '../lib/round';
@@ -48,11 +48,14 @@ const PREVIEW = import.meta.env.MODE === 'demo';
 type Order = 'title' | 'author' | 'new';
 type Mine = 'want' | 'reading' | 'read' | 'abandoned' | 'not_for_me' | 'rated' | 'notes';
 
-const LISTS: [Order | 'series', string][] = [
+type List = Order | 'series' | 'genres';
+
+const LISTS: [List, string][] = [
   ['title', 'Titles'],
   ['author', 'Authors'],
+  ['genres', 'Genres'],
   ['series', 'Series'],
-  ['new', 'Just added'],
+  ['new', 'Newest'],
 ];
 /** Ways to see only what somebody did with their books, and what that is called with a number before it. */
 const MINE: [Mine, label: string, counted: string, (reading: Reading) => boolean][] = [
@@ -82,6 +85,9 @@ function under<T>(list: readonly T[], headOf: (x: T) => string): [string, T[]][]
   return [...out];
 }
 
+/** The first thing somebody looks for among their books, also when nothing is in it yet. */
+const ALWAYS = new Set<Mine>(['want', 'reading', 'read']);
+
 /** The books in the order somebody chose, under the letter or the day they come with. */
 function grouped(books: readonly Book[], order: Order, only?: Mine): [string, Book[]][] {
   if (order === 'new' && only === 'read') {
@@ -102,13 +108,13 @@ function readLine({ mine }: Book): ReactNode {
 }
 
 /** The lists of all books, each under its own tab. */
-function Lists({ library, title, now, newest = 'Newest', turn, children }: { library: Library; title: string; now: Order | 'series'; newest?: string; turn: (to: Order) => void; children: ReactNode }) {
+export function BookLists({ library, title, now, turn = (to) => go(listAt(to), { replace: true, still: true }), children }: { library: Library; title: string; now: List; turn?: (to: Order) => void; children: ReactNode }) {
   const [adding, setAdding] = useState(false);
   return (
     <main>
       <TopBar title={title}>
-        <button type="button" className="round" aria-label="Add a book" onClick={() => setAdding(true)}>
-          <Plus />
+        <button type="button" className="chip" onClick={() => setAdding(true)}>
+          <Plus aria-hidden /> Add a book
         </button>
       </TopBar>
       {adding && <AddBook library={library} onClose={() => setAdding(false)} />}
@@ -116,8 +122,8 @@ function Lists({ library, title, now, newest = 'Newest', turn, children }: { lib
         <div className="orders">
           <div className="choice" role="group" aria-label="All books">
             {LISTS.map(([list, label]) => (
-              <button key={list} type="button" aria-pressed={now === list} onClick={() => (list === 'series' ? go('/series', { replace: true, still: true }) : turn(list))}>
-                {list === 'new' ? newest : label}
+              <button key={list} type="button" aria-pressed={now === list} onClick={() => (list === 'series' || list === 'genres' ? go(`/${list}`, { replace: true, still: true }) : turn(list))}>
+                {label}
               </button>
             ))}
           </div>
@@ -135,16 +141,14 @@ const listAt = (order: Order, show?: Mine) => {
   return query ? `/books?${query}` : '/books';
 };
 
-export function BooksScreen({ library, sort, show, kind: key }: { library: Library; sort: string | null; show: string | null; /** Only books of one kind (lib/kinds.ts), as the search offers it. */ kind: string | null }) {
-  const [order, setOrder] = useState<Order>(LISTS.find(([list]) => list === sort && list !== 'series')?.[0] as Order | undefined ?? usual(show));
+export function BooksScreen({ library, sort, show, }: { library: Library; sort: string | null; show: string | null }) {
+  const [order, setOrder] = useState<Order>((['title', 'author', 'new'] as const).find((order) => order === sort) ?? usual(show));
   const [only, setOnly] = useState(MINE.find(([mine]) => mine === show)?.[0]);
-  const ways = MINE.map(([mine, label, counted, is]) => ({ mine, label, counted, books: library.owned.filter((b) => b.mine && is(b.mine)) })).filter((w) => w.books.length || w.mine === only);
+  const ways = MINE.map(([mine, label, counted, is]) => ({ mine, label, counted, books: library.owned.filter((b) => b.mine && is(b.mine)) })).filter((w) => w.books.length || w.mine === only || ALWAYS.has(w.mine));
   const way = ways.find((w) => w.mine === only);
-  const [kind, setKind] = useState(KINDS.find((k) => k.key === key));
-  const ofKind = useMemo(() => kind && library.owned.filter((b) => kindsOf(b).includes(kind.key)), [library, kind]);
-  const chosen = way?.books ?? ofKind;
+  const chosen = way?.books;
   const people = order === 'author' && !chosen; // a list of writers, not of their books
-  const groups = useMemo(() => grouped(chosen ?? library.owned, order, only), [library, order, only, kind]);
+  const groups = useMemo(() => grouped(chosen ?? library.owned, order, only), [library, order, only]);
   const writers = people ? library.writers.known.map(({ author }) => ({ author, ...writtenBy(library, author.id) })) : [];
   const heads = under(writers, (w) => letterOf(surnameFirst(w.author.name)));
   const nameless = people ? library.writers.nameless : [];
@@ -152,27 +156,21 @@ export function BooksScreen({ library, sort, show, kind: key }: { library: Libra
   const turn = (to: Order, mine?: Mine) => {
     setOrder(to);
     setOnly(mine);
-    const still = mine ? undefined : kind;
-    setKind(still);
-    note(still ? `/books?${new URLSearchParams({ ...(to !== 'title' && { sort: to }), kind: still.key })}` : listAt(to, mine));
+    note(listAt(to, mine));
     window.scrollTo(0, 0);
   };
-  const title = way ? `${way.books.length} ${way.counted}` : ofKind ? kind!.name : !library.owned.length ? 'All books' : people ? plural(library.writers.known.length, 'author') : plural(library.owned.length, 'title');
+  const title = way ? `${way.books.length} ${way.counted}` : !library.owned.length ? 'All books' : people ? plural(library.writers.known.length, 'author') : plural(library.owned.length, 'title');
   return (
-    <Lists library={library} title={title} now={order} newest={only === 'read' ? 'Latest' : undefined} turn={(to) => turn(to, only)}>
+    <BookLists library={library} title={title} now={order} turn={(to) => turn(to, only)}>
       <div className="list list--books">
-        {(ways.length > 0 || ofKind) && (
-          <div className="chips chips--row" role="group" aria-label="Show only">
-            {ofKind && (
-              <button type="button" aria-pressed onClick={() => (setKind(undefined), note(listAt(order)))}>
-                {kind!.name} <small>{ofKind.length}</small>
-              </button>
-            )}
+        {library.owned.length > 0 && (
+          <div className="chips mylists" role="group" aria-label="My lists">
             {ways.map(({ mine, label, books }) => (
               <button key={mine} type="button" aria-pressed={mine === only} onClick={() => (mine === only ? turn(order === usual(only) ? 'title' : order) : turn(order === usual(only) ? usual(mine) : order, mine))}>
-                {label} <small>{books.length}</small>
+                {label} {books.length > 0 && <small>{books.length}</small>}
               </button>
             ))}
+            <OtherLists library={library} />
           </div>
         )}
         {!library.owned.length && (
@@ -210,12 +208,12 @@ export function BooksScreen({ library, sort, show, kind: key }: { library: Libra
           groups.map(([head, books], n) => (
             <section key={head} className="letter">
               <h2>{head}</h2>
-              <BookRows name={`${order}-${only ?? kind?.key ?? ''}-${head}`} books={books} atOnce={n < 4} line={only === 'read' ? readLine : undefined} />
+              <BookRows name={`${order}-${only ?? ''}-${head}`} books={books} atOnce={n < 4} line={only === 'read' ? readLine : undefined} />
             </section>
           ))}
         {order !== 'new' && letters.length > 5 && <Letters all={letters} />}
       </div>
-    </Lists>
+    </BookLists>
   );
 }
 
@@ -270,7 +268,7 @@ export function AllSeriesScreen({ library }: { library: Library }) {
     ["I don't know how many there are", rest.filter((s) => s.partial)],
   ];
   return (
-    <Lists library={library} title={library.data.series.length ? plural(library.data.series.length, 'series', 'series') : 'Series'} now="series" turn={(to) => go(listAt(to), { replace: true, still: true })}>
+    <BookLists library={library} title={library.data.series.length ? plural(library.data.series.length, 'series', 'series') : 'Series'} now="series">
       <div className="page">
         {!library.data.series.length && <Empty title="No series found yet">
           <p>When I recognise your books, I look up which series they belong to. Then you see here what is missing.</p>
@@ -303,7 +301,7 @@ export function AllSeriesScreen({ library }: { library: Library }) {
           </Section>
         ))}
       </div>
-    </Lists>
+    </BookLists>
   );
 }
 
@@ -924,6 +922,54 @@ export function ItemScreen({ library, id }: { library: Library; id: string }) {
 
 const FEW = 10;
 
+/** The bookcases, and the books on them that nobody has named yet. */
+export function BookcasesScreen({ library }: { library: Library }) {
+  const nameless = library.unread;
+  const guesses = nameless.filter((i) => guessOf(library, i)).length;
+  return (
+    <main>
+      <TopBar title="Bookcases" back="/books" />
+      <div className="page">
+        <div className="wides">
+          {library.data.units.map((unit) => {
+            const items = unit.compartments.flatMap((c) => library.itemsOn(c.id)).filter((i) => i.kind === 'book');
+            const known = items.filter((i) => i.copy).length;
+            return (
+              <Link key={unit.id} to={`/unit/${unit.id}`} className="wide">
+                <span>
+                  {capital(unit.name)}
+                  <small>
+                    {library.rooms.get(unit.room)?.name}, {known < items.length ? `${known} of ${plural(items.length, 'book')} recognised` : plural(items.length, 'book')}
+                  </small>
+                </span>
+                <ChevronRight aria-hidden />
+              </Link>
+            );
+          })}
+          {nameless.length > 0 && (
+            <Link to="/unnamed" className="wide">
+              <span>
+                Name books yourself
+                <small>
+                  {plural(nameless.length, 'book')} without a name{guesses > 0 && `. For ${guesses} I have a suggestion`}
+                </small>
+              </span>
+              <ChevronRight aria-hidden />
+            </Link>
+          )}
+          <Link to="/places/new" className="wide">
+            <span>
+              Add a bookcase
+              <small>One photo of the whole thing, and I read the spines</small>
+            </span>
+            <Plus aria-hidden />
+          </Link>
+        </div>
+      </div>
+    </main>
+  );
+}
+
 export function LentScreen({ library }: { library: Library }) {
   const lent = library.lent.map((l) => l.copy);
   const out = library.data.copies.filter((c) => c.status === 'out');
@@ -947,14 +993,14 @@ export function LentScreen({ library }: { library: Library }) {
     );
   return (
     <main>
-      <TopBar title="Off the shelves" back="/more" />
+      <TopBar title="Lent out and away" back="/books" />
       <div className="page">
         {!lent.length && !out.length && !missing.length && !homeless.length && <Empty title="Everything is where it belongs">
           <p>What you lend out or take off the shelf is listed here until it is back.</p>
         </Empty>}
-        {rows('No place yet', homeless)}
         {rows('Lent out', lent)}
         {rows('Somewhere in the house', out)}
+        {rows('No place yet', homeless)}
         {rows('Not seen in the last scan', missing)}
         {removed.length > 0 && (
           <Section title="Removed" more={removed.length > FEW && !all && <button type="button" className="textlink" onClick={() => setAll(true)}>All {removed.length}</button>}>

@@ -392,7 +392,7 @@
 }
 /* The room is seen through a window of its own, with a stone round it and a sill under it; the town stands behind. */
 :root[data-look='study'] .hero {
-  --sky: calc(136px + env(safe-area-inset-top));
+  --sky: calc(112px + env(safe-area-inset-top));
   --rim: 7px;
   --town-high: 140px;
   padding: var(--sky) 14px 0;
@@ -479,37 +479,12 @@
 :root[data-look='study'] .wall--slim {
   background: linear-gradient(var(--wall), var(--hung));
 }
-:root[data-look='study'] .wall__ask {
-  --behind: var(--card);
-  margin-top: 9px;
-  padding: 9px 18px 9px 13px;
-  border-radius: 20px 20px 9px 9px;
-  background: var(--card);
-  color: var(--ink);
-}
-:root[data-look='study'] .wall__ask b {
-  font: 700 22px/1.1 var(--title);
-}
-:root[data-look='study'] .wall__ask small {
-  font-size: 14.5px;
-}
-:root[data-look='study'] .wall__ask :is(small, svg) {
-  color: var(--ink-2);
-}
-:root[data-look='study'] .wall__ask.has-answer {
-  --behind: var(--ribbon-solid);
-  background: var(--ribbon-solid);
-  color: #fff;
-}
-:root[data-look='study'] .wall__ask.has-answer :is(small, svg) {
-  color: inherit;
-}
 :root[data-look='study'] .home > .wall:not(.wall--slim) {
   padding-bottom: 0;
 }
 @media (max-width: 639px) {
   :root[data-look='study'] .hero {
-    height: calc(var(--sky) + clamp(222px, calc(var(--tall, 100dvh) * 0.352), 430px));
+    height: calc(var(--sky) + clamp(160px, calc(var(--tall, 100dvh) * 0.25), 430px));
   }
 }
 @media (min-width: 640px) {
@@ -558,47 +533,9 @@
 }
 
 /* The four ways to all the books are four windows beside each other. */
-:root[data-look='study'] .ways {
-  gap: 7px;
-}
-:root[data-look='study'] .ways {
-  margin-top: 8px;
-  padding-bottom: 4px;
-}
 /* a fan of lit glass over each, a sill under it; the word on the pane between */
-:root[data-look='study'] .ways a {
-  position: relative;
-  min-height: 70px;
-  padding-top: 24px;
-  border: 3px solid var(--casing);
-  border-bottom: 0;
-  border-radius: 50% 50% 4px 4px / 30px 30px 4px 4px;
-  background:
-    linear-gradient(var(--casing) 0 0) 0 24px / 100% 3px no-repeat,
-    var(--fan) 0 0 / 100% 24px no-repeat,
-    linear-gradient(var(--glass) 0 0) 0 0 / 100% 24px no-repeat,
-    var(--card);
-  box-shadow: 0 0 0 1px light-dark(#c3d2da, transparent);
-  background-origin: padding-box;
-  background-clip: padding-box;
-  color: var(--ink);
-  font-size: 15.5px;
-  font-weight: 650;
-}
-:root[data-look='study'] .ways a::after {
-  content: '';
-  position: absolute;
-  inset: auto -6px -4px;
-  height: 6px;
-  border-radius: 1px;
-  background: linear-gradient(var(--stone) 3px, var(--stone-low) 3px);
-}
-:root[data-look='study'] .ways a:active {
-  background-color: var(--lamp);
-  color: var(--on-lamp);
-}
 :root[data-look='study'] .home > .page {
-  padding-top: 0;
+  padding-top: 12px;
 }
 @media (min-width: 640px) {
   :root[data-look='study'] .home > .page {
@@ -678,7 +615,7 @@
   border-radius: 20px 20px 9px 9px;
   background: var(--card);
 }
-:root[data-look='study'] :is(.set, .wide, .askrow, .ask, .where__find):active {
+:root[data-look='study'] :is(.set, .wide, .askrow, .ask):active {
   background: var(--soft);
 }
 :root[data-look='study'] .set__text b,
@@ -1002,13 +939,9 @@
 :root[data-look='study'] .where > p {
   margin-top: 8px;
 }
-:root[data-look='study'] .where__find {
-  padding: 15px 16px 15px 18px;
-  border-radius: 20px 20px 9px 9px;
-}
 :root[data-look='study'] .actions button {
   gap: 6px;
-  padding: 15px 4px 13px;
+  padding: 9px 4px 8px;
   border-radius: 20px 20px 8px 8px;
   box-shadow: inset 0 -3px 0 light-dark(#c3d2da, #1e3148);
 }
@@ -1120,7 +1053,7 @@
   line-height: 1.38;
 }
 /* no last word alone on a line */
-:root[data-look='study'] :is(.wall__ask small, .opening .chips > *) {
+:root[data-look='study'] .opening .chips > * {
   text-wrap: balance;
 }
 :root[data-look='study'] .opening .chips {

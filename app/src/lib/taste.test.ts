@@ -201,13 +201,11 @@ it('writes a fact without "they"', () => {
   expect(['They enjoy the sea.', '- They have no patience', 'Likes ghosts', 'You prefer Austen', 'They do not care for war'].map(plainly)).toEqual(['Enjoys the sea', 'Has no patience', 'Likes ghosts', 'Prefers Austen', 'Does not care for war']);
 });
 
-it('invites until the round was done, put away, or needless', () => {
+it('invites until the round was done or needless', () => {
   expect(mayInvite(library)).toBe('new');
   answer(card('Emma'), 'read');
   save({ begun: true });
   expect(mayInvite(library)).toBe('begun');
-  save({ away: true });
-  expect(mayInvite(library)).toBeUndefined();
-  save({ away: false, done: true });
+  save({ done: true });
   expect(mayInvite(library)).toBeUndefined();
 });
