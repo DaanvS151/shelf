@@ -1,0 +1,445 @@
+[
+ {
+  "P1": 4,
+  "P2": 4,
+  "P3": 3,
+  "P4": 4,
+  "P5": 4,
+  "W1": 5,
+  "W2": 5,
+  "W3": 4,
+  "W4": 5,
+  "W5": 3,
+  "key": "477e5a52",
+  "faults": [
+   {
+    "opening": 2,
+    "line": "P3",
+    "what": "the tank is a toy: its turret comes to the robot's waist, though it should fill the corridor and threaten him"
+   },
+   {
+    "opening": 2,
+    "line": "W5",
+    "what": "jumps: Zaphod and Marvin come from nowhere, nothing ties them to Arthur or his ship"
+   },
+   {
+    "opening": 3,
+    "line": "W3",
+    "what": "'They ask for the nearest place to eat': 'they' has nobody to point back to"
+   },
+   {
+    "opening": 3,
+    "line": "P2",
+    "what": "the cow's muzzle sits on the table lamp"
+   },
+   {
+    "opening": 2,
+    "line": "P1",
+    "what": "Zaphod walking off isn't there; the tank faces Marvin but isn't shooting at a wall"
+   },
+   {
+    "opening": 2,
+    "line": "P4",
+    "what": "an old hotel corridor rather than a publisher's offices"
+   },
+   {
+    "opening": 3,
+    "line": "P4",
+    "what": "an ordinary night club, nothing of the end of time outside"
+   },
+   {
+    "opening": 2,
+    "line": "P5",
+    "what": "Marvin is a stock tin robot and doesn't look sad"
+   }
+  ],
+  "looked_up": true
+ },
+ {
+  "P1": 3,
+  "P2": 5,
+  "P3": 4,
+  "P4": 3,
+  "P5": 4,
+  "W1": 4,
+  "W2": 5,
+  "W3": 3,
+  "W4": 5,
+  "W5": 4,
+  "key": "4b4d1f58",
+  "faults": [
+   {
+    "opening": 1,
+    "line": "P1",
+    "what": "you wouldn't guess a tattoo: no marks on his forehead, no ink running, and the woman holds out something blue from two steps away"
+   },
+   {
+    "opening": 1,
+    "line": "P4",
+    "what": "a red and white striped tent with rugs looks like a circus or a fair, not an army camp on bare stone"
+   },
+   {
+    "opening": 1,
+    "line": "W3",
+    "what": "'His men have tattoos put over their slave marks, and they say freedom': the men or the tattoos?"
+   },
+   {
+    "opening": 3,
+    "line": "W1",
+    "what": "'for practice' isn't in the synopses; there her companion Tyn introduces her as a princess at the last minute and marks her performance afterwards"
+   },
+   {
+    "opening": 3,
+    "line": "P3",
+    "what": "the boots are as long as his forearm"
+   },
+   {
+    "opening": 3,
+    "line": "P5",
+    "what": "that Shallan needs shoes can't be seen"
+   },
+   {
+    "opening": 2,
+    "line": "W5",
+    "what": "Kaladin drops out and comes back only in 3"
+   }
+  ],
+  "looked_up": true
+ },
+ {
+  "P1": 3,
+  "P2": 5,
+  "P3": 4,
+  "P4": 5,
+  "P5": 3,
+  "W1": 3,
+  "W2": 5,
+  "W3": 3,
+  "W4": 5,
+  "W5": 4,
+  "key": "646b31ff",
+  "faults": [
+   {
+    "opening": 2,
+    "line": "W1",
+    "what": "'and won't move': the chapter summary has her asked to move, shifting a short distance and painting on"
+   },
+   {
+    "opening": 3,
+    "line": "W1",
+    "what": "that she slips in the slime and Raoden catches her isn't in the synopsis found; needs the book itself"
+   },
+   {
+    "opening": 1,
+    "line": "P1",
+    "what": "Raoden and the hungry man run towards each other, so it is a meeting and not a chase"
+   },
+   {
+    "opening": 3,
+    "line": "P5",
+    "what": "Raoden, in white in 1, now looks exactly like the hungry man of 1: bald, grey, same brown rags"
+   },
+   {
+    "opening": 1,
+    "line": "W3",
+    "what": "'Whoever that happens to counts as dead' has to be read twice"
+   },
+   {
+    "opening": 2,
+    "line": "P1",
+    "what": "the painting looks quite decent, not very bad"
+   },
+   {
+    "opening": 1,
+    "line": "P3",
+    "what": "the hem of the robe is a stiff flat board while he runs"
+   },
+   {
+    "opening": 3,
+    "line": "W5",
+    "what": "the same place as 1"
+   }
+  ],
+  "looked_up": true
+ },
+ {
+  "P1": 4,
+  "P2": 4,
+  "P3": 3,
+  "P4": 5,
+  "P5": 4,
+  "W1": 5,
+  "W2": 5,
+  "W3": 5,
+  "W4": 5,
+  "W5": 5,
+  "key": "2aa18608",
+  "faults": [
+   {
+    "opening": 3,
+    "line": "P3",
+    "what": "the front door stands by itself in the open, with no bank, hill or wall behind it"
+   },
+   {
+    "opening": 1,
+    "line": "P3",
+    "what": "the boat is hardly bigger than one of the animals; the two would never fit in it"
+   },
+   {
+    "opening": 3,
+    "line": "P1",
+    "what": "nothing of the digging or of the scraper"
+   },
+   {
+    "opening": 1,
+    "line": "P2",
+    "what": "the boat, which the scene is about, is half hidden behind the two animals"
+   },
+   {
+    "opening": 1,
+    "line": "P5",
+    "what": "the Rat is a plain brown rodent, easily taken for a beaver or a guinea pig"
+   }
+  ],
+  "looked_up": false
+ },
+ {
+  "P1": 4,
+  "P2": 5,
+  "P3": 4,
+  "P4": 4,
+  "P5": 4,
+  "W1": 3,
+  "W2": 5,
+  "W3": 4,
+  "W4": 5,
+  "W5": 5,
+  "key": "253659c3",
+  "faults": [
+   {
+    "opening": 1,
+    "line": "W1",
+    "what": "the king's hand in the fire and the Fool pulling it out can't be found; the chapter summary has only that Fitz sees through Shrewd's eyes and hears of the attack on Siltbay"
+   },
+   {
+    "opening": 3,
+    "line": "W1",
+    "what": "the cold nose on the cheek, and the wolf giving his name at that moment, can't be found either"
+   },
+   {
+    "opening": 1,
+    "line": "P1",
+    "what": "the Fool pushes at the air a few steps away and doesn't touch the king; the hand is near the fire, not in it"
+   },
+   {
+    "opening": 3,
+    "line": "P1",
+    "what": "no trace of an attack"
+   },
+   {
+    "opening": 1,
+    "line": "P4",
+    "what": "a dining hall laid for a feast, for an old man in a nightshirt"
+   },
+   {
+    "opening": 2,
+    "line": "P4",
+    "what": "tall gabled town houses, later than this world"
+   },
+   {
+    "opening": 1,
+    "line": "P5",
+    "what": "the Fool should be as white as chalk"
+   },
+   {
+    "opening": 3,
+    "line": "W3",
+    "what": "'puts a cold nose to his cheek and says that his name is Nighteyes': two times 'his', two owners"
+   },
+   {
+    "opening": 3,
+    "line": "P3",
+    "what": "the cub of 2 is already a full-grown wolf"
+   }
+  ],
+  "looked_up": true
+ },
+ {
+  "P1": 4,
+  "P2": 4,
+  "P3": 3,
+  "P4": 4,
+  "P5": 4,
+  "W1": 4,
+  "W2": 5,
+  "W3": 3,
+  "W4": 5,
+  "W5": 4,
+  "key": "ae62fddb",
+  "faults": [
+   {
+    "opening": 3,
+    "line": "P3",
+    "what": "the rope Althea hauls on ends in the air and reads as a stick poked at Brashen"
+   },
+   {
+    "opening": 2,
+    "line": "W3",
+    "what": "'Brashen is thrown off as well': nobody has said who Brashen is, nor that Althea was thrown off"
+   },
+   {
+    "opening": 1,
+    "line": "W3",
+    "what": "'has a ship of a wood that can come to life' is stiff"
+   },
+   {
+    "opening": 1,
+    "line": "P1",
+    "what": "a man stands beside Althea whom the words don't mention"
+   },
+   {
+    "opening": 3,
+    "line": "P5",
+    "what": "in disguise Althea still looks like a girl in the same jacket; both wear parade jackets, not sailors' clothes"
+   },
+   {
+    "opening": 3,
+    "line": "W1",
+    "what": "a small thing: he is the second mate, not 'the mate'"
+   },
+   {
+    "opening": 3,
+    "line": "P4",
+    "what": "nothing shows the cold north or the hunt"
+   },
+   {
+    "opening": 2,
+    "line": "W5",
+    "what": "needs the missing link from 1"
+   },
+   {
+    "opening": 1,
+    "line": "P2",
+    "what": "the figurehead is dull brown and grey against a busy row of houses, and the green eyes cannot be seen"
+   }
+  ],
+  "looked_up": true
+ },
+ {
+  "P1": 4,
+  "P2": 4,
+  "P3": 4,
+  "P4": 4,
+  "P5": 4,
+  "W1": 4,
+  "W2": 5,
+  "W3": 4,
+  "W4": 5,
+  "W5": 4,
+  "key": "e24545d6",
+  "faults": [
+   {
+    "opening": 3,
+    "line": "W1",
+    "what": "Iorek's oyster is in the book as I remember it, but there it is 'weak', not 'soft'; no synopsis has it, so the fact check should see the page"
+   },
+   {
+    "opening": 3,
+    "line": "W3",
+    "what": "'On the way he comes to a river town': 'he' is named only in the next sentence"
+   },
+   {
+    "opening": 2,
+    "line": "P1",
+    "what": "Baruch holds out an arm from a distance; no kiss, no leaving"
+   },
+   {
+    "opening": 3,
+    "line": "P1",
+    "what": "no townspeople and no other bears, so the quarrel isn't seen"
+   },
+   {
+    "opening": 1,
+    "line": "P3",
+    "what": "the monkey is as big as the crouching woman"
+   },
+   {
+    "opening": 3,
+    "line": "P4",
+    "what": "a seaport with tall ships, not a river town"
+   },
+   {
+    "opening": 3,
+    "line": "P2",
+    "what": "the white bear stands in front of pale sails"
+   },
+   {
+    "opening": 2,
+    "line": "P5",
+    "what": "the angels wear haloes and gowns, like Christmas angels"
+   },
+   {
+    "opening": 3,
+    "line": "W5",
+    "what": "Balthamos is gone without a word"
+   }
+  ],
+  "looked_up": true
+ },
+ {
+  "P1": 4,
+  "P2": 4,
+  "P3": 4,
+  "P4": 4,
+  "P5": 4,
+  "W1": 5,
+  "W2": 5,
+  "W3": 4,
+  "W4": 5,
+  "W5": 4,
+  "key": "95096f83",
+  "faults": [
+   {
+    "opening": 1,
+    "line": "W3",
+    "what": "'has to look madly in love' doesn't say with whom, nor that it is Snow who demands it; Peeta isn't named"
+   },
+   {
+    "opening": 3,
+    "line": "P1",
+    "what": "the cracker is a small round thing in which no bird can be seen"
+   },
+   {
+    "opening": 2,
+    "line": "P1",
+    "what": "the old man's three fingers get lost against the crowd"
+   },
+   {
+    "opening": 2,
+    "line": "P4",
+    "what": "a Wild West street, where District 11 is farmland"
+   },
+   {
+    "opening": 1,
+    "line": "P2",
+    "what": "the big empty red chair in front draws the eye before Snow does"
+   },
+   {
+    "opening": 1,
+    "line": "P3",
+    "what": "Katniss is small beside the furniture"
+   },
+   {
+    "opening": 3,
+    "line": "P5",
+    "what": "the uniforms are beige where they should be white"
+   },
+   {
+    "opening": 3,
+    "line": "W5",
+    "what": "what became of the tour is skipped"
+   }
+  ],
+  "looked_up": true
+ }
+]

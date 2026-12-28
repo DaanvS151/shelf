@@ -1,0 +1,1406 @@
+{
+ "8ba3b4c5-2329-4c30-8661-adf1dc8bd176": {
+  "title": "Gardens of the Moon",
+  "openings": [
+   {
+    "say": "The city is rioting over a ban on magic, and twelve-year-old Ganoes Paran is up on the castle wall to see it. He'd like to be a soldier. Whiskeyjack, who is one, tells him to live quietly instead.",
+    "place": "battlements",
+    "time": "dusk",
+    "weather": "clear",
+    "people": [
+     {
+      "who": "Ganoes Paran",
+      "what": "boy",
+      "at": "middle",
+      "does": "looking out",
+      "looks": [
+       "brown hair",
+       "short hair",
+       "tunic",
+       "cloak"
+      ],
+      "colour": "green",
+      "skin": "light",
+      "feels": "amazed"
+     },
+     {
+      "who": "Whiskeyjack",
+      "what": "soldier",
+      "at": "right",
+      "does": "arms crossed",
+      "looks": [
+       "red hair",
+       "short hair",
+       "beard",
+       "tall",
+       "armour"
+      ],
+      "colour": "grey",
+      "skin": "light",
+      "feels": "stern"
+     }
+    ],
+    "things": []
+   },
+   {
+    "say": "Years later the siege of Pale costs Whiskeyjack nearly all of his men. Tattersail, one of the few mages left alive, reads her cards, and hears a coin spinning that nobody can see.",
+    "place": "tent",
+    "time": "night",
+    "weather": "clear",
+    "people": [
+     {
+      "who": "Tattersail",
+      "what": "woman",
+      "at": "left",
+      "does": "at a table",
+      "looks": [
+       "black hair",
+       "loose hair",
+       "stout",
+       "robe"
+      ],
+      "colour": "red",
+      "skin": "light",
+      "feels": "amazed",
+      "holds": "cards"
+     },
+     {
+      "who": "Whiskeyjack",
+      "what": "soldier",
+      "at": "right",
+      "does": "standing",
+      "looks": [
+       "red hair",
+       "short hair",
+       "beard",
+       "tall",
+       "armour"
+      ],
+      "colour": "grey",
+      "skin": "light",
+      "feels": "stern"
+     }
+    ],
+    "things": []
+   },
+   {
+    "say": "In Darujhistan, the next city on the army's list, young Crokus is going home over the roofs with stolen jewels. A coin drops at his feet. He bends down for it, and an arrow goes over his head.",
+    "place": "rooftops",
+    "time": "night",
+    "weather": "clear",
+    "people": [
+     {
+      "who": "Crokus",
+      "what": "teenage boy",
+      "at": "left",
+      "does": "kneeling",
+      "looks": [
+       "black hair",
+       "tousled hair",
+       "thin",
+       "tunic",
+       "scarf"
+      ],
+      "colour": "blue",
+      "skin": "brown",
+      "feels": "amazed",
+      "holds": "coins"
+     },
+     {
+      "who": "the assassin",
+      "what": "man",
+      "at": "right",
+      "does": "pointing",
+      "looks": [
+       "hood",
+       "cloak",
+       "face in shadow"
+      ],
+      "colour": "black",
+      "skin": "light",
+      "far": true,
+      "holds": "bow"
+     }
+    ],
+    "things": [
+     {
+      "what": "coins",
+      "at": "left"
+     }
+    ]
+   }
+  ],
+  "changed": "All three scenes redrawn as one story: Paran and Whiskeyjack on a castle wall, Tattersail's cards in a tent, the coin that saves Crokus on the roof. The floating mountain, the masked burglar and the camp fires are gone.",
+  "facts": "The sources tell of a riot over a ban on magic; they don't mention the city burning, so that is out. The falling mage and the bedroom were replaced, not wrong.",
+  "source": "https://www.supersummary.com/gardens-of-the-moon/prologue-book-1-summary",
+  "wanted": [
+   "a black fortress of rock that floats in the air above a town"
+  ],
+  "stuck": ""
+ },
+ "7319daec-cd71-44d8-a221-12e4b39eb379": {
+  "title": "Freakonomics",
+  "openings": [
+   {
+    "say": "A day care is tired of parents who fetch their children late, so it makes them pay three dollars a time. More of them come late than before. They're paying for it now, after all.",
+    "place": "school yard",
+    "time": "dusk",
+    "weather": "clear",
+    "people": [
+     {
+      "who": "the woman from the day care",
+      "what": "woman",
+      "at": "left",
+      "does": "hands on hips",
+      "looks": [
+       "glasses",
+       "brown hair",
+       "bob",
+       "skirt suit"
+      ],
+      "colour": "blue",
+      "skin": "light",
+      "feels": "stern"
+     },
+     {
+      "who": "the last child",
+      "what": "boy",
+      "at": "middle",
+      "does": "waving",
+      "looks": [
+       "black hair",
+       "curls",
+       "small",
+       "jersey"
+      ],
+      "colour": "yellow",
+      "skin": "light",
+      "feels": "glad",
+      "holds": "teddy"
+     },
+     {
+      "who": "a late father",
+      "what": "man",
+      "at": "right",
+      "does": "running",
+      "looks": [
+       "black hair",
+       "short hair",
+       "beard",
+       "suit"
+      ],
+      "colour": "green",
+      "skin": "light",
+      "holds": "money"
+     }
+    ],
+    "things": []
+   },
+   {
+    "say": "Chicago's schools are judged by how the children do in one big test. So a few teachers stay behind and put the answers right themselves, and an economist finds them out by the patterns in the sheets.",
+    "place": "classroom",
+    "time": "night",
+    "weather": "clear",
+    "people": [
+     {
+      "who": "the teacher who cheats",
+      "what": "teacher",
+      "at": "right",
+      "does": "at a desk",
+      "looks": [
+       "blond hair",
+       "bun",
+       "blouse"
+      ],
+      "colour": "orange",
+      "skin": "light",
+      "holds": "pen"
+     }
+    ],
+    "things": []
+   },
+   {
+    "say": "A student gets to know a gang in the same city, and is allowed to see its accounts. The boys who sell crack on the corner make $3.30 an hour, and most of them live with their mothers.",
+    "place": "street of today",
+    "time": "night",
+    "weather": "clear",
+    "people": [
+     {
+      "at": "left",
+      "who": "the student",
+      "does": "standing",
+      "skin": "brown",
+      "what": "young man",
+      "holds": "open book",
+      "looks": [
+       "ponytail",
+       "black hair",
+       "thin",
+       "jersey"
+      ],
+      "colour": "blue"
+     },
+     {
+      "at": "middle",
+      "who": "a boy on the corner",
+      "does": "waiting",
+      "skin": "dark",
+      "what": "teenage boy",
+      "feels": "sad",
+      "looks": [
+       "black hair",
+       "short hair",
+       "hood",
+       "jersey"
+      ],
+      "colour": "red"
+     },
+     {
+      "at": "right",
+      "who": "the leader of the gang",
+      "does": "pointing",
+      "skin": "dark",
+      "what": "man",
+      "feels": "stern",
+      "looks": [
+       "bald",
+       "beard",
+       "tall",
+       "coat"
+      ],
+      "colour": "black"
+     }
+    ],
+    "things": [
+     {
+      "at": "middle",
+      "what": "modern car",
+      "colour": "black"
+     }
+    ]
+   }
+  ],
+  "changed": "1 moved from toyland to a school yard, and the woman no longer dressed as a maid; 2 replaced by the teachers who improve the test answers (it can be shown, the box for bagel money can't), which leads on to the same city in 3.",
+  "facts": "nothing; Haifa was left out because the study guide doesn't name the place",
+  "source": "https://www.gradesaver.com/freakonomics/study-guide/summary-chapter-1",
+  "wanted": [],
+  "stuck": ""
+ },
+ "84ce5eb5-5c99-4f87-8e11-1a64d59fe794": {
+  "title": "The Sports Book",
+  "openings": [
+   {
+    "say": "At a penalty in football the ball is quicker than anyone can think. So the goalkeeper picks a side and goes for it while the other one is still running up, and hopes he has guessed right.",
+    "place": "football ground",
+    "time": "day",
+    "weather": "clear",
+    "people": [
+     {
+      "who": "the one who shoots",
+      "what": "athlete",
+      "at": "left",
+      "does": "running",
+      "looks": [
+       "football",
+       "short hair",
+       "red hair"
+      ],
+      "colour": "red",
+      "skin": "light"
+     },
+     {
+      "who": "the goalkeeper",
+      "what": "athlete",
+      "at": "right",
+      "does": "reaching high",
+      "looks": [
+       "football",
+       "short hair",
+       "black hair",
+       "tall"
+      ],
+      "colour": "yellow",
+      "skin": "brown"
+     }
+    ],
+    "things": [
+     {
+      "what": "football",
+      "at": "middle"
+     }
+    ]
+   },
+   {
+    "say": "The batter in baseball is hardly better off. From the pitcher's hand to the plate the ball takes less than half a second, and in that time he has to see what it's doing and swing, or leave it.",
+    "place": "baseball field",
+    "time": "dusk",
+    "weather": "clear",
+    "people": [
+     {
+      "who": "the pitcher",
+      "what": "athlete",
+      "at": "left",
+      "does": "throwing",
+      "looks": [
+       "baseball cap",
+       "short hair",
+       "brown hair",
+       "jersey"
+      ],
+      "colour": "blue",
+      "skin": "light",
+      "holds": "ball"
+     },
+     {
+      "who": "the batter",
+      "what": "athlete",
+      "at": "right",
+      "does": "batting",
+      "looks": [
+       "helmet",
+       "short hair",
+       "black hair",
+       "jersey"
+      ],
+      "colour": "white",
+      "skin": "dark",
+      "holds": "bat"
+     }
+    ],
+    "things": []
+   },
+   {
+    "say": "In kabaddi you get as long as your breath lasts. You run in among seven people who want to hold on to you, touch one and get out again, and say \"kabaddi\" all the while to prove it.",
+    "place": "stadium",
+    "time": "night",
+    "weather": "clear",
+    "people": [
+     {
+      "who": "the first defender",
+      "what": "athlete",
+      "at": "left",
+      "does": "crouching",
+      "looks": [
+       "running kit",
+       "short hair",
+       "black hair",
+       "stout"
+      ],
+      "colour": "blue",
+      "skin": "brown"
+     },
+     {
+      "who": "the raider",
+      "what": "athlete",
+      "at": "middle",
+      "does": "reaching out",
+      "looks": [
+       "running kit",
+       "curls",
+       "black hair",
+       "thin"
+      ],
+      "colour": "orange",
+      "skin": "brown",
+      "feels": "shouting"
+     },
+     {
+      "who": "the second defender",
+      "what": "athlete",
+      "at": "right",
+      "does": "reaching out",
+      "looks": [
+       "running kit",
+       "bald",
+       "moustache",
+       "tall"
+      ],
+      "colour": "blue",
+      "skin": "brown"
+     }
+    ],
+    "things": []
+   }
+  ],
+  "changed": "Curling and sailing replaced by a football penalty and a baseball pitch, so that the three lead on from each other (how long you have to think); kabaddi kept, with both defenders in one colour.",
+  "facts": "nothing; the library's contents page gives only the groups of sports, so the penalty, the half second and kabaddi rest on general knowledge of the games, not on a page of the book",
+  "source": "https://search.centrecountylibrary.org/Record/439254/TOC",
+  "wanted": [
+   "a sheet of ice with a curling stone and brooms"
+  ],
+  "stuck": ""
+ },
+ "aa17ad0b-b3a6-4ee1-8daf-e3aa0f643b3d": {
+  "title": "Jonathan Strange & Mr Norrell",
+  "openings": [
+   {
+    "say": "Mr Segundus and his friends call themselves magicians, but all they've ever done is read about it. Then a Mr Norrell offers to show them, and the stone figures in York Cathedral start to talk.",
+    "place": "church inside",
+    "time": "day",
+    "weather": "snow",
+    "people": [
+     {
+      "who": "Mr Segundus",
+      "what": "gentleman",
+      "at": "left",
+      "does": "listening",
+      "looks": [
+       "brown hair",
+       "short hair",
+       "thin",
+       "frock coat"
+      ],
+      "colour": "blue",
+      "skin": "light",
+      "feels": "amazed"
+     },
+     {
+      "who": "the statue that speaks",
+      "what": "statue",
+      "at": "right",
+      "does": "talking",
+      "looks": [
+       "curls",
+       "robe"
+      ],
+      "colour": "white",
+      "skin": "light"
+     }
+    ],
+    "things": []
+   },
+   {
+    "say": "Norrell moves to London, and means to be the only magician in England. A ragged man called Vinculus gets into his library and tells him there will be two. Norrell has him thrown out.",
+    "place": "library",
+    "time": "night",
+    "weather": "clear",
+    "people": [
+     {
+      "who": "Mr Norrell",
+      "what": "gentleman",
+      "at": "right",
+      "does": "frightened",
+      "looks": [
+       "white hair",
+       "wig",
+       "small",
+       "frock coat"
+      ],
+      "colour": "grey",
+      "skin": "light",
+      "feels": "angry"
+     },
+     {
+      "who": "Vinculus",
+      "what": "man",
+      "at": "left",
+      "does": "pointing",
+      "looks": [
+       "black hair",
+       "tousled hair",
+       "beard",
+       "thin",
+       "rags"
+      ],
+      "colour": "brown",
+      "skin": "light",
+      "feels": "shouting"
+     }
+    ],
+    "things": []
+   },
+   {
+    "say": "Vinculus turns up again under a hedge, a long way from London. He tells Jonathan Strange, who is rich and idle, that he'll be a great magician, and sells him some spells to be going on with.",
+    "place": "wood",
+    "time": "day",
+    "weather": "snow",
+    "people": [
+     {
+      "who": "Vinculus",
+      "what": "man",
+      "at": "left",
+      "does": "sitting on the ground",
+      "looks": [
+       "black hair",
+       "tousled hair",
+       "beard",
+       "thin",
+       "rags"
+      ],
+      "colour": "brown",
+      "skin": "light",
+      "holds": "scroll"
+     },
+     {
+      "who": "Jonathan Strange",
+      "what": "young man",
+      "at": "right",
+      "does": "riding",
+      "looks": [
+       "red hair",
+       "curls",
+       "tall",
+       "frock coat"
+      ],
+      "colour": "teal",
+      "skin": "light"
+     }
+    ],
+    "things": [
+     {
+      "what": "hedge",
+      "at": "left"
+     }
+    ]
+   }
+  ],
+  "changed": "1 now has Mr Segundus and a statue without a crown, as Norrell worked from home; 2 is Vinculus in Norrell's library instead of the ships of rain, which also makes the way to 3; 3 reworded.",
+  "facts": "Norrell was not in the cathedral, and it was not one French officer alone who rowed out",
+  "source": "https://reactormag.com/jonathan-strange-and-mr-norrell-reread-part-1/ and https://supersummary.com/jonathan-strange-mr-norrell/volume-1-chapters-13-22-summary",
+  "wanted": [],
+  "stuck": ""
+ },
+ "9ca6e319-9328-4430-b0a2-90cbc3e7e13b": {
+  "title": "Spud",
+  "openings": [
+   {
+    "say": "John Milton is thirteen and hasn't started to grow up yet, so his dormitory calls him Spud. There are eight of them in it, and Vern, who pulls out his own hair, talks to the school cat.",
+    "place": "dormitory",
+    "time": "night",
+    "weather": "clear",
+    "people": [
+     {
+      "who": "Spud",
+      "what": "teenage boy",
+      "at": "left",
+      "does": "in bed",
+      "looks": [
+       "small",
+       "curls",
+       "blond hair",
+       "pyjamas"
+      ],
+      "colour": "green",
+      "skin": "light",
+      "feels": "amazed"
+     },
+     {
+      "who": "Vern",
+      "what": "teenage boy",
+      "at": "right",
+      "does": "sitting on a bed",
+      "looks": [
+       "tousled hair",
+       "black hair",
+       "tall",
+       "pyjamas"
+      ],
+      "colour": "purple",
+      "skin": "light",
+      "feels": "glad",
+      "holds": "cat"
+     }
+    ],
+    "things": []
+   },
+   {
+    "say": "In February Nelson Mandela walks out of prison, and the boys argue about it in class. Spud has a father who swears the man's a communist. He puts it all in his diary, both sides.",
+    "place": "classroom",
+    "time": "day",
+    "weather": "clear",
+    "people": [
+     {
+      "who": "Spud",
+      "what": "teenage boy",
+      "at": "left",
+      "does": "writing",
+      "looks": [
+       "small",
+       "curls",
+       "blond hair",
+       "school uniform"
+      ],
+      "colour": "green",
+      "skin": "light",
+      "holds": "pen"
+     },
+     {
+      "who": "a boy in his class",
+      "what": "teenage boy",
+      "at": "right",
+      "does": "arguing",
+      "looks": [
+       "short hair",
+       "black hair",
+       "tall",
+       "school uniform"
+      ],
+      "colour": "green",
+      "skin": "dark"
+     },
+     {
+      "who": "another boy",
+      "what": "teenage boy",
+      "at": "middle",
+      "does": "arms crossed",
+      "looks": [
+       "parted hair",
+       "red hair",
+       "stout",
+       "school uniform"
+      ],
+      "colour": "green",
+      "skin": "light",
+      "feels": "angry"
+     }
+    ],
+    "things": []
+   },
+   {
+    "say": "Spud still sings like a choirboy, which is no help at all in the dormitory. On the stage it makes him Oliver, the orphan in the school musical who asks for more.",
+    "time": "night",
+    "place": "theatre",
+    "people": [
+     {
+      "at": "left",
+      "who": "Spud",
+      "does": "reaching out",
+      "skin": "light",
+      "what": "teenage boy",
+      "feels": "sad",
+      "holds": "cup",
+      "looks": [
+       "small",
+       "curls",
+       "blond hair",
+       "rags",
+       "cap"
+      ],
+      "colour": "brown"
+     },
+     {
+      "at": "right",
+      "who": "the boy who plays the cook",
+      "does": "hands on hips",
+      "skin": "light",
+      "what": "teenage boy",
+      "feels": "angry",
+      "looks": [
+       "stout",
+       "apron",
+       "chef’s hat",
+       "short hair",
+       "red hair"
+      ],
+      "colour": "white"
+     }
+    ],
+    "things": [
+     {
+      "at": "middle",
+      "what": "cauldron"
+     }
+    ],
+    "weather": "clear"
+   }
+  ],
+  "changed": "1 in a real dormitory with rows of beds; 2 from the parlour to the classroom, with boys who argue; 3 left alone.",
+  "facts": "in February Spud is at school, not at home with his father. That the boys debate Mandela's release in class, and that the father takes him for a communist, are in the source; Vern's hair and the cat are kept as they were and not in it",
+  "source": "https://yabookscentral.com/spud/",
+  "wanted": [],
+  "stuck": ""
+ },
+ "a6074430-11e8-48f7-95be-14ef54fd8ac0": {
+  "title": "Beaufort",
+  "openings": [
+   {
+    "say": "The crusaders built a castle on this hill in Lebanon because you can see so far from it. Israeli soldiers keep watch there now. Erez, who commands thirteen of them, is twenty-one.",
+    "place": "battlements",
+    "time": "dusk",
+    "weather": "cloudy",
+    "people": [
+     {
+      "who": "Erez",
+      "what": "soldier",
+      "at": "left",
+      "does": "looking out",
+      "looks": [
+       "short hair",
+       "black hair",
+       "tall",
+       "field uniform",
+       "field cap"
+      ],
+      "colour": "green",
+      "skin": "light",
+      "holds": "field glasses"
+     },
+     {
+      "who": "a soldier with glasses",
+      "what": "soldier",
+      "at": "right",
+      "does": "standing",
+      "looks": [
+       "curls",
+       "brown hair",
+       "glasses",
+       "field uniform",
+       "field cap"
+      ],
+      "colour": "green",
+      "skin": "light",
+      "holds": "gun"
+     }
+    ],
+    "things": []
+   },
+   {
+    "say": "Shells come over at any hour, from an enemy they never see. When a friend is killed, his team play a game. Each in turn names a thing the dead boy can't do any more, such as see his side win the cup.",
+    "place": "dormitory",
+    "time": "night",
+    "weather": "clear",
+    "people": [
+     {
+      "who": "a soldier with glasses",
+      "what": "soldier",
+      "at": "left",
+      "does": "sitting on a bed",
+      "looks": [
+       "curls",
+       "brown hair",
+       "glasses",
+       "field uniform",
+       "bare head"
+      ],
+      "colour": "green",
+      "skin": "light",
+      "feels": "sad"
+     },
+     {
+      "who": "Erez",
+      "what": "soldier",
+      "at": "right",
+      "does": "sitting on a bed",
+      "looks": [
+       "short hair",
+       "black hair",
+       "tall",
+       "field uniform",
+       "bare head"
+      ],
+      "colour": "green",
+      "skin": "light",
+      "feels": "sad"
+     }
+    ],
+    "things": [
+     {
+      "what": "football",
+      "at": "middle"
+     }
+    ]
+   },
+   {
+    "say": "The ones who play it are waiting for their leave as well. Nobody goes home until the road down has been searched for bombs, so at first light Erez has men out on it, on their knees.",
+    "place": "olive grove",
+    "time": "dawn",
+    "weather": "fog",
+    "people": [
+     {
+      "who": "Erez",
+      "what": "soldier",
+      "at": "left",
+      "does": "pointing",
+      "looks": [
+       "short hair",
+       "black hair",
+       "tall",
+       "field uniform",
+       "field cap"
+      ],
+      "colour": "green",
+      "skin": "light"
+     },
+     {
+      "who": "a soldier with glasses",
+      "what": "soldier",
+      "at": "right",
+      "does": "crawling",
+      "looks": [
+       "curls",
+       "brown hair",
+       "glasses",
+       "field uniform",
+       "field cap"
+      ],
+      "colour": "green",
+      "skin": "light"
+     }
+    ],
+    "things": []
+   }
+  ],
+  "changed": "All redrawn in one uniform: the castle wall, a room with bunks, a dry hillside with olives. The cartoon bomb, the saddle and the stained glass are gone, and 3 goes on from 2.",
+  "facts": "nothing; the game and the search of the road are kept from the old words, the reviews I could open don't mention them",
+  "source": "https://www.bookreporter.com/reviews/beaufort",
+  "wanted": [
+   "a low bunker of concrete, seen from inside, with bunks and sandbags"
+  ],
+  "stuck": "opening 2: a school-like dormitory for a bunker (P4 a small 4)"
+ },
+ "d719b923-c967-45d5-826a-49c3b40d950b": {
+  "title": "Moerbeibos",
+  "openings": [
+   {
+    "say": "Silas Miggel lives deep in the Knysna forest with his daughter Mirjam, and that's company enough. Then one day in 1881 there's an Italian with a suitcase on the path. He has come to make silk.",
+    "place": "jungle",
+    "time": "day",
+    "weather": "clear",
+    "people": [
+     {
+      "who": "Mirjam",
+      "what": "teenage girl",
+      "at": "left",
+      "does": "looking out",
+      "looks": [
+       "plaits",
+       "brown hair",
+       "thin",
+       "dress"
+      ],
+      "colour": "yellow",
+      "skin": "light",
+      "feels": "glad"
+     },
+     {
+      "who": "Silas Miggel",
+      "what": "old man",
+      "at": "middle",
+      "does": "arms crossed",
+      "looks": [
+       "tousled hair",
+       "grey hair",
+       "long beard",
+       "braces"
+      ],
+      "colour": "blue",
+      "skin": "light",
+      "feels": "stern"
+     },
+     {
+      "who": "the silk farmer",
+      "what": "man",
+      "at": "right",
+      "does": "walking",
+      "looks": [
+       "curls",
+       "black hair",
+       "moustache",
+       "waistcoat",
+       "straw hat"
+      ],
+      "colour": "purple",
+      "skin": "light",
+      "holds": "suitcase"
+     }
+    ],
+    "things": []
+   },
+   {
+    "say": "All that's ready for the Italians is a few tents in a clearing. Some of the trees round it are hundreds of years old, and not one of them is a mulberry.",
+    "place": "jungle",
+    "time": "dusk",
+    "weather": "clear",
+    "people": [
+     {
+      "who": "the silk farmer",
+      "what": "man",
+      "at": "left",
+      "does": "looking out",
+      "looks": [
+       "curls",
+       "black hair",
+       "moustache",
+       "waistcoat",
+       "straw hat"
+      ],
+      "colour": "purple",
+      "skin": "light",
+      "feels": "amazed"
+     },
+     {
+      "who": "his wife",
+      "what": "woman",
+      "at": "right",
+      "does": "crying",
+      "looks": [
+       "low bun",
+       "black hair",
+       "stout",
+       "headscarf",
+       "long dress"
+      ],
+      "colour": "red",
+      "skin": "light"
+     }
+    ],
+    "things": [
+     {
+      "what": "tent",
+      "at": "middle",
+      "large": true
+     }
+    ]
+   },
+   {
+    "say": "A silkworm eats mulberry leaves or nothing. Silas may live on government land as long as he looks after the Italians, so the man who wanted no neighbours is bringing food to a whole camp of them.",
+    "place": "stream",
+    "time": "dawn",
+    "weather": "rain",
+    "people": [
+     {
+      "who": "Silas Miggel",
+      "what": "old man",
+      "at": "left",
+      "does": "walking",
+      "looks": [
+       "tousled hair",
+       "grey hair",
+       "long beard",
+       "braces"
+      ],
+      "colour": "blue",
+      "skin": "light",
+      "holds": "basket"
+     },
+     {
+      "who": "his wife",
+      "what": "woman",
+      "at": "middle",
+      "does": "reaching out",
+      "looks": [
+       "low bun",
+       "black hair",
+       "stout",
+       "headscarf",
+       "long dress"
+      ],
+      "colour": "red",
+      "skin": "light",
+      "feels": "glad",
+      "faces": "left"
+     }
+    ],
+    "things": [
+     {
+      "what": "tent",
+      "at": "right",
+      "large": true
+     }
+    ]
+   }
+  ],
+  "changed": "1 and 2 in evergreen forest instead of autumn trees and firs, with an Italian arriving in 1; 3 has a tent of the right size and Silas bringing food, and no longer says that the trees fail.",
+  "facts": "that Silas has to look after the Italians in return for his place on government land was missing; the young trees were not in any source, so they are out",
+  "source": "https://www.repository.up.ac.za/handle/2263/85813",
+  "wanted": [
+   "the Knysna forest: tall evergreen yellowwoods with moss and ferns, no palms or firs"
+  ],
+  "stuck": ""
+ },
+ "80475e16-5081-4cbe-a256-4461d6037e7e": {
+  "title": "Kringe in 'n bos",
+  "openings": [
+   {
+    "say": "Hunters are after Old Foot, the biggest elephant in the Knysna forest. Saul Barnard is a woodcutter's son who has felt close to him since he was a boy, and he means to find him first.",
+    "place": "jungle",
+    "time": "dawn",
+    "weather": "fog",
+    "people": [
+     {
+      "who": "Saul Barnard",
+      "what": "young man",
+      "at": "left",
+      "does": "sneaking",
+      "looks": [
+       "black hair",
+       "short hair",
+       "tall",
+       "waistcoat"
+      ],
+      "colour": "blue",
+      "skin": "light"
+     }
+    ],
+    "things": [
+     {
+      "what": "elephant",
+      "at": "right"
+     }
+    ]
+   },
+   {
+    "say": "The woodcutters owe money to MacDonald, who buys their timber cheap and never lets them out of his books. Saul goes to work for him. It's MacDonald's daughter Kate who teaches him to read English.",
+    "place": "shop",
+    "time": "day",
+    "weather": "clear",
+    "people": [
+     {
+      "who": "Saul Barnard",
+      "what": "young man",
+      "at": "left",
+      "does": "studying",
+      "looks": [
+       "black hair",
+       "short hair",
+       "tall",
+       "waistcoat"
+      ],
+      "colour": "blue",
+      "skin": "light"
+     },
+     {
+      "who": "Kate",
+      "what": "young woman",
+      "at": "right",
+      "does": "pointing",
+      "looks": [
+       "brown hair",
+       "pinned up hair",
+       "long dress"
+      ],
+      "colour": "red",
+      "skin": "light",
+      "feels": "glad"
+     }
+    ],
+    "things": []
+   },
+   {
+    "say": "A government man hires Saul to guide him through the forest, and they find gold. Now diggers with spades and tents are coming in where there used to be only woodcutters and elephants.",
+    "place": "stream",
+    "time": "day",
+    "weather": "clear",
+    "people": [
+     {
+      "who": "Saul Barnard",
+      "what": "young man",
+      "at": "left",
+      "does": "arms crossed",
+      "looks": [
+       "black hair",
+       "short hair",
+       "tall",
+       "waistcoat"
+      ],
+      "colour": "blue",
+      "skin": "light",
+      "feels": "sad"
+     },
+     {
+      "who": "a digger",
+      "what": "man",
+      "at": "middle",
+      "does": "digging",
+      "looks": [
+       "grey hair",
+       "short hair",
+       "long beard",
+       "braces",
+       "felt hat"
+      ],
+      "colour": "orange",
+      "skin": "light",
+      "holds": "spade"
+     }
+    ],
+    "things": [
+     {
+      "what": "tent",
+      "at": "right",
+      "large": true
+     }
+    ]
+   }
+  ],
+  "changed": "1 in evergreen forest, without the hunter in red under the tusks; 2 is now Kate teaching him to read in MacDonald's shop instead of the break with his people; 3 with one tent and one digger, and how the gold is found.",
+  "facts": "it is Saul himself, as a guide, who finds the gold, not 'somebody'",
+  "source": "https://www.kirkusreviews.com/book-reviews/a/dalene-matthee/circles-in-a-forest/",
+  "wanted": [
+   "the Knysna forest: tall evergreen yellowwoods with moss and ferns, no palms or firs"
+  ],
+  "stuck": ""
+ },
+ "cbc6a891-5bf7-49ae-8861-296f2f890e82": {
+  "title": "Spud: The Madness Continues",
+  "openings": [
+   {
+    "say": "Spud owes his nickname to one part of him that's been in no hurry to grow up. In 1991 he goes back to boarding school for his second year, with a new diary, still waiting.",
+    "place": "school yard",
+    "time": "day",
+    "weather": "clear",
+    "people": [
+     {
+      "at": "left",
+      "who": "his father",
+      "does": "waving",
+      "skin": "light",
+      "what": "man",
+      "feels": "laughing",
+      "looks": [
+       "balding",
+       "black hair",
+       "moustache",
+       "jersey",
+       "stout"
+      ],
+      "colour": "orange"
+     },
+     {
+      "at": "middle",
+      "who": "Spud",
+      "does": "walking",
+      "skin": "light",
+      "what": "teenage boy",
+      "holds": "suitcase",
+      "looks": [
+       "small",
+       "brown hair",
+       "tousled hair",
+       "school uniform",
+       "school cap"
+      ],
+      "colour": "green"
+     }
+    ],
+    "things": [
+     {
+      "at": "left",
+      "far": true,
+      "what": "modern car",
+      "colour": "blue"
+     }
+    ]
+   },
+   {
+    "say": "There's a girl in Durban he calls the Mermaid, and he's in love with her, without much to show for it. There's Amanda too, who's harder to make out. The diary fills up with the pair of them.",
+    "place": "suburb",
+    "time": "dusk",
+    "weather": "clear",
+    "people": [
+     {
+      "at": "left",
+      "who": "the Mermaid",
+      "does": "waving",
+      "skin": "light",
+      "what": "teenage girl",
+      "looks": [
+       "blond hair",
+       "long hair",
+       "dress"
+      ],
+      "colour": "teal"
+     },
+     {
+      "at": "middle",
+      "who": "Spud",
+      "does": "standing",
+      "skin": "light",
+      "what": "teenage boy",
+      "feels": "amazed",
+      "holds": "book",
+      "looks": [
+       "small",
+       "brown hair",
+       "tousled hair",
+       "jersey"
+      ],
+      "colour": "green"
+     },
+     {
+      "at": "right",
+      "who": "Amanda",
+      "does": "hands on hips",
+      "skin": "light",
+      "what": "teenage girl",
+      "looks": [
+       "black hair",
+       "bob",
+       "blouse"
+      ],
+      "colour": "red"
+     }
+    ],
+    "things": []
+   },
+   {
+    "say": "Last year he sang the lead in the school musical. This year it's a play about Noah's Ark, and Spud's part is the Dove of Peace. He has to go on in front of the whole school as a bird.",
+    "place": "theatre",
+    "time": "night",
+    "weather": "clear",
+    "people": [
+     {
+      "who": "Spud",
+      "what": "teenage boy",
+      "at": "left",
+      "does": "standing",
+      "looks": [
+       "small",
+       "brown hair",
+       "tousled hair",
+       "wings",
+       "tunic"
+      ],
+      "colour": "white",
+      "skin": "light",
+      "feels": "afraid"
+     },
+     {
+      "who": "the boy who plays Noah",
+      "what": "teenage boy",
+      "at": "right",
+      "does": "arms up",
+      "looks": [
+       "white hair",
+       "long beard",
+       "robe",
+       "tall"
+      ],
+      "colour": "brown",
+      "skin": "light",
+      "holds": "staff"
+     }
+    ],
+    "things": []
+   }
+  ],
+  "changed": "2 without the lamp in the middle and without Amanda's flirting; 3 now says which play it is, and Spud stands there with a dove's wings beside Noah. 1 left alone.",
+  "facts": "Amanda's sudden flirting is in no source, so it is out. Noah's Ark is confirmed; that he is the dove comes from the reader's note",
+  "source": "https://kirkusreviews.com/book-reviews/john-van-de-ruit/spud-the-madness-continues/print and https://en.wikipedia.org/wiki/Spud_2:_The_Madness_Continues",
+  "wanted": [],
+  "stuck": ""
+ },
+ "cd5c66ba-6b7b-41f9-a671-8973e410c98c": {
+  "title": "The Way of Shadows",
+  "openings": [
+   {
+    "say": "Azoth lives on the street, and at night he crawls through the mud under a tavern to feel for coins that have dropped through the floor. Rat, who runs his gang, will hit him if he brings too few.",
+    "place": "cellar",
+    "time": "night",
+    "weather": "clear",
+    "people": [
+     {
+      "who": "Azoth",
+      "what": "boy",
+      "at": "middle",
+      "does": "on their stomach",
+      "looks": [
+       "rags",
+       "tousled hair",
+       "black hair",
+       "thin"
+      ],
+      "colour": "teal",
+      "skin": "light",
+      "holds": "coins"
+     }
+    ],
+    "things": []
+   },
+   {
+    "say": "He's had enough of being hit. He goes down on his knees to Durzo Blint, who kills people for a living, and begs to be taught. Blint tells him to come back when Rat is dead.",
+    "place": "rooftops",
+    "time": "night",
+    "weather": "clear",
+    "people": [
+     {
+      "at": "left",
+      "who": "Azoth",
+      "does": "kneeling",
+      "skin": "light",
+      "what": "boy",
+      "feels": "afraid",
+      "looks": [
+       "rags",
+       "tousled hair",
+       "black hair",
+       "thin"
+      ],
+      "colour": "teal"
+     },
+     {
+      "at": "right",
+      "who": "Durzo Blint",
+      "does": "pointing",
+      "skin": "light",
+      "what": "man",
+      "feels": "stern",
+      "holds": "knife",
+      "looks": [
+       "blond hair",
+       "short hair",
+       "beard",
+       "cloak",
+       "tall"
+      ],
+      "colour": "black"
+     }
+    ],
+    "things": [
+     {
+      "what": "lantern",
+      "at": "middle"
+     }
+    ]
+   },
+   {
+    "say": "After that Azoth has to disappear. A count takes him in as Kylar Stern, a poor young nobleman, and he starts badly, in a fist fight with a duke's son twice his size. It makes them friends.",
+    "place": "mansion hall",
+    "time": "day",
+    "weather": "clear",
+    "people": [
+     {
+      "who": "Kylar Stern",
+      "what": "teenage boy",
+      "at": "left",
+      "does": "fighting",
+      "looks": [
+       "black hair",
+       "tousled hair",
+       "thin",
+       "tunic"
+      ],
+      "colour": "teal",
+      "skin": "light",
+      "feels": "angry"
+     },
+     {
+      "who": "the duke's son",
+      "what": "young man",
+      "at": "right",
+      "does": "fighting",
+      "looks": [
+       "tall",
+       "stout",
+       "blond hair",
+       "short hair",
+       "tunic",
+       "sash"
+      ],
+      "colour": "red",
+      "skin": "light",
+      "feels": "angry"
+     }
+    ],
+    "things": []
+   }
+  ],
+  "changed": "1 only the boy with the coins, and Rat introduced there; 2 reworded, picture nearly the same; 3 in a count's hall, with the duke's son much bigger, and what comes of the fight.",
+  "facts": "nothing; the coins under the tavern and the fist fight are kept from the old words, the summary doesn't mention them",
+  "source": "https://ursummary.com/the-way-of-shadows-summary-brent-weeks/",
+  "wanted": [
+   "the crawl space under a wooden floor: mud, posts, light between the boards"
+  ],
+  "stuck": "opening 1: the cellar has a stone floor, not mud (P4 a small 4)"
+ }
+}

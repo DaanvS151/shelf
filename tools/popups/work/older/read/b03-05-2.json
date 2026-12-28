@@ -1,0 +1,667 @@
+[
+ {
+  "key": "4f39a1c6",
+  "P1": 4,
+  "P2": 5,
+  "P3": 5,
+  "P4": 4,
+  "P5": 5,
+  "W1": 5,
+  "W2": 4,
+  "W3": 5,
+  "W4": 5,
+  "W5": 4,
+  "faults": [
+   {
+    "opening": 2,
+    "line": "P1",
+    "what": "Gloucester simply reads; the letter that is hidden and insisted on can only be guessed"
+   },
+   {
+    "opening": 2,
+    "line": "P4",
+    "what": "outside in front of a fairy-tale castle with a striped tent, a sunny fair more than a private plot indoors"
+   },
+   {
+    "opening": 3,
+    "line": "W2",
+    "what": "the storm is Act 3, just about the middle"
+   },
+   {
+    "opening": 2,
+    "line": "W5",
+    "what": "jumps to another family; 'no wiser' only just holds it together"
+   }
+  ],
+  "looked_up": false
+ },
+ {
+  "key": "387ee797",
+  "P1": 4,
+  "P2": 4,
+  "P3": 4,
+  "P4": 4,
+  "P5": 4,
+  "W1": 5,
+  "W2": 5,
+  "W3": 4,
+  "W4": 5,
+  "W5": 5,
+  "faults": [
+   {
+    "opening": 1,
+    "line": "P1",
+    "what": "the pigs who give the orders aren't there"
+   },
+   {
+    "opening": 2,
+    "line": "P2",
+    "what": "the buffalo looks at Flory and has its back to Elizabeth, so who is cornered takes a second look"
+   },
+   {
+    "opening": 3,
+    "line": "P3",
+    "what": "the telescreen is a huge television set standing on the floor against the door"
+   },
+   {
+    "opening": 3,
+    "line": "P4",
+    "what": "candle and stove room is poorer than Winston's flat, but it sets the mood"
+   },
+   {
+    "opening": 1,
+    "line": "P5",
+    "what": "Boxer is an ordinary small cart horse, not the giant of the farm"
+   },
+   {
+    "opening": 1,
+    "line": "W3",
+    "what": "'to do more' trails after the sentence"
+   }
+  ],
+  "looked_up": true
+ },
+ {
+  "key": "893b670f",
+  "P1": 4,
+  "P2": 4,
+  "P3": 4,
+  "P4": 4,
+  "P5": 4,
+  "W1": 5,
+  "W2": 4,
+  "W3": 5,
+  "W4": 5,
+  "W5": 4,
+  "faults": [
+   {
+    "opening": 2,
+    "line": "P1",
+    "what": "no neighbours and no barricade, only one small cart between Roran and the soldiers"
+   },
+   {
+    "opening": 1,
+    "line": "P2",
+    "what": "Eragon and his raft are pushed into the corner while the middle is empty water"
+   },
+   {
+    "opening": 1,
+    "line": "P3",
+    "what": "the raft is hardly longer than he is"
+   },
+   {
+    "opening": 2,
+    "line": "P4",
+    "what": "a cobbled town with a clock tower is grander than Carvahall"
+   },
+   {
+    "opening": 2,
+    "line": "P5",
+    "what": "Roran in waistcoat and tie looks nineteenth-century"
+   },
+   {
+    "opening": 3,
+    "line": "W2",
+    "what": "the lessons come well into the book, still the first half"
+   },
+   {
+    "opening": 3,
+    "line": "W5",
+    "what": "moves from Eragon to Roran and back; 'knows nothing of this' ties it"
+   }
+  ],
+  "looked_up": true
+ },
+ {
+  "key": "34828dd6",
+  "P1": 4,
+  "P2": 4,
+  "P3": 3,
+  "P4": 4,
+  "P5": 5,
+  "W1": 5,
+  "W2": 5,
+  "W3": 5,
+  "W4": 5,
+  "W5": 4,
+  "faults": [
+   {
+    "opening": 2,
+    "line": "P1",
+    "what": "the boy stands in front of the gap, in full view, not behind a curtain"
+   },
+   {
+    "opening": 2,
+    "line": "P2",
+    "what": "the curtain is a free-standing theatre curtain in the middle of the room"
+   },
+   {
+    "opening": 2,
+    "line": "P3",
+    "what": "the boy next door stands on the same line as Jo and is about three quarters of her height: he looks about nine beside a grown woman, and he's her age"
+   },
+   {
+    "opening": 2,
+    "line": "P4",
+    "what": "a New Year's party with nobody else and no sign of it"
+   },
+   {
+    "opening": 3,
+    "line": "W5",
+    "what": "openings 2 and 3 are the same parlour with the same furniture"
+   }
+  ],
+  "looked_up": false
+ },
+ {
+  "key": "3451a890",
+  "P1": 4,
+  "P2": 4,
+  "P3": 3,
+  "P4": 3,
+  "P5": 4,
+  "W1": 5,
+  "W2": 4,
+  "W3": 4,
+  "W4": 4,
+  "W5": 4,
+  "faults": [
+   {
+    "opening": 1,
+    "line": "P1",
+    "what": "one hut and one temple; no 'between the houses'"
+   },
+   {
+    "opening": 1,
+    "line": "P2",
+    "what": "the woman is low in the corner, behind the waves"
+   },
+   {
+    "opening": 3,
+    "line": "P3",
+    "what": "Moctezuma is about three quarters of the height of the lord and of Cortés, so the emperor looks like a child in a headdress; also in 2"
+   },
+   {
+    "opening": 1,
+    "line": "P4",
+    "what": "open sea with white-capped waves and two leaping dolphins instead of a quiet lake; 3 is dry sand by a hill town, with no causeway or water"
+   },
+   {
+    "opening": 3,
+    "line": "P5",
+    "what": "the Aztec lord wears tall black boots"
+   },
+   {
+    "opening": 3,
+    "line": "W2",
+    "what": "the meeting is what the whole book leads up to"
+   },
+   {
+    "opening": 1,
+    "line": "W3",
+    "what": "'Where Mexico City is now there was a lake' stumbles for a moment"
+   },
+   {
+    "opening": 1,
+    "line": "W4",
+    "what": "the city on the lake is what every book on the Aztecs opens with"
+   },
+   {
+    "opening": 2,
+    "line": "W5",
+    "what": "2 follows on 1 only through the name"
+   }
+  ],
+  "looked_up": false
+ },
+ {
+  "key": "f696566c",
+  "P1": 4,
+  "P2": 5,
+  "P3": 4,
+  "P4": 4,
+  "P5": 5,
+  "W1": 4,
+  "W2": 5,
+  "W3": 4,
+  "W4": 5,
+  "W5": 5,
+  "faults": [
+   {
+    "opening": 3,
+    "line": "P1",
+    "what": "the belt full of gold is only some coins in his hand"
+   },
+   {
+    "opening": 1,
+    "line": "P3",
+    "what": "the gun stands on its own at the edge, bigger than the furniture round it"
+   },
+   {
+    "opening": 3,
+    "line": "P4",
+    "what": "treasure map, chest of gold and bunting make it a pirate's cabin"
+   },
+   {
+    "opening": 1,
+    "line": "W1",
+    "what": "in the book the uncle asks whether he knows what's in the letter; whether he has read it is what he means"
+   },
+   {
+    "opening": 1,
+    "line": "W3",
+    "what": "'whether he's read it': the letter is two sentences back"
+   }
+  ],
+  "looked_up": false
+ },
+ {
+  "key": "3ee3454e",
+  "P1": 4,
+  "P2": 4,
+  "P3": 4,
+  "P4": 4,
+  "P5": 5,
+  "W1": 5,
+  "W2": 5,
+  "W3": 4,
+  "W4": 5,
+  "W5": 5,
+  "faults": [
+   {
+    "opening": 1,
+    "line": "P1",
+    "what": "at dinner, but only Lucy sits at a table, and it's a tiny one; in 2 there's no wounded man and no photographs"
+   },
+   {
+    "opening": 1,
+    "line": "P2",
+    "what": "a busy room, with a suitcase in front of the three"
+   },
+   {
+    "opening": 2,
+    "line": "P3",
+    "what": "Lucy lies stiff as a board in his arms"
+   },
+   {
+    "opening": 1,
+    "line": "P4",
+    "what": "an English drawing room; nothing says Florence"
+   },
+   {
+    "opening": 3,
+    "line": "W3",
+    "what": "'By a pond in the wood one day he asks' has to be taken slowly"
+   }
+  ],
+  "looked_up": false
+ },
+ {
+  "key": "2748cb02",
+  "P1": 4,
+  "P2": 5,
+  "P3": 4,
+  "P4": 4,
+  "P5": 4,
+  "W1": 5,
+  "W2": 5,
+  "W3": 4,
+  "W4": 4,
+  "W5": 4,
+  "faults": [
+   {
+    "opening": 1,
+    "line": "P1",
+    "what": "nothing shows that his right hand is broken"
+   },
+   {
+    "opening": 1,
+    "line": "P3",
+    "what": "the liner is no bigger than the houses and sits right behind the barrel"
+   },
+   {
+    "opening": 1,
+    "line": "P4",
+    "what": "gabled houses and sailing ships are an old Dutch port rather than New Jersey in the thirties; 2 is a hotel corridor for a relief office"
+   },
+   {
+    "opening": 2,
+    "line": "P5",
+    "what": "clothes and hair right; the light hair of the clerk and docker is nobody in particular"
+   },
+   {
+    "opening": 3,
+    "line": "W3",
+    "what": "'Then there's one more fight for him' is a little flat"
+   },
+   {
+    "opening": 2,
+    "line": "W4",
+    "what": "the relief office is told without a detail of its own"
+   },
+   {
+    "opening": 3,
+    "line": "W5",
+    "what": "'one more fight' comes out of nowhere: who gives it to him isn't said"
+   }
+  ],
+  "looked_up": false
+ },
+ {
+  "key": "34d627e8",
+  "P1": 4,
+  "P2": 5,
+  "P3": 5,
+  "P4": 4,
+  "P5": 4,
+  "W1": 5,
+  "W2": 5,
+  "W3": 4,
+  "W4": 5,
+  "W5": 5,
+  "faults": [
+   {
+    "opening": 3,
+    "line": "P1",
+    "what": "two sisters talking; the horse isn't there"
+   },
+   {
+    "opening": 1,
+    "line": "P4",
+    "what": "a Victorian parlour, some fifty years late"
+   },
+   {
+    "opening": 1,
+    "line": "P5",
+    "what": "black frock coat and sideburns are later than Austen"
+   },
+   {
+    "opening": 3,
+    "line": "W3",
+    "what": "'enough for that' makes you look back for what 'that' is"
+   }
+  ],
+  "looked_up": false
+ },
+ {
+  "key": "3322d18c",
+  "P1": 4,
+  "P2": 5,
+  "P3": 4,
+  "P4": 4,
+  "P5": 3,
+  "W1": 5,
+  "W2": 5,
+  "W3": 5,
+  "W4": 5,
+  "W5": 5,
+  "faults": [
+   {
+    "opening": 3,
+    "line": "P1",
+    "what": "he squats next to a laundry tub instead of bending over it to wash"
+   },
+   {
+    "opening": 2,
+    "line": "P3",
+    "what": "Clifford sits in the snow in only his suit"
+   },
+   {
+    "opening": 2,
+    "line": "P4",
+    "what": "deep snow for a frosty morning; in 1 the sun shines and there's no trace of the mine"
+   },
+   {
+    "opening": 3,
+    "line": "P5",
+    "what": "the words say stripped to the waist, but his legs and feet are bare too and the shorts hardly show: he looks naked"
+   }
+  ],
+  "looked_up": false
+ },
+ {
+  "key": "3c7641a7",
+  "P1": 4,
+  "P2": 4,
+  "P3": 4,
+  "P4": 4,
+  "P5": 5,
+  "W1": 4,
+  "W2": 5,
+  "W3": 3,
+  "W4": 4,
+  "W5": 4,
+  "faults": [
+   {
+    "opening": 2,
+    "line": "P1",
+    "what": "the sleeper isn't being woken, and her eyes can't be seen"
+   },
+   {
+    "opening": 3,
+    "line": "P2",
+    "what": "two people far apart, each with a thing; you have to look for what goes on between them"
+   },
+   {
+    "opening": 2,
+    "line": "P3",
+    "what": "a candle beside a hospital drip"
+   },
+   {
+    "opening": 1,
+    "line": "P4",
+    "what": "an office corridor with a carpet for a laboratory"
+   },
+   {
+    "opening": 1,
+    "line": "W1",
+    "what": "the well-known story, simplified: the bell was one signal of several"
+   },
+   {
+    "opening": 2,
+    "line": "W3",
+    "what": "'she'll probably tell you a dream, and at other times much less often' doesn't fit together: probably and less often answer different questions, and you read it twice"
+   },
+   {
+    "opening": 3,
+    "line": "W4",
+    "what": "the tea is lovely, but these are in every psychology book"
+   },
+   {
+    "opening": 3,
+    "line": "W5",
+    "what": "three separate facts; 'Awake, we lose things quickly' is a forced bridge"
+   }
+  ],
+  "looked_up": false
+ },
+ {
+  "key": "ade9245c",
+  "P1": 4,
+  "P2": 4,
+  "P3": 4,
+  "P4": 4,
+  "P5": 3,
+  "W1": 5,
+  "W2": 5,
+  "W3": 4,
+  "W4": 5,
+  "W5": 5,
+  "faults": [
+   {
+    "opening": 3,
+    "line": "P1",
+    "what": "the cat sits at his back and is an ordinary little cat, not a big one lying against him"
+   },
+   {
+    "opening": 2,
+    "line": "P2",
+    "what": "the lion is small and half behind the horse's tail"
+   },
+   {
+    "opening": 3,
+    "line": "P3",
+    "what": "the tombs are igloos with a lamp burning in the doorway"
+   },
+   {
+    "opening": 2,
+    "line": "P4",
+    "what": "snow peaks, fir trees and a lit cottage for the hot south"
+   },
+   {
+    "opening": 1,
+    "line": "P5",
+    "what": "the same horse is cream with a dark brown mane in 1 and blue-grey with a white mane in 2, and he's the title character"
+   },
+   {
+    "opening": 3,
+    "line": "W3",
+    "what": "starts with 'they' without saying that the four travel on together"
+   }
+  ],
+  "looked_up": true
+ },
+ {
+  "key": "3894dd24",
+  "P1": 4,
+  "P2": 4,
+  "P3": 3,
+  "P4": 4,
+  "P5": 4,
+  "W1": 5,
+  "W2": 5,
+  "W3": 4,
+  "W4": 5,
+  "W5": 4,
+  "faults": [
+   {
+    "opening": 2,
+    "line": "P1",
+    "what": "the film from under his skin isn't seen; he holds a letter"
+   },
+   {
+    "opening": 2,
+    "line": "P2",
+    "what": "the safe stands in front of him in the middle of the carpet"
+   },
+   {
+    "opening": 3,
+    "line": "P3",
+    "what": "the man with the gun stands on the same line as Bourne and Marie and is not two thirds of their height: a child with a pistol"
+   },
+   {
+    "opening": 2,
+    "line": "P4",
+    "what": "a private library with a globe for a Zurich bank"
+   },
+   {
+    "opening": 1,
+    "line": "P5",
+    "what": "just out of the sea in a neat dark jacket, with no wound"
+   },
+   {
+    "opening": 2,
+    "line": "W3",
+    "what": "'In that bank he finds he has millions, and a name' is packed"
+   },
+   {
+    "opening": 3,
+    "line": "W5",
+    "what": "from the bank to 'his hotel' is a jump"
+   }
+  ],
+  "looked_up": false
+ },
+ {
+  "key": "a17938a3",
+  "P1": 4,
+  "P2": 5,
+  "P3": 3,
+  "P4": 4,
+  "P5": 5,
+  "W1": 5,
+  "W2": 5,
+  "W3": 5,
+  "W4": 5,
+  "W5": 5,
+  "faults": [
+   {
+    "opening": 3,
+    "line": "P1",
+    "what": "Hans has the pickaxe on his shoulder; the ear to the rock isn't seen"
+   },
+   {
+    "opening": 2,
+    "line": "P3",
+    "what": "the tower is hardly taller than the professor beside it, who stands on the ridge of a roof: a puppet booth, and the height that Axel fears is gone"
+   },
+   {
+    "opening": 3,
+    "line": "P4",
+    "what": "fine cave, but wide and wet-looking for a place without water"
+   }
+  ],
+  "looked_up": false
+ },
+ {
+  "key": "336bdd20",
+  "P1": 4,
+  "P2": 5,
+  "P3": 4,
+  "P4": 4,
+  "P5": 3,
+  "W1": 5,
+  "W2": 5,
+  "W3": 5,
+  "W4": 5,
+  "W5": 4,
+  "faults": [
+   {
+    "opening": 1,
+    "line": "P1",
+    "what": "the one who gets by on hardly any fruit is the one holding an orange"
+   },
+   {
+    "opening": 1,
+    "line": "P3",
+    "what": "the sick sailor lies propped up as if sunning himself"
+   },
+   {
+    "opening": 1,
+    "line": "P4",
+    "what": "fair-weather deck; nothing of a long voyage"
+   },
+   {
+    "opening": 1,
+    "line": "P5",
+    "what": "the healthy sailor is a storybook pirate captain with skull and crossbones, so it looks like a pirate tale"
+   },
+   {
+    "opening": 3,
+    "line": "W5",
+    "what": "three cases side by side, though well linked"
+   }
+  ],
+  "looked_up": true
+ }
+]

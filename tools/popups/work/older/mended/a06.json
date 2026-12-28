@@ -1,0 +1,1432 @@
+{
+ "60ba06f5-af04-47fd-9264-c5254c1b6a02": {
+  "title": "Die Uile in die gimnasium",
+  "openings": [
+   {
+    "say": "At school in Kranskop the five Owls were one gang, with a whole row of adventures behind them. Now school is over, and round Vaatjie and Berrie, the rugby player, are off to the army.",
+    "time": "day",
+    "place": "school yard",
+    "people": [
+     {
+      "at": "left",
+      "who": "Vaatjie",
+      "does": "waving",
+      "skin": "light",
+      "what": "young man",
+      "looks": [
+       "black hair",
+       "tousled hair",
+       "very stout",
+       "shirt"
+      ],
+      "colour": "yellow",
+      "feels": "glad",
+      "holds": "suitcase"
+     },
+     {
+      "at": "right",
+      "who": "Berrie",
+      "does": "walking",
+      "skin": "light",
+      "what": "young man",
+      "looks": [
+       "blond hair",
+       "short hair",
+       "tall",
+       "jersey"
+      ],
+      "colour": "red",
+      "holds": "bag",
+      "faces": "right"
+     }
+    ],
+    "things": [],
+    "weather": "clear"
+   },
+   {
+    "say": "The gymnasium they're off to has no climbing ropes. It's the Army Gymnasium. There Corporal Viljoen gives the orders, and it's left, left, left, right under a hot sun.",
+    "time": "day",
+    "place": "veld",
+    "people": [
+     {
+      "at": "left",
+      "who": "Vaatjie",
+      "does": "marching",
+      "skin": "light",
+      "what": "young man",
+      "looks": [
+       "black hair",
+       "tousled hair",
+       "very stout",
+       "field uniform",
+       "field cap"
+      ],
+      "colour": "brown",
+      "feels": "sad"
+     },
+     {
+      "at": "middle",
+      "who": "Berrie",
+      "does": "marching",
+      "skin": "light",
+      "what": "young man",
+      "looks": [
+       "blond hair",
+       "short hair",
+       "tall",
+       "field uniform",
+       "field cap"
+      ],
+      "colour": "brown"
+     },
+     {
+      "at": "right",
+      "who": "Corporal Viljoen",
+      "does": "shouting",
+      "skin": "light",
+      "what": "man",
+      "looks": [
+       "uniform",
+       "beret",
+       "moustache",
+       "brown hair",
+       "short hair"
+      ],
+      "colour": "green"
+     }
+    ],
+    "things": [
+     {
+      "at": "right",
+      "what": "tent",
+      "far": true
+     }
+    ],
+    "weather": "clear"
+   },
+   {
+    "say": "Bullies are worse than any drill. There are some in the barracks too, and no teacher to go to. What Vaatjie and Berrie do have is each other, the same as at Kranskop.",
+    "time": "night",
+    "place": "bunkhouse",
+    "people": [
+     {
+      "at": "left",
+      "who": "one of the bullies",
+      "does": "pointing",
+      "skin": "light",
+      "what": "young man",
+      "looks": [
+       "red hair",
+       "short hair",
+       "braces"
+      ],
+      "colour": "green",
+      "feels": "laughing"
+     },
+     {
+      "at": "middle",
+      "who": "Vaatjie",
+      "does": "sitting",
+      "skin": "light",
+      "what": "young man",
+      "looks": [
+       "black hair",
+       "tousled hair",
+       "very stout",
+       "field uniform"
+      ],
+      "colour": "brown",
+      "feels": "sad"
+     },
+     {
+      "at": "right",
+      "who": "Berrie",
+      "does": "hands on hips",
+      "skin": "light",
+      "what": "young man",
+      "looks": [
+       "blond hair",
+       "short hair",
+       "tall",
+       "field uniform"
+      ],
+      "colour": "brown",
+      "feels": "stern"
+     }
+    ],
+    "things": [],
+    "weather": "clear"
+   }
+  ],
+  "changed": "All three are new: named Owls, the corporal and the bullies, from the sourced blurb. The tent from the Arabian Nights is now a barrack, both recruits wear one uniform, and the third no longer goes back to the writer.",
+  "facts": "The old words named nobody and nothing that happens in this book. Their names, Corporal Viljoen, the drill and the bullies are in the sources. That Viljoen leads the drill is read from his rank and the chapter title 'Links Links Links Regs'.",
+  "source": "https://mybookowl.com/product/die-uile-13-in-die-gimnasium/ ; https://www.litnet.co.za/cor-dirks-19112000/ ; https://books.google.com/books/about/Die_uile_in_die_gimnasium.html?id=8KAenQEACAAJ",
+  "wanted": [],
+  "stuck": "No full synopsis could be found, only the publisher's blurb, so there is no single event of the plot in it."
+ },
+ "a9e51d8c-5e64-4203-9e5f-c69d8152d7ab": {
+  "title": "Moerland",
+  "openings": [
+   {
+    "say": "In the 1870s a party of Boers load their ox wagons and trek to Angola. The way leads through a desert so dry that they call it the thirst land, and many of the oxen don't get across.",
+    "time": "day",
+    "place": "dry plain",
+    "people": [
+     {
+      "at": "right",
+      "who": "the Boer",
+      "does": "walking",
+      "skin": "light",
+      "what": "farmer",
+      "looks": [
+       "short hair",
+       "black hair",
+       "long beard",
+       "felt hat",
+       "waistcoat"
+      ],
+      "colour": "grey",
+      "faces": "right",
+      "feels": "stern",
+      "holds": "whip"
+     }
+    ],
+    "things": [
+     {
+      "at": "left",
+      "what": "covered wagon",
+      "colour": "white"
+     },
+     {
+      "at": "middle",
+      "what": "cow"
+     },
+     {
+      "at": "middle",
+      "what": "cow",
+      "far": true
+     }
+    ],
+    "weather": "clear"
+   },
+   {
+    "say": "Long afterwards one of their descendants flees the other way, out of Angola. Lukas van Niekerk is black, he's an Afrikaner, and an old wreck of a lorry is his only company.",
+    "time": "dusk",
+    "place": "savanna",
+    "people": [
+     {
+      "at": "left",
+      "who": "Lukas van Niekerk",
+      "does": "walking",
+      "skin": "dark",
+      "what": "man",
+      "looks": [
+       "afro",
+       "black hair",
+       "beard",
+       "tall",
+       "jersey"
+      ],
+      "colour": "green",
+      "faces": "left",
+      "holds": "bundle"
+     }
+    ],
+    "things": [
+     {
+      "at": "right",
+      "what": "truck",
+      "colour": "brown"
+     }
+    ],
+    "weather": "clear"
+   },
+   {
+    "say": "In Johannesburg a journalist sits down to write what happened to Lukas. His marriage is over, he never became the writer he wanted to be, and his teenage son has gone over to the far right.",
+    "time": "night",
+    "place": "study at night",
+    "people": [
+     {
+      "at": "left",
+      "who": "the journalist",
+      "does": "typing",
+      "skin": "light",
+      "what": "man",
+      "looks": [
+       "parted hair",
+       "blond hair",
+       "glasses",
+       "braces"
+      ],
+      "colour": "blue"
+     },
+     {
+      "at": "right",
+      "who": "his son",
+      "does": "arms crossed",
+      "skin": "light",
+      "what": "teenage boy",
+      "looks": [
+       "short hair",
+       "blond hair",
+       "uniform"
+      ],
+      "colour": "brown",
+      "feels": "angry"
+     }
+    ],
+    "things": [],
+    "weather": "clear"
+   }
+  ],
+  "changed": "Told in the order of the history: the trek with its oxen, Lukas who flees with his lorry, the journalist with his son. The detective's office and the invented armed man on the road are gone.",
+  "facts": "The gunman threatening the two men at night was made up. In the source the violence comes close through the journalist's own son, who is on the far right. The journalist is a failed writer and divorced.",
+  "source": "https://www.litnet.co.za/chris-barnard-19392/ ; https://oulitnet.co.za/mond/cbarnard.asp ; https://en.wikipedia.org/wiki/Dorsland_Trek",
+  "wanted": [
+   "ox wagon with its team of oxen in front of it"
+  ],
+  "stuck": "No chapter by chapter synopsis could be found, so the order of 2 and 3 in the novel isn't certain."
+ },
+ "e2c73c50-86a5-44e6-8ed5-f9af7f209d52": {
+  "title": "The Autumn Republic",
+  "openings": [
+   {
+    "say": "Field Marshal Tamas has fought his way home through enemy country, and finds his capital, Adopest, full of soldiers from Brudania. Nobody has ever taken the city before.",
+    "time": "dusk",
+    "place": "old street",
+    "people": [
+     {
+      "at": "left",
+      "who": "Field Marshal Tamas",
+      "does": "looking out",
+      "skin": "light",
+      "what": "officer",
+      "looks": [
+       "short hair",
+       "grey hair",
+       "moustache",
+       "tricorne",
+       "officer"
+      ],
+      "colour": "blue",
+      "feels": "stern"
+     },
+     {
+      "at": "right",
+      "who": "a Brudanian soldier",
+      "does": "marching",
+      "skin": "light",
+      "what": "soldier",
+      "looks": [
+       "short hair",
+       "blond hair",
+       "tricorne",
+       "uniform"
+      ],
+      "colour": "gold",
+      "holds": "gun"
+     }
+    ],
+    "things": [
+     {
+      "at": "middle",
+      "what": "cannon"
+     }
+    ],
+    "weather": "cloudy"
+   },
+   {
+    "say": "His son Taniel is hiding in the mountains from men he used to call friends. The girl with him, Ka-poel, can't speak a word. She's a witch, though, and it's her magic that keeps a god prisoner.",
+    "time": "night",
+    "place": "mountains",
+    "people": [
+     {
+      "at": "left",
+      "who": "Taniel",
+      "does": "kneeling",
+      "skin": "light",
+      "what": "young man",
+      "looks": [
+       "tousled hair",
+       "black hair",
+       "coat",
+       "bare head"
+      ],
+      "colour": "teal",
+      "holds": "gun",
+      "faces": "left"
+     },
+     {
+      "at": "right",
+      "who": "Ka-poel",
+      "does": "reaching out",
+      "skin": "light",
+      "what": "teenage girl",
+      "looks": [
+       "loose hair",
+       "red hair",
+       "small",
+       "coat"
+      ],
+      "colour": "brown",
+      "holds": "doll"
+     }
+    ],
+    "things": [
+     {
+      "at": "middle",
+      "what": "campfire"
+     }
+    ],
+    "weather": "snow"
+   },
+   {
+    "say": "Inspector Adamat is after the people who kidnapped his son. He gets into the army camp dressed up as a lawyer, goes through the books, and finds a general who sells the gunpowder.",
+    "time": "day",
+    "place": "counting-house",
+    "people": [
+     {
+      "at": "left",
+      "who": "Inspector Adamat",
+      "does": "standing",
+      "skin": "light",
+      "what": "man",
+      "looks": [
+       "balding",
+       "grey hair",
+       "frock coat"
+      ],
+      "colour": "black",
+      "holds": "open book",
+      "feels": "stern"
+     },
+     {
+      "at": "right",
+      "who": "the general",
+      "does": "arms crossed",
+      "skin": "light",
+      "what": "woman",
+      "looks": [
+       "short hair",
+       "brown hair",
+       "officer",
+       "medals"
+      ],
+      "colour": "blue",
+      "feels": "angry"
+     }
+    ],
+    "things": [
+     {
+      "at": "middle",
+      "what": "barrel"
+     }
+    ],
+    "weather": "clear"
+   }
+  ],
+  "changed": "1 names the city and the invaders and loses the black flag; 2 brings the two together at the fire and says what her magic does; 3 is a new moment with Adamat, instead of any battle with knights' tents.",
+  "facts": "The soldiers who hold the capital are Brudanians, not the Kez; the old words left that vague. The dolls in the old words of 2 are in none of the sources read, so the words don't name them now; she still has one in her hand in the picture, as before.",
+  "source": "https://supersummary.com/the-autumn-republic/summary ; https://kirkusreviews.com/book-reviews/brian-mcclellan/the-autumn-republic ; https://fantasyliterature.com/reviews/the-autumn-republic/",
+  "wanted": [],
+  "stuck": ""
+ },
+ "64046054-5e0a-467b-a22f-78c964408e63": {
+  "title": "Die nuwe kookboek in kleur",
+  "openings": [
+   {
+    "say": "The title promises colour, and that's how you choose. You turn the pages in your armchair, past all the words, until one picture makes you hungry. Tonight it'll be the chicken.",
+    "time": "day",
+    "place": "parlour",
+    "people": [
+     {
+      "at": "middle",
+      "who": "the cook",
+      "does": "in an armchair",
+      "skin": "light",
+      "what": "woman",
+      "looks": [
+       "bob",
+       "brown hair",
+       "blouse",
+       "apron"
+      ],
+      "colour": "teal",
+      "holds": "open book",
+      "feels": "glad"
+     }
+    ],
+    "things": [],
+    "weather": "clear"
+   },
+   {
+    "say": "In an Afrikaans cookery book it isn't hard to guess that melk is milk and botter is butter. Hoender is harder. The boy who was sent out for one comes back with it under his arm, very much alive.",
+    "time": "day",
+    "place": "veranda",
+    "people": [
+     {
+      "at": "left",
+      "who": "the cook",
+      "does": "arms up",
+      "skin": "light",
+      "what": "woman",
+      "looks": [
+       "bob",
+       "brown hair",
+       "blouse",
+       "apron"
+      ],
+      "colour": "teal",
+      "feels": "laughing"
+     },
+     {
+      "at": "right",
+      "who": "the boy",
+      "does": "walking",
+      "skin": "light",
+      "what": "boy",
+      "looks": [
+       "tousled hair",
+       "blond hair",
+       "jersey"
+      ],
+      "colour": "red",
+      "holds": "chicken",
+      "feels": "laughing"
+     }
+    ],
+    "things": [],
+    "weather": "clear"
+   },
+   {
+    "say": "By the evening it comes out of the oven, brown all over. You prop the book open beside the dish, look from the page to the plate and back, and it's near enough.",
+    "time": "night",
+    "place": "kitchen",
+    "people": [
+     {
+      "at": "left",
+      "who": "the cook",
+      "does": "standing",
+      "skin": "light",
+      "what": "woman",
+      "looks": [
+       "bob",
+       "brown hair",
+       "blouse",
+       "apron"
+      ],
+      "colour": "teal",
+      "holds": "open book",
+      "feels": "glad"
+     },
+     {
+      "at": "right",
+      "who": "the boy",
+      "does": "clapping",
+      "skin": "light",
+      "what": "boy",
+      "looks": [
+       "tousled hair",
+       "blond hair",
+       "jersey"
+      ],
+      "colour": "red",
+      "feels": "amazed"
+     }
+    ],
+    "things": [
+     {
+      "at": "middle",
+      "what": "roast goose"
+     }
+    ],
+    "weather": "clear"
+   }
+  ],
+  "changed": "Now one story of a chicken, chosen from a picture, fetched and roasted, instead of a title, a word list and a dinner. The open page with a sailing boat, the loose cloth, the old stove and the grey patch behind the cloud are gone.",
+  "facts": "The reason given for 'in kleur' in the title was a guess, and is out. No description of this book could be found; what is left is its title, plain Afrikaans and what anybody does with a cookery book.",
+  "source": "none found (searched for the title, one search)",
+  "wanted": [
+   "an open cookery book with a picture of a dish on its page"
+  ],
+  "stuck": "Nothing about the contents of the book could be found, so W4 rests on the Afrikaans words and the title."
+ },
+ "861ed1fc-09dd-43ea-8318-2be02625439f": {
+  "title": "The Enchanted Island",
+  "openings": [
+   {
+    "say": "The book is named after the story of a prince who's been shipwrecked on a strange island. He sits on the beach weeping for his father when he hears music, and can't see who's playing.",
+    "time": "dawn",
+    "place": "island",
+    "people": [
+     {
+      "at": "left",
+      "who": "Ariel",
+      "does": "floating",
+      "skin": "light",
+      "what": "elf",
+      "looks": [
+       "loose hair",
+       "blond hair",
+       "wings",
+       "barefoot"
+      ],
+      "colour": "white",
+      "holds": "lyre",
+      "far": true
+     },
+     {
+      "at": "right",
+      "who": "Prince Ferdinand",
+      "does": "on a rock",
+      "skin": "light",
+      "what": "young man",
+      "looks": [
+       "curls",
+       "brown hair",
+       "thin",
+       "tunic"
+      ],
+      "colour": "red",
+      "feels": "sad",
+      "faces": "right"
+     }
+    ],
+    "things": [],
+    "weather": "clear"
+   },
+   {
+    "say": "In another story a king is staying the night with Macbeth. The castle has gone quiet, and Macbeth sees a dagger hanging in the dark. He reaches for it, and there's nothing there.",
+    "time": "night",
+    "place": "unlit hall",
+    "people": [
+     {
+      "at": "left",
+      "who": "Macbeth",
+      "does": "reaching out",
+      "skin": "light",
+      "what": "man",
+      "looks": [
+       "long hair",
+       "red hair",
+       "beard",
+       "cloak",
+       "tunic"
+      ],
+      "colour": "green",
+      "feels": "afraid"
+     }
+    ],
+    "things": [
+     {
+      "at": "middle",
+      "what": "floating dagger",
+      "large": true
+     }
+    ],
+    "weather": "clear"
+   },
+   {
+    "say": "Old King Lear has given his whole country away to his daughters. He comes to live with the eldest, and brings a hundred knights along. Half of them can go, she tells him.",
+    "time": "day",
+    "place": "castle",
+    "people": [
+     {
+      "at": "left",
+      "who": "King Lear",
+      "does": "standing",
+      "skin": "light",
+      "what": "king",
+      "looks": [
+       "loose hair",
+       "white hair",
+       "long beard",
+       "crown",
+       "robe"
+      ],
+      "colour": "purple",
+      "feels": "amazed"
+     },
+     {
+      "at": "middle",
+      "who": "his hundred knights",
+      "skin": "light",
+      "what": "men at arms",
+      "colour": "grey",
+      "far": true
+     },
+     {
+      "at": "right",
+      "who": "his eldest daughter",
+      "does": "pointing",
+      "skin": "light",
+      "what": "queen",
+      "looks": [
+       "plaits",
+       "black hair",
+       "tiara",
+       "gown"
+      ],
+      "colour": "green",
+      "feels": "stern"
+     }
+    ],
+    "things": [],
+    "weather": "cloudy"
+   }
+  ],
+  "changed": "1: Ariel is behind him, so he can't see who plays. 2: only Macbeth and the dagger, no bed in a throne room. 3: outside the castle with his knights in view, and what the daughter wants is said. The three are led in as stories of one book.",
+  "facts": "Nothing. The contents of the book name eleven plays, with King Lear, Macbeth and The Tempest at the end.",
+  "source": "https://www.abebooks.com/9780435121006/Enchanted-Island-Serraillier-Ian-0435121006/plp ; https://www.folger.edu/explore/shakespeares-works/the-tempest/read/1/2/ ; https://www.litcharts.com/lit/macbeth/act-2-scene-1 ; https://www.shmoop.com/study-guides/king-lear/act-1-scene-4-summary.html",
+  "wanted": [],
+  "stuck": ""
+ },
+ "816cb654-e7f3-4843-b26e-963e90c02309": {
+  "title": "Talk with Your Mouth Full",
+  "openings": [
+   {
+    "say": "Dan Smith and Steve McDonagh earn their living at other people's parties. Here they come down the street with the food. They're caterers in Chicago, and call themselves the Hearty Boys.",
+    "time": "dusk",
+    "place": "street of today",
+    "people": [
+     {
+      "at": "left",
+      "who": "Dan Smith",
+      "does": "walking",
+      "skin": "light",
+      "what": "cook",
+      "looks": [
+       "short hair",
+       "brown hair",
+       "stout",
+       "apron"
+      ],
+      "colour": "white",
+      "feels": "glad",
+      "holds": "cake"
+     },
+     {
+      "at": "middle",
+      "who": "Steve McDonagh",
+      "does": "walking",
+      "skin": "light",
+      "what": "cook",
+      "looks": [
+       "balding",
+       "black hair",
+       "glasses",
+       "thin",
+       "apron"
+      ],
+      "colour": "blue",
+      "feels": "glad",
+      "holds": "tray",
+      "faces": "right"
+     }
+    ],
+    "things": [],
+    "weather": "clear"
+   },
+   {
+    "say": "In 2005 they cook on television against a row of others who all want a programme of their own. The people at home may vote, over fifty thousand votes come in, and the two of them win.",
+    "time": "night",
+    "place": "kitchen",
+    "people": [
+     {
+      "at": "middle",
+      "who": "Dan Smith",
+      "does": "arms up",
+      "skin": "light",
+      "what": "cook",
+      "looks": [
+       "short hair",
+       "brown hair",
+       "stout",
+       "apron"
+      ],
+      "colour": "white",
+      "feels": "laughing",
+      "holds": "trophy"
+     },
+     {
+      "at": "right",
+      "who": "Steve McDonagh",
+      "does": "clapping",
+      "skin": "light",
+      "what": "cook",
+      "looks": [
+       "balding",
+       "black hair",
+       "glasses",
+       "thin",
+       "apron"
+      ],
+      "colour": "blue",
+      "feels": "glad"
+     }
+    ],
+    "things": [
+     {
+      "at": "left",
+      "what": "film camera"
+     }
+    ],
+    "weather": "clear"
+   },
+   {
+    "say": "On their show they take big bites and go on talking, and parents write in to complain. It doesn't help. Their book on giving parties is called Talk with Your Mouth Full.",
+    "time": "night",
+    "place": "parlour",
+    "people": [
+     {
+      "at": "left",
+      "who": "Dan Smith",
+      "does": "eating",
+      "skin": "light",
+      "what": "cook",
+      "looks": [
+       "short hair",
+       "brown hair",
+       "stout",
+       "apron"
+      ],
+      "colour": "white",
+      "feels": "laughing"
+     },
+     {
+      "at": "right",
+      "who": "Steve McDonagh",
+      "does": "at a table",
+      "skin": "light",
+      "what": "cook",
+      "looks": [
+       "balding",
+       "black hair",
+       "glasses",
+       "thin",
+       "apron"
+      ],
+      "colour": "blue",
+      "feels": "laughing",
+      "holds": "bread"
+     }
+    ],
+    "things": [
+     {
+      "at": "middle",
+      "what": "wine"
+     }
+    ],
+    "weather": "clear"
+   }
+  ],
+  "changed": "2 is cooking before a camera instead of a theatre with a castle; 3 is their own joke with the title instead of three strangers and advice; 1 shows them on the way with the food.",
+  "facts": "Nothing wrong. Added from the sources: over fifty thousand votes, and the parents who complained that they talk while they chew.",
+  "source": "https://www.outsmartmagazine.com/2007/10/all-about-the-boys/ ; https://www.avclub.com/the-hearty-boys-win-over-the-food-network-1798208771",
+  "wanted": [
+   "television studio with a kitchen in it"
+  ],
+  "stuck": ""
+ },
+ "b923f703-3fbd-4d8b-91da-2200e0c919b5": {
+  "title": "Na 'n plaas in Afrika",
+  "openings": [
+   {
+    "say": "It's 1939, and London is sending its children out of the way of the bombs. Charles Smith is six. He's going all the way to Scotland, to an aunt of his father's whom he has never met.",
+    "time": "day",
+    "place": "station",
+    "people": [
+     {
+      "at": "left",
+      "who": "Charles",
+      "does": "waiting",
+      "skin": "light",
+      "what": "boy",
+      "looks": [
+       "short hair",
+       "blond hair",
+       "coat",
+       "school cap"
+      ],
+      "colour": "blue",
+      "feels": "sad",
+      "holds": "suitcase"
+     },
+     {
+      "at": "right",
+      "who": "another child",
+      "does": "standing",
+      "skin": "light",
+      "what": "girl",
+      "looks": [
+       "plaits",
+       "brown hair",
+       "coat"
+      ],
+      "colour": "red",
+      "holds": "teddy",
+      "feels": "crying"
+     },
+     {
+      "at": "middle",
+      "who": "the other children",
+      "skin": "light",
+      "what": "children",
+      "colour": "grey",
+      "far": true
+     }
+    ],
+    "things": [],
+    "weather": "fog"
+   },
+   {
+    "say": "He's happy with old Aunty Grace in Eaglesham. It's a small village where not much happens, until the children make a bomb of their own. It goes off, and the whole place is in an uproar.",
+    "time": "day",
+    "place": "english farm",
+    "people": [
+     {
+      "at": "left",
+      "who": "Charles",
+      "does": "jumping",
+      "skin": "light",
+      "what": "boy",
+      "looks": [
+       "short hair",
+       "blond hair",
+       "coat",
+       "school cap"
+      ],
+      "colour": "blue",
+      "feels": "amazed"
+     },
+     {
+      "at": "right",
+      "who": "Aunty Grace",
+      "does": "frightened",
+      "skin": "light",
+      "what": "old woman",
+      "looks": [
+       "bun",
+       "grey hair",
+       "thin",
+       "dress",
+       "shawl"
+      ],
+      "colour": "green",
+      "feels": "amazed"
+     }
+    ],
+    "things": [
+     {
+      "at": "middle",
+      "what": "shell burst",
+      "far": true
+     }
+    ],
+    "weather": "cloudy"
+   },
+   {
+    "say": "Outside Stalingrad the bombs are real. Major Oswald von Stein is there with the German army, in the snow and far too cold, and he still believes in what he's fighting for.",
+    "time": "dusk",
+    "place": "burned village",
+    "people": [
+     {
+      "at": "left",
+      "who": "Oswald",
+      "does": "looking out",
+      "skin": "light",
+      "what": "officer",
+      "looks": [
+       "coat",
+       "helmet",
+       "scarf",
+       "blond hair",
+       "short hair"
+      ],
+      "colour": "grey",
+      "feels": "stern",
+      "holds": "field glasses"
+     }
+    ],
+    "things": [
+     {
+      "at": "right",
+      "what": "tank",
+      "far": true
+     }
+    ],
+    "weather": "snow"
+   }
+  ],
+  "changed": "1: the girl with her teddy stands free of the others. 2: the children's own bomb in Eaglesham, by a stone farmhouse and not in a half-timbered village. 3: Oswald dressed for the front at Stalingrad, linked to 2, and no longer where both stories end up.",
+  "facts": "He goes to an old aunt of his father's, Aunty Grace. That both roads lead to Africa gave away the end of the stories, and is out.",
+  "source": "https://www.goodreads.com/book/show/57791574",
+  "wanted": [],
+  "stuck": ""
+ },
+ "adee59b2-17c3-4933-89dc-40012b4b6fc0": {
+  "title": "Billy Budd",
+  "openings": [
+   {
+    "say": "A warship is short of men, so a lieutenant boards the merchant ship Rights-of-Man and picks out Billy Budd. The captain reproaches him. Nobody keeps the peace among his crew the way Billy does.",
+    "time": "day",
+    "place": "ship’s deck",
+    "people": [
+     {
+      "at": "left",
+      "who": "the lieutenant",
+      "does": "pointing",
+      "skin": "light",
+      "what": "officer",
+      "looks": [
+       "frock coat",
+       "tricorne",
+       "grey hair",
+       "ponytail"
+      ],
+      "colour": "black",
+      "feels": "stern"
+     },
+     {
+      "at": "middle",
+      "who": "Billy Budd",
+      "does": "standing",
+      "skin": "light",
+      "what": "young man",
+      "looks": [
+       "curls",
+       "blond hair",
+       "shirt",
+       "tall",
+       "bare head"
+      ],
+      "colour": "blue",
+      "feels": "amazed",
+      "holds": "sack"
+     },
+     {
+      "at": "right",
+      "who": "the captain",
+      "does": "reaching out",
+      "skin": "light",
+      "what": "man",
+      "looks": [
+       "balding",
+       "grey hair",
+       "frock coat",
+       "stout",
+       "sideburns"
+      ],
+      "colour": "brown",
+      "feels": "sad"
+     }
+    ],
+    "things": [],
+    "weather": "clear"
+   },
+   {
+    "say": "Everybody on the warship likes him but one. Below deck old Dansker calls him Baby Budd, and says that Claggart, who polices the ship, is down on him. Billy can't believe it.",
+    "time": "day",
+    "place": "ship’s hold",
+    "people": [
+     {
+      "at": "left",
+      "who": "Billy Budd",
+      "does": "listening",
+      "skin": "light",
+      "what": "young man",
+      "looks": [
+       "curls",
+       "blond hair",
+       "shirt",
+       "tall",
+       "bare head"
+      ],
+      "colour": "blue",
+      "feels": "amazed"
+     },
+     {
+      "at": "right",
+      "who": "Dansker",
+      "does": "sitting",
+      "skin": "light",
+      "what": "old man",
+      "looks": [
+       "white hair",
+       "short hair",
+       "sideburns",
+       "waistcoat"
+      ],
+      "colour": "brown"
+     }
+    ],
+    "things": [],
+    "weather": "clear"
+   },
+   {
+    "say": "One hot night somebody wakes him on deck, whispers about a plan and holds out two gold coins. Billy stammers when he's upset, and now he can hardly get a word out.",
+    "time": "night",
+    "place": "ship’s deck",
+    "people": [
+     {
+      "at": "left",
+      "who": "the man in the dark",
+      "does": "reaching out",
+      "skin": "light",
+      "what": "man",
+      "looks": [
+       "bandana",
+       "beard",
+       "black hair",
+       "short hair",
+       "thin",
+       "waistcoat"
+      ],
+      "colour": "grey",
+      "holds": "coins"
+     },
+     {
+      "at": "right",
+      "who": "Billy Budd",
+      "does": "sitting on the ground",
+      "skin": "light",
+      "what": "young man",
+      "looks": [
+       "curls",
+       "blond hair",
+       "shirt",
+       "tall",
+       "bare head"
+      ],
+      "colour": "blue",
+      "feels": "amazed"
+     }
+    ],
+    "things": [
+     {
+      "at": "right",
+      "what": "barrel"
+     }
+    ],
+    "weather": "clear"
+   }
+  ],
+  "changed": "1 is now the lieutenant who takes him while his captain protests, which can be drawn; 2 is old Dansker's warning below deck, instead of soup that wasn't spilled; 3 keeps its words. Billy has lost his cap and striped jersey, and Claggart's bow tie is gone with him.",
+  "facts": "In 1 he waves from the boat that takes him away, not from the deck as it was drawn. The soup comes after Dansker's warning and was right in the words.",
+  "source": "https://www.sparknotes.com/lit/billybudd/section1/ ; https://www.sparknotes.com/lit/billybudd/section3/ ; https://www.sparknotes.com/lit/billybudd/section4/",
+  "wanted": [
+   "two men in one rowing boat, one standing up and waving his hat (Billy leaves the Rights-of-Man)"
+  ],
+  "stuck": ""
+ },
+ "f96f9e83-eb39-4fc5-a4ac-51d694c5a619": {
+  "title": "The Iliad",
+  "openings": [
+   {
+    "say": "For nine years the Greeks have been camped on the beach outside Troy. Now King Agamemnon takes a captured girl away from Achilles, his best man, and Achilles sits down and won't fight any more.",
+    "time": "dusk",
+    "place": "coast",
+    "people": [
+     {
+      "at": "left",
+      "who": "Agamemnon",
+      "does": "walking",
+      "skin": "light",
+      "what": "king",
+      "looks": [
+       "short hair",
+       "black hair",
+       "beard",
+       "crown",
+       "robe"
+      ],
+      "colour": "purple",
+      "faces": "left",
+      "feels": "stern"
+     },
+     {
+      "at": "middle",
+      "who": "the captured girl",
+      "does": "led away",
+      "skin": "light",
+      "what": "young woman",
+      "looks": [
+       "loose hair",
+       "black hair",
+       "long dress"
+      ],
+      "colour": "white"
+     },
+     {
+      "at": "right",
+      "who": "Achilles",
+      "does": "on a rock",
+      "skin": "light",
+      "what": "man",
+      "looks": [
+       "long hair",
+       "blond hair",
+       "roman armour",
+       "bare head"
+      ],
+      "colour": "gold",
+      "feels": "angry"
+     }
+    ],
+    "things": [],
+    "weather": "clear"
+   },
+   {
+    "say": "The war is about Helen, who left Menelaus for Paris of Troy. The two men fight it out, and Menelaus is winning, until a goddess snatches Paris from under his sword and takes him home to his bedroom.",
+    "time": "dawn",
+    "place": "olive grove",
+    "people": [
+     {
+      "at": "left",
+      "who": "Menelaus",
+      "does": "fighting",
+      "skin": "light",
+      "what": "roman soldier",
+      "looks": [
+       "short hair",
+       "red hair",
+       "beard",
+       "armour",
+       "roman helmet"
+      ],
+      "colour": "orange",
+      "feels": "angry",
+      "holds": "sword"
+     },
+     {
+      "at": "right",
+      "who": "Paris",
+      "does": "lying hurt",
+      "skin": "light",
+      "what": "young man",
+      "looks": [
+       "curls",
+       "black hair",
+       "tunic"
+      ],
+      "colour": "blue"
+     },
+     {
+      "at": "middle",
+      "who": "the goddess",
+      "does": "reaching out",
+      "skin": "light",
+      "what": "queen",
+      "looks": [
+       "long hair",
+       "blond hair",
+       "tiara",
+       "long dress"
+      ],
+      "colour": "pink",
+      "faces": "right"
+     }
+    ],
+    "things": [],
+    "weather": "fog"
+   },
+   {
+    "say": "The war goes on without Achilles. Hector of Troy comes in from the battle to see his little boy, who screams at the great plume on his helmet. Hector laughs and puts it down on the ground.",
+    "time": "day",
+    "place": "ancient city",
+    "people": [
+     {
+      "at": "left",
+      "who": "the nurse",
+      "does": "standing",
+      "skin": "light",
+      "what": "young woman",
+      "feels": "glad",
+      "holds": "baby",
+      "looks": [
+       "pinned up hair",
+       "brown hair",
+       "long dress",
+       "shawl"
+      ],
+      "colour": "blue"
+     },
+     {
+      "at": "right",
+      "who": "Hector",
+      "does": "kneeling",
+      "skin": "light",
+      "what": "man",
+      "feels": "laughing",
+      "looks": [
+       "short hair",
+       "black hair",
+       "beard",
+       "roman armour",
+       "cloak"
+      ],
+      "colour": "red"
+     }
+    ],
+    "things": [
+     {
+      "at": "middle",
+      "what": "greek helmet"
+     }
+    ],
+    "weather": "clear"
+   }
+  ],
+  "changed": "1: no camping tent and no spear in the hand of the man who won't fight, but the beach. 2: it says who the husband is, the helmet and chariot are gone, and the mist that couldn't be seen is out of the words. 3: same scene, now with Achilles in its first line.",
+  "facts": "In 3 it is the nurse who holds the boy, not Hector's wife. Nothing in the words.",
+  "source": "https://en.wikipedia.org/wiki/Iliad ; https://www.sparknotes.com/lit/iliad/section3/page/2 ; https://pressbooks.pub/iliad/chapter/book-6/",
+  "wanted": [
+   "Greek ships drawn up on a beach, with huts beside them"
+  ],
+  "stuck": ""
+ },
+ "dbe0cfd1-bf95-4876-9edd-6fa9f8ad9935": {
+  "title": "An Introduction to Anthropology",
+  "openings": [
+   {
+    "say": "The oldest people can't tell you anything, so you have to go by their bones. The anthropologist lifts a skull out of the floor of a cave. From its shape he can say how near it is to us.",
+    "time": "day",
+    "place": "den",
+    "people": [
+     {
+      "at": "left",
+      "who": "the anthropologist",
+      "does": "kneeling",
+      "skin": "light",
+      "what": "scientist",
+      "looks": [
+       "parted hair",
+       "brown hair",
+       "glasses",
+       "thin",
+       "shirt"
+      ],
+      "colour": "green",
+      "holds": "skull",
+      "feels": "amazed"
+     }
+    ],
+    "things": [
+     {
+      "at": "middle",
+      "what": "lantern"
+     },
+     {
+      "at": "right",
+      "what": "spade"
+     }
+    ],
+    "weather": "clear"
+   },
+   {
+    "say": "With the living you begin with the language, and some have never been written down. So he sits with an old woman day after day, and puts what she says on paper sound by sound.",
+    "time": "day",
+    "place": "african village",
+    "people": [
+     {
+      "at": "left",
+      "who": "the anthropologist",
+      "does": "sitting on the ground",
+      "skin": "light",
+      "what": "scientist",
+      "holds": "open book",
+      "looks": [
+       "parted hair",
+       "brown hair",
+       "glasses",
+       "thin",
+       "shirt"
+      ],
+      "colour": "green"
+     },
+     {
+      "at": "right",
+      "who": "the woman who knows the language",
+      "does": "sitting on the ground",
+      "skin": "dark",
+      "what": "old woman",
+      "feels": "laughing",
+      "looks": [
+       "short hair",
+       "white hair",
+       "headscarf",
+       "long dress"
+      ],
+      "colour": "orange"
+     }
+    ],
+    "things": [
+     {
+      "at": "middle",
+      "what": "cooking pot"
+     }
+    ],
+    "byEye": true
+   },
+   {
+    "say": "Then he can ask who belongs to whom. In some villages a boy is one of his mother's family. It's her brother he'll inherit from, and not his own father.",
+    "time": "night",
+    "place": "hut inside",
+    "people": [
+     {
+      "at": "left",
+      "who": "the anthropologist",
+      "does": "sitting on the ground",
+      "skin": "light",
+      "what": "scientist",
+      "looks": [
+       "parted hair",
+       "brown hair",
+       "glasses",
+       "thin",
+       "shirt"
+      ],
+      "colour": "green",
+      "holds": "open book"
+     },
+     {
+      "at": "middle",
+      "who": "his mother’s brother",
+      "does": "pointing",
+      "skin": "dark",
+      "what": "man",
+      "looks": [
+       "short hair",
+       "black hair",
+       "dashiki"
+      ],
+      "colour": "red"
+     },
+     {
+      "at": "right",
+      "who": "the boy",
+      "does": "standing",
+      "skin": "dark",
+      "what": "boy",
+      "looks": [
+       "curls",
+       "black hair",
+       "shirt"
+      ],
+      "colour": "yellow",
+      "feels": "glad"
+     }
+    ],
+    "things": [],
+    "weather": "clear"
+   }
+  ],
+  "changed": "1 is one skull that he digs up, instead of a row of three that were alike in a cave with crystals. 2 keeps its scene. 3 is in the same village with the same man, so that the three go on from each other.",
+  "facts": "The island where a boy inherits from his mother's brother isn't known to be in this book, so the island is out. Fossil man, language, and the family and kin are chapters of it.",
+  "source": "https://zenon.dainst.org/Record/003009987/TOC",
+  "wanted": [
+   "a row of fossil skulls, from heavy ridges to our own"
+  ],
+  "stuck": ""
+ }
+}

@@ -1,0 +1,465 @@
+[
+ {
+  "key": "79af1b70",
+  "P1": 3,
+  "P2": 4,
+  "P3": 4,
+  "P4": 3,
+  "P5": 4,
+  "W1": 4,
+  "W2": 5,
+  "W3": 4,
+  "W4": 5,
+  "W5": 5,
+  "faults": [
+   {
+    "opening": 1,
+    "line": "P1",
+    "what": "Harry points with an empty hand; the wand hangs in his other hand at his hip, so the stag does not come out of it"
+   },
+   {
+    "opening": 1,
+    "line": "P2",
+    "what": "stag, lying Dudley and Dementor stand close together, the stag overlaps the house and tree behind it"
+   },
+   {
+    "opening": 1,
+    "line": "P3",
+    "what": "Dudley lies flat like a plank, parallel to the kerb"
+   },
+   {
+    "opening": 2,
+    "line": "P4",
+    "what": "deep under London, but blue sky in tall windows and a shaft of daylight; reads as a palace above ground"
+   },
+   {
+    "opening": 3,
+    "line": "P5",
+    "what": "Umbridge is tall and slim here; in the book she is short and squat"
+   },
+   {
+    "opening": 2,
+    "line": "W1",
+    "what": "'Magic is forbidden outside school' is only so for pupils under age; as it stands it sounds true of everybody"
+   },
+   {
+    "opening": 2,
+    "line": "W3",
+    "what": "'has to take him to a hearing' comes before Harry is named, and nobody says who Mr Weasley is"
+   }
+  ],
+  "looked_up": true
+ },
+ {
+  "key": "86c26e40",
+  "P1": 3,
+  "P2": 4,
+  "P3": 4,
+  "P4": 4,
+  "P5": 4,
+  "W1": 4,
+  "W2": 5,
+  "W3": 3,
+  "W4": 5,
+  "W5": 4,
+  "faults": [
+   {
+    "opening": 1,
+    "line": "P1",
+    "what": "Dumbledore stands across the room with an empty hand stretched out, wand at his hip, Harry between him and the chair; nobody pokes the chair"
+   },
+   {
+    "opening": 3,
+    "line": "P2",
+    "what": "Luna stands in front of Harry; the vampire is apart and nobody looks at the lamp"
+   },
+   {
+    "opening": 3,
+    "line": "P3",
+    "what": "a party with three guests, and a camp of tents outside the door"
+   },
+   {
+    "opening": 1,
+    "line": "P4",
+    "what": "farmhouse kitchen with a cauldron over an open fire; in the book a tidy sitting room with grandfather clock and piano, so the parlour is nearer"
+   },
+   {
+    "opening": 1,
+    "line": "P5",
+    "what": "Slughorn's big moustache can hardly be seen"
+   },
+   {
+    "opening": 3,
+    "line": "W1",
+    "what": "'Every girl hopes' is too strong; several girls do"
+   },
+   {
+    "opening": 3,
+    "line": "W3",
+    "what": "'There's a lamp with real fairies in it there' makes you stumble"
+   },
+   {
+    "opening": 3,
+    "line": "W5",
+    "what": "the party comes out of nowhere after the potions lesson"
+   }
+  ],
+  "looked_up": true
+ },
+ {
+  "key": "f54d6fa3",
+  "P1": 3,
+  "P2": 4,
+  "P3": 4,
+  "P4": 4,
+  "P5": 4,
+  "W1": 3,
+  "W2": 4,
+  "W3": 4,
+  "W4": 5,
+  "W5": 4,
+  "faults": [
+   {
+    "opening": 3,
+    "line": "P1",
+    "what": "the statue is two grown-ups in long robes; no baby to be seen, and that is the point of the sentence"
+   },
+   {
+    "opening": 1,
+    "line": "P1",
+    "what": "three Harrys, while the words make seven of them; nobody drinks and there is no potion"
+   },
+   {
+    "opening": 1,
+    "line": "P2",
+    "what": "the real Harry stands in front, though the twins are what it is about"
+   },
+   {
+    "opening": 2,
+    "line": "P3",
+    "what": "wedding tent no higher than Ron's waist, close behind him"
+   },
+   {
+    "opening": 2,
+    "line": "P4",
+    "what": "striped circus tent with a flag for a wedding marquee"
+   },
+   {
+    "opening": 3,
+    "line": "P5",
+    "what": "quite old and grey; the book has a middle-aged couple"
+   },
+   {
+    "opening": 3,
+    "line": "W1",
+    "what": "'the village where he was born' can't be found: he lived there as a baby and his parents died there, no birthplace is given"
+   },
+   {
+    "opening": 3,
+    "line": "W2",
+    "what": "comes from close to the middle of the book"
+   },
+   {
+    "opening": 1,
+    "line": "W3",
+    "what": "'turns them into him' is hard to take in at once"
+   },
+   {
+    "opening": 2,
+    "line": "W5",
+    "what": "Harry is not in the second opening, nor in its words"
+   }
+  ],
+  "looked_up": true
+ },
+ {
+  "key": "a8be6fd0",
+  "P1": 4,
+  "P2": 4,
+  "P3": 4,
+  "P4": 3,
+  "P5": 4,
+  "W1": 5,
+  "W2": 5,
+  "W3": 3,
+  "W4": 5,
+  "W5": 4,
+  "faults": [
+   {
+    "opening": 1,
+    "line": "P1",
+    "what": "Dobby is on his feet and not visibly crying; no seat offered"
+   },
+   {
+    "opening": 3,
+    "line": "P2",
+    "what": "car, tree and castle lie over each other"
+   },
+   {
+    "opening": 1,
+    "line": "P3",
+    "what": "owl nearly half as high as Harry, loose on the floor"
+   },
+   {
+    "opening": 1,
+    "line": "P4",
+    "what": "slum room with bare bricks, iron stove, bucket and patched blanket; the Dursleys' house is a neat modern one"
+   },
+   {
+    "opening": 3,
+    "line": "P4",
+    "what": "red striped circus tent beside the school"
+   },
+   {
+    "opening": 1,
+    "line": "P5",
+    "what": "Harry looks no younger than in the later books"
+   },
+   {
+    "opening": 3,
+    "line": "W3",
+    "what": "'a tree that hits back, throws the two of them out, and drives off' : for a moment the tree drives off; read it twice"
+   },
+   {
+    "opening": 1,
+    "line": "W3",
+    "what": "'offers him', 'begs him', 'his school': him is first Dobby, then Harry"
+   },
+   {
+    "opening": 2,
+    "line": "W5",
+    "what": "jumps from Dobby's warning to the bookshop without a link"
+   }
+  ],
+  "looked_up": true
+ },
+ {
+  "key": "f263f950",
+  "P1": 3,
+  "P2": 4,
+  "P3": 3,
+  "P4": 4,
+  "P5": 4,
+  "W1": 3,
+  "W2": 5,
+  "W3": 4,
+  "W4": 5,
+  "W5": 5,
+  "faults": [
+   {
+    "opening": 3,
+    "line": "P1",
+    "what": "the wolves are not below him: they stand behind him, level with his head, looking the other way; the snake lies on the path"
+   },
+   {
+    "opening": 3,
+    "line": "P2",
+    "what": "one wolf is half hidden behind Rincewind and leaves"
+   },
+   {
+    "opening": 3,
+    "line": "P3",
+    "what": "the tree is hardly taller than Death and Rincewind sits a step above the grass; he could simply get down"
+   },
+   {
+    "opening": 2,
+    "line": "P4",
+    "what": "a few half-timbered houses in a field for a burning city"
+   },
+   {
+    "opening": 3,
+    "line": "P5",
+    "what": "Rincewind sits calmly on his branch, not afraid"
+   },
+   {
+    "opening": 3,
+    "line": "W1",
+    "what": "'as he has other appointments' can't be found; the synopsis has Death trying to persuade him to let go, and an appointment with Rincewind himself"
+   },
+   {
+    "opening": 3,
+    "line": "W3",
+    "what": "long second sentence: wolves, snake, Death and appointments in one breath"
+   }
+  ],
+  "looked_up": true
+ },
+ {
+  "key": "9d24a557",
+  "P1": 3,
+  "P2": 4,
+  "P3": 4,
+  "P4": 4,
+  "P5": 4,
+  "W1": 4,
+  "W2": 4,
+  "W3": 4,
+  "W4": 5,
+  "W5": 4,
+  "faults": [
+   {
+    "opening": 2,
+    "line": "P1",
+    "what": "the trunk is full of gold coins, with no crowns; the real crown lies by itself on a garden wall at the far right. Looks like a treasure changing hands"
+   },
+   {
+    "opening": 2,
+    "line": "P2",
+    "what": "baby, chest, wagon and crown in four places; you have to look for the crown"
+   },
+   {
+    "opening": 3,
+    "line": "P3",
+    "what": "fox and rabbit walk calmly together, cabin small for Granny"
+   },
+   {
+    "opening": 2,
+    "line": "P4",
+    "what": "neat village square in bright sun; the players perform in the evening"
+   },
+   {
+    "opening": 1,
+    "line": "P5",
+    "what": "Magrat looks boyish, with short hair"
+   },
+   {
+    "opening": 1,
+    "line": "W1",
+    "what": "'a small boy' in words, a swaddled newborn in the picture and a baby in the synopsis"
+   },
+   {
+    "opening": 3,
+    "line": "W2",
+    "what": "the land wanting another king already points where it goes"
+   },
+   {
+    "opening": 3,
+    "line": "W3",
+    "what": "five short sentences; 'The land wants a king who cares for it' stands loose between the duke and Granny"
+   },
+   {
+    "opening": 3,
+    "line": "W5",
+    "what": "the boy and the players are gone without a word"
+   }
+  ],
+  "looked_up": true
+ },
+ {
+  "key": "55975b79",
+  "P1": 4,
+  "P2": 4,
+  "P3": 4,
+  "P4": 4,
+  "P5": 4,
+  "W1": 4,
+  "W2": 5,
+  "W3": 4,
+  "W4": 5,
+  "W5": 4,
+  "faults": [
+   {
+    "opening": 1,
+    "line": "P1",
+    "what": "Vimes looks in a hand mirror, no razor or lather, so you don't see that he is shaving"
+   },
+   {
+    "opening": 2,
+    "line": "P2",
+    "what": "the herald stands in front of the hippo"
+   },
+   {
+    "opening": 1,
+    "line": "P3",
+    "what": "assassin with a drawn knife in the middle of an open floor and Vimes doesn't stir"
+   },
+   {
+    "opening": 3,
+    "line": "P4",
+    "what": "wine cellar with a coal heap; only two hams say slaughterhouse"
+   },
+   {
+    "opening": 1,
+    "line": "P5",
+    "what": "the black hood looks like long loose hair, so 'the man' is a woman at first sight"
+   },
+   {
+    "opening": 1,
+    "line": "W1",
+    "what": "in the synopsis he deals with the assassin in the dragon pens; the bathroom is only where it starts"
+   },
+   {
+    "opening": 2,
+    "line": "W3",
+    "what": "'paints them' has only 'a coat of arms' to go back to"
+   },
+   {
+    "opening": 3,
+    "line": "W5",
+    "what": "Vimes disappears, and who Angua is isn't said"
+   }
+  ],
+  "looked_up": true
+ },
+ {
+  "key": "bc9961c8",
+  "P1": 3,
+  "P2": 4,
+  "P3": 4,
+  "P4": 4,
+  "P5": 4,
+  "W1": 3,
+  "W2": 5,
+  "W3": 3,
+  "W4": 5,
+  "W5": 4,
+  "faults": [
+   {
+    "opening": 3,
+    "line": "P1",
+    "what": "Otto looks as if he is cheering: arms up, open laughing mouth; no pain, and the camera could be anybody's"
+   },
+   {
+    "opening": 1,
+    "line": "P1",
+    "what": "Goodmountain pushes the air (or William), not the press"
+   },
+   {
+    "opening": 1,
+    "line": "P2",
+    "what": "lamp posts stand in front of the press and William"
+   },
+   {
+    "opening": 1,
+    "line": "P3",
+    "what": "Goodmountain is about twice the other dwarf, and as big as William"
+   },
+   {
+    "opening": 3,
+    "line": "P4",
+    "what": "a neat counting-house with ledgers, while the paper is made in the shed"
+   },
+   {
+    "opening": 1,
+    "line": "P5",
+    "what": "Goodmountain big in 1, child-sized in 2"
+   },
+   {
+    "opening": 1,
+    "line": "W1",
+    "what": "the R on his forehead can't be found in two summaries; that the press hits him is right"
+   },
+   {
+    "opening": 3,
+    "line": "W3",
+    "what": "'Out of it comes a newspaper': out of what? The last thing named is Vetinari's threat"
+   },
+   {
+    "opening": 3,
+    "line": "W5",
+    "what": "William is gone, and it is not said that the paper is his"
+   }
+  ],
+  "looked_up": true
+ }
+]

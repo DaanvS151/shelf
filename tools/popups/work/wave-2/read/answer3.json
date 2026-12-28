@@ -1,0 +1,535 @@
+[
+ {
+  "key": "65303d36",
+  "P1": 3,
+  "P2": 4,
+  "P3": 4,
+  "P4": 4,
+  "P5": 4,
+  "W1": 4,
+  "W2": 4,
+  "W3": 3,
+  "W4": 5,
+  "W5": 4,
+  "faults": [
+   {
+    "opening": 3,
+    "line": "P1",
+    "what": "No strangling to be seen: Calo stands an arm's length off with a coiled rope and Locke kneels untouched, so it looks as if he is being offered a rope"
+   },
+   {
+    "opening": 1,
+    "line": "P1",
+    "what": "Six neat children in bright clothes, where the words have thirty orphans"
+   },
+   {
+    "opening": 2,
+    "line": "P2",
+    "what": "Two small figures sit far apart at the sides; the empty rug and the table draw the eye first"
+   },
+   {
+    "opening": 1,
+    "line": "P3",
+    "what": "The candle in Locke's hand sits over a gravestone and reads as standing on it"
+   },
+   {
+    "opening": 3,
+    "line": "P4",
+    "what": "An open quay with a square and a gondola, not an alley"
+   },
+   {
+    "opening": 1,
+    "line": "P4",
+    "what": "A village church with a lit nave, and no fog, on a graveyard hill in Camorr"
+   },
+   {
+    "opening": 1,
+    "line": "P5",
+    "what": "The orphans are well dressed, not in rags"
+   },
+   {
+    "opening": 1,
+    "line": "W1",
+    "what": "The thirty and the one too many are right; the candlelight is not in either synopsis that was read"
+   },
+   {
+    "opening": 1,
+    "line": "W2",
+    "what": "None that matters; 3 shows the trick of the first chapter, which is fair"
+   },
+   {
+    "opening": 3,
+    "line": "W3",
+    "what": "Nobody says that Locke is dressed up as the foreign merchant or that the strangling is staged, so the last sentence has to be read twice; 'him' can be Locke, the saviour or the merchant"
+   },
+   {
+    "opening": 3,
+    "line": "W5",
+    "what": "'Some years later' jumps from a small boy to a grown swindler without a word on the gang"
+   }
+  ],
+  "looked_up": true
+ },
+ {
+  "key": "f2df794f",
+  "P1": 4,
+  "P2": 4,
+  "P3": 4,
+  "P4": 4,
+  "P5": 4,
+  "W1": 4,
+  "W2": 4,
+  "W3": 4,
+  "W4": 5,
+  "W5": 4,
+  "faults": [
+   {
+    "opening": 2,
+    "line": "P1",
+    "what": "Nothing says funeral, and the travelling company is missing; one singer and one weeping man"
+   },
+   {
+    "opening": 1,
+    "line": "P2",
+    "what": "1 and 3 are built alike: one man on the ground at the left, one standing at the right, the same two moons"
+   },
+   {
+    "opening": 2,
+    "line": "P3",
+    "what": "Two people lost in a very large hall, an empty throne between them"
+   },
+   {
+    "opening": 2,
+    "line": "P4",
+    "what": "A throne room, where a duke's palace in mourning is meant"
+   },
+   {
+    "opening": 2,
+    "line": "P5",
+    "what": "The painted eyes can't be seen at this size"
+   },
+   {
+    "opening": 3,
+    "line": "W1",
+    "what": "All found, except that Baerd tells him this in a wood at night, which the synopsis doesn't place"
+   },
+   {
+    "opening": 3,
+    "line": "W2",
+    "what": "Tells where Devin comes from; early in the book, and the blurb's own subject"
+   },
+   {
+    "opening": 1,
+    "line": "W3",
+    "what": "'They won't live, they think, but at least the name of their country will' has a halting middle"
+   },
+   {
+    "opening": 3,
+    "line": "W3",
+    "what": "'gives Devin away' doesn't say to whom"
+   },
+   {
+    "opening": 3,
+    "line": "W5",
+    "what": "Baerd comes out of nowhere"
+   }
+  ],
+  "looked_up": true
+ },
+ {
+  "key": "b8b1f169",
+  "P1": 4,
+  "P2": 5,
+  "P3": 4,
+  "P4": 4,
+  "P5": 5,
+  "W1": 5,
+  "W2": 4,
+  "W3": 4,
+  "W4": 5,
+  "W5": 4,
+  "faults": [
+   {
+    "opening": 1,
+    "line": "P1",
+    "what": "Harry sits away from his desk with a loose handset and no telephone"
+   },
+   {
+    "opening": 1,
+    "line": "P3",
+    "what": "The handset has no telephone to belong to; the skull in 3 is as large as Harry's head and body allow"
+   },
+   {
+    "opening": 2,
+    "line": "P4",
+    "what": "A stream with a heron for the shore of a big lake"
+   },
+   {
+    "opening": 2,
+    "line": "W2",
+    "what": "Says that Morgan suspects him; early, and in the blurb"
+   },
+   {
+    "opening": 3,
+    "line": "W3",
+    "what": "'brews himself a potion to escape with' is a little stiff"
+   },
+   {
+    "opening": 3,
+    "line": "W5",
+    "what": "Why he should need to escape is left open, so 3 hangs loosely on 2"
+   }
+  ],
+  "looked_up": true
+ },
+ {
+  "key": "2cc8849c",
+  "P1": 3,
+  "P2": 4,
+  "P3": 4,
+  "P4": 4,
+  "P5": 4,
+  "W1": 4,
+  "W2": 4,
+  "W3": 3,
+  "W4": 4,
+  "W5": 4,
+  "faults": [
+   {
+    "opening": 1,
+    "line": "P1",
+    "what": "There is no cage: a man crawls about free in an open barn, and the cage is what the words are about"
+   },
+   {
+    "opening": 2,
+    "line": "P1",
+    "what": "Mat holds the dagger out like a weapon; two women only"
+   },
+   {
+    "opening": 3,
+    "line": "P1",
+    "what": "Bare steel swords; the bout is with wooden practice swords"
+   },
+   {
+    "opening": 2,
+    "line": "P2",
+    "what": "The brightest thing is an empty beam of light in the middle; Siuan is half behind the other woman"
+   },
+   {
+    "opening": 3,
+    "line": "P3",
+    "what": "Two sharp swords close to Mat's body, one behind his arm"
+   },
+   {
+    "opening": 2,
+    "line": "P4",
+    "what": "A dark temple hall with a spotlight for a chamber in the White Tower"
+   },
+   {
+    "opening": 1,
+    "line": "P5",
+    "what": "Noam is a tidy young man with a small smile, not somebody who has gone wild"
+   },
+   {
+    "opening": 3,
+    "line": "W1",
+    "what": "The teacher says it after the bout, as its lesson; here it comes before"
+   },
+   {
+    "opening": 3,
+    "line": "W2",
+    "what": "The teacher's remark lets you guess who wins"
+   },
+   {
+    "opening": 3,
+    "line": "W3",
+    "what": "'lost only once, to a farmer with one': 'one' has to be traced back over a sentence to the stick"
+   },
+   {
+    "opening": 1,
+    "line": "W4",
+    "what": "The friend who runs off alone could be other books; the cage makes it this one"
+   },
+   {
+    "opening": 2,
+    "line": "W5",
+    "what": "Jumps from Perrin to Mat, and Perrin doesn't come back"
+   }
+  ],
+  "looked_up": true
+ },
+ {
+  "key": "4c2927ee",
+  "P1": 4,
+  "P2": 4,
+  "P3": 4,
+  "P4": 4,
+  "P5": 4,
+  "W1": 4,
+  "W2": 4,
+  "W3": 4,
+  "W4": 4,
+  "W5": 4,
+  "faults": [
+   {
+    "opening": 2,
+    "line": "P1",
+    "what": "One wolf, where the words have several"
+   },
+   {
+    "opening": 3,
+    "line": "P2",
+    "what": "Rod, fish, fire and heron are heaped together behind Wil"
+   },
+   {
+    "opening": 1,
+    "line": "P3",
+    "what": "The old tree is hardly half as tall again as Lauren; the wolf in 2 stands on the water"
+   },
+   {
+    "opening": 1,
+    "line": "P4",
+    "what": "A wild wood with toadstools; nothing of a city or its gardens"
+   },
+   {
+    "opening": 2,
+    "line": "P5",
+    "what": "Amberle has a headscarf here and loose hair in 3"
+   },
+   {
+    "opening": 3,
+    "line": "W1",
+    "what": "Fish, stones never tried and her doubts are all found; 'doesn't believe in them' is a shade stronger than her asking how he knows what they are"
+   },
+   {
+    "opening": 2,
+    "line": "W2",
+    "what": "Fair, the first quarter of the book"
+   },
+   {
+    "opening": 2,
+    "line": "W3",
+    "what": "Long last sentence with three things happening in it"
+   },
+   {
+    "opening": 2,
+    "line": "W4",
+    "what": "The chase by itself could be another fantasy"
+   },
+   {
+    "opening": 3,
+    "line": "W5",
+    "what": "Allanon is gone without a word"
+   }
+  ],
+  "looked_up": true
+ },
+ {
+  "key": "f5a82b77",
+  "P1": 4,
+  "P2": 5,
+  "P3": 4,
+  "P4": 4,
+  "P5": 3,
+  "W1": 4,
+  "W2": 4,
+  "W3": 4,
+  "W4": 4,
+  "W5": 4,
+  "faults": [
+   {
+    "opening": 1,
+    "line": "P1",
+    "what": "The ring is small and seems to be shown to nobody"
+   },
+   {
+    "opening": 3,
+    "line": "P1",
+    "what": "The bare finger can't be seen; the dead man is wholly covered"
+   },
+   {
+    "opening": 3,
+    "line": "P3",
+    "what": "The body lies on a slab that is as short as a bath"
+   },
+   {
+    "opening": 2,
+    "line": "P4",
+    "what": "A glass dome in full daylight for a secret computer hall; near enough"
+   },
+   {
+    "opening": 1,
+    "line": "P5",
+    "what": "Ensei Tankado is Japanese; he is drawn with brown skin and nothing that says so"
+   },
+   {
+    "opening": 2,
+    "line": "W1",
+    "what": "Fits the synopses and the book as known; the fifteen hours, the Saturday and the pale line are not in the short synopses that were read"
+   },
+   {
+    "opening": 3,
+    "line": "W2",
+    "what": "Tells that the ring is gone, which the blurb does too"
+   },
+   {
+    "opening": 2,
+    "line": "W3",
+    "what": "'has held it up for fifteen hours' is read first as holding up a thing"
+   },
+   {
+    "opening": 2,
+    "line": "W4",
+    "what": "The commander who calls in his best woman is any thriller"
+   },
+   {
+    "opening": 3,
+    "line": "W5",
+    "what": "Back to Seville with a third main person"
+   }
+  ],
+  "looked_up": true
+ },
+ {
+  "key": "33d480a2",
+  "P1": 4,
+  "P2": 4,
+  "P3": 4,
+  "P4": 4,
+  "P5": 4,
+  "W1": 4,
+  "W2": 4,
+  "W3": 3,
+  "W4": 4,
+  "W5": 4,
+  "faults": [
+   {
+    "opening": 2,
+    "line": "P1",
+    "what": "Butler throws up his arms and smiles as if he cheers; nothing shows the magic, and no goblin"
+   },
+   {
+    "opening": 3,
+    "line": "P1",
+    "what": "The two reach out from opposite sides of the room and don't come near a handshake"
+   },
+   {
+    "opening": 2,
+    "line": "P2",
+    "what": "Holly is the smallest and stands in the shade of the stairs, though she is the one who acts"
+   },
+   {
+    "opening": 2,
+    "line": "P3",
+    "what": "Butler's arms are very short for his body"
+   },
+   {
+    "opening": 1,
+    "line": "P4",
+    "what": "A grand private library, not a counsellor's room at a school"
+   },
+   {
+    "opening": 1,
+    "line": "P5",
+    "what": "Artemis looks about eighteen"
+   },
+   {
+    "opening": 1,
+    "line": "W1",
+    "what": "Two years fits the book's prologue (Wikipedia says three)"
+   },
+   {
+    "opening": 3,
+    "line": "W2",
+    "what": "Says that he is cleared and that they join forces; early in the book, and in the blurb"
+   },
+   {
+    "opening": 3,
+    "line": "W3",
+    "what": "'it clears him': Artemis isn't named anywhere in 3 and the last 'him' was his bodyguard; 'the smuggler' hasn't been mentioned before"
+   },
+   {
+    "opening": 2,
+    "line": "W4",
+    "what": "The goblin sentence is a report, and is not in the picture"
+   },
+   {
+    "opening": 2,
+    "line": "W5",
+    "what": "Starts with goblins and jumps to the manor without saying where we are"
+   }
+  ],
+  "looked_up": true
+ },
+ {
+  "key": "d86a3357",
+  "P1": 3,
+  "P2": 4,
+  "P3": 3,
+  "P4": 3,
+  "P5": 4,
+  "W1": 3,
+  "W2": 4,
+  "W3": 4,
+  "W4": 5,
+  "W5": 4,
+  "faults": [
+   {
+    "opening": 1,
+    "line": "P1",
+    "what": "'Full of monsters' is one bird-headed man on a chair in an empty room"
+   },
+   {
+    "opening": 2,
+    "line": "P2",
+    "what": "Two walking figures of the same size; the sandwich is tiny"
+   },
+   {
+    "opening": 3,
+    "line": "P3",
+    "what": "The tyrannosaur is little taller than the boy, and a blue butterfly covers its jaws"
+   },
+   {
+    "opening": 2,
+    "line": "P3",
+    "what": "Eddie walks off with a handset that hangs on nothing"
+   },
+   {
+    "opening": 2,
+    "line": "P4",
+    "what": "A street from a western with a windmill, and a British telephone box with a crown, for Maine in 1977"
+   },
+   {
+    "opening": 1,
+    "line": "P4",
+    "what": "A nightclub with disco ball and drum kit, where the words say restaurant"
+   },
+   {
+    "opening": 2,
+    "line": "P5",
+    "what": "Roland's hair is all grey and lank; he looks seventy"
+   },
+   {
+    "opening": 2,
+    "line": "W1",
+    "what": "The call from a telephone box and Roland buying food are found; the sandwich that is mostly mayonnaise is not, in the synopses that were read"
+   },
+   {
+    "opening": 3,
+    "line": "W2",
+    "what": "'has only his animal Oy' lets you guess that Callahan is lost"
+   },
+   {
+    "opening": 3,
+    "line": "W3",
+    "what": "'makes your worst fear out of your own mind' and 'his animal Oy' read oddly"
+   },
+   {
+    "opening": 3,
+    "line": "W5",
+    "what": "Three threads; only Jake ties 3 to 1"
+   }
+  ],
+  "looked_up": true
+ }
+]

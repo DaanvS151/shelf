@@ -1,0 +1,1333 @@
+{
+ "8f3d7728-5b4a-4225-a729-6dba13d959bb": {
+  "title": "Nemesis",
+  "openings": [
+   {
+    "say": "Miss Marple always reads the deaths in the newspaper. One afternoon there's a name she knows, old Mr Rafiel, very rich and rather rude, whom she once met on holiday.",
+    "time": "day",
+    "place": "parlour",
+    "people": [
+     {
+      "at": "left",
+      "who": "Miss Marple",
+      "does": "in an armchair",
+      "skin": "light",
+      "what": "old woman",
+      "feels": "amazed",
+      "holds": "newspaper",
+      "looks": [
+       "pinned up hair",
+       "white hair",
+       "thin",
+       "shawl",
+       "long dress"
+      ],
+      "colour": "purple"
+     }
+    ],
+    "things": [],
+    "weather": "cloudy"
+   },
+   {
+    "say": "He has left her twenty thousand pounds to look into a crime, and he doesn't say which. All that comes with it is a seat on a coach tour of famous houses and gardens.",
+    "place": "manor",
+    "time": "day",
+    "weather": "cloudy",
+    "people": [
+     {
+      "who": "Miss Marple",
+      "what": "old woman",
+      "at": "left",
+      "does": "standing",
+      "looks": [
+       "pinned up hair",
+       "white hair",
+       "thin",
+       "coat",
+       "flowered hat"
+      ],
+      "colour": "purple",
+      "skin": "light",
+      "holds": "suitcase"
+     },
+     {
+      "who": "a lady from the tour",
+      "what": "lady",
+      "at": "right",
+      "does": "standing",
+      "looks": [
+       "bun",
+       "grey hair",
+       "tall",
+       "skirt suit"
+      ],
+      "colour": "teal",
+      "skin": "light",
+      "holds": "handbag"
+     }
+    ],
+    "things": [
+     {
+      "what": "bus",
+      "at": "middle",
+      "colour": "red"
+     }
+    ]
+   },
+   {
+    "say": "Halfway through the tour a stranger called Lavinia Glynne comes to ask her to stay. She lives nearby with her two sisters, and Mr Rafiel wrote to them about Miss Marple before he died.",
+    "place": "village",
+    "time": "dusk",
+    "weather": "clear",
+    "people": [
+     {
+      "who": "Miss Marple",
+      "what": "old woman",
+      "at": "left",
+      "does": "standing",
+      "looks": [
+       "pinned up hair",
+       "white hair",
+       "thin",
+       "coat",
+       "flowered hat"
+      ],
+      "colour": "purple",
+      "skin": "light",
+      "holds": "walking stick"
+     },
+     {
+      "who": "Lavinia Glynne",
+      "what": "woman",
+      "at": "right",
+      "does": "reaching out",
+      "looks": [
+       "bun",
+       "brown hair",
+       "stout",
+       "dress",
+       "shawl"
+      ],
+      "colour": "green",
+      "skin": "light",
+      "holds": "letter"
+     }
+    ],
+    "things": []
+   }
+  ],
+  "changed": "2: a country house and one elderly fellow passenger instead of a crowd with children on an empty road; 3: Lavinia comes with the letter to fetch Miss Marple, instead of an upright greenhouse for a heap and one sister for three; 1: the vase on the rug is gone.",
+  "facts": "the greenhouse belongs to the solution in the synopsis, so it's out; that Mr Rafiel wrote to the sisters about her stay is right. Not in the synopsis, known from the book: she reads of his death in the newspaper",
+  "source": "https://agathachristie.fandom.com/wiki/Nemesis ; https://en.wikipedia.org/wiki/Nemesis_(Christie_novel)",
+  "wanted": [],
+  "stuck": ""
+ },
+ "e19aa9f4-5ee8-4871-b521-a06a6d754432": {
+  "title": "Versamelde Werke",
+  "openings": [
+   {
+    "say": "Langenhoven's wife wants a holiday house, to keep up with the neighbours. He buys an old circus elephant and a tram. The elephant is called Herrie, and pulls the whole family off through the Karoo.",
+    "time": "day",
+    "place": "karoo",
+    "things": [
+     {
+      "at": "middle",
+      "what": "elephant pulling a tram",
+      "large": true
+     }
+    ],
+    "weather": "clear",
+    "byEye": true
+   },
+   {
+    "say": "Another time a visitor from Venus lands at the family's house. His name is Loeloeraai, and he has come to find out what people on earth are like. Some of them want him locked up.",
+    "place": "cape farm",
+    "time": "night",
+    "weather": "clear",
+    "people": [
+     {
+      "who": "Langenhoven",
+      "what": "gentleman",
+      "at": "left",
+      "does": "bowing",
+      "looks": [
+       "parted hair",
+       "brown hair",
+       "moustache",
+       "suit"
+      ],
+      "colour": "green",
+      "skin": "light"
+     },
+     {
+      "who": "Loeloeraai",
+      "what": "man",
+      "at": "right",
+      "does": "standing",
+      "looks": [
+       "bald",
+       "tall",
+       "blue skin",
+       "robe"
+      ],
+      "colour": "white",
+      "skin": "light"
+     }
+    ],
+    "things": [
+     {
+      "what": "ufo",
+      "at": "middle",
+      "far": true
+     }
+    ]
+   },
+   {
+    "say": "He could be solemn too. In 1918 he wrote a poem about the blue of the sky and the groan of ox wagons in an empty land. It was set to music, and became South Africa's national anthem.",
+    "place": "old veld",
+    "time": "day",
+    "weather": "clear",
+    "people": [
+     {
+      "who": "Langenhoven",
+      "what": "gentleman",
+      "at": "left",
+      "does": "standing",
+      "looks": [
+       "parted hair",
+       "brown hair",
+       "moustache",
+       "suit"
+      ],
+      "colour": "green",
+      "skin": "light",
+      "holds": "pen"
+     }
+    ],
+    "things": [
+     {
+      "what": "covered wagon",
+      "at": "middle"
+     },
+     {
+      "what": "cow",
+      "at": "right"
+     }
+    ],
+    "byEye": true
+   }
+  ],
+  "changed": "1 tells now how he came by the elephant and the tram (picture kept); 2: a tall blue visitor in a robe and a gabled Cape house instead of a cartoon alien and an English brick house; 3: the words say that it became the national anthem, he stands instead of lying behind a bird, and the driver without oxen is gone.",
+  "facts": "nothing wrong, but the old words left out that tram and elephant were bought as a holiday house. What Loeloeraai looks like couldn't be found, so his blue skin and robe are ours",
+  "source": "https://www.litnet.co.za/om-die-onmoontlike-moontlik-te-maak/ ; https://www.willemsplanet.com/2024/05/07/tuesday-loeloeraai-%F0%9F%9B%B8/ ; https://en.wikipedia.org/wiki/Cornelis_Jacobus_Langenhoven",
+  "wanted": [
+   "a span of oxen yoked in pairs before a covered wagon"
+  ],
+  "stuck": ""
+ },
+ "e3cd2647-73e5-48bc-950b-8e179d63b9e0": {
+  "title": "Die Suiderkruis",
+  "openings": [
+   {
+    "say": "Eugenie Joubert went from South Africa to Germany to study, and there she lost her heart to a German. All that happened in Orion. Now her story goes on.",
+    "time": "dusk",
+    "place": "village",
+    "people": [
+     {
+      "at": "left",
+      "who": "Eugenie Joubert",
+      "does": "walking",
+      "skin": "light",
+      "what": "young woman",
+      "feels": "glad",
+      "holds": "book",
+      "looks": [
+       "bob",
+       "brown hair",
+       "woolly hat",
+       "scarf",
+       "coat"
+      ],
+      "colour": "blue"
+     },
+     {
+      "at": "right",
+      "who": "the German",
+      "does": "reaching out",
+      "skin": "light",
+      "what": "young man",
+      "feels": "glad",
+      "looks": [
+       "parted hair",
+       "blond hair",
+       "tall",
+       "felt hat",
+       "coat"
+      ],
+      "colour": "green"
+     }
+    ],
+    "things": [
+     {
+      "at": "middle",
+      "what": "street lamp",
+      "colour": "black"
+     }
+    ],
+    "weather": "snow",
+    "byEye": true
+   },
+   {
+    "say": "Love isn't the only thing on Eugenie's mind any more. Her faith has come to matter to her, and she gives it as much thought as she ever gave the young German.",
+    "place": "poor room",
+    "time": "night",
+    "weather": "clear",
+    "people": [
+     {
+      "who": "Eugenie Joubert",
+      "what": "young woman",
+      "at": "middle",
+      "does": "praying",
+      "looks": [
+       "bob",
+       "brown hair",
+       "dress"
+      ],
+      "colour": "blue",
+      "skin": "light"
+     }
+    ],
+    "things": []
+   },
+   {
+    "say": "Both novels are named after stars. Orion you can see from Germany and from South Africa. But for Die Suiderkruis, the Southern Cross, you have to be home.",
+    "time": "night",
+    "place": "karoo",
+    "people": [
+     {
+      "at": "left",
+      "who": "Eugenie Joubert",
+      "does": "looking out",
+      "skin": "light",
+      "what": "young woman",
+      "feels": "glad",
+      "looks": [
+       "bob",
+       "brown hair",
+       "dress"
+      ],
+      "colour": "blue"
+     }
+    ],
+    "things": [
+     {
+      "at": "left",
+      "what": "southern cross"
+     },
+     {
+      "at": "middle",
+      "what": "lantern"
+     }
+    ],
+    "weather": "clear",
+    "byEye": true
+   }
+  ],
+  "changed": "2: she prays by the bed in a plain room, instead of among saints and stained glass with a Greek jar in the aisle; the end of 1 no longer sounds like a catalogue.",
+  "facts": "nothing; two searches found no synopsis, so only what our own description says is told",
+  "source": "",
+  "wanted": [],
+  "stuck": "W4: more of the story than our description couldn't be found, so opening 2 stays general; 3 explains the title"
+ },
+ "af75edfd-ec51-4151-a1c9-a1603919b591": {
+  "title": "The Crimes of Dr. Watson",
+  "openings": [
+   {
+    "say": "Dr Watson is in Coldbath Fields prison for murder, and writes down in his cell how it came about. One man could have cleared it all up, but Sherlock Holmes went over a waterfall.",
+    "place": "prison",
+    "time": "night",
+    "weather": "cloudy",
+    "people": [
+     {
+      "who": "Dr Watson",
+      "what": "doctor",
+      "at": "middle",
+      "does": "writing",
+      "looks": [
+       "brown hair",
+       "parted hair",
+       "moustache",
+       "suit"
+      ],
+      "colour": "green",
+      "skin": "light",
+      "holds": "pen",
+      "feels": "sad"
+     }
+    ],
+    "things": [
+     {
+      "what": "candle",
+      "at": "right"
+     }
+    ]
+   },
+   {
+    "say": "It began with a fire in Baker Street, at number 221B, where he used to live with Holmes. There was a body in the house, and it was Watson whom the police took away for it.",
+    "place": "london",
+    "time": "night",
+    "weather": "clear",
+    "people": [
+     {
+      "who": "the policeman",
+      "what": "policeman",
+      "at": "left",
+      "does": "pointing",
+      "looks": [
+       "red hair",
+       "short hair",
+       "uniform",
+       "police helmet",
+       "tall"
+      ],
+      "colour": "blue",
+      "skin": "light"
+     },
+     {
+      "who": "Dr Watson",
+      "what": "doctor",
+      "at": "right",
+      "does": "hands behind the back",
+      "looks": [
+       "brown hair",
+       "parted hair",
+       "moustache",
+       "suit"
+      ],
+      "colour": "green",
+      "skin": "light",
+      "feels": "sad"
+     }
+    ],
+    "things": [
+     {
+      "what": "burning house",
+      "at": "middle",
+      "large": true
+     }
+    ]
+   },
+   {
+    "say": "In the days before the fire he'd been getting strange letters, and only Holmes could have sent them, he thinks. He has kept twelve papers for whoever cares to puzzle it out.",
+    "place": "study at night",
+    "time": "dusk",
+    "weather": "fog",
+    "people": [
+     {
+      "who": "Dr Watson",
+      "what": "doctor",
+      "at": "right",
+      "does": "standing",
+      "looks": [
+       "brown hair",
+       "parted hair",
+       "moustache",
+       "suit"
+      ],
+      "colour": "green",
+      "skin": "light",
+      "holds": "letter"
+     }
+    ],
+    "things": [
+     {
+      "what": "heap of letters",
+      "at": "left"
+     }
+    ]
+   }
+  ],
+  "changed": "2: the house burns in a London street and the policeman takes Watson, instead of a burnt village with a ragged corpse and a violin; 3 stays in the story, with the strange letters and the twelve papers, instead of a modern reader in a kitchen; Watson wears the same suit in all three.",
+  "facts": "Holmes hasn't simply vanished, he went over the Reichenbach Falls; the prison is Coldbath Fields; the strange letters before the fire are added",
+  "source": "https://www.powells.com/book/crimes-of-dr-watson-an-interactive-sherlock-holmes-mystery-9781594741999 ; https://www.okgazette.com/arts-culture/the-crimes-of-dr-watson-duane-swierczynski-2958676/",
+  "wanted": [],
+  "stuck": ""
+ },
+ "d81f7d3d-2b74-4542-aefc-937e3d5ab855": {
+  "title": "Die Uile Omnibus 1",
+  "openings": [
+   {
+    "say": "A gang has to have a name, so the schoolboys of a small town called Kranskop have picked one. They're die Uile, which is Afrikaans for the Owls.",
+    "place": "school yard",
+    "time": "dusk",
+    "weather": "clear",
+    "people": [
+     {
+      "who": "the first Owl",
+      "what": "teenage boy",
+      "at": "left",
+      "does": "waving",
+      "looks": [
+       "blond hair",
+       "short hair",
+       "jersey"
+      ],
+      "colour": "green",
+      "skin": "light"
+     },
+     {
+      "who": "the second Owl",
+      "what": "teenage boy",
+      "at": "middle",
+      "does": "talking",
+      "looks": [
+       "black hair",
+       "parted hair",
+       "glasses",
+       "waistcoat"
+      ],
+      "colour": "blue",
+      "skin": "light"
+     },
+     {
+      "who": "the third Owl",
+      "what": "teenage boy",
+      "at": "right",
+      "does": "arms up",
+      "looks": [
+       "red hair",
+       "curls",
+       "braces",
+       "cap"
+      ],
+      "colour": "red",
+      "skin": "light"
+     }
+    ],
+    "things": [
+     {
+      "what": "owl",
+      "at": "right"
+     }
+    ]
+   },
+   {
+    "say": "In the second story the Owls are up against rampokkers. It's a splendid Afrikaans word for gangsters, and these are grown men, against a handful of schoolboys.",
+    "place": "veld",
+    "time": "night",
+    "weather": "clear",
+    "people": [
+     {
+      "who": "the first Owl",
+      "what": "teenage boy",
+      "at": "left",
+      "does": "crouching",
+      "looks": [
+       "blond hair",
+       "short hair",
+       "jersey"
+      ],
+      "colour": "green",
+      "skin": "light"
+     },
+     {
+      "who": "a gangster",
+      "what": "man",
+      "at": "right",
+      "does": "driving an old car",
+      "looks": [
+       "felt hat",
+       "moustache",
+       "stout",
+       "suit"
+      ],
+      "colour": "black",
+      "skin": "light",
+      "feels": "stern"
+     }
+    ],
+    "things": [
+     {
+      "what": "rock",
+      "at": "left"
+     }
+    ]
+   },
+   {
+    "say": "Then the trouble comes from inside. The third story is called Breuk onder die Uile, a crack among the Owls, and in it one of them turns his back on the gang.",
+    "place": "classroom",
+    "time": "day",
+    "weather": "cloudy",
+    "people": [
+     {
+      "who": "the first Owl",
+      "what": "teenage boy",
+      "at": "left",
+      "does": "arguing",
+      "looks": [
+       "blond hair",
+       "short hair",
+       "jersey"
+      ],
+      "colour": "green",
+      "skin": "light",
+      "feels": "angry"
+     },
+     {
+      "who": "the third Owl",
+      "what": "teenage boy",
+      "at": "middle",
+      "does": "arms crossed",
+      "looks": [
+       "red hair",
+       "curls",
+       "braces",
+       "cap"
+      ],
+      "colour": "red",
+      "skin": "light",
+      "feels": "stern"
+     },
+     {
+      "who": "the second Owl",
+      "what": "teenage boy",
+      "at": "right",
+      "does": "walking",
+      "looks": [
+       "black hair",
+       "parted hair",
+       "glasses",
+       "waistcoat"
+      ],
+      "colour": "blue",
+      "skin": "light",
+      "feels": "sad",
+      "faces": "right"
+     }
+    ],
+    "things": []
+   }
+  ],
+  "changed": "1: three boys in a school yard instead of two and an owl in an American street; 2: night on the veld; 3: the words say what the crack is, and one boy walks away from the other two.",
+  "facts": "nothing; the only source gives titles (the third: The Owls Split Up). That one of them leaves the group comes from the reader's note",
+  "source": "https://en.wikipedia.org/wiki/Justus_Cornelias_Dirks",
+  "wanted": [],
+  "stuck": "W4: no synopsis of any of the three stories could be found, so there are no names or events to tell"
+ },
+ "f9429e0b-359f-4266-b621-d1b7cd17438f": {
+  "title": "The Air We Breathe",
+  "openings": [
+   {
+    "say": "In 1916 the cure for bad lungs is mountain air, as cold as it comes. Leo Marburg has come up from New York with no warm coat. In his ward the windows are open day and night, even when it rains in.",
+    "place": "field hospital",
+    "time": "day",
+    "weather": "rain",
+    "people": [
+     {
+      "who": "Leo",
+      "what": "young man",
+      "at": "middle",
+      "does": "in bed",
+      "looks": [
+       "short hair",
+       "black hair",
+       "thin",
+       "pyjamas"
+      ],
+      "colour": "blue",
+      "skin": "light"
+     }
+    ],
+    "things": []
+   },
+   {
+    "say": "Eudora works on the wards, but whenever she can get away she's in the X-ray room under the dining hall. She's learning to take pictures of the inside of a chest.",
+    "place": "hospital",
+    "time": "dusk",
+    "weather": "clear",
+    "people": [
+     {
+      "at": "left",
+      "who": "Eudora",
+      "does": "reaching out",
+      "skin": "light",
+      "what": "young woman",
+      "feels": "amazed",
+      "looks": [
+       "pinned up hair",
+       "brown hair",
+       "tall",
+       "apron",
+       "nurse’s cap"
+      ],
+      "colour": "teal"
+     }
+    ],
+    "things": [
+     {
+      "what": "x-ray machine",
+      "at": "right",
+      "large": true
+     }
+    ]
+   },
+   {
+    "say": "Once a week Miles, who is ill too but rich, gets the patients together to tell each other what they know. He watches Naomi, his landlady's daughter. Naomi watches Leo.",
+    "time": "dusk",
+    "place": "parlour",
+    "people": [
+     {
+      "at": "left",
+      "who": "Miles",
+      "does": "talking",
+      "skin": "light",
+      "what": "man",
+      "holds": "open book",
+      "looks": [
+       "parted hair",
+       "blond hair",
+       "moustache",
+       "suit"
+      ],
+      "colour": "green"
+     },
+     {
+      "at": "middle",
+      "who": "Naomi",
+      "does": "hands behind the back",
+      "skin": "light",
+      "what": "young woman",
+      "faces": "right",
+      "looks": [
+       "loose hair",
+       "red hair",
+       "long dress"
+      ],
+      "colour": "red"
+     },
+     {
+      "at": "right",
+      "who": "Leo",
+      "does": "sitting",
+      "skin": "light",
+      "what": "young man",
+      "looks": [
+       "short hair",
+       "black hair",
+       "thin",
+       "jersey"
+      ],
+      "colour": "blue"
+     }
+    ],
+    "things": [
+     {
+      "at": "middle",
+      "what": "globe"
+     }
+    ],
+    "weather": "snow"
+   }
+  ],
+  "changed": "1: Leo lies in the ward with its open windows instead of in a bed out in a snowfield; 2: an X-ray in a hospital instead of an alchemist's laboratory, and Eudora is learning it; 3: a smoother sentence, picture kept.",
+  "facts": "Leo doesn't lie outside in the snow all day: he comes in early autumn, first to a ward where rain blows in at the windows, later to a porch",
+  "source": "https://www.npr.org/15243363 ; https://www.openlettersmonthlyarchive.com/olm/under-the-microscope",
+  "wanted": [
+   "a cure porch: a narrow open porch of a sanatorium with two reclining chairs, blankets, and dark forest or snow beyond the rail"
+  ],
+  "stuck": ""
+ },
+ "0c1b9b2c-f46e-4eb1-bdae-c2eb9124abec": {
+  "title": "King Solomon's Mines",
+  "openings": [
+   {
+    "say": "On the boat to Durban an old elephant hunter, Allan Quatermain, meets Sir Henry Curtis and his friend Captain Good. Sir Henry's brother went to look for King Solomon's mines and never came back.",
+    "place": "ship’s deck",
+    "time": "dusk",
+    "weather": "clear",
+    "people": [
+     {
+      "who": "Allan Quatermain",
+      "what": "hunter",
+      "at": "left",
+      "does": "talking",
+      "looks": [
+       "tousled hair",
+       "grey hair",
+       "beard",
+       "thin",
+       "small",
+       "felt hat"
+      ],
+      "colour": "green",
+      "skin": "light"
+     },
+     {
+      "who": "Sir Henry Curtis",
+      "what": "gentleman",
+      "at": "right",
+      "does": "hands behind the back",
+      "looks": [
+       "blond hair",
+       "short hair",
+       "beard",
+       "tall",
+       "suit"
+      ],
+      "colour": "blue",
+      "skin": "light",
+      "feels": "stern"
+     },
+     {
+      "who": "Captain Good",
+      "what": "gentleman",
+      "at": "middle",
+      "does": "standing",
+      "looks": [
+       "parted hair",
+       "black hair",
+       "monocle",
+       "stout",
+       "suit"
+      ],
+      "colour": "white",
+      "skin": "light"
+     }
+    ],
+    "things": []
+   },
+   {
+    "say": "Quatermain has a map for them, drawn three hundred years ago by a dying man in his own blood. It takes them straight across a desert, and long before the other side the water is gone.",
+    "place": "dry plain",
+    "time": "night",
+    "weather": "clear",
+    "people": [
+     {
+      "who": "Allan Quatermain",
+      "what": "hunter",
+      "at": "left",
+      "does": "kneeling",
+      "looks": [
+       "tousled hair",
+       "grey hair",
+       "beard",
+       "thin",
+       "small",
+       "felt hat"
+      ],
+      "colour": "green",
+      "skin": "light",
+      "feels": "sad",
+      "holds": "map"
+     },
+     {
+      "who": "Sir Henry Curtis",
+      "what": "gentleman",
+      "at": "right",
+      "does": "sitting on the ground",
+      "looks": [
+       "blond hair",
+       "short hair",
+       "beard",
+       "tall",
+       "suit"
+      ],
+      "colour": "blue",
+      "skin": "light",
+      "feels": "sad",
+      "holds": "bottle"
+     }
+    ],
+    "things": []
+   },
+   {
+    "say": "They get through. Good has bathed, and stands shaving by a stream in his shirt and boots, when warriors come out of the trees. He grins, his false teeth jump, and the warriors step back.",
+    "place": "stream",
+    "time": "day",
+    "weather": "clear",
+    "people": [
+     {
+      "who": "Captain Good",
+      "what": "gentleman",
+      "at": "left",
+      "does": "standing",
+      "looks": [
+       "parted hair",
+       "black hair",
+       "monocle",
+       "stout",
+       "tunic"
+      ],
+      "colour": "white",
+      "skin": "light",
+      "holds": "hand mirror",
+      "feels": "amazed"
+     },
+     {
+      "who": "the young warrior",
+      "what": "man",
+      "at": "middle",
+      "does": "frightened",
+      "looks": [
+       "short hair",
+       "black hair",
+       "tall",
+       "bare",
+       "feather headdress"
+      ],
+      "colour": "orange",
+      "skin": "dark",
+      "feels": "afraid",
+      "holds": "spear"
+     },
+     {
+      "who": "the old warrior",
+      "what": "chief",
+      "at": "right",
+      "does": "frightened",
+      "looks": [
+       "short hair",
+       "grey hair",
+       "beard",
+       "cloak",
+       "bare"
+      ],
+      "colour": "gold",
+      "skin": "dark",
+      "feels": "afraid",
+      "holds": "hide shield"
+     }
+    ],
+    "things": []
+   }
+  ],
+  "changed": "Good is there from the first opening, with no beard; 2: an empty bottle, and no American rocks and cactus; 3: Good by a stream in shirt and boots with a hand mirror, instead of a nightshirt, a full beard and a bedroom mirror in the veld.",
+  "facts": "Good was surprised by a stream among trees by day, not in the open veld at dawn, and he wore his shirt and boots",
+  "source": "https://standardebooks.org/ebooks/h-rider-haggard/king-solomons-mines/text/chapter-7",
+  "wanted": [],
+  "stuck": ""
+ },
+ "a1301f15-e689-48ff-bf8a-316ee2621a6d": {
+  "title": "My Traitor's Heart",
+  "openings": [
+   {
+    "say": "In 1788 Dawid Malan leaves his farm at the Cape and rides off over the border with a slave called Sara. Two centuries later Rian Malan, of the same family, wants to know what became of him.",
+    "place": "old veld",
+    "time": "dusk",
+    "weather": "clear",
+    "people": [
+     {
+      "who": "Sara",
+      "what": "woman",
+      "at": "left",
+      "does": "riding",
+      "looks": [
+       "black hair",
+       "low bun",
+       "headscarf",
+       "long dress"
+      ],
+      "colour": "red",
+      "skin": "brown",
+      "faces": "right"
+     },
+     {
+      "who": "Dawid Malan",
+      "what": "farmer",
+      "at": "right",
+      "does": "riding",
+      "looks": [
+       "brown hair",
+       "long hair",
+       "beard",
+       "coat",
+       "tricorne"
+      ],
+      "colour": "blue",
+      "skin": "light",
+      "faces": "right",
+      "holds": "gun"
+     }
+    ],
+    "things": []
+   },
+   {
+    "say": "Rian reports on murders for a newspaper in Johannesburg. When the army calls him up he won't go. He leaves the country instead, and stays away for eight years.",
+    "place": "airport",
+    "time": "night",
+    "weather": "rain",
+    "people": [
+     {
+      "who": "Rian Malan",
+      "what": "man",
+      "at": "middle",
+      "does": "walking",
+      "looks": [
+       "brown hair",
+       "tousled hair",
+       "thin",
+       "jersey"
+      ],
+      "colour": "green",
+      "skin": "light",
+      "holds": "newspaper",
+      "faces": "right"
+     }
+    ],
+    "things": [
+     {
+      "what": "suitcase",
+      "at": "right"
+     }
+    ]
+   },
+   {
+    "say": "He comes home to write about how South Africans kill one another. In court he sees a man who broke into white people's houses at night and hit them with a hammer in their beds.",
+    "place": "courtroom",
+    "time": "day",
+    "weather": "cloudy",
+    "people": [
+     {
+      "who": "Rian Malan",
+      "what": "man",
+      "at": "left",
+      "does": "writing",
+      "looks": [
+       "brown hair",
+       "tousled hair",
+       "thin",
+       "jersey"
+      ],
+      "colour": "green",
+      "skin": "light",
+      "holds": "pen"
+     },
+     {
+      "who": "the accused",
+      "what": "man",
+      "at": "middle",
+      "does": "standing",
+      "looks": [
+       "black hair",
+       "short hair",
+       "shirt"
+      ],
+      "colour": "brown",
+      "skin": "dark",
+      "feels": "sad",
+      "faces": "left"
+     },
+     {
+      "who": "the policeman",
+      "what": "policeman",
+      "at": "right",
+      "does": "standing",
+      "looks": [
+       "brown hair",
+       "short hair",
+       "uniform",
+       "peaked cap"
+      ],
+      "colour": "blue",
+      "skin": "light"
+     }
+    ],
+    "things": []
+   }
+  ],
+  "changed": "1: the two ride, each on a horse, without the wagon; 2: the officer who crowded him is gone; 3: the accused in his own clothes with a policeman, no convict stripes and no judge at a small table, and the long sentence is cut in two.",
+  "facts": "Dawid Malan and the slave fled on two horses, not on foot with a wagon; Rian went to Europe first and only then to America, so it says now that he left the country (away eight years is right)",
+  "source": "https://www.cjr.org/second_read/divided_soul.php ; https://archive.spectator.co.uk/article/19th-may-1990/33/the-south-african-way-of-death ; https://www.pressreader.com/south-africa/cape-argus/20180823/281530816875892 (calls her Zara)",
+  "wanted": [],
+  "stuck": ""
+ },
+ "a4dd6488-324f-45c3-9015-fb6f62398961": {
+  "title": "Jules Verne: Seven Novels",
+  "openings": [
+   {
+    "say": "On the way round the world in eighty days, Passepartout walks into a temple in Bombay with his shoes on. Three priests tear them off his feet, and he has to run for his train without them.",
+    "place": "indian street",
+    "time": "day",
+    "weather": "clear",
+    "people": [
+     {
+      "at": "left",
+      "who": "a priest from the temple",
+      "does": "running",
+      "skin": "brown",
+      "what": "man",
+      "feels": "angry",
+      "holds": "man's shoe",
+      "looks": [
+       "bald",
+       "thin",
+       "toga"
+      ],
+      "colour": "orange"
+     },
+     {
+      "at": "middle",
+      "who": "Passepartout",
+      "does": "running",
+      "skin": "light",
+      "what": "young man",
+      "feels": "afraid",
+      "looks": [
+       "tousled hair",
+       "brown hair",
+       "stout",
+       "waistcoat",
+       "barefoot"
+      ],
+      "colour": "blue"
+     },
+     {
+      "who": "another priest",
+      "what": "man",
+      "at": "left",
+      "does": "running",
+      "looks": [
+       "bald",
+       "stout",
+       "toga"
+      ],
+      "colour": "red",
+      "skin": "brown",
+      "feels": "angry",
+      "far": true
+     }
+    ],
+    "things": []
+   },
+   {
+    "say": "Others go down instead of round. Miles under the ground, on the way to the centre of the earth, the guide Hans still wants his wages every Saturday, and the professor counts them out.",
+    "place": "den",
+    "time": "night",
+    "weather": "clear",
+    "people": [
+     {
+      "at": "left",
+      "who": "the professor",
+      "does": "reaching out",
+      "skin": "light",
+      "what": "man",
+      "holds": "coins",
+      "looks": [
+       "parted hair",
+       "blond hair",
+       "sideburns",
+       "glasses",
+       "coat"
+      ],
+      "colour": "purple"
+     },
+     {
+      "who": "Hans",
+      "what": "man",
+      "at": "right",
+      "does": "reaching out",
+      "looks": [
+       "long hair",
+       "red hair",
+       "tall",
+       "fur hat",
+       "coat"
+      ],
+      "colour": "brown",
+      "skin": "light"
+     }
+    ],
+    "things": [
+     {
+      "what": "lantern",
+      "at": "middle"
+     },
+     {
+      "what": "backpack",
+      "at": "right"
+     }
+    ]
+   },
+   {
+    "say": "Captain Nemo travels under the sea, and keeps a good table there. He tells his guest what they're eating. The meat is turtle, the cream comes from whales, and the jam is made of sea anemones.",
+    "place": "submarine",
+    "time": "dusk",
+    "weather": "clear",
+    "people": [
+     {
+      "at": "left",
+      "who": "the guest",
+      "does": "at a table",
+      "skin": "light",
+      "what": "man",
+      "feels": "amazed",
+      "holds": "cup",
+      "looks": [
+       "parted hair",
+       "brown hair",
+       "sideburns",
+       "suit"
+      ],
+      "colour": "green"
+     },
+     {
+      "at": "right",
+      "who": "Captain Nemo",
+      "does": "pointing",
+      "skin": "light",
+      "what": "captain",
+      "looks": [
+       "short hair",
+       "black hair",
+       "beard",
+       "tall",
+       "officer"
+      ],
+      "colour": "blue"
+     }
+    ],
+    "things": [
+     {
+      "at": "middle",
+      "what": "candlestick"
+     }
+    ]
+   }
+  ],
+  "changed": "One thread now: round the world, down into it, under the sea; 1: a second priest instead of a toy-sized train; 2: a closed cave without a moon, and Hans in a coat and fur hat; 3: Captain Nemo is named at once.",
+  "facts": "nothing; three priests, the wages every Saturday and the dinner are all as in the books. That he runs barefoot is now that he runs without his shoes",
+  "source": "https://etc.usf.edu/lit2go/55/around-the-world-in-80-days/1055/chapter-10-in-which-passepartout-is-only-too-glad-to-get-off-with-the-loss-of-his-shoes/ ; https://gutenberg.org/cache/epub/18857/pg18857-images.html ; https://etc.usf.edu/lit2go/83/twenty-thousand-leagues-under-the-sea/1382/part-1-chapter-10-the-man-of-the-waters/",
+  "wanted": [],
+  "stuck": ""
+ },
+ "84885354-b01f-4c13-bab7-7fea56791698": {
+  "title": "To the Letter",
+  "openings": [
+   {
+    "say": "Nineteen hundred years ago somebody at a Roman fort in the north of England is sent a parcel of sandals, socks and underpants. The letter with it, on a slip of wood, is still there to read.",
+    "place": "moor",
+    "time": "day",
+    "weather": "rain",
+    "people": [
+     {
+      "who": "the soldier at the fort",
+      "what": "roman soldier",
+      "at": "left",
+      "does": "standing",
+      "looks": [
+       "short hair",
+       "black hair",
+       "roman helmet",
+       "cloak"
+      ],
+      "colour": "red",
+      "skin": "light",
+      "holds": "parcel",
+      "feels": "glad"
+     }
+    ],
+    "things": [
+     {
+      "what": "sandals",
+      "at": "middle"
+     },
+     {
+      "what": "watchtower",
+      "at": "right",
+      "far": true
+     }
+    ]
+   },
+   {
+    "say": "Oscar Wilde can't be bothered with a postbox. He puts a stamp on his letters, throws them out of his window in Chelsea, and trusts whoever walks by underneath to post them for him.",
+    "place": "london",
+    "time": "dusk",
+    "weather": "clear",
+    "people": [
+     {
+      "who": "Oscar Wilde",
+      "what": "gentleman",
+      "at": "right",
+      "does": "at a window",
+      "looks": [
+       "long hair",
+       "brown hair",
+       "stout",
+       "suit"
+      ],
+      "colour": "purple",
+      "skin": "light",
+      "holds": "letter"
+     },
+     {
+      "who": "a passer-by",
+      "what": "man",
+      "at": "left",
+      "does": "reaching up",
+      "looks": [
+       "short hair",
+       "black hair",
+       "moustache",
+       "bowler hat",
+       "coat"
+      ],
+      "colour": "brown",
+      "skin": "light"
+     }
+    ],
+    "things": [
+     {
+      "what": "letter",
+      "at": "right"
+     }
+    ]
+   },
+   {
+    "say": "In the war a letter has further to go. Chris Barker, a signalman in the North African desert, writes to Bessie, whom he knows from the post office. A few letters later they're in love.",
+    "place": "desert",
+    "time": "night",
+    "weather": "clear",
+    "people": [
+     {
+      "who": "Chris Barker",
+      "what": "soldier",
+      "at": "left",
+      "does": "sitting on the ground",
+      "looks": [
+       "parted hair",
+       "brown hair",
+       "thin",
+       "field cap",
+       "field uniform"
+      ],
+      "colour": "brown",
+      "skin": "light",
+      "feels": "glad",
+      "holds": "letter"
+     }
+    ],
+    "things": [
+     {
+      "what": "lantern",
+      "at": "middle"
+     },
+     {
+      "what": "tent",
+      "at": "right"
+     },
+     {
+      "what": "stack of letters",
+      "at": "middle"
+     }
+    ]
+   }
+  ],
+  "changed": "1: only the Roman with his parcel, no modern digger beside him; 2: Oscar Wilde and his window instead of Pliny with a molehill of a volcano; 3: Barker in field uniform; the words tie the three together.",
+  "facts": "the parcel had sandals in it too; the rest was right (both were clerks at the Post Office, he first wrote in 1943). Pliny left out for the picture, not for a mistake",
+  "source": "https://www.simongarfield.com/books/to-the-letter/ ; https://www.thenationalnews.com/arts-culture/books/ode-to-pen-and-ink-1.313773 ; https://romaninscriptionsofbritain.org/inscriptions/TabVindol346 ; https://www.newsweek.com/chris-bessie-barker-world-war-2-love-story-2109372",
+  "wanted": [
+   "a Roman fort on the northern frontier: a low stone wall, a square gate tower, green hills"
+  ],
+  "stuck": ""
+ }
+}

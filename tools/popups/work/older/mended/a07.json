@@ -1,0 +1,1465 @@
+{
+ "f4a701bf-e12f-4663-ac04-a661bdc8bbf7": {
+  "title": "Reaper's Gale",
+  "openings": [
+   {
+    "say": "The young emperor Rhulad has gold coins burnt into his skin. His ships fetch fighters from all over the world to take him on, and each time he's killed he gets up again, a little madder.",
+    "time": "night",
+    "place": "dark hall",
+    "weather": "clear",
+    "people": [
+     {
+      "who": "a fighter",
+      "what": "man",
+      "at": "left",
+      "colour": "red",
+      "skin": "brown",
+      "looks": [
+       "black hair",
+       "ponytail",
+       "tall",
+       "bare"
+      ],
+      "does": "waiting",
+      "holds": "club",
+      "feels": "stern"
+     },
+     {
+      "who": "the emperor Rhulad",
+      "what": "young man",
+      "at": "right",
+      "colour": "gold",
+      "skin": "brown",
+      "looks": [
+       "crown",
+       "metal body",
+       "black hair",
+       "tousled hair",
+       "grey skin"
+      ],
+      "does": "fighting",
+      "holds": "sword",
+      "feels": "angry"
+     }
+    ],
+    "things": []
+   },
+   {
+    "say": "In the emperor's own city Tehol Beddict lives on a roof with some hens, dressed in a blanket. He and his servant Bugg are quietly seeing to it that the whole empire runs out of money.",
+    "time": "dawn",
+    "place": "rooftops",
+    "people": [
+     {
+      "at": "middle",
+      "who": "Tehol",
+      "does": "sitting on a bed",
+      "skin": "light",
+      "what": "man",
+      "feels": "glad",
+      "looks": [
+       "thin",
+       "blond hair",
+       "tousled hair",
+       "toga"
+      ],
+      "colour": "yellow"
+     },
+     {
+      "at": "right",
+      "who": "Bugg",
+      "does": "standing",
+      "skin": "light",
+      "what": "old man",
+      "holds": "cooking pot",
+      "looks": [
+       "balding",
+       "grey hair",
+       "stout",
+       "tunic"
+      ],
+      "colour": "grey"
+     }
+    ],
+    "things": [
+     {
+      "at": "middle",
+      "what": "chicken"
+     },
+     {
+      "at": "left",
+      "what": "chicken",
+      "colour": "brown"
+     }
+    ],
+    "weather": "clear"
+   },
+   {
+    "say": "The emperor's brother Fear has run away, high into the mountains. He's looking for the lost soul of a god who might stop Rhulad. The white man beside him was once wounded by that same god.",
+    "time": "dusk",
+    "place": "mountains",
+    "weather": "clear",
+    "people": [
+     {
+      "who": "Fear",
+      "what": "man",
+      "at": "left",
+      "colour": "brown",
+      "skin": "brown",
+      "looks": [
+       "black hair",
+       "long hair",
+       "tall",
+       "tunic",
+       "cloak",
+       "grey skin"
+      ],
+      "does": "walking",
+      "faces": "right",
+      "feels": "stern"
+     },
+     {
+      "who": "the white man",
+      "what": "man",
+      "at": "right",
+      "colour": "white",
+      "skin": "light",
+      "looks": [
+       "white hair",
+       "long hair",
+       "tall",
+       "armour",
+       "cloak"
+      ],
+      "does": "looking out",
+      "faces": "right",
+      "feels": "stern"
+     }
+    ],
+    "things": []
+   }
+  ],
+  "changed": "Rhulad is now a young man cased in gold, not a bearded king; the third is new (his brother Fear and the white Silchas Ruin, no soldiers or dragon in a heap) and follows from the first; second kept but for its first words.",
+  "facts": "Nothing said was false; the picture had Rhulad as an old knightly king. The fleet's fighters come to challenge him, as was meant. Tehol's roof, hens and blanket come from pages on the other books of the series (malazanexplorer.com).",
+  "source": "https://en.wikipedia.org/wiki/Reaper%27s_Gale",
+  "wanted": [
+   "a man covered in gold coins (Rhulad), now drawn with a metal body in gold"
+  ],
+  "stuck": ""
+ },
+ "f4dd0dbb-6a8d-49ed-8d4a-b907a8de8623": {
+  "title": "The Republic and Other Dialogues",
+  "openings": [
+   {
+    "say": "In The Republic Socrates tells of people who have sat chained in a cave since they were small, watching shadows on the wall. There are prizes for whoever guesses which will come next.",
+    "time": "night",
+    "place": "cave of shadows",
+    "weather": "clear",
+    "people": [
+     {
+      "who": "a prisoner",
+      "what": "young man",
+      "at": "left",
+      "colour": "grey",
+      "skin": "light",
+      "looks": [
+       "chains",
+       "brown hair",
+       "short hair",
+       "rags",
+       "thin"
+      ],
+      "does": "sitting on the ground",
+      "faces": "right",
+      "feels": "amazed"
+     },
+     {
+      "who": "another prisoner",
+      "what": "man",
+      "at": "middle",
+      "colour": "brown",
+      "skin": "light",
+      "looks": [
+       "chains",
+       "black hair",
+       "tousled hair",
+       "beard",
+       "rags"
+      ],
+      "does": "sitting on the ground",
+      "faces": "right"
+     },
+     {
+      "who": "a third prisoner",
+      "what": "old man",
+      "at": "right",
+      "colour": "red",
+      "skin": "light",
+      "looks": [
+       "chains",
+       "white hair",
+       "balding",
+       "long beard",
+       "rags"
+      ],
+      "does": "sitting on the ground",
+      "faces": "left"
+     }
+    ],
+    "things": []
+   },
+   {
+    "say": "The Phaedrus has another of his stories. A god with the head of a bird brings the king of Egypt a new invention called writing, and says it's a cure for forgetting. The king expects the opposite.",
+    "time": "dusk",
+    "place": "egyptian temple",
+    "weather": "clear",
+    "people": [
+     {
+      "who": "the king",
+      "what": "king",
+      "at": "left",
+      "colour": "gold",
+      "skin": "brown",
+      "looks": [
+       "crown",
+       "black hair",
+       "bob",
+       "robe",
+       "sash"
+      ],
+      "does": "on a throne",
+      "feels": "stern"
+     },
+     {
+      "who": "the god",
+      "what": "man",
+      "at": "right",
+      "colour": "white",
+      "skin": "brown",
+      "looks": [
+       "bird’s head",
+       "tunic",
+       "tall",
+       "barefoot"
+      ],
+      "does": "reaching out",
+      "holds": "scroll"
+     }
+    ],
+    "things": []
+   },
+   {
+    "say": "No man is wiser than Socrates, says the oracle, so in the Apology he goes round Athens looking for one. He has hopes of the poets, but they can't explain their own poems.",
+    "time": "day",
+    "place": "ancient city",
+    "people": [
+     {
+      "at": "left",
+      "who": "Socrates",
+      "does": "talking",
+      "skin": "light",
+      "what": "old man",
+      "looks": [
+       "balding",
+       "white hair",
+       "beard",
+       "stout",
+       "toga"
+      ],
+      "colour": "blue"
+     },
+     {
+      "at": "right",
+      "who": "a poet",
+      "does": "thinking",
+      "skin": "light",
+      "what": "man",
+      "feels": "sad",
+      "holds": "lyre",
+      "looks": [
+       "laurel wreath",
+       "blond hair",
+       "curls",
+       "toga"
+      ],
+      "colour": "purple"
+     }
+    ],
+    "things": [
+     {
+      "at": "middle",
+      "what": "fountain"
+     }
+    ],
+    "weather": "clear",
+    "byEye": true
+   }
+  ],
+  "changed": "Cave without the puppet man and the money, three chained prisoners before the shadows; the Egyptian god now hands over the scroll himself; Socrates joins the three. Third left alone.",
+  "facts": "Nothing",
+  "source": "https://brians.wsu.edu/?p=4117",
+  "wanted": [
+   "the head of an ibis for a person (bird's head is an eagle's)"
+  ],
+  "stuck": ""
+ },
+ "2f4267c2-bba6-47dd-9784-bcda045d69f4": {
+  "title": "Love Among the Haystacks",
+  "openings": [
+   {
+    "say": "Two brothers are building a haystack in the sun and quarrelling about a governess. They push and jostle until Maurice goes over the edge, and there's Paula, running across the field.",
+    "time": "day",
+    "place": "english farm",
+    "weather": "clear",
+    "people": [
+     {
+      "who": "Geoffrey",
+      "what": "young man",
+      "colour": "red",
+      "skin": "light",
+      "looks": [
+       "short hair",
+       "brown hair",
+       "stout",
+       "waistcoat"
+      ],
+      "at": "left",
+      "does": "sitting on a haystack",
+      "feels": "afraid"
+     },
+     {
+      "who": "Maurice",
+      "what": "young man",
+      "colour": "blue",
+      "skin": "light",
+      "looks": [
+       "curls",
+       "black hair",
+       "moustache",
+       "shirt"
+      ],
+      "at": "middle",
+      "does": "falling",
+      "feels": "afraid"
+     },
+     {
+      "who": "Paula",
+      "what": "young woman",
+      "colour": "gold",
+      "skin": "light",
+      "looks": [
+       "pinned up hair",
+       "blond hair",
+       "long dress"
+      ],
+      "at": "right",
+      "does": "running",
+      "far": true
+     }
+    ],
+    "things": []
+   },
+   {
+    "say": "Paula has eyes for Maurice alone. At dinner under the trees a tramp comes by and gets some bread, and Geoffrey can't stop looking at the tramp's wife, who stands there and wants to be off.",
+    "time": "day",
+    "place": "wood",
+    "weather": "clear",
+    "people": [
+     {
+      "who": "the tramp",
+      "what": "man",
+      "at": "left",
+      "colour": "grey",
+      "skin": "light",
+      "looks": [
+       "red hair",
+       "pointed beard",
+       "thin",
+       "rags",
+       "cap"
+      ],
+      "does": "sitting on the ground",
+      "holds": "bread"
+     },
+     {
+      "who": "the tramp's wife",
+      "what": "young woman",
+      "at": "middle",
+      "colour": "brown",
+      "skin": "light",
+      "looks": [
+       "low bun",
+       "black hair",
+       "straw hat",
+       "small",
+       "long dress"
+      ],
+      "does": "arms crossed",
+      "feels": "stern"
+     },
+     {
+      "who": "Geoffrey",
+      "what": "young man",
+      "colour": "red",
+      "skin": "light",
+      "looks": [
+       "short hair",
+       "brown hair",
+       "stout",
+       "waistcoat"
+      ],
+      "at": "right",
+      "does": "sitting on the ground"
+     }
+    ],
+    "things": []
+   },
+   {
+    "say": "Somebody has to watch over the hay at night, and Maurice won't hear of anybody else. When the others have gone home he washes at the spring and waits for nine o'clock, when Paula will come.",
+    "time": "dusk",
+    "place": "stream",
+    "weather": "clear",
+    "people": [
+     {
+      "who": "Maurice",
+      "what": "young man",
+      "colour": "blue",
+      "skin": "light",
+      "looks": [
+       "curls",
+       "black hair",
+       "moustache",
+       "shirt"
+      ],
+      "at": "left",
+      "does": "kneeling",
+      "feels": "glad"
+     }
+    ],
+    "things": [
+     {
+      "what": "haystack",
+      "at": "right",
+      "far": true
+     }
+    ]
+   }
+  ],
+  "changed": "People recut as the story has them, Maurice falls from beside the stack, the meal with the tramp is at midday under trees, and the third is now the evening at the spring instead of the rain on the stack, which is near the end.",
+  "facts": "Paula is blonde in golden brown (was black-haired in green); the tramp's wife is small and dark in a sailor hat (was tall and red-haired) and the tramp red-bearded; the meal is at midday in the field, not on a road at dusk; it wasn't one shove by Geoffrey, both jostle.",
+  "source": "https://www.gutenberg.net.au/ebooks04/0400311h.html",
+  "wanted": [],
+  "stuck": ""
+ },
+ "36cb623c-a80b-4638-b493-d10ba614d346": {
+  "title": "Huisgenoot Koekboek: Wenresepte",
+  "openings": [
+   {
+    "say": "Say koekboek aloud and it sounds like cook book, but it's Afrikaans for a book of cakes. These are the prize-winners from Huisgenoot, a weekly magazine whose name means housemate.",
+    "time": "day",
+    "place": "table",
+    "weather": "clear",
+    "people": [
+     {
+      "who": "Carmen Niehaus",
+      "what": "woman",
+      "colour": "teal",
+      "skin": "light",
+      "looks": [
+       "short hair",
+       "blond hair",
+       "shirt",
+       "apron"
+      ],
+      "at": "middle",
+      "does": "clapping"
+     }
+    ],
+    "things": [
+     {
+      "what": "cake",
+      "at": "middle",
+      "large": true
+     },
+     {
+      "what": "open book",
+      "at": "left"
+     }
+    ]
+   },
+   {
+    "say": "In somebody's kitchen Huisgenoot stands propped up beside the baking. Butter and sugar go into the bowl first, and then the eggs, one by one, because all of them at once would curdle it.",
+    "time": "dawn",
+    "place": "kitchen",
+    "weather": "clear",
+    "people": [
+     {
+      "who": "the mother",
+      "what": "woman",
+      "at": "left",
+      "colour": "yellow",
+      "skin": "brown",
+      "looks": [
+       "bun",
+       "black hair",
+       "stout",
+       "shirt",
+       "apron"
+      ],
+      "does": "standing",
+      "holds": "cooking pot"
+     },
+     {
+      "who": "her daughter",
+      "what": "girl",
+      "at": "right",
+      "colour": "red",
+      "skin": "brown",
+      "looks": [
+       "plaits",
+       "black hair",
+       "dress"
+      ],
+      "does": "reaching out",
+      "holds": "egg"
+     }
+    ],
+    "things": [
+     {
+      "what": "newspaper",
+      "at": "middle"
+     }
+    ]
+   },
+   {
+    "say": "Not every cake has to win a prize. This one only has to get as far as the garden, where the smallest of the family has been sitting ready at the table for an hour, waiting for the knife.",
+    "time": "day",
+    "place": "garden",
+    "weather": "clear",
+    "people": [
+     {
+      "who": "her daughter",
+      "what": "girl",
+      "at": "left",
+      "colour": "red",
+      "skin": "brown",
+      "looks": [
+       "plaits",
+       "black hair",
+       "dress"
+      ],
+      "does": "at a table"
+     },
+     {
+      "who": "the mother",
+      "what": "woman",
+      "at": "right",
+      "colour": "yellow",
+      "skin": "brown",
+      "looks": [
+       "bun",
+       "black hair",
+       "stout",
+       "shirt",
+       "apron"
+      ],
+      "does": "walking",
+      "holds": "cake"
+     }
+    ],
+    "things": []
+   }
+  ],
+  "changed": "Cake as the first thing one sees, clothes of our time, and the magazine and the prizes now run through all three.",
+  "facts": "Nothing false. No description of this very book can be found; only what its title and the magazine itself bear out is said.",
+  "source": "https://en.wikipedia.org/wiki/Huisgenoot",
+  "wanted": [
+   "a mixing bowl with a wooden spoon to hold"
+  ],
+  "stuck": "W4 is a bare 4: no source tells which cakes are in the book"
+ },
+ "ebbc12b8-642b-413f-9d6a-f71580afd97a": {
+  "title": "The Ladies of Grace Adieu and Other Stories",
+  "openings": [
+   {
+    "say": "Miranda is locked in with a heap of flax, because her husband believes she can spin. She can't. Something small and black climbs in with her, and offers to do the spinning.",
+    "time": "night",
+    "place": "night window",
+    "weather": "clear",
+    "people": [
+     {
+      "who": "Miranda",
+      "what": "young woman",
+      "colour": "blue",
+      "skin": "light",
+      "looks": [
+       "pinned up hair",
+       "red hair",
+       "long dress"
+      ],
+      "at": "left",
+      "does": "sitting",
+      "feels": "afraid"
+     }
+    ],
+    "things": [
+     {
+      "what": "house-elf",
+      "at": "right",
+      "colour": "black"
+     },
+     {
+      "what": "heap of flax",
+      "at": "middle"
+     }
+    ]
+   },
+   {
+    "say": "Even the Duke of Wellington strays into Faerie, when he goes after his horse. In a stone house a lady sits at her embroidery. He bends down to admire it, and finds himself in it.",
+    "time": "day",
+    "place": "castle hall",
+    "weather": "clear",
+    "people": [
+     {
+      "who": "the Duke of Wellington",
+      "what": "officer",
+      "colour": "blue",
+      "skin": "light",
+      "looks": [
+       "short hair",
+       "grey hair",
+       "hooked nose",
+       "frock coat",
+       "bare head",
+       "sash"
+      ],
+      "at": "left",
+      "does": "bowing",
+      "feels": "amazed"
+     },
+     {
+      "who": "the lady",
+      "what": "lady",
+      "colour": "green",
+      "skin": "light",
+      "looks": [
+       "plaits",
+       "blond hair",
+       "gown"
+      ],
+      "at": "right",
+      "does": "sitting"
+     }
+    ],
+    "things": [
+     {
+      "what": "loom",
+      "at": "middle"
+     }
+    ]
+   },
+   {
+    "say": "Fairies come to England too. Tom Brightwind, a prince among them, is out riding with his friend, a Jewish doctor. They reach a river town that has been longing for a bridge for hundreds of years.",
+    "time": "dusk",
+    "place": "stream",
+    "weather": "cloudy",
+    "people": [
+     {
+      "who": "the Jewish doctor",
+      "what": "doctor",
+      "at": "left",
+      "colour": "black",
+      "skin": "light",
+      "looks": [
+       "curls",
+       "black hair",
+       "beard",
+       "glasses",
+       "frock coat"
+      ],
+      "does": "riding",
+      "faces": "right"
+     },
+     {
+      "who": "Tom Brightwind",
+      "what": "prince",
+      "at": "middle",
+      "colour": "red",
+      "skin": "light",
+      "looks": [
+       "short hair",
+       "blond hair",
+       "tricorne",
+       "frock coat",
+       "white horse"
+      ],
+      "does": "riding",
+      "faces": "right"
+     }
+    ],
+    "things": [
+     {
+      "what": "village",
+      "at": "right",
+      "far": true
+     }
+    ]
+   }
+  ],
+  "changed": "Miranda in an old room without light bulb or gramophone and with a small black fairy thing instead of a gorilla; the Duke without a pirate's hat, the lady by her loom; words now tie the three together.",
+  "facts": "Nothing; 'for hundreds of years' about the bridge is confirmed (fantlab.ru/work27706).",
+  "source": "https://en.wikipedia.org/wiki/The_Ladies_of_Grace_Adieu_and_Other_Stories",
+  "wanted": [
+   "an embroidery frame with a lady at work on it"
+  ],
+  "stuck": ""
+ },
+ "ae5b081c-1a44-4d25-9691-ce62594215de": {
+  "title": "The Fires of Heaven",
+  "openings": [
+   {
+    "say": "Siuan ruled the White Tower until her own people threw her out. Now she kneels in a village inn under a false name, and swears to work for a lord, because a farmer's barn has burnt down.",
+    "time": "dusk",
+    "place": "inn",
+    "weather": "clear",
+    "people": [
+     {
+      "who": "Siuan",
+      "what": "young woman",
+      "at": "left",
+      "colour": "blue",
+      "skin": "light",
+      "looks": [
+       "bob",
+       "black hair",
+       "long dress"
+      ],
+      "does": "kneeling",
+      "feels": "stern"
+     },
+     {
+      "who": "the farmer",
+      "what": "man",
+      "at": "middle",
+      "colour": "brown",
+      "skin": "light",
+      "looks": [
+       "stout",
+       "balding",
+       "brown hair",
+       "waistcoat"
+      ],
+      "does": "arguing",
+      "feels": "angry"
+     },
+     {
+      "who": "the lord",
+      "what": "man",
+      "at": "right",
+      "colour": "purple",
+      "skin": "light",
+      "looks": [
+       "tunic",
+       "cloak",
+       "grey hair",
+       "short hair"
+      ],
+      "does": "at a table"
+     }
+    ],
+    "things": []
+   },
+   {
+    "say": "Elayne is in hiding as well. She's the heir to a throne, with her hair dyed black, and she has found a travelling show to disappear into. To earn her place there she walks the tightrope.",
+    "time": "day",
+    "place": "road",
+    "weather": "clear",
+    "people": [
+     {
+      "who": "Elayne",
+      "what": "young woman",
+      "at": "right",
+      "colour": "white",
+      "skin": "light",
+      "looks": [
+       "curls",
+       "black hair",
+       "dress"
+      ],
+      "does": "tightrope high up",
+      "feels": "glad"
+     }
+    ],
+    "things": [
+     {
+      "what": "elephant",
+      "at": "left",
+      "far": true
+     }
+    ]
+   },
+   {
+    "say": "Far away Rand, whom Elayne loves, has become chief of the desert people. Aviendha can't bear to owe him anything, so she gives him a dead king's sword. He keeps the blade and hands back the rest.",
+    "time": "night",
+    "place": "tent",
+    "weather": "clear",
+    "people": [
+     {
+      "who": "Rand",
+      "what": "young man",
+      "at": "left",
+      "colour": "red",
+      "skin": "light",
+      "looks": [
+       "tunic",
+       "tall",
+       "short hair",
+       "red hair"
+      ],
+      "does": "standing",
+      "feels": "amazed",
+      "holds": "sword"
+     },
+     {
+      "who": "Aviendha",
+      "what": "young woman",
+      "at": "right",
+      "colour": "brown",
+      "skin": "light",
+      "looks": [
+       "long hair",
+       "red hair",
+       "blouse",
+       "shawl"
+      ],
+      "does": "arms crossed",
+      "feels": "stern"
+     }
+    ],
+    "things": []
+   }
+  ],
+  "changed": "All three made anew and put in the order of the book (chapters 1, 17, 21), each leading to the next: Siuan's oath in the inn, Elayne on a high rope beside a road, Aviendha's sword for Rand.",
+  "facts": "The hearing is in the inn at Kore Springs, not in a castle, and comes first; Elayne's hair is dyed black when she joins the show (was blonde); the show has no big wheel.",
+  "source": "https://dragonmount.com/books/fires_of_heaven/chapter-recaps/",
+  "wanted": [],
+  "stuck": ""
+ },
+ "f1ff2379-b625-5a61-8a3b-6f5018beb6ba": {
+  "title": "Perelandra",
+  "openings": [
+   {
+    "say": "In the dark a friend stumbles into a long white box in Ransom's cottage, much like a coffin. Ransom is off to Venus in it, he explains, with nothing on but a blindfold.",
+    "time": "night",
+    "place": "old farmhouse",
+    "weather": "clear",
+    "people": [
+     {
+      "who": "his friend",
+      "what": "man",
+      "at": "left",
+      "colour": "black",
+      "skin": "light",
+      "looks": [
+       "raincoat",
+       "brown hair",
+       "short hair"
+      ],
+      "does": "stumbling",
+      "feels": "afraid"
+     },
+     {
+      "who": "Ransom",
+      "what": "man",
+      "colour": "brown",
+      "skin": "light",
+      "looks": [
+       "blond hair",
+       "short hair",
+       "beard",
+       "tall",
+       "jersey"
+      ],
+      "at": "right",
+      "does": "standing",
+      "holds": "candle"
+     }
+    ],
+    "things": [
+     {
+      "what": "coffin on trestles",
+      "at": "middle",
+      "colour": "white",
+      "large": true
+     }
+    ]
+   },
+   {
+    "say": "He comes down in a warm sea where the islands float, woods and all, and rise and fall with every wave. In one of the woods a small dragon walks up to him, and wants its belly scratched.",
+    "time": "dusk",
+    "place": "jungle",
+    "weather": "clear",
+    "people": [
+     {
+      "who": "Ransom",
+      "what": "man",
+      "colour": "brown",
+      "skin": "light",
+      "looks": [
+       "blond hair",
+       "short hair",
+       "beard",
+       "tall",
+       "bare"
+      ],
+      "at": "left",
+      "does": "kneeling",
+      "feels": "glad"
+     }
+    ],
+    "things": [
+     {
+      "what": "baby dragon",
+      "at": "middle",
+      "colour": "red",
+      "large": true
+     }
+    ]
+   },
+   {
+    "say": "The green woman who lives here may do anything, except sleep on the one island that never moves. Then Ransom's old enemy Weston comes ashore on it with a revolver, and starts to talk her round.",
+    "time": "day",
+    "place": "island",
+    "weather": "clear",
+    "people": [
+     {
+      "who": "Ransom",
+      "what": "man",
+      "colour": "brown",
+      "skin": "light",
+      "looks": [
+       "blond hair",
+       "short hair",
+       "beard",
+       "tall",
+       "bare"
+      ],
+      "at": "left",
+      "does": "arms crossed",
+      "feels": "stern"
+     },
+     {
+      "who": "the Green Lady",
+      "what": "young woman",
+      "at": "middle",
+      "colour": "white",
+      "skin": "light",
+      "looks": [
+       "loose hair",
+       "black hair",
+       "tunic",
+       "green skin",
+       "barefoot"
+      ],
+      "does": "standing",
+      "feels": "amazed"
+     },
+     {
+      "who": "Weston",
+      "what": "man",
+      "at": "right",
+      "colour": "grey",
+      "skin": "light",
+      "looks": [
+       "stout",
+       "moustache",
+       "grey hair",
+       "sun hat",
+       "shirt"
+      ],
+      "does": "talking",
+      "holds": "pistol"
+     }
+    ],
+    "things": [
+     {
+      "what": "mountain",
+      "at": "left",
+      "large": true,
+      "far": true
+     },
+     {
+      "what": "rowing boat",
+      "at": "right",
+      "far": true
+     }
+    ]
+   }
+  ],
+  "changed": "A cottage instead of a mansion with armour; the small dragon now by Ransom's hand in a wood; the third is Weston's landing by boat on the Fixed Land, with revolver, in place of a talk under a moon that Venus doesn't show.",
+  "facts": "Nights on Perelandra have no moon or stars; the dragon that wants scratching is confirmed (its belly, not its back; litcharts, chapter 4).",
+  "source": "https://en.wikipedia.org/wiki/Perelandra",
+  "wanted": [
+   "a plain long white box like a coffin of ice, without flowers"
+  ],
+  "stuck": ""
+ },
+ "f42fbfc4-0769-4da9-8e0c-5d148c2b4f6b": {
+  "title": "Herman Melville: Treasury of World Masterpieces",
+  "openings": [
+   {
+    "say": "In Moby Dick Captain Ahab holds up a gold coin. It's for the first man who sees a certain white whale, the one that took his leg. He walks the deck on another, made of whalebone.",
+    "time": "dawn",
+    "place": "ship’s deck",
+    "weather": "clear",
+    "people": [
+     {
+      "who": "Captain Ahab",
+      "what": "captain",
+      "colour": "black",
+      "skin": "light",
+      "looks": [
+       "wooden leg",
+       "grey hair",
+       "beard",
+       "bare head",
+       "frock coat",
+       "tall"
+      ],
+      "feels": "stern",
+      "at": "right",
+      "does": "reaching up",
+      "holds": "coins"
+     },
+     {
+      "who": "a sailor",
+      "what": "sailor",
+      "at": "left",
+      "colour": "red",
+      "skin": "light",
+      "looks": [
+       "bandana",
+       "brown hair",
+       "tousled hair",
+       "jersey"
+      ],
+      "does": "arms up"
+     }
+    ],
+    "things": []
+   },
+   {
+    "say": "The sun comes up over a Mississippi steamboat on the first of April. In The Confidence-Man a stranger writes about charity on a slate, and beside him the barber puts up a card that says No Trust.",
+    "time": "dawn",
+    "place": "river steamer",
+    "weather": "clear",
+    "people": [
+     {
+      "who": "the stranger",
+      "what": "young man",
+      "at": "left",
+      "colour": "white",
+      "skin": "light",
+      "looks": [
+       "blond hair",
+       "curls",
+       "fur hat",
+       "suit"
+      ],
+      "does": "reaching out",
+      "holds": "slate"
+     },
+     {
+      "who": "the barber",
+      "what": "man",
+      "at": "right",
+      "colour": "red",
+      "skin": "light",
+      "looks": [
+       "apron",
+       "moustache",
+       "black hair",
+       "parted hair",
+       "stout"
+      ],
+      "does": "reaching high",
+      "holds": "letter"
+     }
+    ],
+    "things": []
+   },
+   {
+    "say": "A pale young clerk turns up in one of The Piazza Tales. Bartleby copies all day without a word, until the lawyer he works for asks him to check a page, and he says that he'd prefer not to.",
+    "time": "day",
+    "place": "counting-house",
+    "weather": "clear",
+    "people": [
+     {
+      "who": "the lawyer",
+      "what": "gentleman",
+      "at": "left",
+      "colour": "brown",
+      "skin": "light",
+      "looks": [
+       "balding",
+       "grey hair",
+       "sideburns",
+       "frock coat"
+      ],
+      "does": "reaching out",
+      "holds": "letter",
+      "feels": "amazed"
+     },
+     {
+      "who": "Bartleby",
+      "what": "young man",
+      "at": "right",
+      "colour": "black",
+      "skin": "light",
+      "looks": [
+       "parted hair",
+       "black hair",
+       "thin",
+       "suit"
+      ],
+      "does": "hands behind the back"
+     }
+    ],
+    "things": []
+   }
+  ],
+  "changed": "Ahab holds up the coin himself and the whale is gone; the barber's card now stands against the stranger's slate; the tortoises, on the same deck as Ahab, made way for Bartleby.",
+  "facts": "In chapter 1 of The Confidence-Man it is sunrise (was dusk).",
+  "source": "https://www.shmoop.com/study-guides/confidence-man/chapter-1-summary.html",
+  "wanted": [
+   "a card with the words No Trust"
+  ],
+  "stuck": ""
+ },
+ "f59a3351-4b8b-4cb5-a043-34a4a3e74a7e": {
+  "title": "Brisingr",
+  "openings": [
+   {
+    "say": "Eragon lies behind a rock with his cousin Roran, watching people pray to a black mountain. Some have cut off an arm or a leg to please it. Katrina, whom Roran loves, is locked up inside.",
+    "time": "dusk",
+    "place": "dry plain",
+    "weather": "cloudy",
+    "people": [
+     {
+      "who": "Eragon",
+      "what": "teenage boy",
+      "colour": "blue",
+      "skin": "light",
+      "looks": [
+       "brown hair",
+       "tousled hair",
+       "tunic",
+       "thin"
+      ],
+      "at": "left",
+      "does": "on their stomach",
+      "feels": "stern"
+     },
+     {
+      "who": "Roran",
+      "what": "young man",
+      "colour": "red",
+      "skin": "light",
+      "looks": [
+       "brown hair",
+       "short hair",
+       "beard",
+       "tunic"
+      ],
+      "at": "left",
+      "does": "crouching",
+      "faces": "right",
+      "feels": "angry"
+     },
+     {
+      "who": "the people who pray",
+      "what": "praying people",
+      "at": "right",
+      "colour": "black",
+      "skin": "light",
+      "looks": [],
+      "far": true
+     }
+    ],
+    "things": [
+     {
+      "what": "mountain",
+      "at": "right",
+      "large": true,
+      "colour": "black"
+     },
+     {
+      "what": "rock",
+      "at": "middle"
+     }
+    ]
+   },
+   {
+    "say": "Eragon is still away when a chief claims young Nasuada's place at the head of the rebels. They settle it the old way, taking turns to cut their own arms, and whoever stops first has lost.",
+    "time": "night",
+    "place": "tent",
+    "weather": "clear",
+    "people": [
+     {
+      "who": "Nasuada",
+      "what": "young woman",
+      "at": "left",
+      "colour": "green",
+      "skin": "dark",
+      "looks": [
+       "black hair",
+       "pinned up hair",
+       "gown",
+       "tall"
+      ],
+      "does": "sitting on the ground",
+      "feels": "stern",
+      "holds": "knife"
+     },
+     {
+      "who": "the chief",
+      "what": "chief",
+      "at": "right",
+      "colour": "gold",
+      "skin": "dark",
+      "looks": [
+       "black hair",
+       "short hair",
+       "robe",
+       "stout"
+      ],
+      "does": "sitting on the ground",
+      "feels": "angry",
+      "holds": "knife"
+     }
+    ],
+    "things": []
+   },
+   {
+    "say": "Then Nasuada sends Eragon to the dwarves, and his dragon has to stay behind. So he runs there, for days on end, beside a warrior with ram's horns who's more than eight feet tall.",
+    "time": "dawn",
+    "place": "old veld",
+    "weather": "clear",
+    "people": [
+     {
+      "who": "the warrior",
+      "what": "giant",
+      "at": "left",
+      "colour": "grey",
+      "skin": "brown",
+      "looks": [
+       "horns",
+       "bald",
+       "bare",
+       "grey skin",
+       "tall"
+      ],
+      "does": "running",
+      "feels": "stern",
+      "faces": "right"
+     },
+     {
+      "who": "Eragon",
+      "what": "teenage boy",
+      "colour": "blue",
+      "skin": "light",
+      "looks": [
+       "brown hair",
+       "tousled hair",
+       "tunic",
+       "thin"
+      ],
+      "at": "right",
+      "does": "running",
+      "faces": "right",
+      "feels": "stern"
+     }
+    ],
+    "things": [
+     {
+      "what": "mountain",
+      "at": "right",
+      "far": true,
+      "large": true
+     }
+    ]
+   }
+  ],
+  "changed": "Eragon and Roran hidden behind a rock, clear of the people who pray; the two with the knives sit instead of duelling; the run goes over open grassland; words link the three.",
+  "facts": "The worshippers lack an arm or a leg each, not hands and feet (opening chapter on athene-media.e-bookshelf.de).",
+  "source": "https://www.supersummary.com/brisingr/summary/",
+  "wanted": [
+   "a huge black mountain of bare rock (Helgrind)"
+  ],
+  "stuck": ""
+ },
+ "a9ab51ad-869f-44b8-880b-440b9d8d6a4d": {
+  "title": "Die Ruiter in die Nag",
+  "openings": [
+   {
+    "say": "The Boers are at war with the British. Sarel Gereke is a young farmer, and he sells what he grows to the British soldiers. His neighbours think he's a traitor.",
+    "time": "day",
+    "place": "cape farm",
+    "weather": "clear",
+    "people": [
+     {
+      "who": "Sarel Gereke",
+      "what": "farmer",
+      "colour": "orange",
+      "skin": "light",
+      "looks": [
+       "felt hat",
+       "beard",
+       "brown hair",
+       "short hair",
+       "coat"
+      ],
+      "at": "left",
+      "does": "reaching out",
+      "holds": "basket"
+     },
+     {
+      "who": "a British soldier",
+      "what": "soldier",
+      "colour": "brown",
+      "skin": "light",
+      "looks": [
+       "helmet",
+       "red hair",
+       "moustache",
+       "uniform"
+      ],
+      "at": "right",
+      "does": "reaching out",
+      "holds": "coins"
+     },
+     {
+      "who": "a neighbour",
+      "what": "farm wife",
+      "at": "middle",
+      "colour": "blue",
+      "skin": "light",
+      "looks": [
+       "bonnet",
+       "blond hair",
+       "bun",
+       "long dress"
+      ],
+      "does": "arms crossed",
+      "feels": "angry",
+      "far": true
+     }
+    ],
+    "things": [
+     {
+      "what": "sack",
+      "at": "left"
+     }
+    ]
+   },
+   {
+    "say": "They're wrong about him. The soldiers see a farmer with a basket of vegetables, and talk on while he stands there. But Sarel is a spy, and what he learns about them goes to the Boers.",
+    "time": "dusk",
+    "place": "old veld",
+    "weather": "clear",
+    "people": [
+     {
+      "who": "Sarel Gereke",
+      "what": "farmer",
+      "colour": "orange",
+      "skin": "light",
+      "looks": [
+       "felt hat",
+       "beard",
+       "brown hair",
+       "short hair",
+       "coat"
+      ],
+      "at": "left",
+      "does": "waiting",
+      "holds": "basket"
+     },
+     {
+      "who": "a British soldier",
+      "what": "soldier",
+      "colour": "brown",
+      "skin": "light",
+      "looks": [
+       "helmet",
+       "red hair",
+       "moustache",
+       "uniform"
+      ],
+      "at": "right",
+      "does": "talking",
+      "faces": "right"
+     },
+     {
+      "who": "an officer",
+      "what": "officer",
+      "at": "right",
+      "colour": "brown",
+      "skin": "light",
+      "looks": [
+       "peaked cap",
+       "moustache",
+       "blond hair",
+       "uniform"
+      ],
+      "does": "talking",
+      "faces": "left"
+     }
+    ],
+    "things": [
+     {
+      "what": "tent",
+      "at": "middle",
+      "far": true,
+      "large": true,
+      "colour": "white"
+     }
+    ]
+   },
+   {
+    "say": "He can't tell his neighbours, or the British would soon have him. So by day he's the man nobody will greet, and by night he takes his horse and his gun and rides out for the Boers.",
+    "time": "night",
+    "place": "old veld",
+    "weather": "clear",
+    "people": [
+     {
+      "who": "Sarel Gereke",
+      "what": "farmer",
+      "colour": "orange",
+      "skin": "light",
+      "looks": [
+       "felt hat",
+       "beard",
+       "brown hair",
+       "short hair",
+       "coat"
+      ],
+      "at": "left",
+      "does": "riding",
+      "feels": "stern",
+      "holds": "gun"
+     }
+    ],
+    "things": [
+     {
+      "what": "bare tree",
+      "at": "right"
+     }
+    ]
+   }
+  ],
+  "changed": "A Cape farm instead of a Wild West street, he now stands openly among soldiers who don't mind him, and the karoo mesas are gone; second and third say more plainly what he risks.",
+  "facts": "Nothing; only a short summary of the novel can be found and nothing beyond it is told.",
+  "source": "https://esat.sun.ac.za/index.php/Die_Ruiter_in_die_Nag",
+  "wanted": [],
+  "stuck": "W4 is a bare 4: no fuller synopsis of the novel is to be had"
+ }
+}
