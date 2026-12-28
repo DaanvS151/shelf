@@ -28,28 +28,28 @@ the descriptions of its books are there and all of the wave before has passed [t
 24 books.
 
 - [ ] Harry Potter and the Order of the Phoenix
-- [ ] Harry Potter and the Half-Blood Prince
-- [ ] Harry Potter and the Deathly Hallows
-- [ ] Harry Potter en die Kamer van Geheimenisse
-- [ ] The Colour of Magic
-- [ ] Wyrd Sisters
+- [x] Harry Potter and the Half-Blood Prince
+- [x] Harry Potter and the Deathly Hallows
+- [x] Harry Potter en die Kamer van Geheimenisse
+- [x] The Colour of Magic
+- [x] Wyrd Sisters
 - [x] Feet of Clay
 - [ ] The Truth
 - [ ] The Restaurant at the End of the Universe
 - [ ] Words of Radiance
-- [ ] Elantris
-- [ ] Royal Assassin
-- [ ] Ship of Magic
+- [x] Elantris
+- [x] Royal Assassin
+- [x] Ship of Magic
 - [x] The Amber Spyglass
 - [x] Catching Fire
-- [ ] The Lies of Locke Lamora
+- [x] The Lies of Locke Lamora
 - [x] Tigana
 - [x] Storm Front
-- [ ] The Dragon Reborn
+- [x] The Dragon Reborn
 - [x] The Elfstones of Shannara
-- [ ] Digital Fortress
+- [x] Digital Fortress
 - [ ] Artemis Fowl and the Arctic Incident
-- [ ] The Wind in the Willows
+- [x] The Wind in the Willows
 - [ ] The Dark Tower
 
 ## Wave 3: the great classics

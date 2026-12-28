@@ -1,0 +1,659 @@
+[
+ {
+  "key": "60ba06f5",
+  "P1": 4,
+  "P2": 4,
+  "P3": 4,
+  "P4": 4,
+  "P5": 4,
+  "W1": 2,
+  "W2": 5,
+  "W3": 4,
+  "W4": 4,
+  "W5": 4,
+  "faults": [
+   {
+    "opening": 2,
+    "line": "P1",
+    "what": "Marching and shouting are there; the hot sun is an ordinary mild one"
+   },
+   {
+    "opening": 3,
+    "line": "P2",
+    "what": "Three separate figures in a wide empty yard; the bully and the pair have equal weight"
+   },
+   {
+    "opening": 2,
+    "line": "P3",
+    "what": "Vaatjie's feet are lost in the grass at the edge"
+   },
+   {
+    "opening": 3,
+    "line": "P4",
+    "what": "Watchtower and barbed wire read as a prisoner camp more than as an army gymnasium"
+   },
+   {
+    "opening": 3,
+    "line": "P5",
+    "what": "The bully wears nearly the corporal's green"
+   },
+   {
+    "opening": 1,
+    "line": "W1",
+    "what": "'Two of them are off to the army' is wrong: the publisher's blurb says the five Owls are now young men and find themselves at the army gymnasium, and the book's index terms have Jorsie and Hennie in it too. Opening 3 leans on the same mistake (Vaatjie and Berrie have only each other). Corporal Viljoen, 'left left left right' and the bullies are right"
+   },
+   {
+    "opening": 2,
+    "line": "W3",
+    "what": "'It's left, left, left, right' makes you stumble a little"
+   },
+   {
+    "opening": 3,
+    "line": "W4",
+    "what": "Bullies and friendship could be many a school or army story"
+   },
+   {
+    "opening": 3,
+    "line": "W5",
+    "what": "Opening 3 mostly sums up"
+   }
+  ],
+  "looked_up": true
+ },
+ {
+  "key": "a9e51d8c",
+  "P1": 4,
+  "P2": 4,
+  "P3": 4,
+  "P4": 4,
+  "P5": 4,
+  "W1": 4,
+  "W2": 5,
+  "W3": 4,
+  "W4": 4,
+  "W5": 5,
+  "faults": [
+   {
+    "opening": 1,
+    "line": "P1",
+    "what": "One spotted milk cow with an udder stands for the oxen, and only one Boer for the party"
+   },
+   {
+    "opening": 1,
+    "line": "P2",
+    "what": "The cow and the wagon are bigger than the man, whose bucket is hard to see"
+   },
+   {
+    "opening": 1,
+    "line": "P3",
+    "what": "The cow stands loose with its nose to the wagon"
+   },
+   {
+    "opening": 2,
+    "line": "P4",
+    "what": "Giraffes and a volcano make it general Africa"
+   },
+   {
+    "opening": 2,
+    "line": "P5",
+    "what": "Lukas's red spotted bundle on a stick is a comic tramp's"
+   },
+   {
+    "opening": 1,
+    "line": "W1",
+    "what": "The wreck of a lorry, the divorce, the failed writer, the right-wing son and Johannesburg are all confirmed; the want of water for the oxen is only likely"
+   },
+   {
+    "opening": 1,
+    "line": "W3",
+    "what": "'A party of Boers trek' snags a little"
+   },
+   {
+    "opening": 3,
+    "line": "W4",
+    "what": "The journalist's troubles come as a list"
+   }
+  ],
+  "looked_up": true
+ },
+ {
+  "key": "816cb654",
+  "P1": 4,
+  "P2": 4,
+  "P3": 4,
+  "P4": 4,
+  "P5": 4,
+  "W1": 5,
+  "W2": 5,
+  "W3": 4,
+  "W4": 4,
+  "W5": 4,
+  "faults": [
+   {
+    "opening": 3,
+    "line": "P1",
+    "what": "Nothing shows that they are on television"
+   },
+   {
+    "opening": 1,
+    "line": "P2",
+    "what": "The cake is lost against Dan's white apron and hand"
+   },
+   {
+    "opening": 2,
+    "line": "P3",
+    "what": "The trophy is almost as big as his head and hides his hat"
+   },
+   {
+    "opening": 3,
+    "line": "P4",
+    "what": "A parlour with a grandfather clock instead of the end of a cooking show"
+   },
+   {
+    "opening": 1,
+    "line": "P5",
+    "what": "Two real men, told apart well, but in the same storybook chef's hats"
+   },
+   {
+    "opening": 2,
+    "line": "W3",
+    "what": "'and it's the two of them' has to be thought about"
+   },
+   {
+    "opening": 1,
+    "line": "W4",
+    "what": "The first could be any caterers"
+   },
+   {
+    "opening": 3,
+    "line": "W5",
+    "what": "The book itself only comes in at the last sentence"
+   }
+  ],
+  "looked_up": true
+ },
+ {
+  "key": "f96f9e83",
+  "P1": 3,
+  "P2": 4,
+  "P3": 4,
+  "P4": 4,
+  "P5": 4,
+  "W1": 5,
+  "W2": 5,
+  "W3": 4,
+  "W4": 5,
+  "W5": 4,
+  "faults": [
+   {
+    "opening": 1,
+    "line": "P1",
+    "what": "The girl walks with bound hands towards Achilles, while Agamemnon strides off the other way with his back to her: it looks as if she is being brought to Achilles, the opposite of the words"
+   },
+   {
+    "opening": 3,
+    "line": "P2",
+    "what": "The baby is a pale bundle that you have to look for; there's no child to be seen who screams"
+   },
+   {
+    "opening": 2,
+    "line": "P3",
+    "what": "Paris lies partly in the grass at the edge"
+   },
+   {
+    "opening": 1,
+    "line": "P4",
+    "what": "A cliff with a lit cottage, no ships or tents of the Greek camp"
+   },
+   {
+    "opening": 1,
+    "line": "P5",
+    "what": "Achilles, with waist-long blond hair, is easily taken for a woman; Roman armour throughout"
+   },
+   {
+    "opening": 2,
+    "line": "W3",
+    "what": "Helen, Menelaus and Paris all come in one sentence"
+   },
+   {
+    "opening": 3,
+    "line": "W5",
+    "what": "'The war is about' and 'The war goes on' begin alike, and Achilles is gone after the first"
+   }
+  ],
+  "looked_up": false
+ },
+ {
+  "key": "36cb623c",
+  "P1": 4,
+  "P2": 4,
+  "P3": 4,
+  "P4": 4,
+  "P5": 4,
+  "W1": 4,
+  "W2": 5,
+  "W3": 4,
+  "W4": 4,
+  "W5": 4,
+  "faults": [
+   {
+    "opening": 2,
+    "line": "P1",
+    "what": "The girl crouches well away from the oven, by the carrots, and looks across the room, not into it"
+   },
+   {
+    "opening": 2,
+    "line": "P2",
+    "what": "Mother and daughter stand at opposite sides with an empty floor between them"
+   },
+   {
+    "opening": 1,
+    "line": "P3",
+    "what": "The cake is as wide as Carmen Niehaus and larger than it should be"
+   },
+   {
+    "opening": 2,
+    "line": "P4",
+    "what": "A farmhouse range with an open fire; an oven with a door to look through isn't to be seen"
+   },
+   {
+    "opening": 2,
+    "line": "P5",
+    "what": "The mother's apron can't be made out"
+   },
+   {
+    "opening": 2,
+    "line": "W1",
+    "what": "The mother and daughter are made up as an example, which does no harm; name, prizes and magazine are right"
+   },
+   {
+    "opening": 3,
+    "line": "W3",
+    "what": "'as far as the garden, where the girl has been sitting ready at the table since it came out' is a long breath"
+   },
+   {
+    "opening": 2,
+    "line": "W4",
+    "what": "Any cake book could have this kitchen"
+   },
+   {
+    "opening": 3,
+    "line": "W5",
+    "what": "The magazine and Carmen Niehaus are gone after the first opening"
+   }
+  ],
+  "looked_up": false
+ },
+ {
+  "key": "f59a3351",
+  "P1": 3,
+  "P2": 4,
+  "P3": 3,
+  "P4": 4,
+  "P5": 5,
+  "W1": 5,
+  "W2": 4,
+  "W3": 4,
+  "W4": 5,
+  "W5": 4,
+  "faults": [
+   {
+    "opening": 1,
+    "line": "P1",
+    "what": "Roran isn't behind the rock: he crouches in the open at the foot of the mountain, straight opposite the people who pray, as if they pray to him"
+   },
+   {
+    "opening": 3,
+    "line": "P2",
+    "what": "A brown roof and chimney stick out from behind the warrior's chin"
+   },
+   {
+    "opening": 1,
+    "line": "P3",
+    "what": "The black mountain in which Katrina is locked up is barely twice as high as crouching Roran and looks like a boulder beside the people"
+   },
+   {
+    "opening": 3,
+    "line": "P4",
+    "what": "A gentle meadow with flowers for a run of days"
+   },
+   {
+    "opening": 3,
+    "line": "W2",
+    "what": "'Then Nasuada sends Eragon' lets you know that she won the contest"
+   },
+   {
+    "opening": 2,
+    "line": "W3",
+    "what": "'a chief claims her place. They settle it' comes quickly after Eragon"
+   },
+   {
+    "opening": 3,
+    "line": "W5",
+    "what": "Katrina is dropped after the first; the second is about somebody else"
+   }
+  ],
+  "looked_up": false
+ },
+ {
+  "key": "a9ab51ad",
+  "P1": 4,
+  "P2": 4,
+  "P3": 4,
+  "P4": 4,
+  "P5": 4,
+  "W1": 4,
+  "W2": 4,
+  "W3": 4,
+  "W4": 4,
+  "W5": 4,
+  "faults": [
+   {
+    "opening": 3,
+    "line": "P1",
+    "what": "The waiting Boer holds his gun towards the rider, so it could be an ambush"
+   },
+   {
+    "opening": 3,
+    "line": "P2",
+    "what": "Two figures far apart with an empty middle"
+   },
+   {
+    "opening": 1,
+    "line": "P3",
+    "what": "The soldier's coins are as big as his hand"
+   },
+   {
+    "opening": 1,
+    "line": "P4",
+    "what": "General grassland with acacias"
+   },
+   {
+    "opening": 1,
+    "line": "P5",
+    "what": "The young farmer has a full dark beard and looks forty"
+   },
+   {
+    "opening": 3,
+    "line": "W1",
+    "what": "All in the synopsis of the film made from the book; the book itself couldn't be seen"
+   },
+   {
+    "opening": 3,
+    "line": "W2",
+    "what": "Says outright that he's a spy; it is the premise, but the second opening builds it up as a secret"
+   },
+   {
+    "opening": 3,
+    "line": "W3",
+    "what": "The last sentence explains the title"
+   },
+   {
+    "opening": 2,
+    "line": "W4",
+    "what": "No scene that only this book has"
+   },
+   {
+    "opening": 3,
+    "line": "W5",
+    "what": "The third mostly explains the second"
+   }
+  ],
+  "looked_up": true
+ },
+ {
+  "key": "84ce5eb5",
+  "P1": 4,
+  "P2": 4,
+  "P3": 4,
+  "P4": 4,
+  "P5": 4,
+  "W1": 5,
+  "W2": 5,
+  "W3": 4,
+  "W4": 4,
+  "W5": 4,
+  "faults": [
+   {
+    "opening": 3,
+    "line": "P1",
+    "what": "Two of the seven defenders"
+   },
+   {
+    "opening": 1,
+    "line": "P2",
+    "what": "The goalkeeper is mixed up with the goal, the houses and the stand"
+   },
+   {
+    "opening": 2,
+    "line": "P3",
+    "what": "Pitcher and batter are a few steps apart, and the batter isn't at the plate"
+   },
+   {
+    "opening": 3,
+    "line": "P4",
+    "what": "Kabaddi on a running track with a hurdle"
+   },
+   {
+    "opening": 3,
+    "line": "P5",
+    "what": "Kabaddi players in football kit"
+   },
+   {
+    "opening": 2,
+    "line": "W3",
+    "what": "'hardly better off' needs the first opening"
+   },
+   {
+    "opening": 1,
+    "line": "W4",
+    "what": "A penalty is known to everybody"
+   },
+   {
+    "opening": 2,
+    "line": "W5",
+    "what": "Three sports side by side, tied by one idea about time"
+   }
+  ],
+  "looked_up": false
+ },
+ {
+  "key": "a6074430",
+  "P1": 4,
+  "P2": 4,
+  "P3": 4,
+  "P4": 4,
+  "P5": 4,
+  "W1": 4,
+  "W2": 5,
+  "W3": 4,
+  "W4": 5,
+  "W5": 4,
+  "faults": [
+   {
+    "opening": 3,
+    "line": "P1",
+    "what": "The man searching has nothing to search with, and nobody is waiting to go home"
+   },
+   {
+    "opening": 2,
+    "line": "P2",
+    "what": "The football in the middle draws the eye before the two men"
+   },
+   {
+    "opening": 3,
+    "line": "P3",
+    "what": "The crawling man is half on the path, half on the grass"
+   },
+   {
+    "opening": 1,
+    "line": "P4",
+    "what": "Banners, shield and cannonballs belong to the crusaders, not to an Israeli post; the cellar with hams and wine is a poor bunker"
+   },
+   {
+    "opening": 1,
+    "line": "P5",
+    "what": "All in the same green; only the glasses tell them apart"
+   },
+   {
+    "opening": 2,
+    "line": "W1",
+    "what": "The game and the trophy are in the book's own opening; that it's played below ground is loose, since they play it anywhere"
+   },
+   {
+    "opening": 2,
+    "line": "W3",
+    "what": "'they', 'there' and 'the dead boy' need a moment"
+   },
+   {
+    "opening": 3,
+    "line": "W5",
+    "what": "The friend's death isn't mentioned again"
+   }
+  ],
+  "looked_up": true
+ },
+ {
+  "key": "d719b923",
+  "P1": 4,
+  "P2": 4,
+  "P3": 4,
+  "P4": 4,
+  "P5": 3,
+  "W1": 5,
+  "W2": 5,
+  "W3": 5,
+  "W4": 5,
+  "W5": 5,
+  "faults": [
+   {
+    "opening": 1,
+    "line": "P1",
+    "what": "One little sledge with a blanket on it, not all they own"
+   },
+   {
+    "opening": 1,
+    "line": "P2",
+    "what": "The crowd and the sledge run into each other"
+   },
+   {
+    "opening": 1,
+    "line": "P3",
+    "what": "A child's snow sledge where a timber sledge with oxen should be, and the crowd seems to stand on it"
+   },
+   {
+    "opening": 1,
+    "line": "P4",
+    "what": "Red autumn trees; the Knysna forest is evergreen"
+   },
+   {
+    "opening": 1,
+    "line": "P5",
+    "what": "Silas is drawn as a white-haired old man with a long beard; in the book he turned forty-five the day before the Italians came. Same in 3"
+   }
+  ],
+  "looked_up": true
+ },
+ {
+  "key": "80475e16",
+  "P1": 4,
+  "P2": 4,
+  "P3": 4,
+  "P4": 4,
+  "P5": 4,
+  "W1": 5,
+  "W2": 5,
+  "W3": 4,
+  "W4": 5,
+  "W5": 4,
+  "faults": [
+   {
+    "opening": 1,
+    "line": "P1",
+    "what": "No hunters, and Saul is already face to face with the elephant he means to find"
+   },
+   {
+    "opening": 2,
+    "line": "P2",
+    "what": "The two stand apart, with the shop between them drawing the eye"
+   },
+   {
+    "opening": 1,
+    "line": "P3",
+    "what": "The biggest elephant in the forest is only about one and a half times Saul's height"
+   },
+   {
+    "opening": 1,
+    "line": "P4",
+    "what": "A European wood with toadstools"
+   },
+   {
+    "opening": 2,
+    "line": "P5",
+    "what": "Saul looks the same as in the hunt years later"
+   },
+   {
+    "opening": 2,
+    "line": "W3",
+    "what": "The step back in time needs attention"
+   },
+   {
+    "opening": 2,
+    "line": "W5",
+    "what": "Goes back in time after the first and doesn't return to the elephant"
+   }
+  ],
+  "looked_up": true
+ },
+ {
+  "key": "cd5c66ba",
+  "P1": 4,
+  "P2": 4,
+  "P3": 4,
+  "P4": 4,
+  "P5": 5,
+  "W1": 5,
+  "W2": 4,
+  "W3": 5,
+  "W4": 4,
+  "W5": 4,
+  "faults": [
+   {
+    "opening": 1,
+    "line": "P1",
+    "what": "Rat isn't there, and there's no mud"
+   },
+   {
+    "opening": 1,
+    "line": "P2",
+    "what": "The boy is small and low in a big cellar"
+   },
+   {
+    "opening": 1,
+    "line": "P3",
+    "what": "He lies on the paving of a roomy cellar, not squeezed in under a floor"
+   },
+   {
+    "opening": 2,
+    "line": "P4",
+    "what": "Rooftops are near enough, but it's an alley sort of meeting"
+   },
+   {
+    "opening": 3,
+    "line": "W2",
+    "what": "His new name lets you guess that Rat was dealt with; the blurb gives the name too"
+   },
+   {
+    "opening": 3,
+    "line": "W4",
+    "what": "The fight that makes friends is the more ordinary of the three"
+   },
+   {
+    "opening": 3,
+    "line": "W5",
+    "what": "Jumps over what became of Rat"
+   }
+  ],
+  "looked_up": false
+ }
+]

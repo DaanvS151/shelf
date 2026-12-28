@@ -1,0 +1,417 @@
+[
+ {
+  "key": "ae62fddb",
+  "P1": 5,
+  "P2": 4,
+  "P3": 5,
+  "P4": 5,
+  "P5": 4,
+  "W1": 5,
+  "W2": 4,
+  "W3": 4,
+  "W4": 5,
+  "W5": 5,
+  "faults": [
+   {
+    "opening": 1,
+    "line": "P2",
+    "what": "the ship behind the figurehead is squeezed between houses and castle"
+   },
+   {
+    "opening": 3,
+    "line": "P5",
+    "what": "Althea keeps tunic, long ponytail and colour, so she hardly passes for a boy"
+   },
+   {
+    "opening": 3,
+    "line": "W2",
+    "what": "where she ends up after losing the ship is told, though still early in the book"
+   },
+   {
+    "opening": 2,
+    "line": "W3",
+    "what": "'the old mate' sounds like an elderly man; the former mate is meant, and he is young"
+   }
+  ],
+  "looked_up": true
+ },
+ {
+  "key": "2aa18608",
+  "P1": 4,
+  "P2": 4,
+  "P3": 4,
+  "P4": 5,
+  "P5": 4,
+  "W1": 5,
+  "W2": 5,
+  "W3": 5,
+  "W4": 5,
+  "W5": 5,
+  "faults": [
+   {
+    "opening": 1,
+    "line": "P1",
+    "what": "the boat is empty and both stand on the bank; the words have them out in it"
+   },
+   {
+    "opening": 2,
+    "line": "P1",
+    "what": "no Mole or Rat, though the words say 'the two of them'"
+   },
+   {
+    "opening": 2,
+    "line": "P2",
+    "what": "Toad and the caravan pull equally hard"
+   },
+   {
+    "opening": 2,
+    "line": "P3",
+    "what": "Toad is nearly as big as the caravan"
+   },
+   {
+    "opening": 1,
+    "line": "P5",
+    "what": "the Water Rat looks more like a beaver or guinea pig"
+   }
+  ],
+  "looked_up": false
+ },
+ {
+  "key": "646b31ff",
+  "P1": 5,
+  "P2": 5,
+  "P3": 5,
+  "P4": 5,
+  "P5": 5,
+  "W1": 5,
+  "W2": 4,
+  "W3": 5,
+  "W4": 5,
+  "W5": 4,
+  "faults": [
+   {
+    "opening": 3,
+    "line": "W2",
+    "what": "a meeting from about a third of the way in, still early enough"
+   },
+   {
+    "opening": 3,
+    "line": "W5",
+    "what": "same ruined city as opening 1, though the hour differs"
+   }
+  ],
+  "looked_up": true
+ },
+ {
+  "key": "65303d36",
+  "P1": 4,
+  "P2": 5,
+  "P3": 5,
+  "P4": 4,
+  "P5": 4,
+  "W1": 5,
+  "W2": 4,
+  "W3": 5,
+  "W4": 5,
+  "W5": 5,
+  "faults": [
+   {
+    "opening": 3,
+    "line": "P1",
+    "what": "only the talk afterwards; nothing of the gang or the strangling"
+   },
+   {
+    "opening": 1,
+    "line": "P4",
+    "what": "a churchyard with a lit church, where the book has a hill of graves with tunnels"
+   },
+   {
+    "opening": 1,
+    "line": "P5",
+    "what": "the orphans are neatly dressed in bright colours, not in rags"
+   },
+   {
+    "opening": 2,
+    "line": "W2",
+    "what": "tells early what the priest is really up to; it is the premise"
+   }
+  ],
+  "looked_up": false
+ },
+ {
+  "key": "2cc8849c",
+  "P1": 5,
+  "P2": 4,
+  "P3": 4,
+  "P4": 4,
+  "P5": 4,
+  "W1": 5,
+  "W2": 5,
+  "W3": 4,
+  "W4": 5,
+  "W5": 5,
+  "faults": [
+   {
+    "opening": 2,
+    "line": "P2",
+    "what": "Mat, whom it is about, lies low and small under two bigger women"
+   },
+   {
+    "opening": 2,
+    "line": "P3",
+    "what": "the bed is too short and small beside the women"
+   },
+   {
+    "opening": 1,
+    "line": "P4",
+    "what": "a dungeon with bars instead of a shed behind a village inn"
+   },
+   {
+    "opening": 2,
+    "line": "P5",
+    "what": "Mat is in bed in his coat and looks well rather than dying"
+   },
+   {
+    "opening": 1,
+    "line": "W3",
+    "what": "'a man is kept locked up who thinks he's a wolf': the clause comes too late"
+   }
+  ],
+  "looked_up": true
+ },
+ {
+  "key": "f5a82b77",
+  "P1": 4,
+  "P2": 5,
+  "P3": 5,
+  "P4": 5,
+  "P5": 4,
+  "W1": 4,
+  "W2": 5,
+  "W3": 4,
+  "W4": 4,
+  "W5": 5,
+  "faults": [
+   {
+    "opening": 3,
+    "line": "P1",
+    "what": "the dead man's things aren't there, only the two men and a covered slab"
+   },
+   {
+    "opening": 1,
+    "line": "P5",
+    "what": "Tankado looks healthy and calm for somebody whose heart is failing"
+   },
+   {
+    "opening": 3,
+    "line": "W1",
+    "what": "as I remember the novel he is sent for everything the dead man had on him, and the ring turns out to be what matters; the summary I found does say the ring"
+   },
+   {
+    "opening": 1,
+    "line": "W3",
+    "what": "'On a square' is not quite English; 'In a square'"
+   },
+   {
+    "opening": 2,
+    "line": "W4",
+    "what": "the plainest of the three"
+   }
+  ],
+  "looked_up": true
+ },
+ {
+  "key": "33d480a2",
+  "P1": 4,
+  "P2": 4,
+  "P3": 4,
+  "P4": 4,
+  "P5": 5,
+  "W1": 5,
+  "W2": 5,
+  "W3": 3,
+  "W4": 5,
+  "W5": 5,
+  "faults": [
+   {
+    "opening": 2,
+    "line": "P1",
+    "what": "the goblins and their guns, half of the words, are not seen"
+   },
+   {
+    "opening": 2,
+    "line": "P2",
+    "what": "Holly, who does it, is small and close behind Butler"
+   },
+   {
+    "opening": 2,
+    "line": "P3",
+    "what": "an old-fashioned revolver on a little table, as if on show"
+   },
+   {
+    "opening": 1,
+    "line": "P4",
+    "what": "a grand private library for a school counsellor's room"
+   },
+   {
+    "opening": 3,
+    "line": "W3",
+    "what": "'He'll find out for Commander Root who sells the goblins their batteries' reads first as if Root sells them"
+   },
+   {
+    "opening": 1,
+    "line": "W3",
+    "what": "'what he feels when his phone rings' reads as one question"
+   },
+   {
+    "opening": 2,
+    "line": "W3",
+    "what": "'guns that run on human batteries' sounds as if humans are the batteries"
+   }
+  ],
+  "looked_up": true
+ },
+ {
+  "key": "d86a3357",
+  "P1": 5,
+  "P2": 4,
+  "P3": 5,
+  "P4": 4,
+  "P5": 4,
+  "W1": 3,
+  "W2": 4,
+  "W3": 4,
+  "W4": 5,
+  "W5": 4,
+  "faults": [
+   {
+    "opening": 1,
+    "line": "P2",
+    "what": "the wolf stands half behind the bird-headed guest"
+   },
+   {
+    "opening": 1,
+    "line": "P4",
+    "what": "a bright cafe with a view of low roofs, not a New York restaurant"
+   },
+   {
+    "opening": 2,
+    "line": "P5",
+    "what": "Roland's hair is all grey and falls like an old man's"
+   },
+   {
+    "opening": 1,
+    "line": "W1",
+    "what": "'not one of them can look away' is wrong: the old vampires behind the tapestry and the creatures under the tables are not held by the turtle at all"
+   },
+   {
+    "opening": 2,
+    "line": "W1",
+    "what": "Eddie is Susannah's husband, not just one of her friends"
+   },
+   {
+    "opening": 3,
+    "line": "W2",
+    "what": "a scene from the first part, told without its way out"
+   },
+   {
+    "opening": 2,
+    "line": "W3",
+    "what": "who the two are comes only in the second sentence, and 'start a company for them' comes out of nowhere"
+   },
+   {
+    "opening": 2,
+    "line": "W5",
+    "what": "jumps to Maine and back under the restaurant"
+   }
+  ],
+  "looked_up": true
+ },
+ {
+  "key": "db983445",
+  "P1": 4,
+  "P2": 5,
+  "P3": 4,
+  "P4": 4,
+  "P5": 5,
+  "W1": 5,
+  "W2": 4,
+  "W3": 5,
+  "W4": 5,
+  "W5": 4,
+  "faults": [
+   {
+    "opening": 1,
+    "line": "P1",
+    "what": "the dog stands two steps away; the words have its weight on his chest"
+   },
+   {
+    "opening": 1,
+    "line": "P3",
+    "what": "the hold has room and light enough for a stroll, though he is hidden in the dark among the cargo"
+   },
+   {
+    "opening": 1,
+    "line": "P4",
+    "what": "the same: a lit crew room with hammocks more than a hiding place"
+   },
+   {
+    "opening": 2,
+    "line": "W2",
+    "what": "the skull is the first turn of the story"
+   },
+   {
+    "opening": 3,
+    "line": "W5",
+    "what": "three separate works, as it has to be here"
+   }
+  ],
+  "looked_up": false
+ },
+ {
+  "key": "53755e27",
+  "P1": 4,
+  "P2": 4,
+  "P3": 5,
+  "P4": 4,
+  "P5": 4,
+  "W1": 5,
+  "W2": 5,
+  "W3": 5,
+  "W4": 5,
+  "W5": 4,
+  "faults": [
+   {
+    "opening": 3,
+    "line": "P1",
+    "what": "the two face each other; the words have them travelling side by side"
+   },
+   {
+    "opening": 1,
+    "line": "P1",
+    "what": "no drain, and Harris holds a flat newspaper rather than swatting"
+   },
+   {
+    "opening": 2,
+    "line": "P2",
+    "what": "three people in a row before a busy train, the friend easily lost"
+   },
+   {
+    "opening": 1,
+    "line": "P4",
+    "what": "an open veranda for a hotel room"
+   },
+   {
+    "opening": 2,
+    "line": "P5",
+    "what": "nothing marks the woman as a reporter"
+   },
+   {
+    "opening": 3,
+    "line": "W5",
+    "what": "three separate novels, as it has to be here"
+   }
+  ],
+  "looked_up": true
+ }
+]

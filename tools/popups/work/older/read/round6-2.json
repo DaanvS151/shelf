@@ -1,0 +1,673 @@
+[
+ {
+  "key": "8f3d7728",
+  "P1": 4,
+  "P2": 5,
+  "P3": 4,
+  "P4": 4,
+  "P5": 4,
+  "W1": 4,
+  "W2": 4,
+  "W3": 4,
+  "W4": 5,
+  "W5": 5,
+  "faults": [
+   {
+    "opening": 2,
+    "line": "P3",
+    "what": "the coach is far too small for the house and the two women; nobody could sit upright in it"
+   },
+   {
+    "opening": 2,
+    "line": "P4",
+    "what": "coach and clothes look like about 1920, the book is set around 1970"
+   },
+   {
+    "opening": 3,
+    "line": "P1",
+    "what": "the invitation is there, but the place is a tea room and not a hotel"
+   },
+   {
+    "opening": 3,
+    "line": "P5",
+    "what": "Miss Marple's flowered hat and long coat are half a century too old"
+   },
+   {
+    "opening": 3,
+    "line": "W1",
+    "what": "fits the outline (the sisters were written to by Mr Rafiel); 'a few days into the tour' could not be pinned down"
+   },
+   {
+    "opening": 3,
+    "line": "W2",
+    "what": "already a step into the middle, but gives nothing away"
+   },
+   {
+    "opening": 2,
+    "line": "W3",
+    "what": "'to look into a crime, and he doesn't say which' needs a moment"
+   }
+  ],
+  "looked_up": true
+ },
+ {
+  "key": "e19aa9f4",
+  "P1": 4,
+  "P2": 5,
+  "P3": 4,
+  "P4": 4,
+  "P5": 4,
+  "W1": 4,
+  "W2": 4,
+  "W3": 4,
+  "W4": 4,
+  "W5": 4,
+  "faults": [
+   {
+    "opening": 1,
+    "line": "P1",
+    "what": "none of the family is to be seen"
+   },
+   {
+    "opening": 2,
+    "line": "P1",
+    "what": "neither the landing nor the magistrate is there, only two men meeting"
+   },
+   {
+    "opening": 3,
+    "line": "P3",
+    "what": "the cow is small next to the wagon and isn't yoked; a big bird sits against his leg"
+   },
+   {
+    "opening": 2,
+    "line": "P4",
+    "what": "an ordinary garden with nothing of Oudtshoorn"
+   },
+   {
+    "opening": 2,
+    "line": "P5",
+    "what": "the visitor from Venus looks like a prophet from the Bible"
+   },
+   {
+    "opening": 2,
+    "line": "W1",
+    "what": "jail and a magistrate are mentioned in what can be found, but thinly"
+   },
+   {
+    "opening": 2,
+    "line": "W2",
+    "what": "the wish to lock him up comes from further on in the story"
+   },
+   {
+    "opening": 1,
+    "line": "W3",
+    "what": "long second sentence"
+   },
+   {
+    "opening": 3,
+    "line": "W4",
+    "what": "about the poem and the anthem, less of a story than the other two"
+   },
+   {
+    "opening": 3,
+    "line": "W5",
+    "what": "three separate works, held together by 'another time' and 'too'"
+   }
+  ],
+  "looked_up": true
+ },
+ {
+  "key": "e3cd2647",
+  "P1": 4,
+  "P2": 5,
+  "P3": 5,
+  "P4": 5,
+  "P5": 5,
+  "W1": 3,
+  "W2": 5,
+  "W3": 4,
+  "W4": 3,
+  "W5": 3,
+  "faults": [
+   {
+    "opening": 3,
+    "line": "P1",
+    "what": "praying is there, but nothing shows what brings her to it"
+   },
+   {
+    "opening": 3,
+    "line": "W1",
+    "what": "kneeling by her bed at the end of the day is nowhere to be found; it looks made up to fit the picture"
+   },
+   {
+    "opening": 2,
+    "line": "W3",
+    "what": "four short statements about stars in a row"
+   },
+   {
+    "opening": 2,
+    "line": "W4",
+    "what": "astronomy about the title, nothing that happens in the book"
+   },
+   {
+    "opening": 3,
+    "line": "W4",
+    "what": "faith becomes important to her: could be any Christian novel; how it comes about isn't told"
+   },
+   {
+    "opening": 2,
+    "line": "W5",
+    "what": "the story stands still: 1 tells the book before, 2 explains the title, 3 looks back at Orion again"
+   }
+  ],
+  "looked_up": true
+ },
+ {
+  "key": "d81f7d3d",
+  "P1": 4,
+  "P2": 4,
+  "P3": 4,
+  "P4": 4,
+  "P5": 5,
+  "W1": 4,
+  "W2": 4,
+  "W3": 4,
+  "W4": 3,
+  "W5": 4,
+  "faults": [
+   {
+    "opening": 2,
+    "line": "P1",
+    "what": "two boys and a man with a sack; what he is after isn't told or shown"
+   },
+   {
+    "opening": 1,
+    "line": "P2",
+    "what": "owl and hopscotch lie between the boys and draw the eye away"
+   },
+   {
+    "opening": 1,
+    "line": "P3",
+    "what": "the owl is as high as the boys' knees and stands on the ground in the sun"
+   },
+   {
+    "opening": 3,
+    "line": "P4",
+    "what": "rugby posts, but the ball and the lines are for soccer"
+   },
+   {
+    "opening": 3,
+    "line": "W1",
+    "what": "Berrie drifts away through a new friend, Ernest; 'turns his back' is a little strong"
+   },
+   {
+    "opening": 2,
+    "line": "W2",
+    "what": "fine; 3 gives the premise of the third story"
+   },
+   {
+    "opening": 2,
+    "line": "W3",
+    "what": "'isn't much to send against them' sounds as if somebody sends them"
+   },
+   {
+    "opening": 2,
+    "line": "W4",
+    "what": "only explains the word rampokkers; no event, nothing that only this story has"
+   },
+   {
+    "opening": 2,
+    "line": "W5",
+    "what": "stands still between 1 and 3"
+   }
+  ],
+  "looked_up": true
+ },
+ {
+  "key": "f9429e0b",
+  "P1": 4,
+  "P2": 4,
+  "P3": 4,
+  "P4": 4,
+  "P5": 4,
+  "W1": 4,
+  "W2": 4,
+  "W3": 4,
+  "W4": 4,
+  "W5": 4,
+  "faults": [
+   {
+    "opening": 3,
+    "line": "P1",
+    "what": "the patients who are to tell each other things aren't there, only the three in the love story"
+   },
+   {
+    "opening": 1,
+    "line": "P2",
+    "what": "Leo lies small in the corner, the maid draws the eye"
+   },
+   {
+    "opening": 2,
+    "line": "P3",
+    "what": "the X-ray plate stands on its own among the beds"
+   },
+   {
+    "opening": 2,
+    "line": "P4",
+    "what": "a ward with windows and a sunset, the words say a room under the dining hall"
+   },
+   {
+    "opening": 3,
+    "line": "P4",
+    "what": "a private parlour, not the sanatorium"
+   },
+   {
+    "opening": 1,
+    "line": "P5",
+    "what": "Eudora looks like a parlour maid"
+   },
+   {
+    "opening": 1,
+    "line": "W1",
+    "what": "Leo's first bed is in a ward with white beds, as far as can be found; 'long row' is a guess"
+   },
+   {
+    "opening": 3,
+    "line": "W2",
+    "what": "who loves whom is told, but it is early in the book"
+   },
+   {
+    "opening": 3,
+    "line": "W3",
+    "what": "four names in three sentences"
+   },
+   {
+    "opening": 1,
+    "line": "W4",
+    "what": "the least of its own"
+   },
+   {
+    "opening": 2,
+    "line": "W5",
+    "what": "Leo is missing, so 2 stands a little apart"
+   }
+  ],
+  "looked_up": true
+ },
+ {
+  "key": "84885354",
+  "P1": 4,
+  "P2": 3,
+  "P3": 3,
+  "P4": 4,
+  "P5": 4,
+  "W1": 4,
+  "W2": 4,
+  "W3": 5,
+  "W4": 4,
+  "W5": 4,
+  "faults": [
+   {
+    "opening": 1,
+    "line": "P1",
+    "what": "the letter on wood isn't there, socks and underpants neither"
+   },
+   {
+    "opening": 2,
+    "line": "P1",
+    "what": "the letter doesn't fly or fall, Wilde still holds one"
+   },
+   {
+    "opening": 2,
+    "line": "P2",
+    "what": "the letter on the ground has the colour of the cobbles and can't be seen"
+   },
+   {
+    "opening": 2,
+    "line": "P3",
+    "what": "the balcony stands on the pavement like a booth; Wilde is no higher than the man in the street, so nothing can be thrown down to him"
+   },
+   {
+    "opening": 1,
+    "line": "P4",
+    "what": "the fort is one small wooden tower behind a tree"
+   },
+   {
+    "opening": 3,
+    "line": "P4",
+    "what": "an oasis with palms and camels, a bit of a picture-book desert"
+   },
+   {
+    "opening": 2,
+    "line": "P5",
+    "what": "Wilde isn't stout and could be a woman in a hat"
+   },
+   {
+    "opening": 1,
+    "line": "W1",
+    "what": "a soldier as the one who gets the parcel is a guess in the picture; the words leave it open"
+   },
+   {
+    "opening": 3,
+    "line": "W2",
+    "what": "says already that they fall in love, but the book tells that itself"
+   },
+   {
+    "opening": 3,
+    "line": "W4",
+    "what": "'a few letters later they're in love' is quickly told"
+   },
+   {
+    "opening": 2,
+    "line": "W5",
+    "what": "three separate stories, as in the book"
+   }
+  ],
+  "looked_up": true
+ },
+ {
+  "key": "e8489277",
+  "P1": 4,
+  "P2": 4,
+  "P3": 4,
+  "P4": 3,
+  "P5": 4,
+  "W1": 4,
+  "W2": 4,
+  "W3": 4,
+  "W4": 4,
+  "W5": 4,
+  "faults": [
+   {
+    "opening": 1,
+    "line": "P1",
+    "what": "litter picking is there, the motorway and the clean shirt aren't"
+   },
+   {
+    "opening": 1,
+    "line": "P2",
+    "what": "skyscrapers and cars take more room than he does"
+   },
+   {
+    "opening": 3,
+    "line": "P3",
+    "what": "the carpenter hammers at the flowers, not at the house"
+   },
+   {
+    "opening": 1,
+    "line": "P4",
+    "what": "a shopping street downtown with a zebra crossing and a hotel, while the words say along the motorway"
+   },
+   {
+    "opening": 2,
+    "line": "P4",
+    "what": "a grand villa with two floors; the book has a small bungalow"
+   },
+   {
+    "opening": 3,
+    "line": "P5",
+    "what": "Kathy in blouse, bow and long skirt looks too neat and too old-fashioned"
+   },
+   {
+    "opening": 1,
+    "line": "W1",
+    "what": "fits, from what I know of the book"
+   },
+   {
+    "opening": 3,
+    "line": "W2",
+    "what": "comes after the sale, still in the first part"
+   },
+   {
+    "opening": 2,
+    "line": "W3",
+    "what": "'over a tax bill that isn't hers' has to be taken in quickly"
+   },
+   {
+    "opening": 1,
+    "line": "W4",
+    "what": "good, but the sentence is packed"
+   },
+   {
+    "opening": 3,
+    "line": "W5",
+    "what": "same street and house as 2, which the story asks for"
+   }
+  ],
+  "looked_up": false
+ },
+ {
+  "key": "653a5f1a",
+  "P1": 4,
+  "P2": 4,
+  "P3": 4,
+  "P4": 4,
+  "P5": 4,
+  "W1": 3,
+  "W2": 5,
+  "W3": 4,
+  "W4": 4,
+  "W5": 4,
+  "faults": [
+   {
+    "opening": 1,
+    "line": "P1",
+    "what": "a fish on a loose slab, not on the wall of the cave"
+   },
+   {
+    "opening": 2,
+    "line": "P2",
+    "what": "two centres, and the crowd looks at itself"
+   },
+   {
+    "opening": 1,
+    "line": "P3",
+    "what": "the slab stands in the middle of the floor like a sign"
+   },
+   {
+    "opening": 3,
+    "line": "P3",
+    "what": "the smiley is as big as his chest"
+   },
+   {
+    "opening": 3,
+    "line": "P4",
+    "what": "an office like a detective's, with a board of suspects"
+   },
+   {
+    "opening": 2,
+    "line": "P5",
+    "what": "the marchers don't march and carry nothing"
+   },
+   {
+    "opening": 1,
+    "line": "W1",
+    "what": "'the man who finds them, in 1985': Henri Cosquer found the cave in 1985, the pictures were found, or at least made known, only in 1991; what is known for certain there is seals, auks and jellyfish, fish are doubtful"
+   },
+   {
+    "opening": 2,
+    "line": "W3",
+    "what": "'So for a march' doesn't follow at once from the flags"
+   },
+   {
+    "opening": 1,
+    "line": "W4",
+    "what": "doesn't say which symbol it is about"
+   },
+   {
+    "opening": 1,
+    "line": "W5",
+    "what": "1 is loose from 2 and 3, which do hang together"
+   }
+  ],
+  "looked_up": true
+ },
+ {
+  "key": "e2a75d4d",
+  "P1": 4,
+  "P2": 4,
+  "P3": 4,
+  "P4": 4,
+  "P5": 4,
+  "W1": 5,
+  "W2": 5,
+  "W3": 5,
+  "W4": 4,
+  "W5": 5,
+  "faults": [
+   {
+    "opening": 3,
+    "line": "P1",
+    "what": "no stick tap or acorns to be seen; the man is still a man and the pigs are elsewhere"
+   },
+   {
+    "opening": 1,
+    "line": "P2",
+    "what": "tent, chest and two people share the attention"
+   },
+   {
+    "opening": 1,
+    "line": "P3",
+    "what": "pirate's chest and a scout tent"
+   },
+   {
+    "opening": 1,
+    "line": "P4",
+    "what": "a house with a light on the cliff behind the camp"
+   },
+   {
+    "opening": 1,
+    "line": "P5",
+    "what": "Achilles could be taken for a girl"
+   },
+   {
+    "opening": 2,
+    "line": "W4",
+    "what": "well known, but told with its own detail"
+   }
+  ],
+  "looked_up": false
+ },
+ {
+  "key": "7dca1350",
+  "P1": 4,
+  "P2": 4,
+  "P3": 4,
+  "P4": 4,
+  "P5": 4,
+  "W1": 4,
+  "W2": 4,
+  "W3": 4,
+  "W4": 4,
+  "W5": 4,
+  "faults": [
+   {
+    "opening": 1,
+    "line": "P1",
+    "what": "he holds an open book, writing can't be seen"
+   },
+   {
+    "opening": 2,
+    "line": "P1",
+    "what": "nothing shows that it is about a vote"
+   },
+   {
+    "opening": 1,
+    "line": "P2",
+    "what": "three boys apart in a row, equally strong"
+   },
+   {
+    "opening": 1,
+    "line": "P3",
+    "what": "a ward stove and a teddy bear in a boarding school of 1992"
+   },
+   {
+    "opening": 2,
+    "line": "P4",
+    "what": "an English country house, as near as it gets"
+   },
+   {
+    "opening": 1,
+    "line": "P5",
+    "what": "fair; the enemy only shows by his crossed arms"
+   },
+   {
+    "opening": 1,
+    "line": "W1",
+    "what": "in the publisher's outline: old enemy back, talkative Malawian; nothing more precise"
+   },
+   {
+    "opening": 3,
+    "line": "W2",
+    "what": "nothing given away"
+   },
+   {
+    "opening": 2,
+    "line": "W3",
+    "what": "'and so does the Guv' hangs a little on behind the vote"
+   },
+   {
+    "opening": 1,
+    "line": "W4",
+    "what": "the enemy has no name and does nothing"
+   },
+   {
+    "opening": 3,
+    "line": "W5",
+    "what": "2 and 3 both turn round the Guv"
+   }
+  ],
+  "looked_up": true
+ },
+ {
+  "key": "e60756a3",
+  "P1": 5,
+  "P2": 4,
+  "P3": 4,
+  "P4": 4,
+  "P5": 4,
+  "W1": 4,
+  "W2": 4,
+  "W3": 4,
+  "W4": 5,
+  "W5": 5,
+  "faults": [
+   {
+    "opening": 1,
+    "line": "P2",
+    "what": "Lou stands in front of the horse's hindquarters"
+   },
+   {
+    "opening": 3,
+    "line": "P3",
+    "what": "St Mawr is without saddle and reins, though the words name the reins"
+   },
+   {
+    "opening": 1,
+    "line": "P4",
+    "what": "a farm barn with a hen, not a London mews"
+   },
+   {
+    "opening": 2,
+    "line": "P5",
+    "what": "the vicar and Mrs Witt look older than the 1920s"
+   },
+   {
+    "opening": 2,
+    "line": "W1",
+    "what": "house and churchyard are found; the word park and her watching of burials I know only from memory"
+   },
+   {
+    "opening": 3,
+    "line": "W2",
+    "what": "the accident comes at about two fifths of the book, which is as late as it may be"
+   },
+   {
+    "opening": 1,
+    "line": "W3",
+    "what": "three things in the last sentences to keep apart"
+   }
+  ],
+  "looked_up": true
+ }
+]

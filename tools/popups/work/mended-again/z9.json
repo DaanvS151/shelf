@@ -1,0 +1,1300 @@
+{
+ "477e5a52-a824-58ff-accd-c1c1438d31cb": {
+  "title": "The Restaurant at the End of the Universe",
+  "openings": [
+   {
+    "place": "starship bridge",
+    "time": "night",
+    "weather": "clear",
+    "things": [],
+    "people": [
+     {
+      "who": "Arthur Dent",
+      "what": "man",
+      "colour": "red",
+      "skin": "light",
+      "looks": [
+       "short hair",
+       "brown hair",
+       "dressing gown",
+       "tall"
+      ],
+      "at": "left",
+      "does": "sitting",
+      "holds": "cup",
+      "feels": "sad"
+     }
+    ],
+    "say": "All that Arthur Dent wants is a real cup of tea. He explains it to the spaceship's drinks machine, which calls in the ship's computer to help. When the Vogons attack, it's still thinking about tea."
+   },
+   {
+    "place": "corridor",
+    "time": "day",
+    "weather": "clear",
+    "things": [
+     {
+      "what": "tank",
+      "at": "right",
+      "colour": "black",
+      "large": true
+     }
+    ],
+    "people": [
+     {
+      "who": "Marvin",
+      "what": "robot",
+      "at": "left",
+      "colour": "grey",
+      "does": "crying",
+      "feels": "sad"
+     }
+    ],
+    "say": "Zaphod, who stole the ship, has got away to the offices of the Hitchhiker's Guide. His robot Marvin has to stop a tank there without a weapon. The tank is so angry for him that it shoots at the walls."
+   },
+   {
+    "place": "night club",
+    "time": "night",
+    "weather": "clear",
+    "things": [
+     {
+      "what": "cow",
+      "at": "left",
+      "colour": "brown",
+      "large": true
+     }
+    ],
+    "people": [
+     {
+      "who": "Arthur Dent",
+      "what": "man",
+      "colour": "red",
+      "skin": "light",
+      "looks": [
+       "short hair",
+       "brown hair",
+       "dressing gown",
+       "tall"
+      ],
+      "at": "right",
+      "does": "at a table",
+      "feels": "afraid"
+     }
+    ],
+    "say": "Arthur and his friends ask for the nearest place to eat, and land in the restaurant at the end of time. The dish of the day walks up to the table and offers its shoulder. Arthur orders a green salad."
+   }
+  ],
+  "changed": "2: Marvin is a grown, drooping robot instead of a small tin toy, same office corridor; 1, 3 and the words kept",
+  "stuck": "2: the corridor is old-fashioned for a futuristic office tower; no modern one can be cut"
+ },
+ "4b4d1f58-8a09-50b8-ab2c-95391a132070": {
+  "title": "Words of Radiance",
+  "openings": [
+   {
+    "place": "broken plain",
+    "time": "day",
+    "weather": "clear",
+    "things": [
+     {
+      "what": "tent",
+      "at": "left",
+      "colour": "brown"
+     },
+     {
+      "what": "tent",
+      "at": "right",
+      "colour": "grey"
+     }
+    ],
+    "people": [
+     {
+      "who": "Kaladin",
+      "what": "man",
+      "colour": "blue",
+      "skin": "brown",
+      "looks": [
+       "loose hair",
+       "black hair",
+       "uniform",
+       "tall",
+       "tattoos"
+      ],
+      "at": "left",
+      "does": "sitting",
+      "feels": "sad"
+     },
+     {
+      "who": "the tattooist",
+      "what": "woman",
+      "at": "middle",
+      "colour": "green",
+      "skin": "brown",
+      "does": "reaching out",
+      "holds": "pen",
+      "looks": [
+       "bun",
+       "black hair",
+       "long dress",
+       "stout"
+      ],
+      "faces": "left"
+     }
+    ],
+    "say": "Kaladin was a slave, and now he's captain of the prince's guard. His men have their slave marks covered with tattoos that spell freedom. But the ink runs off Kaladin's skin, and his marks are back."
+   },
+   {
+    "place": "arena",
+    "time": "day",
+    "weather": "clear",
+    "things": [],
+    "people": [
+     {
+      "who": "Adolin",
+      "what": "knight",
+      "at": "left",
+      "colour": "blue",
+      "skin": "light",
+      "does": "fighting",
+      "holds": "sword",
+      "looks": [
+       "armour",
+       "blond hair",
+       "tousled hair",
+       "bare head"
+      ]
+     },
+     {
+      "who": "his opponent",
+      "what": "knight",
+      "at": "right",
+      "colour": "grey",
+      "skin": "light",
+      "does": "collapsing",
+      "looks": [
+       "knight’s helmet",
+       "armour"
+      ]
+     }
+    ],
+    "say": "One of those he guards is Adolin, the prince's son, who fights a duel to win a magic sword. He wins it clumsily on purpose, so that others will call it luck and dare to fight him for theirs."
+   },
+   {
+    "place": "dry plain",
+    "time": "day",
+    "weather": "clear",
+    "things": [
+     {
+      "what": "covered wagon",
+      "at": "left"
+     }
+    ],
+    "people": [
+     {
+      "who": "Shallan",
+      "what": "young woman",
+      "colour": "blue",
+      "skin": "light",
+      "looks": [
+       "long hair",
+       "red hair",
+       "long dress",
+       "barefoot"
+      ],
+      "at": "left",
+      "does": "pointing",
+      "feels": "stern"
+     },
+     {
+      "who": "Kaladin",
+      "what": "man",
+      "colour": "blue",
+      "skin": "brown",
+      "looks": [
+       "loose hair",
+       "black hair",
+       "uniform",
+       "tall",
+       "tattoos",
+       "barefoot"
+      ],
+      "at": "right",
+      "does": "standing",
+      "holds": "pair of boots",
+      "feels": "angry"
+     }
+    ],
+    "say": "Shallan is on her way to marry Adolin, whom she's never met. A companion passes her off as a foreign princess. She plays along, and orders a captain to give up his boots. It's Kaladin, and he obeys."
+   }
+  ],
+  "changed": "nothing further: words as mended, pictures fit",
+  "stuck": ""
+ },
+ "d86a3357-858e-5fa7-94e4-5d39c12e30ec": {
+  "title": "The Dark Tower",
+  "openings": [
+   {
+    "say": "Father Callahan walks into a New York restaurant where the guests are monsters. He's looking for his friend Susannah. He holds up a carved turtle, and the guests sit down at their tables and stare.",
+    "place": "night club",
+    "time": "night",
+    "weather": "clear",
+    "things": [],
+    "people": [
+     {
+      "who": "a guest",
+      "what": "man",
+      "at": "left",
+      "colour": "white",
+      "does": "at a table",
+      "looks": [
+       "bird’s head",
+       "shirt"
+      ],
+      "skin": "light"
+     },
+     {
+      "who": "another guest",
+      "what": "man",
+      "at": "right",
+      "colour": "red",
+      "does": "at a table",
+      "looks": [
+       "beast’s head",
+       "shirt"
+      ],
+      "skin": "light"
+     },
+     {
+      "who": "Father Callahan",
+      "what": "priest",
+      "at": "middle",
+      "colour": "black",
+      "skin": "light",
+      "does": "reaching high",
+      "holds": "turtle",
+      "feels": "stern",
+      "looks": [
+       "short hair",
+       "grey hair"
+      ]
+     }
+    ]
+   },
+   {
+    "say": "Susannah's husband Eddie is in Maine, in 1977, with Roland the gunslinger. They ask old John Cullum to start a company for them. He gets a cross, and tips from the future on which shares to buy.",
+    "place": "road",
+    "time": "day",
+    "weather": "clear",
+    "things": [
+     {
+      "what": "fifties car",
+      "at": "right"
+     }
+    ],
+    "people": [
+     {
+      "who": "Eddie",
+      "what": "young man",
+      "at": "left",
+      "colour": "brown",
+      "skin": "light",
+      "does": "talking",
+      "looks": [
+       "tousled hair",
+       "brown hair",
+       "flying jacket"
+      ]
+     },
+     {
+      "who": "Roland",
+      "what": "man",
+      "at": "middle",
+      "colour": "blue",
+      "skin": "light",
+      "does": "talking",
+      "holds": "cross",
+      "looks": [
+       "long hair",
+       "grey hair",
+       "tall",
+       "thin",
+       "shirt",
+       "cowboy hat"
+      ]
+     },
+     {
+      "who": "John Cullum",
+      "what": "old man",
+      "at": "right",
+      "colour": "green",
+      "skin": "light",
+      "does": "talking",
+      "looks": [
+       "short hair",
+       "white hair",
+       "baseball cap",
+       "shirt"
+      ]
+     }
+    ]
+   },
+   {
+    "say": "Under the restaurant the boy Jake runs into a tunnel that shows you what you fear most. He's in a jungle, with a dinosaur out of an old film. Only Oy, the animal at his side, sees an empty tunnel.",
+    "place": "jungle",
+    "time": "day",
+    "weather": "rain",
+    "things": [
+     {
+      "what": "tyrannosaurus",
+      "at": "left",
+      "large": true
+     },
+     {
+      "what": "billy-bumbler",
+      "at": "right"
+     }
+    ],
+    "people": [
+     {
+      "who": "Jake",
+      "what": "boy",
+      "colour": "blue",
+      "skin": "light",
+      "looks": [
+       "tousled hair",
+       "blond hair",
+       "shirt"
+      ],
+      "at": "right",
+      "does": "crouching",
+      "feels": "afraid"
+     }
+    ]
+   }
+  ],
+  "changed": "1: the monsters sit at restaurant tables in a night club, the wolf that stood in the way is gone; 2, 3 kept",
+  "stuck": ""
+ },
+ "33d480a2-3270-5aa2-8470-6753f91fe854": {
+  "title": "Artemis Fowl and the Arctic Incident",
+  "openings": [
+   {
+    "say": "Artemis Fowl is thirteen, a genius and a crook. The school counsellor is asking about his feelings, and then his phone rings. There's news of his father, whose ship was sunk two years ago.",
+    "place": "library",
+    "time": "day",
+    "weather": "clear",
+    "things": [],
+    "people": [
+     {
+      "who": "Artemis",
+      "what": "teenage boy",
+      "colour": "grey",
+      "skin": "light",
+      "looks": [
+       "parted hair",
+       "black hair",
+       "thin",
+       "suit"
+      ],
+      "at": "left",
+      "does": "in an armchair",
+      "holds": "phone",
+      "feels": "amazed"
+     },
+     {
+      "who": "the counsellor",
+      "what": "man",
+      "at": "right",
+      "colour": "green",
+      "skin": "light",
+      "does": "sitting",
+      "holds": "pen",
+      "looks": [
+       "short hair",
+       "brown hair",
+       "glasses",
+       "jersey"
+      ]
+     }
+    ]
+   },
+   {
+    "say": "Under the earth goblins are getting guns that run on batteries from the human world. Holly Short of the fairy police suspects Artemis. His huge bodyguard has to lay down his weapons for her, by magic.",
+    "place": "mansion hall",
+    "time": "night",
+    "weather": "clear",
+    "things": [
+     {
+      "what": "revolver",
+      "at": "middle"
+     }
+    ],
+    "people": [
+     {
+      "who": "Holly Short",
+      "what": "elf",
+      "at": "middle",
+      "colour": "green",
+      "skin": "brown",
+      "does": "pointing",
+      "feels": "stern",
+      "looks": [
+       "short hair",
+       "red hair",
+       "uniform"
+      ],
+      "far": true,
+      "faces": "right"
+     },
+     {
+      "who": "Butler",
+      "what": "man",
+      "at": "right",
+      "colour": "black",
+      "skin": "light",
+      "does": "arms up",
+      "looks": [
+       "bald",
+       "tall",
+       "stout",
+       "suit"
+      ],
+      "feels": "amazed"
+     },
+     {
+      "who": "Artemis",
+      "what": "teenage boy",
+      "colour": "grey",
+      "skin": "light",
+      "looks": [
+       "parted hair",
+       "black hair",
+       "thin",
+       "suit"
+      ],
+      "at": "left",
+      "does": "arms crossed"
+     }
+    ]
+   },
+   {
+    "say": "The fairies have a machine that reads in your eyes all you've seen, and it clears Artemis. Somebody else sells the goblins batteries. He'll find out who, if the fairies help him fetch his father.",
+    "place": "fairy police station",
+    "time": "night",
+    "weather": "clear",
+    "things": [],
+    "people": [
+     {
+      "who": "Artemis",
+      "what": "teenage boy",
+      "colour": "grey",
+      "skin": "light",
+      "looks": [
+       "parted hair",
+       "black hair",
+       "thin",
+       "suit"
+      ],
+      "at": "middle",
+      "does": "reaching out",
+      "faces": "right"
+     },
+     {
+      "who": "Commander Root",
+      "what": "elf",
+      "at": "right",
+      "far": true,
+      "colour": "green",
+      "skin": "light",
+      "does": "reaching out",
+      "holds": "pipe",
+      "feels": "stern",
+      "looks": [
+       "short hair",
+       "grey hair",
+       "small",
+       "stout",
+       "uniform"
+      ]
+     }
+    ]
+   }
+  ],
+  "changed": "nothing further: words as mended, pictures fit",
+  "stuck": ""
+ },
+ "3894dd24-3855-45f0-af4b-d95f58a03c02": {
+  "title": "The Bourne Identity",
+  "openings": [
+   {
+    "say": "The storm is over when fishermen find a man in the sea with bullets in him. A doctor on a small island gets him back on his feet and asks his name, and the man doesn't know it.",
+    "time": "dawn",
+    "place": "ship’s deck",
+    "people": [
+     {
+      "at": "middle",
+      "who": "Jason Bourne",
+      "does": "lying",
+      "skin": "light",
+      "what": "man",
+      "feels": "asleep",
+      "looks": [
+       "short hair",
+       "brown hair",
+       "shirt"
+      ],
+      "colour": "black"
+     },
+     {
+      "at": "left",
+      "who": "a fisherman",
+      "does": "kneeling",
+      "skin": "light",
+      "what": "sailor",
+      "looks": [
+       "short hair",
+       "grey hair",
+       "beard",
+       "woolly hat",
+       "raincoat"
+      ],
+      "colour": "yellow"
+     }
+    ],
+    "things": [],
+    "weather": "clear"
+   },
+   {
+    "say": "The doctor finds a scrap of film under the man's skin, with the number of a bank account in Zurich. So the man goes there, and learns that he's rich and that his name is Jason Bourne.",
+    "time": "day",
+    "place": "library",
+    "people": [
+     {
+      "at": "left",
+      "who": "Jason Bourne",
+      "does": "standing",
+      "skin": "light",
+      "what": "man",
+      "holds": "letter",
+      "looks": [
+       "short hair",
+       "brown hair",
+       "suit"
+      ],
+      "colour": "black"
+     },
+     {
+      "at": "right",
+      "who": "the man from the bank",
+      "does": "at a table",
+      "skin": "light",
+      "what": "gentleman",
+      "looks": [
+       "balding",
+       "grey hair",
+       "glasses",
+       "suit"
+      ],
+      "colour": "green",
+      "holds": "money"
+     }
+    ],
+    "things": [
+     {
+      "what": "safe",
+      "at": "right"
+     }
+    ],
+    "weather": "clear"
+   },
+   {
+    "say": "Men with guns are waiting for him at his hotel in Zurich. He grabs the nearest guest by the arm, a Canadian called Marie who's there for a conference, and she has to help him get away.",
+    "time": "night",
+    "place": "corridor",
+    "people": [
+     {
+      "at": "left",
+      "who": "Jason Bourne",
+      "does": "dragging somebody away",
+      "skin": "light",
+      "what": "man",
+      "holds": "woman",
+      "looks": [
+       "short hair",
+       "brown hair",
+       "suit"
+      ],
+      "colour": "black, green",
+      "faces": "left"
+     },
+     {
+      "who": "a man with a gun",
+      "what": "man",
+      "at": "right",
+      "colour": "grey",
+      "skin": "light",
+      "does": "running",
+      "holds": "pistol",
+      "looks": [
+       "felt hat",
+       "coat",
+       "moustache"
+      ]
+     }
+    ],
+    "things": [],
+    "weather": "rain"
+   }
+  ],
+  "changed": "nothing further: words as mended, pictures fit",
+  "stuck": ""
+ },
+ "3451a890-c719-40e9-816a-8723f88ceee1": {
+  "title": "Moctezuma: Aztec Ruler",
+  "openings": [
+   {
+    "say": "Mexico City stands where there used to be a lake, with another great city in the middle of it. People came to its market by the thousands, on foot or by canoe, under the temples of Moctezuma.",
+    "place": "mountain village",
+    "time": "dawn",
+    "weather": "clear",
+    "people": [
+     {
+      "who": "a market man",
+      "what": "man",
+      "at": "left",
+      "colour": "orange",
+      "skin": "brown",
+      "does": "walking",
+      "holds": "sack",
+      "looks": [
+       "short hair",
+       "black hair",
+       "tunic",
+       "barefoot"
+      ],
+      "faces": "right"
+     },
+     {
+      "who": "a market woman",
+      "what": "woman",
+      "at": "right",
+      "colour": "red",
+      "skin": "brown",
+      "does": "walking",
+      "holds": "basket",
+      "looks": [
+       "plaits",
+       "black hair",
+       "dress",
+       "barefoot"
+      ]
+     }
+    ],
+    "things": [
+     {
+      "what": "aztec temple",
+      "at": "middle",
+      "large": true
+     },
+     {
+      "what": "canoe",
+      "at": "left"
+     }
+    ]
+   },
+   {
+    "say": "Nobody was allowed to look Moctezuma in the face. The proudest lords in the empire took off their sandals before they came to him, and put on a plain cloak.",
+    "place": "temple",
+    "time": "day",
+    "weather": "clear",
+    "people": [
+     {
+      "who": "a lord",
+      "what": "man",
+      "at": "left",
+      "does": "bowing",
+      "looks": [
+       "bob",
+       "cloak",
+       "tunic",
+       "barefoot",
+       "small"
+      ],
+      "colour": "white",
+      "skin": "brown"
+     },
+     {
+      "who": "Moctezuma",
+      "what": "man",
+      "at": "right",
+      "does": "standing",
+      "looks": [
+       "tiara",
+       "bob",
+       "toga",
+       "cloak",
+       "tall"
+      ],
+      "colour": "teal",
+      "skin": "brown",
+      "feels": "stern"
+     }
+    ],
+    "things": [
+     {
+      "what": "sandals",
+      "at": "middle"
+     }
+    ]
+   },
+   {
+    "say": "In November 1519 Hernán Cortés came riding up to the city in the lake. He got off his horse to embrace Moctezuma, but the lords who walked beside the emperor stepped in and held Cortés back.",
+    "place": "river",
+    "time": "day",
+    "weather": "clear",
+    "people": [
+     {
+      "who": "a lord",
+      "what": "man",
+      "at": "middle",
+      "does": "pushing",
+      "looks": [
+       "bob",
+       "cloak",
+       "tunic",
+       "barefoot",
+       "small"
+      ],
+      "colour": "white",
+      "skin": "brown",
+      "feels": "angry"
+     },
+     {
+      "who": "Moctezuma",
+      "what": "man",
+      "at": "left",
+      "does": "standing",
+      "looks": [
+       "tiara",
+       "bob",
+       "toga",
+       "cloak",
+       "tall"
+      ],
+      "colour": "teal",
+      "skin": "brown",
+      "feels": "stern"
+     },
+     {
+      "who": "Cortés",
+      "what": "officer",
+      "at": "right",
+      "does": "reaching out",
+      "looks": [
+       "armour",
+       "helmet",
+       "beard",
+       "black hair",
+       "small"
+      ],
+      "colour": "grey",
+      "skin": "light",
+      "feels": "glad"
+     }
+    ],
+    "things": [
+     {
+      "what": "aztec temple",
+      "at": "right",
+      "large": true
+     },
+     {
+      "what": "horse",
+      "at": "right",
+      "far": true
+     }
+    ]
+   }
+  ],
+  "changed": "1: flat-roofed clay houses in a high valley, temple, market people and a canoe, words follow; 2: court before a temple instead of a medieval hall, words follow; 3: river with willows and a stone bridge; Moctezuma with a gold diadem, bobbed hair and teal cloak, full height",
+  "stuck": "2: the feather headdress was left out because it makes him shorter than the others; 1: the lake itself is not seen, only a canoe, and goats and roof smoke belong to the place"
+ },
+ "79af1b70-7f22-5873-8bad-e87d0cde551e": {
+  "title": "Harry Potter and the Order of the Phoenix",
+  "openings": [
+   {
+    "say": "One hot evening it turns ice cold in Harry's street, and a hooded Dementor glides towards him and his cousin Dudley. Harry has to use magic, and out of his wand leaps a silver stag.",
+    "place": "suburb",
+    "time": "night",
+    "weather": "clear",
+    "things": [
+     {
+      "what": "deer",
+      "at": "middle",
+      "colour": "white",
+      "large": true
+     }
+    ],
+    "people": [
+     {
+      "who": "Harry",
+      "what": "teenage boy",
+      "colour": "red",
+      "skin": "light",
+      "looks": [
+       "tousled hair",
+       "black hair",
+       "glasses",
+       "jersey"
+      ],
+      "at": "left",
+      "does": "pointing",
+      "holds": "wand",
+      "feels": "stern"
+     },
+     {
+      "who": "a Dementor",
+      "what": "giant",
+      "colour": "black",
+      "looks": [
+       "hood",
+       "face in shadow",
+       "robe",
+       "bald",
+       "grey skin"
+      ],
+      "at": "right",
+      "does": "sneaking"
+     },
+     {
+      "who": "Dudley",
+      "what": "teenage boy",
+      "colour": "blue",
+      "skin": "light",
+      "looks": [
+       "short hair",
+       "blond hair",
+       "stout",
+       "shirt"
+      ],
+      "at": "right",
+      "does": "crouching",
+      "feels": "afraid"
+     }
+    ]
+   },
+   {
+    "say": "Harry is too young to use magic outside school. His best friend's father takes him to a hearing at the Ministry, deep under London. If he isn't expelled, he'll put money in the golden fountain.",
+    "place": "glass cellar",
+    "time": "night",
+    "weather": "clear",
+    "things": [
+     {
+      "what": "fountain",
+      "at": "middle",
+      "colour": "gold",
+      "large": true
+     }
+    ],
+    "people": [
+     {
+      "who": "Harry",
+      "what": "teenage boy",
+      "colour": "red",
+      "skin": "light",
+      "looks": [
+       "tousled hair",
+       "black hair",
+       "glasses",
+       "jersey"
+      ],
+      "at": "left",
+      "does": "standing",
+      "feels": "afraid"
+     },
+     {
+      "who": "Mr Weasley",
+      "what": "man",
+      "colour": "green",
+      "skin": "light",
+      "looks": [
+       "balding",
+       "red hair",
+       "glasses",
+       "robe",
+       "thin"
+      ],
+      "at": "right",
+      "does": "waiting"
+     }
+    ]
+   },
+   {
+    "say": "Professor Umbridge comes from the Ministry to teach at his school. When Harry says that Voldemort is back, she has him write lines about not telling lies, with a quill that needs no ink.",
+    "place": "parlour",
+    "time": "night",
+    "weather": "clear",
+    "things": [],
+    "people": [
+     {
+      "who": "Harry",
+      "what": "teenage boy",
+      "colour": "red",
+      "skin": "light",
+      "looks": [
+       "tousled hair",
+       "black hair",
+       "glasses",
+       "robe"
+      ],
+      "at": "left",
+      "does": "writing"
+     },
+     {
+      "who": "Professor Umbridge",
+      "what": "girl",
+      "colour": "pink",
+      "skin": "light",
+      "looks": [
+       "curls",
+       "brown hair",
+       "very stout",
+       "hair ribbon",
+       "robe"
+      ],
+      "at": "right",
+      "does": "hands behind the back",
+      "feels": "glad"
+     }
+    ]
+   }
+  ],
+  "changed": "1: the Dementor is black, hooded and faceless, much taller than Harry, reaching out with both hands; 3: Umbridge short and squat",
+  "stuck": ""
+ },
+ "bc9961c8-befd-50aa-ae7b-b1cc40f40226": {
+  "title": "The Truth",
+  "openings": [
+   {
+    "place": "dark street",
+    "time": "night",
+    "weather": "snow",
+    "things": [
+     {
+      "what": "printing press",
+      "at": "middle",
+      "large": true
+     }
+    ],
+    "people": [
+     {
+      "who": "William",
+      "what": "young man",
+      "at": "left",
+      "colour": "brown",
+      "skin": "light",
+      "does": "sitting on the ground",
+      "looks": [
+       "parted hair",
+       "brown hair",
+       "thin",
+       "coat"
+      ],
+      "feels": "amazed"
+     },
+     {
+      "who": "Goodmountain",
+      "what": "dwarf",
+      "at": "right",
+      "colour": "teal",
+      "skin": "light",
+      "does": "pushing",
+      "looks": [
+       "round iron helmet",
+       "long beard",
+       "red hair",
+       "apron",
+       "small"
+      ],
+      "faces": "left"
+     },
+     {
+      "who": "another dwarf",
+      "what": "dwarf",
+      "at": "right",
+      "colour": "purple",
+      "skin": "light",
+      "does": "pushing",
+      "looks": [
+       "round iron helmet",
+       "long beard",
+       "grey hair",
+       "tunic"
+      ],
+      "far": true,
+      "faces": "left"
+     }
+    ],
+    "say": "William de Worde writes letters full of news for rich people far away. One night in the snow some dwarfs push a printing press through the dark city, and it runs straight into him."
+   },
+   {
+    "place": "printing shed",
+    "time": "day",
+    "weather": "snow",
+    "things": [
+     {
+      "what": "printing press",
+      "at": "middle",
+      "large": true
+     }
+    ],
+    "people": [
+     {
+      "who": "William",
+      "what": "young man",
+      "at": "left",
+      "colour": "brown",
+      "skin": "light",
+      "does": "standing",
+      "looks": [
+       "parted hair",
+       "brown hair",
+       "thin",
+       "coat"
+      ],
+      "feels": "afraid"
+     },
+     {
+      "who": "Goodmountain",
+      "what": "dwarf",
+      "at": "middle",
+      "colour": "teal",
+      "skin": "light",
+      "does": "standing",
+      "looks": [
+       "long beard",
+       "red hair",
+       "apron",
+       "round iron helmet",
+       "small"
+      ]
+     },
+     {
+      "who": "Lord Vetinari",
+      "what": "man",
+      "at": "right",
+      "colour": "black",
+      "skin": "light",
+      "does": "studying",
+      "looks": [
+       "pointed beard",
+       "black hair",
+       "short hair",
+       "thin",
+       "tall",
+       "robe"
+      ],
+      "holds": "walking stick"
+     }
+    ],
+    "say": "The dwarfs print his letter for him in a shed behind a pub. Lord Vetinari, who rules the city, drops in to ask if there's anything occult about the press. If there is, he'll blame William."
+   },
+   {
+    "place": "counting-house",
+    "time": "night",
+    "weather": "snow",
+    "things": [
+     {
+      "what": "flash camera",
+      "at": "left"
+     }
+    ],
+    "people": [
+     {
+      "who": "Otto",
+      "what": "man",
+      "at": "middle",
+      "colour": "black",
+      "skin": "light",
+      "does": "collapsing",
+      "looks": [
+       "parted hair",
+       "black hair",
+       "glasses",
+       "thin",
+       "cloak",
+       "waistcoat"
+      ],
+      "feels": "crying",
+      "faces": "left"
+     },
+     {
+      "who": "Sacharissa",
+      "what": "young woman",
+      "at": "right",
+      "colour": "blue",
+      "skin": "light",
+      "does": "frightened",
+      "looks": [
+       "pinned up hair",
+       "blond hair",
+       "long dress"
+      ]
+     }
+    ],
+    "say": "William's letter grows into a newspaper, with Sacharissa to find the stories and Otto to take the pictures. Otto is a vampire. Every flash makes him shriek with pain, but he won't give up."
+   }
+  ],
+  "changed": "1: William sits in the snow, both dwarfs push from behind the press; \"news letters\" reworded",
+  "stuck": "1: the front dwarf’s hands end just short of the press"
+ },
+ "a4dd6488-324f-45c3-9015-fb6f62398961": {
+  "title": "Jules Verne: Seven Novels",
+  "openings": [
+   {
+    "say": "On the way round the world in eighty days, Passepartout walks into a temple in Bombay with his shoes on. The priests tear them off his feet, and he has to run for his train without them.",
+    "place": "city of domes",
+    "time": "day",
+    "weather": "clear",
+    "people": [
+     {
+      "at": "left",
+      "who": "a priest from the temple",
+      "does": "running",
+      "skin": "brown",
+      "what": "man",
+      "feels": "angry",
+      "holds": "man's shoe",
+      "looks": [
+       "bald",
+       "thin",
+       "toga"
+      ],
+      "colour": "orange"
+     },
+     {
+      "at": "middle",
+      "who": "Passepartout",
+      "does": "running",
+      "skin": "light",
+      "what": "young man",
+      "feels": "afraid",
+      "looks": [
+       "tousled hair",
+       "brown hair",
+       "stout",
+       "waistcoat",
+       "barefoot"
+      ],
+      "colour": "blue"
+     },
+     {
+      "who": "another priest",
+      "what": "man",
+      "at": "right",
+      "does": "running",
+      "looks": [
+       "bald",
+       "stout",
+       "toga"
+      ],
+      "colour": "red",
+      "skin": "brown",
+      "feels": "angry",
+      "far": true,
+      "faces": "left"
+     }
+    ],
+    "things": []
+   },
+   {
+    "say": "In Journey to the Centre of the Earth the travellers go down instead of round. Miles underground the guide Hans still wants his wages every Saturday, and the professor counts them out.",
+    "place": "den",
+    "time": "night",
+    "weather": "clear",
+    "people": [
+     {
+      "at": "left",
+      "who": "the professor",
+      "does": "reaching out",
+      "skin": "light",
+      "what": "man",
+      "holds": "coins",
+      "looks": [
+       "parted hair",
+       "blond hair",
+       "sideburns",
+       "glasses",
+       "coat"
+      ],
+      "colour": "purple"
+     },
+     {
+      "who": "Hans",
+      "what": "man",
+      "at": "right",
+      "does": "reaching out",
+      "looks": [
+       "long hair",
+       "red hair",
+       "tall",
+       "fur hat",
+       "coat"
+      ],
+      "colour": "brown",
+      "skin": "light"
+     }
+    ],
+    "things": [
+     {
+      "what": "lantern",
+      "at": "middle"
+     },
+     {
+      "what": "backpack",
+      "at": "right"
+     }
+    ]
+   },
+   {
+    "say": "Captain Nemo has a dining room in his ship under the sea. He tells his guest what they're eating. The meat is turtle, the cream comes from whales, and the jam is made of sea anemones.",
+    "place": "submarine",
+    "time": "dusk",
+    "weather": "clear",
+    "people": [
+     {
+      "at": "left",
+      "who": "the guest",
+      "does": "eating",
+      "skin": "light",
+      "what": "man",
+      "feels": "amazed",
+      "looks": [
+       "parted hair",
+       "brown hair",
+       "sideburns",
+       "suit"
+      ],
+      "colour": "green"
+     },
+     {
+      "at": "right",
+      "who": "Captain Nemo",
+      "does": "eating",
+      "skin": "light",
+      "what": "captain",
+      "looks": [
+       "short hair",
+       "black hair",
+       "beard",
+       "tall",
+       "officer"
+      ],
+      "colour": "blue"
+     }
+    ],
+    "things": []
+   }
+  ],
+  "changed": "1: a bazaar with domes, no wires or rickshaw, \"the priests\" instead of three; 3: both eat, plates and wine on their tables, candlestick table gone",
+  "stuck": "3: the meal is in the control room, on two small tables; 1: the second priest stands partly behind a palm"
+ }
+}

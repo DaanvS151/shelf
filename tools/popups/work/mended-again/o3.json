@@ -1,0 +1,1456 @@
+{
+ "8f3d7728-5b4a-4225-a729-6dba13d959bb": {
+  "title": "Nemesis",
+  "openings": [
+   {
+    "say": "Miss Marple always reads the deaths in the newspaper. One afternoon there's a name she knows, old Mr Rafiel, very rich and rather rude, whom she once met on holiday.",
+    "time": "day",
+    "place": "parlour",
+    "people": [
+     {
+      "at": "left",
+      "who": "Miss Marple",
+      "does": "in an armchair",
+      "skin": "light",
+      "what": "old woman",
+      "feels": "amazed",
+      "holds": "newspaper",
+      "looks": [
+       "pinned up hair",
+       "white hair",
+       "thin",
+       "shawl",
+       "long dress"
+      ],
+      "colour": "purple"
+     }
+    ],
+    "things": [],
+    "weather": "cloudy"
+   },
+   {
+    "say": "He has left her twenty thousand pounds to look into a crime, and he doesn't say which. All that comes with it is a seat on a coach tour of famous houses and gardens.",
+    "place": "manor",
+    "time": "day",
+    "weather": "cloudy",
+    "people": [
+     {
+      "who": "Miss Marple",
+      "what": "old woman",
+      "at": "left",
+      "does": "standing",
+      "looks": [
+       "pinned up hair",
+       "white hair",
+       "thin",
+       "coat",
+       "flowered hat"
+      ],
+      "colour": "purple",
+      "skin": "light",
+      "holds": "suitcase"
+     },
+     {
+      "who": "a lady from the tour",
+      "what": "lady",
+      "at": "right",
+      "does": "standing",
+      "looks": [
+       "bun",
+       "grey hair",
+       "tall",
+       "skirt suit"
+      ],
+      "colour": "teal",
+      "skin": "light",
+      "holds": "handbag"
+     }
+    ],
+    "things": [
+     {
+      "what": "bus",
+      "at": "middle",
+      "colour": "red"
+     }
+    ]
+   },
+   {
+    "say": "A few days into the tour a stranger called Lavinia Glynne comes to the hotel and asks Miss Marple to stay. She lives nearby with her two sisters, and Mr Rafiel wrote to them about her before he died.",
+    "place": "tea room",
+    "time": "day",
+    "weather": "cloudy",
+    "people": [
+     {
+      "who": "Miss Marple",
+      "what": "old woman",
+      "at": "left",
+      "does": "sitting",
+      "looks": [
+       "pinned up hair",
+       "white hair",
+       "thin",
+       "coat",
+       "flowered hat"
+      ],
+      "colour": "purple",
+      "skin": "light",
+      "holds": "cup"
+     },
+     {
+      "who": "Lavinia Glynne",
+      "what": "woman",
+      "at": "right",
+      "does": "reaching out",
+      "looks": [
+       "bun",
+       "brown hair",
+       "stout",
+       "dress",
+       "shawl"
+      ],
+      "colour": "green",
+      "skin": "light",
+      "holds": "letter"
+     }
+    ],
+    "things": []
+   }
+  ],
+  "changed": "3: 'a few days into the tour', by day at the hotel instead of dusk in the street",
+  "stuck": ""
+ },
+ "e19aa9f4-5ee8-4871-b521-a06a6d754432": {
+  "title": "Versamelde Werke",
+  "openings": [
+   {
+    "say": "Langenhoven's wife wants a holiday house, as the neighbours have. So he buys an old tram to be one, and a circus elephant called Herrie to pull it, and takes the whole family off through the Karoo.",
+    "time": "day",
+    "place": "karoo",
+    "things": [
+     {
+      "at": "middle",
+      "what": "elephant pulling a tram",
+      "large": true
+     }
+    ],
+    "weather": "clear",
+    "byEye": true
+   },
+   {
+    "say": "Another time a visitor from Venus lands at the family's house. Loeloeraai knows far more than people on earth do, and won't tell them all of it. The magistrate wants him locked up.",
+    "place": "garden",
+    "time": "night",
+    "weather": "clear",
+    "people": [
+     {
+      "who": "Langenhoven",
+      "what": "gentleman",
+      "at": "left",
+      "does": "bowing",
+      "looks": [
+       "parted hair",
+       "brown hair",
+       "moustache",
+       "suit"
+      ],
+      "colour": "green",
+      "skin": "light"
+     },
+     {
+      "who": "Loeloeraai",
+      "what": "man",
+      "at": "right",
+      "does": "talking",
+      "looks": [
+       "loose hair",
+       "blond hair",
+       "beard",
+       "tall",
+       "robe",
+       "barefoot"
+      ],
+      "colour": "yellow",
+      "skin": "light"
+     }
+    ],
+    "things": [
+     {
+      "what": "star",
+      "at": "middle",
+      "colour": "gold"
+     }
+    ]
+   },
+   {
+    "say": "He could be solemn too. In 1918 he wrote a poem about the blue of the sky and the groan of ox wagons in an empty land. It was set to music, and became South Africa's national anthem.",
+    "place": "old veld",
+    "time": "day",
+    "weather": "clear",
+    "people": [
+     {
+      "who": "Langenhoven",
+      "what": "gentleman",
+      "at": "left",
+      "does": "standing",
+      "looks": [
+       "parted hair",
+       "brown hair",
+       "moustache",
+       "suit"
+      ],
+      "colour": "green",
+      "skin": "light",
+      "holds": "pen"
+     }
+    ],
+    "things": [
+     {
+      "what": "covered wagon",
+      "at": "middle"
+     },
+     {
+      "what": "cow",
+      "at": "right"
+     }
+    ],
+    "byEye": true
+   }
+  ],
+  "changed": "2: Loeloeraai has golden hair, beard and robe and bare feet, in the garden; the made-up errand is out, his knowledge and the magistrate are in; 1 says that the tram is to be the holiday house",
+  "stuck": ""
+ },
+ "e3cd2647-73e5-48bc-950b-8e179d63b9e0": {
+  "title": "Die Suiderkruis",
+  "openings": [
+   {
+    "say": "Eugenie Joubert went from South Africa to Germany to study, and there she lost her heart to a German. That was in the first book, Orion. In this one her story goes on.",
+    "time": "dusk",
+    "place": "village",
+    "people": [
+     {
+      "at": "left",
+      "who": "Eugenie Joubert",
+      "does": "walking",
+      "skin": "light",
+      "what": "young woman",
+      "feels": "glad",
+      "holds": "book",
+      "looks": [
+       "bob",
+       "brown hair",
+       "woolly hat",
+       "scarf",
+       "coat"
+      ],
+      "colour": "blue"
+     },
+     {
+      "at": "right",
+      "who": "the German",
+      "does": "reaching out",
+      "skin": "light",
+      "what": "young man",
+      "feels": "glad",
+      "looks": [
+       "parted hair",
+       "blond hair",
+       "tall",
+       "felt hat",
+       "coat"
+      ],
+      "colour": "green"
+     }
+    ],
+    "things": [
+     {
+      "at": "middle",
+      "what": "street lamp",
+      "colour": "black"
+     }
+    ],
+    "weather": "snow",
+    "byEye": true
+   },
+   {
+    "say": "Die Suiderkruis is named after stars as well. Orion can be seen from Germany and from South Africa alike. The Southern Cross never rises over Germany. Eugenie knows it from the sky at home.",
+    "place": "karoo",
+    "time": "night",
+    "weather": "clear",
+    "people": [
+     {
+      "who": "Eugenie Joubert",
+      "what": "young woman",
+      "at": "right",
+      "does": "looking out",
+      "looks": [
+       "bob",
+       "brown hair",
+       "dress"
+      ],
+      "colour": "blue",
+      "skin": "light",
+      "feels": "glad"
+     }
+    ],
+    "things": [
+     {
+      "what": "southern cross",
+      "at": "left"
+     }
+    ]
+   },
+   {
+    "say": "A cross is a good sign for this book. In Orion Eugenie was in love. Now it's her faith that becomes important to her, and at the end of the day she's on her knees by her bed.",
+    "time": "dusk",
+    "place": "bedroom",
+    "people": [
+     {
+      "who": "Eugenie Joubert",
+      "what": "young woman",
+      "at": "left",
+      "does": "praying",
+      "looks": [
+       "bob",
+       "brown hair",
+       "dress"
+      ],
+      "colour": "blue",
+      "skin": "light"
+     }
+    ],
+    "things": [],
+    "weather": "clear"
+   }
+  ],
+  "changed": "Orion named as the first book; the Southern Cross is now 2 and she looks towards it; her faith is 3, by her own bed, led up to by the cross",
+  "stuck": ""
+ },
+ "d81f7d3d-2b74-4542-aefc-937e3d5ab855": {
+  "title": "Die Uile Omnibus 1",
+  "openings": [
+   {
+    "say": "The gang at the school in Kranskop call themselves die Uile, which is Afrikaans for the Owls. Philip is their leader, Berrie plays rugby, and the small one with the glasses is Jorsie.",
+    "place": "school yard",
+    "time": "dusk",
+    "weather": "clear",
+    "people": [
+     {
+      "who": "Philip",
+      "what": "teenage boy",
+      "at": "left",
+      "does": "waving",
+      "looks": [
+       "blond hair",
+       "short hair",
+       "jersey"
+      ],
+      "colour": "green",
+      "skin": "light"
+     },
+     {
+      "who": "Jorsie",
+      "what": "teenage boy",
+      "at": "middle",
+      "does": "talking",
+      "looks": [
+       "black hair",
+       "parted hair",
+       "glasses",
+       "small",
+       "waistcoat"
+      ],
+      "colour": "blue",
+      "skin": "light"
+     },
+     {
+      "who": "Berrie",
+      "what": "teenage boy",
+      "at": "right",
+      "does": "hands on hips",
+      "looks": [
+       "red hair",
+       "curls",
+       "tall",
+       "football"
+      ],
+      "colour": "red",
+      "skin": "light"
+     }
+    ],
+    "things": [
+     {
+      "what": "owl",
+      "at": "left"
+     }
+    ]
+   },
+   {
+    "say": "In the second story the Owls are up against rampokkers. It's a splendid Afrikaans word for gangsters, and a handful of schoolboys isn't much to send against them.",
+    "place": "small town",
+    "time": "night",
+    "weather": "clear",
+    "people": [
+     {
+      "who": "Philip",
+      "what": "teenage boy",
+      "at": "left",
+      "does": "crouching",
+      "looks": [
+       "blond hair",
+       "short hair",
+       "jersey"
+      ],
+      "colour": "green",
+      "skin": "light"
+     },
+     {
+      "who": "Jorsie",
+      "what": "teenage boy",
+      "at": "left",
+      "does": "crouching",
+      "looks": [
+       "black hair",
+       "parted hair",
+       "glasses",
+       "small",
+       "waistcoat"
+      ],
+      "colour": "blue",
+      "skin": "light",
+      "faces": "right"
+     },
+     {
+      "who": "a gangster",
+      "what": "man",
+      "at": "right",
+      "does": "sneaking",
+      "looks": [
+       "felt hat",
+       "moustache",
+       "stout",
+       "suit"
+      ],
+      "colour": "black",
+      "skin": "light",
+      "feels": "stern",
+      "holds": "sack"
+     }
+    ],
+    "things": [
+     {
+      "what": "fifties car",
+      "at": "middle",
+      "colour": "black",
+      "far": true
+     }
+    ]
+   },
+   {
+    "say": "Then the trouble comes from inside. The third story is called Breuk onder die Uile, a crack among the Owls. Berrie, the rugby player, turns his back on the gang. Little Jorsie stays.",
+    "place": "football ground",
+    "time": "day",
+    "weather": "cloudy",
+    "people": [
+     {
+      "who": "Philip",
+      "what": "teenage boy",
+      "at": "left",
+      "does": "arguing",
+      "looks": [
+       "blond hair",
+       "short hair",
+       "jersey"
+      ],
+      "colour": "green",
+      "skin": "light",
+      "feels": "angry"
+     },
+     {
+      "who": "Jorsie",
+      "what": "teenage boy",
+      "at": "middle",
+      "does": "standing",
+      "looks": [
+       "black hair",
+       "parted hair",
+       "glasses",
+       "small",
+       "waistcoat"
+      ],
+      "colour": "blue",
+      "skin": "light",
+      "feels": "sad"
+     },
+     {
+      "who": "Berrie",
+      "what": "teenage boy",
+      "at": "right",
+      "does": "walking",
+      "looks": [
+       "red hair",
+       "curls",
+       "tall",
+       "football"
+      ],
+      "colour": "red",
+      "skin": "light",
+      "faces": "right",
+      "feels": "stern"
+     }
+    ],
+    "things": []
+   }
+  ],
+  "changed": "three Owls have their names; little Jorsie with the glasses stays and Berrie in his rugby shirt leaves, on the rugby field; 2 has two Owls and a car nearer 1950",
+  "stuck": ""
+ },
+ "f9429e0b-359f-4266-b621-d1b7cd17438f": {
+  "title": "The Air We Breathe",
+  "openings": [
+   {
+    "say": "In 1916 there's no medicine for bad lungs, only mountain air and lying still. Leo Marburg has come up from New York and been given a bed in a long row of beds. Eudora works on the ward.",
+    "place": "field hospital",
+    "time": "day",
+    "weather": "cloudy",
+    "people": [
+     {
+      "who": "Leo",
+      "what": "young man",
+      "at": "left",
+      "does": "in bed",
+      "looks": [
+       "short hair",
+       "black hair",
+       "thin",
+       "pyjamas"
+      ],
+      "colour": "blue",
+      "skin": "light"
+     },
+     {
+      "who": "Eudora",
+      "what": "young woman",
+      "at": "right",
+      "does": "standing",
+      "looks": [
+       "pinned up hair",
+       "brown hair",
+       "tall",
+       "apron",
+       "maid’s cap"
+      ],
+      "colour": "teal",
+      "skin": "light",
+      "holds": "tray"
+     }
+    ],
+    "things": []
+   },
+   {
+    "say": "Whenever she can get away from the beds, Eudora is in the X-ray room under the dining hall. She's learning to take pictures of the inside of a chest.",
+    "place": "hospital",
+    "time": "dusk",
+    "weather": "clear",
+    "people": [
+     {
+      "who": "Eudora",
+      "what": "young woman",
+      "at": "left",
+      "does": "reaching out",
+      "looks": [
+       "pinned up hair",
+       "brown hair",
+       "tall",
+       "apron",
+       "maid’s cap"
+      ],
+      "colour": "teal",
+      "skin": "light",
+      "feels": "amazed"
+     }
+    ],
+    "things": [
+     {
+      "what": "x-ray machine",
+      "at": "right",
+      "large": true
+     }
+    ]
+   },
+   {
+    "say": "Once a week Miles gets the patients together to tell each other what they know. He's a patient too, but a rich one. He's in love with Naomi, a friend of Eudora's, and Naomi has eyes only for Leo.",
+    "time": "dusk",
+    "place": "parlour",
+    "people": [
+     {
+      "who": "Miles",
+      "what": "man",
+      "at": "left",
+      "does": "talking",
+      "looks": [
+       "parted hair",
+       "blond hair",
+       "moustache",
+       "suit"
+      ],
+      "colour": "green",
+      "skin": "light",
+      "holds": "open book"
+     },
+     {
+      "who": "Naomi",
+      "what": "young woman",
+      "at": "middle",
+      "does": "sitting",
+      "looks": [
+       "loose hair",
+       "red hair",
+       "long dress"
+      ],
+      "colour": "red",
+      "skin": "light",
+      "faces": "right"
+     },
+     {
+      "who": "Leo",
+      "what": "young man",
+      "at": "right",
+      "does": "standing",
+      "looks": [
+       "short hair",
+       "black hair",
+       "thin",
+       "jersey"
+      ],
+      "colour": "blue",
+      "skin": "light"
+     }
+    ],
+    "things": [],
+    "weather": "snow"
+   }
+  ],
+  "changed": "1 is about lying still in a row of beds, with Eudora on the ward; 2 a cap without the red cross; 3 Naomi no longer over Leo's legs, no globe, easier words",
+  "stuck": ""
+ },
+ "84885354-b01f-4c13-bab7-7fea56791698": {
+  "title": "To the Letter",
+  "openings": [
+   {
+    "say": "Nineteen hundred years ago somebody at a Roman fort in the north of England is sent a parcel of sandals, socks and underpants. The letter with it, on a slip of wood, is still there to read.",
+    "place": "moor",
+    "time": "day",
+    "weather": "cloudy",
+    "people": [
+     {
+      "who": "the soldier at the fort",
+      "what": "roman soldier",
+      "at": "left",
+      "does": "standing",
+      "looks": [
+       "short hair",
+       "black hair",
+       "roman helmet",
+       "cloak"
+      ],
+      "colour": "red",
+      "skin": "light",
+      "holds": "parcel",
+      "feels": "glad"
+     }
+    ],
+    "things": [
+     {
+      "what": "sandals",
+      "at": "middle"
+     },
+     {
+      "what": "watchtower",
+      "at": "right",
+      "far": true
+     }
+    ]
+   },
+   {
+    "say": "The story goes that Oscar Wilde can't be bothered with a postbox. He puts a stamp on a letter, throws it out of his window in Chelsea, and trusts whoever walks by underneath to post it for him.",
+    "place": "london",
+    "time": "day",
+    "weather": "cloudy",
+    "people": [
+     {
+      "who": "Oscar Wilde",
+      "what": "gentleman",
+      "at": "right",
+      "does": "on a balcony",
+      "looks": [
+       "bob",
+       "brown hair",
+       "very stout",
+       "felt hat",
+       "suit"
+      ],
+      "colour": "purple",
+      "skin": "light",
+      "holds": "letter"
+     },
+     {
+      "who": "a passer-by",
+      "what": "man",
+      "at": "left",
+      "does": "reaching up",
+      "looks": [
+       "short hair",
+       "black hair",
+       "moustache",
+       "bowler hat",
+       "coat"
+      ],
+      "colour": "brown",
+      "skin": "light"
+     }
+    ],
+    "things": [
+     {
+      "what": "letter",
+      "at": "middle"
+     }
+    ]
+   },
+   {
+    "say": "In the Second World War a letter has further to go. Chris Barker, a signalman in the North African desert, writes to Bessie, whom he knows from the post office. A few letters later they're in love.",
+    "place": "desert",
+    "time": "night",
+    "weather": "clear",
+    "people": [
+     {
+      "who": "Chris Barker",
+      "what": "soldier",
+      "at": "left",
+      "does": "writing",
+      "looks": [
+       "parted hair",
+       "brown hair",
+       "thin",
+       "beret",
+       "field uniform"
+      ],
+      "colour": "yellow",
+      "skin": "light",
+      "feels": "glad"
+     }
+    ],
+    "things": [
+     {
+      "what": "lantern",
+      "at": "middle"
+     },
+     {
+      "what": "tent",
+      "at": "right"
+     }
+    ]
+   }
+  ],
+  "changed": "2: Wilde stout, in a suit and hat with chin-length hair, up on his balcony, and 'the story goes that'; 3: Barker writes at a table in khaki and a beret, and the war is named; 1: cloud where no rain fell",
+  "stuck": ""
+ },
+ "e8489277-823a-4475-ae42-eed93240947e": {
+  "title": "House of Sand and Fog",
+  "openings": [
+   {
+    "say": "In Iran Behrani was a colonel. In California he picks up litter along the motorway, and changes into a clean shirt and a tie before he goes home, so the neighbours won't know.",
+    "place": "city",
+    "time": "day",
+    "weather": "clear",
+    "people": [
+     {
+      "who": "Behrani",
+      "what": "man",
+      "at": "left",
+      "does": "bowing",
+      "looks": [
+       "balding",
+       "grey hair",
+       "moustache",
+       "waistcoat"
+      ],
+      "colour": "orange",
+      "skin": "brown",
+      "feels": "sad",
+      "holds": "sack"
+     }
+    ],
+    "things": [
+     {
+      "what": "newspaper",
+      "at": "middle"
+     },
+     {
+      "what": "modern car",
+      "at": "right",
+      "colour": "red",
+      "far": true
+     }
+    ]
+   },
+   {
+    "say": "Early one morning the police put Kathy Nicolo out of her father's house, over a tax bill that isn't hers. By the time they find out it was a mistake, the house has been sold.",
+    "time": "dawn",
+    "place": "suburb",
+    "people": [
+     {
+      "who": "Kathy Nicolo",
+      "what": "woman",
+      "at": "left",
+      "does": "crying",
+      "looks": [
+       "loose hair",
+       "brown hair",
+       "thin",
+       "dressing gown"
+      ],
+      "colour": "blue",
+      "skin": "light"
+     },
+     {
+      "who": "the deputy",
+      "what": "policeman",
+      "at": "right",
+      "does": "pointing",
+      "looks": [
+       "short hair",
+       "black hair",
+       "moustache",
+       "uniform",
+       "peaked cap"
+      ],
+      "colour": "brown",
+      "skin": "light",
+      "feels": "stern",
+      "holds": "letter"
+     }
+    ],
+    "things": [
+     {
+      "what": "white villa",
+      "at": "middle"
+     }
+    ],
+    "weather": "fog"
+   },
+   {
+    "say": "Behrani has bought it at an auction, with nearly all his savings. When Kathy comes by to look, there's a carpenter on a ladder, already hammering away at her father's house.",
+    "place": "suburb",
+    "time": "day",
+    "weather": "clear",
+    "people": [
+     {
+      "who": "Kathy Nicolo",
+      "what": "woman",
+      "at": "left",
+      "does": "standing",
+      "looks": [
+       "loose hair",
+       "brown hair",
+       "thin",
+       "blouse"
+      ],
+      "colour": "blue",
+      "skin": "light",
+      "feels": "amazed"
+     },
+     {
+      "who": "a carpenter",
+      "what": "worker",
+      "at": "right",
+      "does": "on a ladder",
+      "looks": [
+       "black hair",
+       "short hair",
+       "cap",
+       "braces"
+      ],
+      "colour": "orange",
+      "skin": "light",
+      "holds": "hammer"
+     }
+    ],
+    "things": [
+     {
+      "what": "white villa",
+      "at": "right",
+      "large": true
+     }
+    ]
+   }
+  ],
+  "changed": "3: the carpenter stands on his own ladder by the house; the same white house in 2 and 3; the roof is out of the words",
+  "stuck": ""
+ },
+ "653a5f1a-01b6-4b1f-970a-4c6e47e7a54d": {
+  "title": "Symbols",
+  "openings": [
+   {
+    "say": "Thousands of years ago somebody draws sea creatures on the rock in a cave near Marseille. The way in is under water by now, and the man who finds them, in 1985, is a diver.",
+    "place": "den",
+    "time": "night",
+    "weather": "clear",
+    "people": [
+     {
+      "who": "the one who draws",
+      "what": "man",
+      "at": "left",
+      "does": "reaching out",
+      "looks": [
+       "tousled hair",
+       "brown hair",
+       "beard",
+       "tunic",
+       "barefoot"
+      ],
+      "colour": "brown",
+      "skin": "brown",
+      "holds": "brush"
+     }
+    ],
+    "things": [
+     {
+      "what": "drawn fish",
+      "at": "middle"
+     },
+     {
+      "what": "campfire",
+      "at": "right"
+     }
+    ]
+   },
+   {
+    "say": "There's a flag signal for every letter. So for a march against the atom bomb in 1958, Gerald Holtom lays the N and the D of nuclear disarmament on top of each other, and draws a circle round them.",
+    "time": "day",
+    "place": "london",
+    "people": [
+     {
+      "who": "Gerald Holtom",
+      "what": "man",
+      "at": "right",
+      "does": "marching",
+      "looks": [
+       "grey hair",
+       "tousled hair",
+       "glasses",
+       "coat",
+       "scarf"
+      ],
+      "colour": "brown",
+      "skin": "light",
+      "holds": "peace sign",
+      "faces": "right"
+     },
+     {
+      "who": "the marchers",
+      "what": "crowd",
+      "at": "left",
+      "colour": "blue",
+      "far": true
+     }
+    ],
+    "things": [],
+    "weather": "cloudy"
+   },
+   {
+    "say": "Five years later an insurance company in Massachusetts wants its staff to be more cheerful. In ten minutes Harvey Ball has drawn a yellow face with a smile, and they pay him 45 dollars.",
+    "time": "day",
+    "place": "office",
+    "people": [
+     {
+      "at": "left",
+      "who": "the man from the insurance company",
+      "does": "reaching out",
+      "skin": "light",
+      "what": "man",
+      "holds": "money",
+      "looks": [
+       "grey hair",
+       "balding",
+       "moustache",
+       "stout",
+       "suit"
+      ],
+      "colour": "grey"
+     },
+     {
+      "at": "right",
+      "who": "Harvey Ball",
+      "does": "standing",
+      "skin": "light",
+      "what": "man",
+      "feels": "glad",
+      "holds": "smiley face",
+      "looks": [
+       "black hair",
+       "parted hair",
+       "glasses",
+       "thin",
+       "jersey"
+      ],
+      "colour": "teal"
+     }
+    ],
+    "things": [],
+    "weather": "clear"
+   }
+  ],
+  "changed": "1: a cave drawing from the book's first chapter, with the drawing in the picture, in place of the chalk cat",
+  "stuck": ""
+ },
+ "e2a75d4d-a4d3-41b0-8e25-5877bef760ba": {
+  "title": "The Iliad and the Odyssey",
+  "openings": [
+   {
+    "say": "In the first poem the Greeks are losing at Troy while Achilles, their best man, sits by his tent with a lyre. The king who insulted him sends Odysseus with a list of presents, and Achilles says no.",
+    "time": "night",
+    "place": "coast",
+    "people": [
+     {
+      "who": "Achilles",
+      "what": "young man",
+      "at": "left",
+      "does": "on a rock",
+      "looks": [
+       "long hair",
+       "blond hair",
+       "toga"
+      ],
+      "colour": "white",
+      "skin": "light",
+      "feels": "stern",
+      "holds": "lyre"
+     },
+     {
+      "who": "Odysseus",
+      "what": "man",
+      "at": "right",
+      "does": "reaching out",
+      "looks": [
+       "curls",
+       "brown hair",
+       "beard",
+       "toga"
+      ],
+      "colour": "blue",
+      "skin": "brown",
+      "holds": "scroll"
+     }
+    ],
+    "things": [
+     {
+      "what": "tent",
+      "at": "middle",
+      "colour": "white"
+     },
+     {
+      "what": "treasure chest",
+      "at": "middle"
+     }
+    ],
+    "weather": "clear"
+   },
+   {
+    "say": "In the second poem Odysseus isn't home yet, and his house is full of men who want his wife. She'll choose when her weaving is done, says Penelope, and every night for three years she unpicks it.",
+    "time": "night",
+    "place": "greek house",
+    "people": [
+     {
+      "who": "Penelope",
+      "what": "queen",
+      "at": "right",
+      "does": "reaching out",
+      "looks": [
+       "pinned up hair",
+       "black hair",
+       "veil",
+       "long dress"
+      ],
+      "colour": "purple",
+      "skin": "light",
+      "faces": "right"
+     },
+     {
+      "who": "a suitor",
+      "what": "man",
+      "at": "left",
+      "does": "sitting on the ground",
+      "looks": [
+       "short hair",
+       "brown hair",
+       "stout",
+       "laurel wreath",
+       "toga"
+      ],
+      "colour": "orange",
+      "skin": "light",
+      "feels": "asleep",
+      "holds": "goblet"
+     }
+    ],
+    "things": [
+     {
+      "at": "right",
+      "what": "loom"
+     }
+    ],
+    "weather": "clear"
+   },
+   {
+    "say": "Years before that, sailing home, Odysseus lands on the island of Circe. She asks his men in for a drink, turns them into pigs with a tap of her stick, and throws them some acorns in the sty.",
+    "place": "olive grove",
+    "time": "day",
+    "weather": "clear",
+    "people": [
+     {
+      "who": "one of his men",
+      "what": "man",
+      "at": "left",
+      "does": "frightened",
+      "colour": "orange",
+      "skin": "brown",
+      "looks": [
+       "short hair",
+       "black hair",
+       "tunic"
+      ]
+     },
+     {
+      "who": "Circe",
+      "what": "woman",
+      "at": "right",
+      "does": "reaching out",
+      "colour": "green",
+      "skin": "light",
+      "looks": [
+       "loose hair",
+       "red hair",
+       "tiara",
+       "gown"
+      ],
+      "feels": "glad",
+      "holds": "wand"
+     }
+    ],
+    "things": [
+     {
+      "what": "pig",
+      "at": "middle",
+      "far": true
+     },
+     {
+      "what": "pig",
+      "at": "right",
+      "far": true
+     },
+     {
+      "what": "pig",
+      "at": "left",
+      "far": true
+     }
+    ]
+   }
+  ],
+  "changed": "2: 'In the second poem Odysseus isn't home yet'; 1: Achilles sits on a rock instead of a dining chair",
+  "stuck": ""
+ },
+ "7dca1350-9ba7-4520-aeb2-04d3e5e4eb72": {
+  "title": "Spud: Learning to Fly",
+  "openings": [
+   {
+    "say": "Spud is sixteen now, and back at boarding school. At night he writes it all down in his diary. There's an old enemy in it this year, and a new boy from Malawi who never stops talking.",
+    "place": "dormitory",
+    "time": "night",
+    "weather": "clear",
+    "people": [
+     {
+      "who": "Spud",
+      "what": "teenage boy",
+      "at": "left",
+      "does": "sitting",
+      "looks": [
+       "thin",
+       "curls",
+       "blond hair",
+       "pyjamas"
+      ],
+      "colour": "green",
+      "skin": "light",
+      "feels": "amazed",
+      "holds": "open book"
+     },
+     {
+      "who": "the new boy from Malawi",
+      "what": "teenage boy",
+      "at": "middle",
+      "does": "standing on a chair",
+      "looks": [
+       "parted hair",
+       "brown hair",
+       "small",
+       "pyjamas"
+      ],
+      "colour": "yellow",
+      "skin": "light",
+      "feels": "laughing",
+      "faces": "left"
+     },
+     {
+      "who": "the old enemy",
+      "what": "teenage boy",
+      "at": "right",
+      "does": "arms crossed",
+      "looks": [
+       "tall",
+       "short hair",
+       "black hair",
+       "pyjamas"
+      ],
+      "colour": "red",
+      "skin": "light",
+      "feels": "stern"
+     }
+    ],
+    "things": []
+   },
+   {
+    "say": "In March 1992 the white voters of South Africa may say yes or no to the end of apartheid. That goes into the diary too, and so does the Guv, who teaches English and swears a great deal.",
+    "place": "manor",
+    "time": "day",
+    "weather": "clear",
+    "people": [
+     {
+      "who": "Spud",
+      "what": "teenage boy",
+      "at": "left",
+      "does": "on a bench",
+      "looks": [
+       "thin",
+       "curls",
+       "blond hair",
+       "jersey"
+      ],
+      "colour": "green",
+      "skin": "light",
+      "holds": "open book"
+     },
+     {
+      "who": "the Guv",
+      "what": "teacher",
+      "at": "right",
+      "does": "standing",
+      "looks": [
+       "tall",
+       "moustache",
+       "grey hair",
+       "tousled hair",
+       "waistcoat"
+      ],
+      "colour": "brown",
+      "skin": "light",
+      "holds": "newspaper",
+      "feels": "shouting"
+     }
+    ],
+    "things": []
+   },
+   {
+    "say": "What the Guv loves is books, and this year Spud is wrestling with Shakespeare in his class. It's good practice, because what Spud would really like to be is an actor.",
+    "place": "stage",
+    "time": "dusk",
+    "weather": "clear",
+    "people": [
+     {
+      "who": "Spud",
+      "what": "teenage boy",
+      "at": "left",
+      "does": "reaching up",
+      "looks": [
+       "thin",
+       "curls",
+       "blond hair",
+       "jersey"
+      ],
+      "colour": "green",
+      "skin": "light",
+      "feels": "glad"
+     },
+     {
+      "who": "the Guv",
+      "what": "teacher",
+      "at": "right",
+      "does": "sitting",
+      "looks": [
+       "tall",
+       "moustache",
+       "grey hair",
+       "tousled hair",
+       "waistcoat"
+      ],
+      "colour": "brown",
+      "skin": "light",
+      "holds": "open book"
+     }
+    ],
+    "things": []
+   }
+  ],
+  "changed": "the diary and the Guv run through all three; the Guv is named in 2, his face is free, and the school is a big house in the country; no skull in 3",
+  "stuck": ""
+ },
+ "e60756a3-edfe-4202-9aed-fa17249033be": {
+  "title": "St Mawr",
+  "openings": [
+   {
+    "say": "Lou is rich, and thinks her husband Rico would look well on a horse. So she means to buy him a splendid red stallion, St Mawr. When she asks, the man at the stables admits that it has killed a groom.",
+    "place": "barn inside",
+    "time": "day",
+    "weather": "clear",
+    "people": [
+     {
+      "who": "Lou",
+      "what": "lady",
+      "at": "left",
+      "does": "reaching out",
+      "looks": [
+       "bob",
+       "brown hair",
+       "thin",
+       "dress"
+      ],
+      "colour": "white",
+      "skin": "light",
+      "feels": "amazed"
+     },
+     {
+      "who": "the man at the stables",
+      "what": "man",
+      "at": "right",
+      "does": "talking",
+      "looks": [
+       "short hair",
+       "grey hair",
+       "stout",
+       "cap",
+       "waistcoat"
+      ],
+      "colour": "green",
+      "skin": "light"
+     }
+    ],
+    "things": [
+     {
+      "what": "horse",
+      "at": "middle",
+      "large": true,
+      "colour": "red"
+     }
+    ]
+   },
+   {
+    "say": "St Mawr goes with them to Shropshire, where Lou's mother has a tall brick house right against the churchyard. She calls the graves her park, and when somebody is buried she's there to watch.",
+    "place": "graveyard",
+    "time": "day",
+    "weather": "cloudy",
+    "people": [
+     {
+      "who": "Lou's mother",
+      "what": "woman",
+      "at": "left",
+      "does": "standing",
+      "looks": [
+       "pinned up hair",
+       "grey hair",
+       "thin",
+       "long dress"
+      ],
+      "colour": "purple",
+      "skin": "light"
+     },
+     {
+      "who": "the vicar",
+      "what": "priest",
+      "at": "right",
+      "does": "walking",
+      "looks": [
+       "balding",
+       "white hair",
+       "stout",
+       "cassock"
+      ],
+      "colour": "black",
+      "skin": "light",
+      "feels": "sad",
+      "holds": "open book"
+     }
+    ],
+    "things": [
+     {
+      "what": "house",
+      "at": "left",
+      "colour": "red",
+      "large": true
+     },
+     {
+      "what": "open grave",
+      "at": "middle"
+     }
+    ]
+   },
+   {
+    "say": "One day they ride out to a rock called the Devil's Chair, and there St Mawr goes up on his hind legs. Rico won't let go of the reins, and ends up on his back in the heather.",
+    "time": "day",
+    "place": "moor",
+    "people": [
+     {
+      "who": "Lou",
+      "what": "lady",
+      "at": "left",
+      "does": "riding",
+      "looks": [
+       "bob",
+       "brown hair",
+       "thin",
+       "felt hat",
+       "blouse"
+      ],
+      "colour": "white",
+      "skin": "light",
+      "feels": "afraid"
+     },
+     {
+      "who": "Rico",
+      "what": "gentleman",
+      "at": "right",
+      "does": "lying hurt",
+      "looks": [
+       "parted hair",
+       "black hair",
+       "tall",
+       "suit"
+      ],
+      "colour": "blue",
+      "skin": "light",
+      "feels": "afraid"
+     }
+    ],
+    "things": [
+     {
+      "what": "rearing horse",
+      "at": "middle",
+      "large": true,
+      "colour": "red"
+     }
+    ],
+    "weather": "cloudy"
+   }
+  ],
+  "changed": "2: the mother stands by the open grave beside a tall brick house, no loose window; 3: Rico lies in the heather by the rearing horse, no rope",
+  "stuck": ""
+ }
+}

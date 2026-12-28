@@ -29,4 +29,5 @@ On 27 December 2026 all 32 were found: 17 by the script, 30 by the readers.
 In `results.json` the scores for the pictures of the 383 older pop-ups are those of that evening, moved by what a second
 reader saw in a blind comparison of each before and after things got their real size: 164 have nothing under a 4, against
 149 before. `byEye` marks the 115 that keep the arrangement they had, because they had lost something. `wave` marks the
-ones that were made after the check was there; those only come in with nothing under a 4.
+ones that were made after the check was there; those only come in with nothing under a 4. `mended` marks the older ones that
+were held against a synopsis on 28 December, mended, and read again by somebody who hadn't seen them. The scores are from after that.

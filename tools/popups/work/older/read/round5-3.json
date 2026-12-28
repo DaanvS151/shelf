@@ -1,0 +1,501 @@
+[
+ {
+  "key": "34828dd6",
+  "P1": 4,
+  "P2": 4,
+  "P3": 4,
+  "P4": 4,
+  "P5": 5,
+  "W1": 4,
+  "W2": 5,
+  "W3": 4,
+  "W4": 5,
+  "W5": 4,
+  "faults": [
+   {
+    "opening": 2,
+    "line": "P1",
+    "what": "The boy stands in front of the curtain and Jo beside it; nobody is behind it"
+   },
+   {
+    "opening": 3,
+    "line": "P1",
+    "what": "No book or burnt pages to be seen, only a quill; it's a quarrel by a fire"
+   },
+   {
+    "opening": 2,
+    "line": "P2",
+    "what": "The curtain in the middle draws the eye before the two people"
+   },
+   {
+    "opening": 2,
+    "line": "P3",
+    "what": "The curtain stands loose in the middle of the hall, across the foot of the stairs"
+   },
+   {
+    "opening": 3,
+    "line": "P4",
+    "what": "Green summer land outside the window, while this happens in winter"
+   },
+   {
+    "opening": 3,
+    "line": "W1",
+    "what": "'her sisters' go: only Meg and Jo do, Beth stays at home"
+   },
+   {
+    "opening": 3,
+    "line": "W3",
+    "what": "The burning is told backwards, from the shout to the years of work to the loss; it takes a moment"
+   },
+   {
+    "opening": 3,
+    "line": "W5",
+    "what": "Jumps from the party to the quarrel with no link"
+   }
+  ],
+  "looked_up": false
+ },
+ {
+  "key": "3451a890",
+  "P1": 4,
+  "P2": 4,
+  "P3": 4,
+  "P4": 3,
+  "P5": 3,
+  "W1": 5,
+  "W2": 5,
+  "W3": 4,
+  "W4": 4,
+  "W5": 4,
+  "faults": [
+   {
+    "opening": 1,
+    "line": "P1",
+    "what": "'Another great city' is two huts and one temple among trees"
+   },
+   {
+    "opening": 3,
+    "line": "P1",
+    "what": "Only one lord, where the words have several"
+   },
+   {
+    "opening": 2,
+    "line": "P2",
+    "what": "Sandals very small, a gold speck on the chequered floor"
+   },
+   {
+    "opening": 3,
+    "line": "P3",
+    "what": "The horse stands in the lake behind Cortés"
+   },
+   {
+    "opening": 3,
+    "line": "P4",
+    "what": "An African river: papyrus, flat-topped acacias and a hippo beside the Aztec temple"
+   },
+   {
+    "opening": 1,
+    "line": "P4",
+    "what": "Round African huts with thatched cones and a birch wood; Tenochtitlan had flat-roofed houses on the water"
+   },
+   {
+    "opening": 2,
+    "line": "P4",
+    "what": "A medieval stone hall with tall glazed windows and a chequered floor"
+   },
+   {
+    "opening": 2,
+    "line": "P5",
+    "what": "Moctezuma has one upright feather in a headband, long loose hair and a plain gown: reads as a North American Indian, and not as an emperor"
+   },
+   {
+    "opening": 3,
+    "line": "W3",
+    "what": "'the lords who walked beside him': him could be Cortés for a moment"
+   },
+   {
+    "opening": 1,
+    "line": "W4",
+    "what": "The first is a view of the city, nothing happens yet"
+   },
+   {
+    "opening": 1,
+    "line": "W5",
+    "what": "The first stands a little loose from the other two"
+   }
+  ],
+  "looked_up": false
+ },
+ {
+  "key": "3322d18c",
+  "P1": 4,
+  "P2": 5,
+  "P3": 4,
+  "P4": 4,
+  "P5": 5,
+  "W1": 5,
+  "W2": 5,
+  "W3": 4,
+  "W4": 5,
+  "W5": 5,
+  "faults": [
+   {
+    "opening": 1,
+    "line": "P1",
+    "what": "Nothing of the mine or its smoke to be seen"
+   },
+   {
+    "opening": 2,
+    "line": "P3",
+    "what": "Clifford sits in the snow in a thin suit, no coat or rug"
+   },
+   {
+    "opening": 3,
+    "line": "P4",
+    "what": "Mountain fir forest and a log cabin; the book has an old oak wood in the Midlands"
+   },
+   {
+    "opening": 1,
+    "line": "P4",
+    "what": "Bright blue sky and sun, though a grim grey place is asked for"
+   },
+   {
+    "opening": 2,
+    "line": "W3",
+    "what": "'he wouldn't mind if she had a child by another man' comes without any lead-up"
+   }
+  ],
+  "looked_up": false
+ },
+ {
+  "key": "3c7641a7",
+  "P1": 4,
+  "P2": 4,
+  "P3": 4,
+  "P4": 4,
+  "P5": 5,
+  "W1": 4,
+  "W2": 5,
+  "W3": 4,
+  "W4": 4,
+  "W5": 4,
+  "faults": [
+   {
+    "opening": 1,
+    "line": "P1",
+    "what": "No food to be seen, the bucket is small and grey"
+   },
+   {
+    "opening": 2,
+    "line": "P1",
+    "what": "She reaches out from two steps away, not at the sleeper"
+   },
+   {
+    "opening": 1,
+    "line": "P2",
+    "what": "The bell is small and pale against the white coat"
+   },
+   {
+    "opening": 3,
+    "line": "P3",
+    "what": "The cup is small and hard to make out"
+   },
+   {
+    "opening": 1,
+    "line": "P4",
+    "what": "A hotel corridor with a red carpet, not a laboratory"
+   },
+   {
+    "opening": 2,
+    "line": "W1",
+    "what": "True of sleep research; that this book tells it can't be seen from what we have, though the subject belongs in it"
+   },
+   {
+    "opening": 2,
+    "line": "W3",
+    "what": "Five short sentences, 'Wake her' twice"
+   },
+   {
+    "opening": 2,
+    "line": "W4",
+    "what": "The least of the three: many people know this about dreams"
+   },
+   {
+    "opening": 3,
+    "line": "W5",
+    "what": "Three subjects, held together by one linking sentence"
+   }
+  ],
+  "looked_up": false
+ },
+ {
+  "key": "ade9245c",
+  "P1": 4,
+  "P2": 4,
+  "P3": 4,
+  "P4": 4,
+  "P5": 4,
+  "W1": 5,
+  "W2": 5,
+  "W3": 4,
+  "W4": 5,
+  "W5": 5,
+  "faults": [
+   {
+    "opening": 3,
+    "line": "P1",
+    "what": "The cat sits a step away and looks at him; it doesn't lie against his back"
+   },
+   {
+    "opening": 2,
+    "line": "P1",
+    "what": "Aravis's armour reads as a patterned blue dress"
+   },
+   {
+    "opening": 2,
+    "line": "P2",
+    "what": "Two riders and a lion in one row, Aravis not looked at first"
+   },
+   {
+    "opening": 3,
+    "line": "P3",
+    "what": "The tombs are hardly higher than the sitting boy"
+   },
+   {
+    "opening": 3,
+    "line": "P4",
+    "what": "The tombs are igloos with a lamp burning inside; brown and near the book's beehives, but they look lived in"
+   },
+   {
+    "opening": 1,
+    "line": "P5",
+    "what": "The horse is plain brown, in the book it's dappled"
+   },
+   {
+    "opening": 2,
+    "line": "W3",
+    "what": "'They gallop off to Narnia ... until one night' sounds at first as if they got there"
+   }
+  ],
+  "looked_up": true
+ },
+ {
+  "key": "3894dd24",
+  "P1": 4,
+  "P2": 4,
+  "P3": 4,
+  "P4": 4,
+  "P5": 4,
+  "W1": 5,
+  "W2": 5,
+  "W3": 3,
+  "W4": 4,
+  "W5": 4,
+  "faults": [
+   {
+    "opening": 1,
+    "line": "P1",
+    "what": "The man lies tidy and dry in a dark suit; nothing tells of the sea or of bullets"
+   },
+   {
+    "opening": 3,
+    "line": "P1",
+    "what": "One man with a gun, coming from behind, where the words have several lying in wait"
+   },
+   {
+    "opening": 3,
+    "line": "P2",
+    "what": "The pistol vanishes against Marie's hair and the carpet"
+   },
+   {
+    "opening": 2,
+    "line": "P3",
+    "what": "The safe is a small box on the floor, half behind the armchair"
+   },
+   {
+    "opening": 2,
+    "line": "P4",
+    "what": "A private library with globe, books and armchair, not a bank"
+   },
+   {
+    "opening": 1,
+    "line": "P4",
+    "what": "An old sailing ship, for a story of today"
+   },
+   {
+    "opening": 3,
+    "line": "P5",
+    "what": "Marie is dark-haired, in the book she's red-haired"
+   },
+   {
+    "opening": 2,
+    "line": "W3",
+    "what": "'He goes to the bank': the last person named is the doctor, so it's the doctor who seems to go; 'Under his skin the doctor finds' has the same trouble"
+   },
+   {
+    "opening": 2,
+    "line": "W4",
+    "what": "Bank and number are told rather plainly, as a report"
+   },
+   {
+    "opening": 3,
+    "line": "W5",
+    "what": "He's at 'his hotel' though we haven't heard of one"
+   }
+  ],
+  "looked_up": true
+ },
+ {
+  "key": "a17938a3",
+  "P1": 4,
+  "P2": 4,
+  "P3": 4,
+  "P4": 4,
+  "P5": 5,
+  "W1": 5,
+  "W2": 4,
+  "W3": 4,
+  "W4": 5,
+  "W5": 5,
+  "faults": [
+   {
+    "opening": 3,
+    "line": "P1",
+    "what": "Hans has a hand at his ear but stands in the open, away from any rock"
+   },
+   {
+    "opening": 1,
+    "line": "P2",
+    "what": "The scrap of writing is small among all the books"
+   },
+   {
+    "opening": 3,
+    "line": "P3",
+    "what": "Axel lies stiff as a board"
+   },
+   {
+    "opening": 3,
+    "line": "P4",
+    "what": "Shallow pools on the cave floor, while the words say that the water has run out"
+   },
+   {
+    "opening": 3,
+    "line": "W2",
+    "what": "Close to the middle of the book, but it stops before the outcome"
+   },
+   {
+    "opening": 2,
+    "line": "W3",
+    "what": "'it says' leans on the scrap of writing from the opening before"
+   }
+  ],
+  "looked_up": false
+ },
+ {
+  "key": "336bdd20",
+  "P1": 4,
+  "P2": 5,
+  "P3": 4,
+  "P4": 4,
+  "P5": 5,
+  "W1": 5,
+  "W2": 5,
+  "W3": 4,
+  "W4": 4,
+  "W5": 4,
+  "faults": [
+   {
+    "opening": 1,
+    "line": "P1",
+    "what": "No fruit or empty barrel: you see a hurt sailor, not scurvy"
+   },
+   {
+    "opening": 2,
+    "line": "P3",
+    "what": "Fruit on three tables of different sizes"
+   },
+   {
+    "opening": 1,
+    "line": "P4",
+    "what": "Any sailing ship; nothing says a long voyage"
+   },
+   {
+    "opening": 1,
+    "line": "W3",
+    "what": "'They aren't tougher than the rest, they were born with ...': two sentences joined by a comma"
+   },
+   {
+    "opening": 3,
+    "line": "W4",
+    "what": "'Sometimes an odd gene is a gift' is general"
+   },
+   {
+    "opening": 3,
+    "line": "W5",
+    "what": "Three separate cases, well linked by the first sentences"
+   }
+  ],
+  "looked_up": true
+ },
+ {
+  "key": "a4dd6488",
+  "P1": 3,
+  "P2": 4,
+  "P3": 4,
+  "P4": 4,
+  "P5": 4,
+  "W1": 5,
+  "W2": 5,
+  "W3": 4,
+  "W4": 5,
+  "W5": 4,
+  "faults": [
+   {
+    "opening": 3,
+    "line": "P1",
+    "what": "The words are all food (turtle, cream, jam), and the table is bare; the guest holds a cup and Nemo points at him"
+   },
+   {
+    "opening": 1,
+    "line": "P1",
+    "what": "Two priests of three"
+   },
+   {
+    "opening": 1,
+    "line": "P2",
+    "what": "The shoe is dark against the priest's sleeve and the bicycle, and easily missed"
+   },
+   {
+    "opening": 3,
+    "line": "P3",
+    "what": "The candlestick has a table of its own, away from the meal"
+   },
+   {
+    "opening": 1,
+    "line": "P4",
+    "what": "Electric wires and a bicycle rickshaw in 1872"
+   },
+   {
+    "opening": 3,
+    "line": "P4",
+    "what": "The meal is in the control room, by the wheel"
+   },
+   {
+    "opening": 2,
+    "line": "P5",
+    "what": "Both in neat coat and tie miles underground"
+   },
+   {
+    "opening": 3,
+    "line": "W3",
+    "what": "'keeps a good table there' is old-fashioned; needs a second thought"
+   },
+   {
+    "opening": 3,
+    "line": "W5",
+    "what": "The third has no link to the other two, as the second has"
+   }
+  ],
+  "looked_up": false
+ }
+]

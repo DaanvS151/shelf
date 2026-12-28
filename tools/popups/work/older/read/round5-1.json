@@ -1,0 +1,587 @@
+[
+ {
+  "key": "79af1b70",
+  "P1": 4,
+  "P2": 4,
+  "P3": 4,
+  "P4": 4,
+  "P5": 3,
+  "W1": 4,
+  "W2": 5,
+  "W3": 4,
+  "W4": 4,
+  "W5": 4,
+  "faults": [
+   {
+    "opening": 1,
+    "line": "P5",
+    "what": "the Dementor reads as an ordinary woman in a blue headscarf and dress, one hand raised: no taller than Harry, a brown face and band visible in the hood, nothing threatening"
+   },
+   {
+    "opening": 3,
+    "line": "P5",
+    "what": "Umbridge should be squat and toad-like; she is drawn of normal height and rather elegant, only the bow and the pink say who she is"
+   },
+   {
+    "opening": 1,
+    "line": "P1",
+    "what": "the stag is there and does its work, but the thing it chases isn't recognisable as a monster"
+   },
+   {
+    "opening": 1,
+    "line": "P2",
+    "what": "stag, Dudley and Dementor stand close together, Dudley in front of the stag's legs"
+   },
+   {
+    "opening": 2,
+    "line": "P3",
+    "what": "laid table with high chairs, treasure chest and wine cooler stand about in a ministry hall"
+   },
+   {
+    "opening": 2,
+    "line": "P4",
+    "what": "green glass vault, near enough for a hall deep under London"
+   },
+   {
+    "opening": 3,
+    "line": "P4",
+    "what": "a cosy parlour with a sleeping cat instead of her office at school"
+   },
+   {
+    "opening": 1,
+    "line": "W1",
+    "what": "in the book there are two Dementors, one for each boy; the words speak of one"
+   },
+   {
+    "opening": 1,
+    "line": "W3",
+    "what": "'it suddenly turns ice cold in the suburb' is stiff"
+   },
+   {
+    "opening": 2,
+    "line": "W4",
+    "what": "'he'll put money in the golden fountain' comes out of nowhere; it's a promise he makes to himself"
+   },
+   {
+    "opening": 2,
+    "line": "W5",
+    "what": "the hearing is left open and opening 3 doesn't say how it went"
+   }
+  ],
+  "looked_up": false
+ },
+ {
+  "key": "86c26e40",
+  "P1": 4,
+  "P2": 4,
+  "P3": 4,
+  "P4": 4,
+  "P5": 4,
+  "W1": 4,
+  "W2": 4,
+  "W3": 4,
+  "W4": 5,
+  "W5": 5,
+  "faults": [
+   {
+    "opening": 3,
+    "line": "P1",
+    "what": "no fairies to be seen in the lamp, and Luna reaches for another lantern than the big one"
+   },
+   {
+    "opening": 3,
+    "line": "P2",
+    "what": "Harry stands half in front of the vampire"
+   },
+   {
+    "opening": 1,
+    "line": "P3",
+    "what": "Slughorn and his chair are small beside the other two"
+   },
+   {
+    "opening": 3,
+    "line": "P4",
+    "what": "the window shows a camp of tents in the snow, while the party is in a room at school"
+   },
+   {
+    "opening": 1,
+    "line": "P5",
+    "what": "Slughorn is hardly fat here, in opening 2 he is"
+   },
+   {
+    "opening": 1,
+    "line": "W1",
+    "what": "'squeals': the chair cries out in pain; small colouring"
+   },
+   {
+    "opening": 3,
+    "line": "W2",
+    "what": "the Christmas party is close to the middle of the book"
+   },
+   {
+    "opening": 2,
+    "line": "W3",
+    "what": "'who sticks to the rules' means the printed recipe; you think of school rules"
+   }
+  ],
+  "looked_up": false
+ },
+ {
+  "key": "f54d6fa3",
+  "P1": 4,
+  "P2": 5,
+  "P3": 4,
+  "P4": 4,
+  "P5": 4,
+  "W1": 4,
+  "W2": 4,
+  "W3": 4,
+  "W4": 5,
+  "W5": 4,
+  "faults": [
+   {
+    "opening": 1,
+    "line": "P1",
+    "what": "only three of the seven Harrys, and the drink in the glasses is red"
+   },
+   {
+    "opening": 2,
+    "line": "P3",
+    "what": "the wedding tent is tiny beside the people"
+   },
+   {
+    "opening": 2,
+    "line": "P4",
+    "what": "the party itself was in the big tent; only the garden is shown"
+   },
+   {
+    "opening": 3,
+    "line": "P5",
+    "what": "nobody would know Harry and Hermione, but the words explain it"
+   },
+   {
+    "opening": 1,
+    "line": "W1",
+    "what": "'six friends': one of the six is Mundungus, who is no friend and does it against his will"
+   },
+   {
+    "opening": 3,
+    "line": "W2",
+    "what": "Christmas Eve is not far from the middle"
+   },
+   {
+    "opening": 3,
+    "line": "W3",
+    "what": "'a statue of them, with him as a baby': them and him have to be worked out"
+   },
+   {
+    "opening": 3,
+    "line": "W5",
+    "what": "a long jump from the wedding to Christmas, without why they came"
+   }
+  ],
+  "looked_up": false
+ },
+ {
+  "key": "a8be6fd0",
+  "P1": 4,
+  "P2": 4,
+  "P3": 4,
+  "P4": 4,
+  "P5": 4,
+  "W1": 5,
+  "W2": 5,
+  "W3": 4,
+  "W4": 5,
+  "W5": 5,
+  "faults": [
+   {
+    "opening": 3,
+    "line": "P1",
+    "what": "the car still hangs in the tree, while the words end with it driving off"
+   },
+   {
+    "opening": 3,
+    "line": "P2",
+    "what": "tree with fists, car and castle towers run into each other"
+   },
+   {
+    "opening": 2,
+    "line": "P3",
+    "what": "Lockhart's hand lands in Harry's hair, and the camera is stuck on the photographer's face"
+   },
+   {
+    "opening": 1,
+    "line": "P4",
+    "what": "a grand four-poster room, where Harry has the smallest bedroom of a plain house"
+   },
+   {
+    "opening": 2,
+    "line": "P5",
+    "what": "Lockhart looks more like a stock wizard than a vain beauty"
+   },
+   {
+    "opening": 3,
+    "line": "W3",
+    "what": "'in the car of Ron's father' should be 'in Ron's father's car'"
+   }
+  ],
+  "looked_up": false
+ },
+ {
+  "key": "f263f950",
+  "P1": 4,
+  "P2": 4,
+  "P3": 4,
+  "P4": 4,
+  "P5": 5,
+  "W1": 4,
+  "W2": 5,
+  "W3": 4,
+  "W4": 5,
+  "W5": 4,
+  "faults": [
+   {
+    "opening": 3,
+    "line": "P1",
+    "what": "the snake is on the ground between the wolves; in the book it's beside him in the tree"
+   },
+   {
+    "opening": 2,
+    "line": "P2",
+    "what": "the chest stands right in front of the burning city"
+   },
+   {
+    "opening": 1,
+    "line": "P3",
+    "what": "the 'little' legs are grown-up human ones, and the chest is nearly as big as the men"
+   },
+   {
+    "opening": 2,
+    "line": "P4",
+    "what": "a few burning houses in a meadow for a whole city"
+   },
+   {
+    "opening": 1,
+    "line": "W1",
+    "what": "the chest only gets up after he has asked his question, not while he reads it"
+   },
+   {
+    "opening": 3,
+    "line": "W1",
+    "what": "only Twoflower's horse bolts because of the troll; 'scares their horses apart' is loose"
+   },
+   {
+    "opening": 1,
+    "line": "W3",
+    "what": "'a chest' isn't said to be Twoflower's, and we don't hear what 'his question' is"
+   },
+   {
+    "opening": 3,
+    "line": "W5",
+    "what": "'On the road' and Twoflower is gone from the story without a word"
+   }
+  ],
+  "looked_up": true
+ },
+ {
+  "key": "9d24a557",
+  "P1": 4,
+  "P2": 4,
+  "P3": 4,
+  "P4": 4,
+  "P5": 4,
+  "W1": 5,
+  "W2": 4,
+  "W3": 4,
+  "W4": 4,
+  "W5": 4,
+  "faults": [
+   {
+    "opening": 1,
+    "line": "P1",
+    "what": "the coachman, who does what the words tell, isn't there; Granny already has the child"
+   },
+   {
+    "opening": 2,
+    "line": "P2",
+    "what": "trunk, wagon, wife and actor fill the right side"
+   },
+   {
+    "opening": 3,
+    "line": "P3",
+    "what": "the deer is nearly as high as the door of the cottage"
+   },
+   {
+    "opening": 2,
+    "line": "P4",
+    "what": "in the book it's in the town after the play, not on a village square"
+   },
+   {
+    "opening": 1,
+    "line": "P5",
+    "what": "Magrat has nothing of a witch about her"
+   },
+   {
+    "opening": 2,
+    "line": "W2",
+    "what": "says where the boy and the crown go, still early in the book"
+   },
+   {
+    "opening": 3,
+    "line": "W3",
+    "what": "'for they want her to do something' is old-fashioned"
+   },
+   {
+    "opening": 3,
+    "line": "W4",
+    "what": "the staring animals are good, but what she could do stays vague"
+   },
+   {
+    "opening": 3,
+    "line": "W5",
+    "what": "begins by saying opening 2 over again"
+   }
+  ],
+  "looked_up": false
+ },
+ {
+  "key": "bc9961c8",
+  "P1": 4,
+  "P2": 4,
+  "P3": 3,
+  "P4": 4,
+  "P5": 4,
+  "W1": 5,
+  "W2": 5,
+  "W3": 4,
+  "W4": 5,
+  "W5": 4,
+  "faults": [
+   {
+    "opening": 1,
+    "line": "P3",
+    "what": "William hangs upside down in the air as if turning a cartwheel, while the press stands solid on its legs, without wheels, and both dwarfs push at empty air"
+   },
+   {
+    "opening": 1,
+    "line": "P1",
+    "what": "you see dwarfs and a press, but not that they push it"
+   },
+   {
+    "opening": 1,
+    "line": "P2",
+    "what": "the front dwarf covers the place where press and William meet"
+   },
+   {
+    "opening": 3,
+    "line": "P4",
+    "what": "an office for the shed where they work in the book"
+   },
+   {
+    "opening": 3,
+    "line": "P5",
+    "what": "Otto looks more like a clerk than a vampire"
+   },
+   {
+    "opening": 1,
+    "line": "W3",
+    "what": "'news letters' in two words makes you stumble"
+   },
+   {
+    "opening": 3,
+    "line": "W5",
+    "what": "jumps from one letter to a whole newspaper, and William isn't in the picture any more"
+   }
+  ],
+  "looked_up": true
+ },
+ {
+  "key": "477e5a52",
+  "P1": 4,
+  "P2": 4,
+  "P3": 4,
+  "P4": 4,
+  "P5": 4,
+  "W1": 3,
+  "W2": 5,
+  "W3": 3,
+  "W4": 5,
+  "W5": 3,
+  "faults": [
+   {
+    "opening": 2,
+    "line": "W1",
+    "what": "'whose ship it is': Zaphod stole the ship"
+   },
+   {
+    "opening": 2,
+    "line": "W3",
+    "what": "'runs on ahead' without where, or from whom; then 'it' comes straight after Marvin and you have to work out that it's the tank"
+   },
+   {
+    "opening": 2,
+    "line": "W5",
+    "what": "opening 1 stops in the middle of an attack, opening 2 is suddenly in a corridor with a tank; how they got away or where this is isn't said"
+   },
+   {
+    "opening": 3,
+    "line": "P1",
+    "what": "Arthur sits alone, his friends aren't there"
+   },
+   {
+    "opening": 3,
+    "line": "P2",
+    "what": "Arthur's table is a sliver, you hardly see that he is eating out"
+   },
+   {
+    "opening": 2,
+    "line": "P3",
+    "what": "chair and buckets as big as the robot"
+   },
+   {
+    "opening": 2,
+    "line": "P4",
+    "what": "an old hotel corridor for a futuristic office tower"
+   },
+   {
+    "opening": 3,
+    "line": "P4",
+    "what": "nothing outside that shows the end of time"
+   },
+   {
+    "opening": 2,
+    "line": "P5",
+    "what": "Marvin is a cheerful tin toy, not a gloomy robot"
+   }
+  ],
+  "looked_up": true
+ },
+ {
+  "key": "4b4d1f58",
+  "P1": 4,
+  "P2": 4,
+  "P3": 4,
+  "P4": 4,
+  "P5": 4,
+  "W1": 4,
+  "W2": 4,
+  "W3": 3,
+  "W4": 5,
+  "W5": 4,
+  "faults": [
+   {
+    "opening": 3,
+    "line": "W3",
+    "what": "'On the way there': no place has been named; and 'she's passed off as a foreign princess, plays along' doesn't say by whom, so you read it twice"
+   },
+   {
+    "opening": 2,
+    "line": "W3",
+    "what": "'the others' and 'take him on as well': which others, and as well as whom?"
+   },
+   {
+    "opening": 1,
+    "line": "P1",
+    "what": "the tattooist holds something like a blue feather or hand mirror; no ink and no tattooing to be seen"
+   },
+   {
+    "opening": 2,
+    "line": "P2",
+    "what": "trident, helmet and shield in front clutter the feet of the fighters"
+   },
+   {
+    "opening": 2,
+    "line": "P3",
+    "what": "the trident stands against Adolin's leg"
+   },
+   {
+    "opening": 1,
+    "line": "P4",
+    "what": "two old tents for an army's barracks"
+   },
+   {
+    "opening": 3,
+    "line": "P5",
+    "what": "Shallan is neat and clean after a hard journey"
+   },
+   {
+    "opening": 2,
+    "line": "W1",
+    "what": "the brutal fight and wanting to be underestimated are confirmed; the smith and the word luck I couldn't find"
+   },
+   {
+    "opening": 3,
+    "line": "W2",
+    "what": "the meeting is well into the book, though before the middle"
+   },
+   {
+    "opening": 3,
+    "line": "W5",
+    "what": "1 and 3 are both a bare plain under the same blue sky"
+   }
+  ],
+  "looked_up": true
+ },
+ {
+  "key": "253659c3",
+  "P1": 4,
+  "P2": 5,
+  "P3": 4,
+  "P4": 4,
+  "P5": 4,
+  "W1": 4,
+  "W2": 4,
+  "W3": 4,
+  "W4": 4,
+  "W5": 4,
+  "faults": [
+   {
+    "opening": 3,
+    "line": "P1",
+    "what": "one man where the words have several, and the wolf stands calmly, it doesn't burst in"
+   },
+   {
+    "opening": 3,
+    "line": "P3",
+    "what": "Fitz sits in the snow in a thin tunic, without coat or wound"
+   },
+   {
+    "opening": 2,
+    "line": "P4",
+    "what": "a cheerful square with flags and gables for a grim castle town in a hard winter"
+   },
+   {
+    "opening": 1,
+    "line": "P5",
+    "what": "the raider is a stock viking"
+   },
+   {
+    "opening": 1,
+    "line": "W1",
+    "what": "known from memory; the dream isn't in the pages I could read"
+   },
+   {
+    "opening": 3,
+    "line": "W2",
+    "what": "the wolf's name comes about a third into the book"
+   },
+   {
+    "opening": 1,
+    "line": "W3",
+    "what": "'is running about in the middle of it' sounds like play"
+   },
+   {
+    "opening": 1,
+    "line": "W4",
+    "what": "a raid and a girl in danger could be many books; the dream is what makes it this one"
+   },
+   {
+    "opening": 2,
+    "line": "W5",
+    "what": "'The dream drives him back' skips that he had meant never to return"
+   }
+  ],
+  "looked_up": true
+ }
+]

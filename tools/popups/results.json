@@ -240,17 +240,17 @@
  },
  "1fbca6a3-f192-49a1-b121-2afcc91a126c": {
   "title": "Born Free",
-  "pass": false,
-  "clean": false,
+  "pass": true,
+  "clean": true,
   "scores": {
    "P1": 4,
-   "P2": 5,
-   "P3": 5,
+   "P2": 4,
+   "P3": 4,
    "P4": 4,
-   "P5": 5,
+   "P5": 4,
    "W1": 5,
-   "W2": 5,
-   "W3": 4,
+   "W2": 4,
+   "W3": 5,
    "W4": 5,
    "W5": 5
   },
@@ -258,30 +258,35 @@
    [
     1,
     "P1",
-    "the cubs sit out in the open, not in a crack in the rocks"
+    "the cubs sit on the open path, not in a crack in the rock"
+   ],
+   [
+    3,
+    "P2",
+    "a vulture and flowers in front take some attention from the hunt"
    ],
    [
     3,
     "P3",
-    "a lit lantern stands in the grass right in front of a lioness"
+    "the lioness is very big beside the two people, even with them further off"
    ],
    [
-    2,
+    3,
     "P4",
-    "an island with palms for the Kenyan coast"
-   ],
-   [
-    2,
-    "W3",
-    "'She rides on the roof' comes straight after Joy, so for a moment it's Joy on the roof"
+    "a springbok doesn't live in Kenya; a gazelle was meant"
    ],
    [
     1,
-    "script",
-    "only 28% of the lion cub can be seen"
+    "P5",
+    "the cub in George's hands looks like a fox or a ginger kitten, not like the other two"
+   ],
+   [
+    3,
+    "W2",
+    "teaching her to live wild is from the second half, but it is what the book is known for"
    ]
   ],
-  "sizes": "new"
+  "mended": true
  },
  "4218554b-ceac-4ca3-8335-8057fe548b68": {
   "title": "After the Snow",
@@ -794,42 +799,47 @@
  "3322d18c-bf1b-499d-9f21-de0a640afa80": {
   "title": "Lady Chatterley's Lover",
   "pass": true,
-  "clean": false,
+  "clean": true,
   "scores": {
-   "P1": 3,
-   "P2": 4,
+   "P1": 4,
+   "P2": 5,
    "P3": 4,
    "P4": 4,
    "P5": 5,
    "W1": 5,
    "W2": 5,
-   "W3": 5,
+   "W3": 4,
    "W4": 5,
    "W5": 5
   },
   "faults": [
    [
-    3,
-    "P1",
-    "he bends over the lawn with his hands behind him; the tub is out of reach and his head isn't in it"
-   ],
-   [
     1,
-    "P2",
-    "the two stand at the sides and the empty staircase is in the middle"
+    "P1",
+    "Nothing of the mine or its smoke to be seen"
    ],
    [
     2,
     "P3",
-    "the gun is held level and points at Clifford's head"
+    "Clifford sits in the snow in a thin suit, no coat or rug"
    ],
    [
     3,
     "P4",
-    "a log cabin for the keeper's stone cottage, and no yard"
+    "Mountain fir forest and a log cabin; the book has an old oak wood in the Midlands"
+   ],
+   [
+    1,
+    "P4",
+    "Bright blue sky and sun, though a grim grey place is asked for"
+   ],
+   [
+    2,
+    "W3",
+    "'he wouldn't mind if she had a child by another man' comes without any lead-up"
    ]
   ],
-  "sizes": "new"
+  "mended": true
  },
  "311a587d-91ba-57ad-ac1f-27c9ee37c6d4": {
   "title": "Phaedrus",
@@ -1528,47 +1538,67 @@
  "3c7641a7-9a93-4040-b9eb-9737031b94de": {
   "title": "A Student's A-Z of Psychology",
   "pass": true,
-  "clean": false,
+  "clean": true,
   "scores": {
    "P1": 4,
-   "P2": 5,
-   "P3": 5,
+   "P2": 4,
+   "P3": 4,
    "P4": 4,
-   "P5": 4,
-   "W1": 5,
+   "P5": 5,
+   "W1": 4,
    "W2": 5,
-   "W3": 5,
-   "W4": 5,
-   "W5": 3
+   "W3": 4,
+   "W4": 4,
+   "W5": 4
   },
   "faults": [
    [
-    3,
+    1,
     "P1",
-    "the young man runs and nobody is on the telephone; you wouldn't guess that he is repeating a number"
+    "No food to be seen, the bucket is small and grey"
+   ],
+   [
+    2,
+    "P1",
+    "She reaches out from two steps away, not at the sleeper"
    ],
    [
     1,
+    "P2",
+    "The bell is small and pale against the white coat"
+   ],
+   [
+    3,
     "P3",
-    "Pavlov's dog is a toy next to him"
+    "The cup is small and hard to make out"
    ],
    [
     1,
     "P4",
-    "a sorcerer's laboratory with lightning; in 3 a detective's office"
+    "A hotel corridor with a red carpet, not a laboratory"
    ],
    [
-    3,
-    "P5",
-    "nothing shows who has the number and who disturbs him; the cup is lost against the lamp"
+    2,
+    "W1",
+    "True of sleep research; that this book tells it can't be seen from what we have, though the subject belongs in it"
+   ],
+   [
+    2,
+    "W3",
+    "Five short sentences, 'Wake her' twice"
+   ],
+   [
+    2,
+    "W4",
+    "The least of the three: many people know this about dreams"
    ],
    [
     3,
     "W5",
-    "three loose subjects, nothing leads from one to the next (it is an alphabetical book)"
+    "Three subjects, held together by one linking sentence"
    ]
   ],
-  "sizes": "new"
+  "mended": true
  },
  "7ecd5a56-6890-481d-809d-4c50dca262ee": {
   "title": "Die Dao van Daan van der Walt",
@@ -1678,51 +1708,52 @@
  "53755e27-6888-4b66-88de-b2cd823eafd7": {
   "title": "Graham Greene",
   "pass": true,
-  "clean": false,
+  "clean": true,
   "scores": {
    "P1": 4,
    "P2": 4,
-   "P3": 3,
+   "P3": 5,
    "P4": 4,
    "P5": 4,
    "W1": 5,
    "W2": 5,
    "W3": 5,
    "W4": 5,
-   "W5": 3
+   "W5": 4
   },
   "faults": [
    [
-    2,
+    3,
     "P1",
-    "the friend waves from the platform as if she stayed behind, while it is she who is being seen off"
+    "the two face each other; the words have them travelling side by side"
+   ],
+   [
+    1,
+    "P1",
+    "no drain, and Harris holds a flat newspaper rather than swatting"
    ],
    [
     2,
     "P2",
-    "three people, a suitcase and a train in one row; the train they are catching is lost behind them"
+    "three people in a row before a busy train, the friend easily lost"
    ],
    [
     1,
-    "P3",
-    "cockroaches as big as a man's head"
-   ],
-   [
-    3,
     "P4",
-    "a tropical garden with a waterfall and a parrot, too pretty for this road"
+    "an open veranda for a hotel room"
    ],
    [
-    3,
+    2,
     "P5",
-    "the two yellow teeth can't be seen, and the man looks harmless"
+    "nothing marks the woman as a reporter"
    ],
    [
     3,
     "W5",
-    "three separate novels, nothing leads from one to the next (it is a collection)"
+    "three separate novels, as it has to be here"
    ]
-  ]
+  ],
+  "mended": true
  },
  "34308e54-3c41-45fc-bf31-89d8554912f2": {
   "title": "'n Vurk in die pad",
@@ -1767,47 +1798,62 @@
  "34828dd6-f440-42f9-9f2c-056de6a732dd": {
   "title": "Little Women",
   "pass": true,
-  "clean": false,
+  "clean": true,
   "scores": {
-   "P1": 3,
+   "P1": 4,
    "P2": 4,
    "P3": 4,
    "P4": 4,
-   "P5": 4,
-   "W1": 5,
+   "P5": 5,
+   "W1": 4,
    "W2": 5,
-   "W3": 5,
+   "W3": 4,
    "W4": 5,
-   "W5": 5
+   "W5": 4
   },
   "faults": [
    [
-    1,
+    2,
     "P1",
-    "two of the four sisters are there, and the poor woman walks in the street instead of lying in her cold room; in 2 the boy stands in front of the curtain, not behind it"
+    "The boy stands in front of the curtain and Jo beside it; nobody is behind it"
+   ],
+   [
+    3,
+    "P1",
+    "No book or burnt pages to be seen, only a quill; it's a quarrel by a fire"
    ],
    [
     2,
     "P2",
-    "the curtain fills the middle and the dancers are squeezed in behind the boy"
+    "The curtain in the middle draws the eye before the two people"
    ],
    [
     2,
     "P3",
-    "a stage curtain stands by itself in the middle of a ballroom"
+    "The curtain stands loose in the middle of the hall, across the foot of the stairs"
    ],
    [
-    2,
+    3,
     "P4",
-    "a throne room; it is a neighbour's party in a small town"
+    "Green summer land outside the window, while this happens in winter"
    ],
    [
-    1,
-    "P5",
-    "the poor woman and her child look well dressed and well fed"
+    3,
+    "W1",
+    "'her sisters' go: only Meg and Jo do, Beth stays at home"
+   ],
+   [
+    3,
+    "W3",
+    "The burning is told backwards, from the shout to the years of work to the loss; it takes a moment"
+   ],
+   [
+    3,
+    "W5",
+    "Jumps from the party to the quarrel with no link"
    ]
   ],
-  "sizes": "same"
+  "mended": true
  },
  "8430036a-7742-4063-80e1-97b9b96ad056": {
   "title": "The House of Mirth",
@@ -2376,63 +2422,48 @@
  },
  "42cfb727-f188-4e62-9b65-b8a9bf084b97": {
   "title": "Huisgenoot Wenresepte 2",
-  "pass": false,
-  "clean": false,
+  "pass": true,
+  "clean": true,
   "scores": {
    "P1": 4,
-   "P2": 4,
+   "P2": 5,
    "P3": 5,
-   "P4": 4,
+   "P4": 5,
    "P5": 5,
-   "W1": 3,
+   "W1": 4,
    "W2": 5,
-   "W3": 3,
-   "W4": 3,
-   "W5": 3
+   "W3": 4,
+   "W4": 4,
+   "W5": 4
   },
   "faults": [
    [
-    3,
+    2,
     "P1",
-    "she holds a plate and cloth; second helping can hardly be seen"
+    "nothing in the picture says recipes; she might be writing a letter"
    ],
    [
-    2,
-    "P2",
-    "trophy, sack and tables stand about in front of the two women"
-   ],
-   [
-    2,
-    "P3",
-    "the scissors are as long as her arm"
-   ],
-   [
-    1,
-    "P4",
-    "a grand Victorian parlour; not specially a South African home"
-   ],
-   [
-    2,
+    3,
     "W1",
-    "that the readers send in the recipes and these are winners among them can't be found; a bookseller only says a selection of the most popular recipes published in the magazine"
+    "285 recipes, Bets se brood and the whisked bread with cheese or raisins are confirmed; the page numbers were not found"
    ],
    [
     3,
     "W3",
-    "'One helping wasn't enough' is advertising talk"
+    "'another, which you whisk together, and you can make that one again' is a mouthful"
    ],
    [
-    3,
+    1,
     "W4",
-    "could stand under any second cookery book; not one dish is named"
+    "opening 1 is about the magazine and would do for any of the series"
    ],
    [
-    3,
+    2,
     "W5",
-    "begins anew each time; 3 only says that it is part two"
+    "it goes from the reader to the compiler and back to the reader"
    ]
   ],
-  "sizes": "new"
+  "mended": true
  },
  "3be12f29-98e9-465f-ab1b-3c96a796ce40": {
   "title": "Hockly's Insolvency Law",
@@ -2950,13 +2981,13 @@
  "336bdd20-82b8-4480-b565-bba7ba5bacb9": {
   "title": "Inheritance",
   "pass": true,
-  "clean": false,
+  "clean": true,
   "scores": {
-   "P1": 3,
-   "P2": 4,
-   "P3": 3,
+   "P1": 4,
+   "P2": 5,
+   "P3": 4,
    "P4": 4,
-   "P5": 4,
+   "P5": 5,
    "W1": 5,
    "W2": 5,
    "W3": 4,
@@ -2967,45 +2998,35 @@
    [
     1,
     "P1",
-    "no hive, no queen and no royal jelly, only two bees and a jar of honey"
+    "No fruit or empty barrel: you see a hurt sailor, not scurvy"
    ],
    [
-    1,
-    "P2",
-    "the big bee takes all the attention from the beekeeper and the jar"
-   ],
-   [
-    1,
+    2,
     "P3",
-    "a bee as big as the beekeeper hangs in the sky"
-   ],
-   [
-    2,
-    "P4",
-    "the doctor gives his advice in the kitchen at night"
+    "Fruit on three tables of different sizes"
    ],
    [
     1,
-    "P5",
-    "the beekeeper looks like an old woman with long white hair"
+    "P4",
+    "Any sailing ship; nothing says a long voyage"
    ],
    [
-    2,
+    1,
     "W3",
-    "'the sugar in it' comes late; you look back for what 'it' is"
+    "'They aren't tougher than the rest, they were born with ...': two sentences joined by a comma"
    ],
    [
     3,
     "W4",
-    "the gene 'that has to do with stress' stays vague"
+    "'Sometimes an odd gene is a gift' is general"
    ],
    [
     3,
     "W5",
-    "three loose examples; nothing leads from one to the next"
+    "Three separate cases, well linked by the first sentences"
    ]
   ],
-  "sizes": "same"
+  "mended": true
  },
  "c2a161ac-dcde-4d60-915c-37cb2b9d1ba5": {
   "title": "Fiela se Kind",
@@ -3618,63 +3639,53 @@
  },
  "c392bc69-bb9d-4f1d-8150-2aa2693588f8": {
   "title": "Classics Appreciation Society Condensations",
-  "pass": false,
-  "clean": false,
+  "pass": true,
+  "clean": true,
   "scores": {
    "P1": 4,
-   "P2": 4,
-   "P3": 5,
+   "P2": 5,
+   "P3": 4,
    "P4": 4,
    "P5": 4,
    "W1": 5,
    "W2": 5,
    "W3": 4,
    "W4": 5,
-   "W5": 3
+   "W5": 4
   },
   "faults": [
    [
-    2,
+    1,
     "P1",
-    "one loaf in his hand, not a roll under each arm"
-   ],
-   [
-    3,
-    "P2",
-    "the three stand in a row close together, the rock is lost behind the rower"
+    "the candlestick stands by itself on a little table; the bishop points at Valjean instead of bringing it"
    ],
    [
     3,
     "P3",
-    "the boat stands on what looks like brick paving"
+    "the boat and the old man stand on ground beside the water, the oar is hidden behind his hair and looks like a staff"
    ],
    [
-    3,
+    1,
     "P4",
-    "no river to be seen, and a burning castle that belongs to another hell"
+    "a rich parlour with an electric standard lamp and family portraits, for a poor bishop in 1815"
    ],
    [
     3,
     "P5",
-    "one ghost for all the waiting dead"
+    "the dead are cheerful villagers in bright clothes, with children, though white was asked for"
    ],
    [
     3,
     "W3",
-    "\"he won't have him in the boat\": which he and which him takes a moment"
+    "'an old man with burning eyes to row them to Hell. He hits the slow ones': a lot in one breath"
    ],
    [
     3,
     "W5",
-    "three loose stories; nothing says that they are three books in one volume"
-   ],
-   [
-    2,
-    "script",
-    "\"roll under each arm eating a third\" stands in another pop-up too"
+    "three separate stories, as the book is; only 'in the first', 'in another' tie them together"
    ]
   ],
-  "sizes": "new"
+  "mended": true
  },
  "89cec7a9-8e5e-494b-a71f-269620bec831": {
   "title": "Brug van die esels",
@@ -3928,67 +3939,47 @@
  "f1ff2379-b625-5a61-8a3b-6f5018beb6ba": {
   "title": "Perelandra",
   "pass": true,
-  "clean": false,
+  "clean": true,
   "scores": {
    "P1": 4,
-   "P2": 4,
+   "P2": 5,
    "P3": 4,
-   "P4": 3,
+   "P4": 4,
    "P5": 4,
-   "W1": 4,
-   "W2": 5,
-   "W3": 4,
+   "W1": 5,
+   "W2": 4,
+   "W3": 5,
    "W4": 5,
-   "W5": 4
+   "W5": 5
   },
   "faults": [
    [
     2,
     "P1",
-    "the dragon sits some way off; nobody scratches its back"
-   ],
-   [
-    1,
-    "P2",
-    "the coffin fills the middle and half hides behind its own flowers and the two men"
+    "no wave or floating island to be seen, and the belly isn't being scratched"
    ],
    [
     2,
     "P3",
-    "the small dragon is as big as Ransom"
-   ],
-   [
-    1,
-    "P4",
-    "a mansion with a suit of armour and a flower-decked coffin; it is Ransom's cottage"
+    "the dragon sits in a broken eggshell, as if just hatched"
    ],
    [
     2,
     "P4",
-    "an ordinary beach with palms, nothing that floats"
+    "jungle with a waterfall; nothing floats"
    ],
    [
     3,
     "P5",
-    "Weston is just a stout man in a buttoned shirt; nothing sets him off as the enemy"
-   ],
-   [
-    2,
-    "W1",
-    "the dragon that wants scratching is right as I remember it, but I could not find it in a source"
+    "Weston in a straw hat looks like a farmer"
    ],
    [
     3,
-    "W3",
-    "\"the land that stands still\" and \"just to imagine it\" need a second look"
-   ],
-   [
-    3,
-    "W5",
-    "the man from Earth comes from nowhere, and 2 and 3 are the same place"
+    "W2",
+    "tells of Weston's coming, which the blurb does as well"
    ]
   ],
-  "byEye": true
+  "mended": true
  },
  "9adbf1d6-8777-4e2b-bb5c-64ee9fe97a48": {
   "title": "The Republic of Thieves",
@@ -4251,108 +4242,93 @@
  },
  "c4562f0a-c876-4d77-9eca-32b59338993a": {
   "title": "The Uncollected Henry James",
-  "pass": false,
-  "clean": false,
-  "scores": {
-   "P1": 3,
-   "P2": 4,
-   "P3": 3,
-   "P4": 4,
-   "P5": 4,
-   "W1": 4,
-   "W2": 5,
-   "W3": 4,
-   "W4": 3,
-   "W5": 4
-  },
-  "faults": [
-   [
-    1,
-    "P1",
-    "a man in a top hat holds out a present with a ribbon to nobody; no magazine, no editor"
-   ],
-   [
-    2,
-    "P2",
-    "the bundle of newspapers lies alone on the carpet and he looks past it"
-   ],
-   [
-    3,
-    "P3",
-    "a magnifying glass and a book as high as the people behind the table"
-   ],
-   [
-    3,
-    "P4",
-    "a kitchen table with bread and fruit"
-   ],
-   [
-    3,
-    "P5",
-    "the woman is nobody in the words"
-   ],
-   [
-    2,
-    "W1",
-    "he also checked the words by computer, which is half his case and isn't said"
-   ],
-   [
-    3,
-    "W3",
-    "\"Here are the stories, and his reasons\" sounds like the back of the book"
-   ],
-   [
-    1,
-    "W4",
-    "true of any magazine of the time; in all three not one of the stories is told, not even a title"
-   ],
-   [
-    3,
-    "W5",
-    "2 and 3 are the same man with the same papers"
-   ]
-  ],
-  "sizes": "same"
- },
- "ade9245c-1548-450c-8359-17297624ab88": {
-  "title": "The Horse and His Boy",
   "pass": true,
-  "clean": false,
+  "clean": true,
   "scores": {
-   "P1": 3,
+   "P1": 4,
    "P2": 5,
    "P3": 5,
-   "P4": 4,
+   "P4": 5,
    "P5": 4,
    "W1": 5,
    "W2": 5,
    "W3": 5,
    "W4": 5,
+   "W5": 4
+  },
+  "faults": [
+   [
+    3,
+    "P1",
+    "the woman only stands with a stern look; nothing shows it is about the stories"
+   ],
+   [
+    1,
+    "P5",
+    "the stranger isn't noticeably ugly"
+   ],
+   [
+    3,
+    "W5",
+    "2 and 3 are both Horowitz in a library, and 1 is a story within the book"
+   ]
+  ],
+  "mended": true
+ },
+ "ade9245c-1548-450c-8359-17297624ab88": {
+  "title": "The Horse and His Boy",
+  "pass": true,
+  "clean": true,
+  "scores": {
+   "P1": 4,
+   "P2": 4,
+   "P3": 4,
+   "P4": 4,
+   "P5": 4,
+   "W1": 5,
+   "W2": 5,
+   "W3": 4,
+   "W4": 5,
    "W5": 5
   },
   "faults": [
    [
-    1,
+    3,
     "P1",
-    "the lord turns his back on boy and horse and offers his coins to nobody; the fisherman who sells Shasta isn't there, nor the wall he listens through"
+    "The cat sits a step away and looks at him; it doesn't lie against his back"
+   ],
+   [
+    2,
+    "P1",
+    "Aravis's armour reads as a patterned blue dress"
+   ],
+   [
+    2,
+    "P2",
+    "Two riders and a lion in one row, Aravis not looked at first"
    ],
    [
     3,
     "P3",
-    "the cat is half as big as the boy"
+    "The tombs are hardly higher than the sitting boy"
    ],
    [
     3,
     "P4",
-    "Egyptian pyramids and a pool; the tombs are like beehives"
+    "The tombs are igloos with a lamp burning inside; brown and near the book's beehives, but they look lived in"
+   ],
+   [
+    1,
+    "P5",
+    "The horse is plain brown, in the book it's dappled"
    ],
    [
     2,
-    "P5",
-    "Aravis has no more armour than a white blouse"
+    "W3",
+    "'They gallop off to Narnia ... until one night' sounds at first as if they got there"
    ]
   ],
-  "sizes": "new"
+  "mended": true
  },
  "5d9c4ee8-c54a-49ed-b74e-0a9e5f548e2d": {
   "title": "Robert Louis Stevenson: Seven Novels",
@@ -4726,7 +4702,7 @@
  "a9e51d8c-5e64-4203-9e5f-c69d8152d7ab": {
   "title": "Moerland",
   "pass": true,
-  "clean": false,
+  "clean": true,
   "scores": {
    "P1": 4,
    "P2": 4,
@@ -4736,57 +4712,52 @@
    "W1": 4,
    "W2": 5,
    "W3": 4,
-   "W4": 3,
-   "W5": 4
+   "W4": 4,
+   "W5": 5
   },
   "faults": [
    [
-    2,
+    1,
     "P1",
-    "a single cow walks loose beside the wagon, no team of oxen in front of it"
-   ],
-   [
-    3,
-    "P2",
-    "three men and a truck, all as big and as close; no one thing to look at first"
-   ],
-   [
-    3,
-    "P3",
-    "the gun starts at the armed man's face rather than in his hands"
+    "One spotted milk cow with an udder stands for the oxen, and only one Boer for the party"
    ],
    [
     1,
+    "P2",
+    "The cow and the wagon are bigger than the man, whose bucket is hard to see"
+   ],
+   [
+    1,
+    "P3",
+    "The cow stands loose with its nose to the wagon"
+   ],
+   [
+    2,
     "P4",
-    "a detective's office with a board of suspects"
+    "Giraffes and a volcano make it general Africa"
    ],
    [
     2,
     "P5",
-    "the wife has a flowered straw bonnet, more for a Sunday than for a trek"
+    "Lukas's red spotted bundle on a stick is a comic tramp's"
    ],
    [
-    3,
+    1,
     "W1",
-    "the men with guns are only known from \"right-wing violence plays a part\"; nothing says how"
+    "The wreck of a lorry, the divorce, the failed writer, the right-wing son and Johannesburg are all confirmed; the want of water for the oxen is only likely"
    ],
    [
-    3,
+    1,
     "W3",
-    "\"When the story came out, in 1992\" is a report about the book, not the story"
+    "'A party of Boers trek' snags a little"
    ],
    [
     3,
     "W4",
-    "could be any South African novel of those years; nothing happens to Lukas or the journalist"
-   ],
-   [
-    3,
-    "W5",
-    "steps out of the story to talk about the year it was published"
+    "The journalist's troubles come as a list"
    ]
   ],
-  "byEye": true
+  "mended": true
  },
  "ed31e7d0-7a07-437f-9df0-ae92dd8c1adb": {
   "title": "The Sword of Shannara",
@@ -5199,58 +5170,28 @@
  },
  "bc3324a5-5e34-464f-9741-390326a61b22": {
   "title": "Hamlet",
-  "pass": false,
-  "clean": false,
+  "pass": true,
+  "clean": true,
   "scores": {
-   "P1": 4,
-   "P2": 4,
+   "P1": 5,
+   "P2": 5,
    "P3": 4,
-   "P4": 4,
-   "P5": 4,
+   "P4": 5,
+   "P5": 5,
    "W1": 5,
-   "W2": 4,
+   "W2": 5,
    "W3": 5,
    "W4": 5,
    "W5": 5
   },
   "faults": [
    [
-    2,
-    "P1",
-    "a birthday cake with candles for the funeral pies"
-   ],
-   [
-    3,
-    "P2",
-    "the dead actor lies across the front and the king, whose face it is about, stands small at the side"
-   ],
-   [
     3,
     "P3",
-    "the poison bottle is as tall as the actor's body"
-   ],
-   [
-    1,
-    "P4",
-    "a lawn in front of the castle rather than up on the walls"
-   ],
-   [
-    3,
-    "P5",
-    "Hamlet and the king are on the stage with the actor, so the king could be a player too"
-   ],
-   [
-    3,
-    "W2",
-    "the play is halfway through, and the king's fright in the picture shows how it turns out"
-   ],
-   [
-    1,
-    "script",
-    "the torch is too small to see"
+    "the bottle and the murderer are over the sleeping king's legs, and the footlights run up against his body"
    ]
   ],
-  "byEye": true
+  "mended": true
  },
  "6217ac61-1fed-461d-9b3f-8f26532c720a": {
   "title": "Sleeping Murder",
@@ -5883,17 +5824,72 @@
  },
  "e60756a3-edfe-4202-9aed-fa17249033be": {
   "title": "St Mawr",
-  "pass": false,
-  "clean": false,
+  "pass": true,
+  "clean": true,
   "scores": {
-   "P1": 4,
+   "P1": 5,
    "P2": 4,
-   "P3": 3,
+   "P3": 4,
    "P4": 4,
-   "P5": 5,
+   "P5": 4,
    "W1": 4,
    "W2": 4,
-   "W3": 5,
+   "W3": 4,
+   "W4": 5,
+   "W5": 5
+  },
+  "faults": [
+   [
+    1,
+    "P2",
+    "Lou stands in front of the horse's hindquarters"
+   ],
+   [
+    3,
+    "P3",
+    "St Mawr is without saddle and reins, though the words name the reins"
+   ],
+   [
+    1,
+    "P4",
+    "a farm barn with a hen, not a London mews"
+   ],
+   [
+    2,
+    "P5",
+    "the vicar and Mrs Witt look older than the 1920s"
+   ],
+   [
+    2,
+    "W1",
+    "house and churchyard are found; the word park and her watching of burials I know only from memory"
+   ],
+   [
+    3,
+    "W2",
+    "the accident comes at about two fifths of the book, which is as late as it may be"
+   ],
+   [
+    1,
+    "W3",
+    "three things in the last sentences to keep apart"
+   ]
+  ],
+  "mended": true
+ },
+ "f42fbfc4-0769-4da9-8e0c-5d148c2b4f6b": {
+  "title": "Herman Melville: Treasury of World Masterpieces",
+  "pass": true,
+  "clean": true,
+  "scores": {
+   "P1": 4,
+   "P2": 5,
+   "P3": 4,
+   "P4": 5,
+   "P5": 4,
+   "W1": 4,
+   "W2": 5,
+   "W3": 4,
    "W4": 5,
    "W5": 4
   },
@@ -5901,109 +5897,40 @@
    [
     1,
     "P1",
-    "the horse rears in the street between them; the words are about a sale"
+    "Ahab holds a handful of coins, not one"
    ],
    [
     2,
-    "P2",
-    "window, house, coffin and priest stand in a tight row"
+    "P1",
+    "slate says AB and the card has lines on it, so charity and No Trust don't show"
    ],
    [
     2,
     "P3",
-    "the window is a loose piece of wall next to the house, so she isn't looking out of the house"
+    "barber and stranger stand wide apart for 'beside him'"
    ],
    [
-    1,
-    "P4",
-    "Big Ben and an open square for a stable yard"
+    2,
+    "P5",
+    "the stranger's fur hat can't be made out"
    ],
    [
     2,
     "W1",
-    "that the churchyard is all the garden she has could not be confirmed; the house beside it and the funerals are right"
+    "barber hangs his sign near the stranger, not quite beside him"
    ],
    [
-    3,
-    "W2",
-    "the accident is a turning point near the middle"
+    1,
+    "W3",
+    "'He walks the deck on another' makes you look back for the leg"
    ],
    [
-    2,
+    1,
     "W5",
-    "the churchyard is a side step from the story of the horse"
-   ],
-   [
-    3,
-    "script",
-    "only 26% of the rock can be seen"
+    "three books, so three starts; each is named, which helps"
    ]
   ],
-  "byEye": true
- },
- "f42fbfc4-0769-4da9-8e0c-5d148c2b4f6b": {
-  "title": "Herman Melville: Treasury of World Masterpieces",
-  "pass": true,
-  "clean": false,
-  "scores": {
-   "P1": 3,
-   "P2": 4,
-   "P3": 4,
-   "P4": 4,
-   "P5": 4,
-   "W1": 5,
-   "W2": 5,
-   "W3": 4,
-   "W4": 5,
-   "W5": 3
-  },
-  "faults": [
-   [
-    1,
-    "P1",
-    "no coin on the mast: a sack and heaps of gold lie on the deck, and Ahab holds the hammer away from the mast"
-   ],
-   [
-    2,
-    "P1",
-    "the card 'No Trust' is a blank wooden signpost"
-   ],
-   [
-    3,
-    "P1",
-    "two of the three 'huge' tortoises are small and half hidden"
-   ],
-   [
-    1,
-    "P2",
-    "whale, money and two men all ask to be looked at"
-   ],
-   [
-    1,
-    "P3",
-    "the whale lies right against the rail"
-   ],
-   [
-    2,
-    "P4",
-    "the barber stands on a landing stage and not in his shop"
-   ],
-   [
-    1,
-    "P5",
-    "Ahab in a modern peaked cap"
-   ],
-   [
-    3,
-    "W3",
-    "long run from 'three, huge and very old, that bump about'"
-   ],
-   [
-    1,
-    "W5",
-    "1 and 3 are both on the same ship's deck, and the three are loose stories"
-   ]
-  ]
+  "mended": true
  },
  "d8ffc8b5-98fc-4d0b-9020-fdb2eaa7d332": {
   "title": "Les Rougon-Macquart",
@@ -6546,128 +6473,108 @@
  },
  "cb9a1a7b-4fc4-5ee5-a872-25aadcd7f375": {
   "title": "A Burnt-Out Case",
-  "pass": false,
-  "clean": false,
+  "pass": true,
+  "clean": true,
   "scores": {
    "P1": 4,
-   "P2": 3,
-   "P3": 3,
-   "P4": 3,
-   "P5": 5,
-   "W1": 3,
+   "P2": 4,
+   "P3": 4,
+   "P4": 4,
+   "P5": 4,
+   "W1": 4,
    "W2": 4,
-   "W3": 4,
+   "W3": 5,
    "W4": 5,
-   "W5": 3
+   "W5": 5
   },
   "faults": [
    [
-    3,
-    "W1",
-    "wrong order: Rycker brings out the magazine in his own house first, and Deo Gratias goes missing some two months after that; 'Then' puts it the other way round"
-   ],
-   [
-    3,
-    "W5",
-    "follows on from opening 2 as if it came later"
-   ],
-   [
-    3,
+    2,
     "P1",
-    "a loose sheet of newspaper, not a magazine with his face"
+    "a newspaper instead of a magazine with his face on it"
+   ],
+   [
+    3,
+    "P2",
+    "the two bodies lie close above each other in the dark"
+   ],
+   [
+    3,
+    "P3",
+    "Deo Gratias lies stiff as a board across a stream"
+   ],
+   [
+    1,
+    "P4",
+    "acacias and reeds: savanna rather than the forest along the Congo; in 3 a burning lantern, where in the book the torch dies"
+   ],
+   [
+    3,
+    "P5",
+    "that Deo Gratias has no fingers or toes can't be seen"
    ],
    [
     2,
-    "P2",
-    "Querry sits squeezed into the corner behind flowers, the lantern hangs loose behind"
-   ],
-   [
-    1,
-    "P3",
-    "the steamboat is a toy, no higher than the men's waists"
-   ],
-   [
-    1,
-    "P4",
-    "a palm beach by the sea, not a landing on the Congo"
-   ],
-   [
-    3,
-    "P4",
-    "a bare poor room, where Rycker has a manager's house"
+    "W1",
+    "in the book Rycker tells his wife to fetch the old copy of Time; the rest is right"
    ],
    [
     3,
     "W2",
-    "who he is comes out"
-   ],
-   [
-    1,
-    "W3",
-    "'keeps going up' and 'stops for good' - the last sentence is needed to follow it"
+    "finding him in the forest comes towards the middle"
    ]
   ],
-  "sizes": "same"
+  "mended": true
  },
  "e2c73c50-86a5-44e6-8ed5-f9af7f209d52": {
   "title": "The Autumn Republic",
   "pass": true,
-  "clean": false,
+  "clean": true,
   "scores": {
-   "P1": 3,
-   "P2": 4,
-   "P3": 4,
-   "P4": 3,
-   "P5": 5,
-   "W1": 5,
-   "W2": 5,
+   "P1": 4,
+   "P2": 5,
+   "P3": 5,
+   "P4": 4,
+   "P5": 4,
+   "W1": 4,
+   "W2": 4,
    "W3": 4,
-   "W4": 3,
-   "W5": 4
+   "W4": 5,
+   "W5": 5
   },
   "faults": [
    [
-    2,
-    "P1",
-    "the little dolls aren't to be seen, and they are what the words are about"
-   ],
-   [
-    3,
-    "P1",
-    "two men in the same coat, far apart; you can't see that they are enemies"
-   ],
-   [
-    3,
-    "P2",
-    "small figures behind two cannons"
-   ],
-   [
     1,
-    "P3",
-    "the black flag lies over the horse and cart"
+    "P1",
+    "Tamas peers past a single soldier; 'full of soldiers' has to be imagined"
    ],
    [
     3,
     "P4",
-    "knights' tents, a helmet, sword and shield in a world of muskets"
+    "a counting-house, not an army camp; as near as it gets"
+   ],
+   [
+    3,
+    "P5",
+    "the general wears the same blue as Tamas in 1"
+   ],
+   [
+    3,
+    "W1",
+    "he goes into the camp on another errand (to help free Taniel) and hopes it leads to his son; the words make it look like one plan"
+   ],
+   [
+    3,
+    "W2",
+    "the general who sells gunpowder is a discovery, though a small one"
    ],
    [
     3,
     "W3",
-    "sounds like the back of the book"
-   ],
-   [
-    3,
-    "W4",
-    "could be any war story: no name, no detail of its own"
-   ],
-   [
-    3,
-    "W5",
-    "Tamas and Taniel have both gone"
+    "two threads, the son and the gunpowder, side by side without a link"
    ]
   ],
-  "byEye": true
+  "mended": true
  },
  "d5633e80-a5a1-46f6-b5cf-cd13ea121ea0": {
   "title": "Animal Farm",
@@ -6727,72 +6634,47 @@
  "64046054-5e0a-467b-a22f-78c964408e63": {
   "title": "Die nuwe kookboek in kleur",
   "pass": true,
-  "clean": false,
+  "clean": true,
   "scores": {
    "P1": 4,
-   "P2": 4,
-   "P3": 4,
-   "P4": 4,
+   "P2": 5,
+   "P3": 5,
+   "P4": 5,
    "P5": 5,
    "W1": 4,
    "W2": 5,
    "W3": 4,
-   "W4": 3,
-   "W5": 3
+   "W4": 4,
+   "W5": 4
   },
   "faults": [
    [
-    1,
-    "P1",
-    "the open page shows a sailing boat, not food"
-   ],
-   [
     3,
     "P1",
-    "no picture beside a plate: she stirs and the cake stands by itself"
-   ],
-   [
-    3,
-    "P2",
-    "the cake is a small thing in a full kitchen"
-   ],
-   [
-    1,
-    "P3",
-    "the cloth and what is on it stand loose in the room, and the bowls hang over the edge"
-   ],
-   [
-    2,
-    "P3",
-    "a grey patch hangs behind the cloud"
-   ],
-   [
-    3,
-    "P4",
-    "a farmhouse stove and long apron, older than a book in colour"
+    "the book is in her hands, not propped open beside the dish"
    ],
    [
     1,
     "W1",
-    "why the title says 'in kleur' is a likely guess, not something we know"
+    "nothing says which recipes are in it; the chicken is an example, and harmless"
    ],
    [
     3,
     "W3",
-    "long last sentence"
+    "'it comes out of the oven': 'it' is the live hen of 2, which gives a small jolt"
    ],
    [
     3,
     "W4",
-    "true of any cookery book with pictures"
+    "fits many cookery books with pictures"
    ],
    [
-    1,
+    3,
     "W5",
-    "a title, a word list and a dinner: loose notes"
+    "from a live hen under the arm to the oven in one step"
    ]
   ],
-  "byEye": true
+  "mended": true
  },
  "eb72ff40-b5b8-42e8-b9c5-157c61e3f034": {
   "title": "Alice's Adventures in Wonderland",
@@ -7166,62 +7048,72 @@
  "a9ab51ad-869f-44b8-880b-440b9d8d6a4d": {
   "title": "Die Ruiter in die Nag",
   "pass": true,
-  "clean": false,
+  "clean": true,
   "scores": {
    "P1": 4,
    "P2": 4,
-   "P3": 5,
-   "P4": 3,
+   "P3": 4,
+   "P4": 4,
    "P5": 4,
    "W1": 4,
    "W2": 4,
-   "W3": 5,
-   "W4": 3,
-   "W5": 5
+   "W3": 4,
+   "W4": 4,
+   "W5": 4
   },
   "faults": [
    [
-    2,
+    3,
     "P1",
-    "he stands in full view of the men he is spying on"
+    "The waiting Boer holds his gun towards the rider, so it could be an ambush"
    ],
    [
-    2,
+    3,
     "P2",
-    "three men, tent, fire and windmill fight for attention"
+    "Two figures far apart with an empty middle"
    ],
    [
-    2,
+    1,
     "P3",
-    "the tent is no taller than the man sitting before it"
+    "The soldier's coins are as big as his hand"
    ],
    [
     1,
     "P4",
-    "a Wild West street with false fronts, and in 2 the mesas of Arizona"
+    "General grassland with acacias"
    ],
    [
     1,
     "P5",
-    "the soldier is meant to be British but could be from anywhere"
+    "The young farmer has a full dark beard and looks forty"
    ],
    [
-    1,
+    3,
     "W1",
-    "agrees with the summary of the film made of it; the book itself could not be checked"
+    "All in the synopsis of the film made from the book; the book itself couldn't be seen"
    ],
    [
-    2,
+    3,
     "W2",
-    "tells at once that he is a spy, though that is what the story starts from"
+    "Says outright that he's a spy; it is the premise, but the second opening builds it up as a secret"
+   ],
+   [
+    3,
+    "W3",
+    "The last sentence explains the title"
    ],
    [
     2,
     "W4",
-    "2 and 3 could be any spy story; no detail that is only here"
+    "No scene that only this book has"
+   ],
+   [
+    3,
+    "W5",
+    "The third mostly explains the second"
    ]
   ],
-  "sizes": "new"
+  "mended": true
  },
  "8e7b9cdb-42aa-469d-9247-b0900a711721": {
   "title": "The Complete Illustrated Works of Oscar Wilde",
@@ -7280,221 +7172,242 @@
  "861ed1fc-09dd-43ea-8318-2be02625439f": {
   "title": "The Enchanted Island",
   "pass": true,
-  "clean": false,
+  "clean": true,
   "scores": {
    "P1": 4,
    "P2": 4,
-   "P3": 4,
-   "P4": 3,
+   "P3": 5,
+   "P4": 4,
    "P5": 4,
-   "W1": 5,
-   "W2": 4,
+   "W1": 4,
+   "W2": 5,
    "W3": 5,
-   "W4": 4,
-   "W5": 3
+   "W4": 5,
+   "W5": 4
   },
   "faults": [
    [
     1,
     "P1",
-    "he looks straight at Ariel, while the words say he can't see who's playing"
+    "the lyre can hardly be seen, so the music is lost"
    ],
    [
-    2,
+    1,
     "P2",
-    "bright throne in the middle draws the eye away from dagger and king"
-   ],
-   [
-    3,
-    "P3",
-    "the knight and the daughter stand half inside each other"
+    "Ariel is pale against the sea and the palms"
    ],
    [
     2,
     "P4",
-    "the king has his bed in a throne room; it should be a bedchamber off a dark passage"
+    "a pillared hall with a chequered floor rather than a Scottish castle"
    ],
    [
-    3,
+    1,
     "P5",
-    "nothing tells that she is his daughter; she looks like his queen"
-   ],
-   [
-    2,
-    "W2",
-    "tells what Macbeth is about to do"
+    "Ariel's wings and lyre look like a rucksack"
    ],
    [
     3,
-    "W4",
-    "stops at a mild question; what is at stake is left out"
+    "W1",
+    "he gave it to two of his three daughters, not simply 'to his daughters'"
    ],
    [
     3,
     "W5",
-    "three separate stories; nothing leads from one to the next"
+    "three separate stories, which is what the book is"
    ]
-  ]
+  ],
+  "mended": true
  },
  "8ba3b4c5-2329-4c30-8661-adf1dc8bd176": {
   "title": "Gardens of the Moon",
   "pass": true,
-  "clean": false,
+  "clean": true,
   "scores": {
    "P1": 4,
-   "P2": 3,
+   "P2": 4,
+   "P3": 4,
+   "P4": 4,
+   "P5": 4,
+   "W1": 4,
+   "W2": 4,
+   "W3": 4,
+   "W4": 5,
+   "W5": 4
+  },
+  "faults": [
+   [
+    2,
+    "P1",
+    "Whiskeyjack stands by while she reads; he isn't there in the book nor in that sentence"
+   ],
+   [
+    3,
+    "P1",
+    "the assassin points and has his bow on his back; no shot to be seen"
+   ],
+   [
+    1,
+    "P2",
+    "the rioting city can't be seen"
+   ],
+   [
+    3,
+    "P3",
+    "the assassin is as tall as the houses and stands in the street"
+   ],
+   [
+    2,
+    "P4",
+    "carpets and teapot are too cosy for a siege camp"
+   ],
+   [
+    1,
+    "P5",
+    "Whiskeyjack has the same looks years later"
+   ],
+   [
+    3,
+    "W1",
+    "it is a crossbow bolt, not an arrow"
+   ],
+   [
+    3,
+    "W2",
+    "tells how he escapes the shot"
+   ],
+   [
+    1,
+    "W3",
+    "'Whiskeyjack, who is one' takes a second to place"
+   ],
+   [
+    3,
+    "W5",
+    "a new person in a new city; only the army links him"
+   ]
+  ],
+  "mended": true
+ },
+ "7319daec-cd71-44d8-a221-12e4b39eb379": {
+  "title": "Freakonomics",
+  "pass": true,
+  "clean": true,
+  "scores": {
+   "P1": 4,
+   "P2": 5,
+   "P3": 4,
+   "P4": 4,
+   "P5": 4,
+   "W1": 4,
+   "W2": 4,
+   "W3": 4,
+   "W4": 5,
+   "W5": 4
+  },
+  "faults": [
+   [
+    2,
+    "P1",
+    "she writes with a quill on one sheet; no pile of tests"
+   ],
+   [
+    2,
+    "P3",
+    "quill and inkwells in a school of the 1990s"
+   ],
+   [
+    1,
+    "P4",
+    "an old-fashioned school rather than a day care"
+   ],
+   [
+    1,
+    "P5",
+    "one parent only; the woman looks like an office clerk"
+   ],
+   [
+    2,
+    "W1",
+    "that the cheating teachers stay behind is the authors' guess, not a finding"
+   ],
+   [
+    3,
+    "W2",
+    "gives the answer to the riddle on the cover, about their mothers"
+   ],
+   [
+    1,
+    "W3",
+    "'it makes them pay' and 'More of them come late than before' are a little stiff"
+   ],
+   [
+    3,
+    "W5",
+    "three cases; only Chicago links two of them"
+   ]
+  ],
+  "mended": true
+ },
+ "84ce5eb5-5c99-4f87-8e11-1a64d59fe794": {
+  "title": "The Sports Book",
+  "pass": true,
+  "clean": true,
+  "scores": {
+   "P1": 4,
+   "P2": 4,
    "P3": 4,
    "P4": 4,
    "P5": 4,
    "W1": 5,
    "W2": 5,
    "W3": 4,
-   "W4": 5,
-   "W5": 3
+   "W4": 4,
+   "W5": 4
   },
   "faults": [
    [
-    1,
+    3,
     "P1",
-    "two camp fires on the roofs for a burning city; in 2 no city under the mountain"
+    "Two of the seven defenders"
    ],
    [
-    2,
+    1,
     "P2",
-    "the falling mage, the castle, the birds and the lightning get in the way of the mountain"
+    "The goalkeeper is mixed up with the goal, the houses and the stand"
    ],
    [
     2,
     "P3",
-    "she stands on the clouds, he lies across them, and the mountain hangs no more than they do"
+    "Pitcher and batter are a few steps apart, and the batter isn't at the plate"
    ],
    [
-    1,
+    3,
     "P4",
-    "he should be on a castle wall, not on a roof"
+    "Kabaddi on a running track with a hurdle"
    ],
    [
     3,
     "P5",
-    "Crokus is a cartoon burglar with a mask and a woolly hat"
+    "Kabaddi players in football kit"
    ],
    [
     2,
     "W3",
-    "who the army is, and why, has to be guessed"
-   ],
-   [
-    3,
-    "W5",
-    "three places and three sets of people; nothing connects them"
-   ]
-  ],
-  "sizes": "new"
- },
- "7319daec-cd71-44d8-a221-12e4b39eb379": {
-  "title": "Freakonomics",
-  "pass": true,
-  "clean": false,
-  "scores": {
-   "P1": 3,
-   "P2": 4,
-   "P3": 5,
-   "P4": 3,
-   "P5": 3,
-   "W1": 5,
-   "W2": 5,
-   "W3": 5,
-   "W4": 5,
-   "W5": 3
-  },
-  "faults": [
-   [
-    2,
-    "P1",
-    "one big loaf for the bagels and a steel safe for the box of money"
-   ],
-   [
-    2,
-    "P2",
-    "typewriter, poster and safe crowd round the small loaf"
-   ],
-   [
-    2,
-    "P3",
-    "the safe stands on the floor as tall as the armchair"
-   ],
-   [
-    2,
-    "P4",
-    "a detective's office with a murder board; in 1 a toyland with a smiling sun and a rainbow at dusk"
+    "'hardly better off' needs the first opening"
    ],
    [
     1,
-    "P5",
-    "the woman from the day care is dressed as a Victorian maid"
-   ],
-   [
-    3,
-    "W5",
-    "three loose cases; nothing leads from one to the next"
-   ]
-  ],
-  "sizes": "new"
- },
- "84ce5eb5-5c99-4f87-8e11-1a64d59fe794": {
-  "title": "The Sports Book",
-  "pass": true,
-  "clean": false,
-  "scores": {
-   "P1": 3,
-   "P2": 5,
-   "P3": 4,
-   "P4": 3,
-   "P5": 4,
-   "W1": 5,
-   "W2": 5,
-   "W3": 5,
-   "W4": 4,
-   "W5": 3
-  },
-  "faults": [
-   [
-    1,
-    "P1",
-    "the curling stone is a mossy boulder nobody touches; in 3 there is no boom, and the rope looks like a pole"
-   ],
-   [
-    3,
-    "P2",
-    "the two are far apart with an empty deck between them"
-   ],
-   [
-    1,
-    "P3",
-    "the boulder is as big as the kneeling thrower"
-   ],
-   [
-    3,
-    "P4",
-    "an old sailing ship with a wheel, not a racing boat; in 1 a snowfield with firs and no ice"
-   ],
-   [
-    2,
-    "P5",
-    "only two defenders of the seven, and in running shirts"
-   ],
-   [
-    3,
     "W4",
-    "that boats zigzag against the wind is in any book on sailing"
+    "A penalty is known to everybody"
    ],
    [
-    1,
+    2,
     "W5",
-    "three loose notes on three sports"
+    "Three sports side by side, tied by one idea about time"
    ]
   ],
-  "sizes": "new"
+  "mended": true
  },
  "6e2e5b60-e873-4b05-a049-2ab58e4d8487": {
   "title": "Lolita",
@@ -7544,12 +7457,57 @@
  "aa17ad0b-b3a6-4ee1-8daf-e3aa0f643b3d": {
   "title": "Jonathan Strange & Mr Norrell",
   "pass": true,
-  "clean": false,
+  "clean": true,
   "scores": {
-   "P1": 3,
-   "P2": 4,
+   "P1": 4,
+   "P2": 5,
    "P3": 4,
    "P4": 5,
+   "P5": 4,
+   "W1": 5,
+   "W2": 4,
+   "W3": 5,
+   "W4": 5,
+   "W5": 5
+  },
+  "faults": [
+   [
+    3,
+    "P1",
+    "Vinculus sits beside the hedge, not under it"
+   ],
+   [
+    1,
+    "P1",
+    "one statue for a cathedral full of them, and no friends"
+   ],
+   [
+    3,
+    "P3",
+    "barefoot in rags in the snow, and the hedge is a clipped garden block"
+   ],
+   [
+    2,
+    "P5",
+    "Vinculus is dressed like a caveman"
+   ],
+   [
+    3,
+    "W2",
+    "the prophecy about Strange, well inside the first half"
+   ]
+  ],
+  "mended": true
+ },
+ "9ca6e319-9328-4430-b0a2-90cbc3e7e13b": {
+  "title": "Spud",
+  "pass": true,
+  "clean": true,
+  "scores": {
+   "P1": 4,
+   "P2": 5,
+   "P3": 4,
+   "P4": 4,
    "P5": 4,
    "W1": 4,
    "W2": 4,
@@ -7559,106 +7517,47 @@
   },
   "faults": [
    [
-    1,
+    2,
     "P1",
-    "Mr Norrell was not in the cathedral; he worked the magic from home. In 2 nothing shows that the ships are rain"
-   ],
-   [
-    2,
-    "P2",
-    "the grey ships run into the waves and clouds"
-   ],
-   [
-    1,
-    "P3",
-    "the candle stands on the bare floor in the aisle"
-   ],
-   [
-    1,
-    "P5",
-    "the statue wears a crown and looks like a king; the one that speaks is a small figure"
-   ],
-   [
-    2,
-    "W1",
-    "he does not row out alone: several French officers go"
-   ],
-   [
-    2,
-    "W2",
-    "the ships of rain are better come upon by oneself"
+    "nothing shows that it is about Mandela"
    ],
    [
     3,
-    "W3",
-    "\"He\" and the new man need a moment"
-   ],
-   [
-    3,
-    "W5",
-    "the third begins again with somebody else"
-   ]
-  ],
-  "byEye": true
- },
- "9ca6e319-9328-4430-b0a2-90cbc3e7e13b": {
-  "title": "Spud",
-  "pass": true,
-  "clean": false,
-  "scores": {
-   "P1": 4,
-   "P2": 4,
-   "P3": 4,
-   "P4": 3,
-   "P5": 5,
-   "W1": 4,
-   "W2": 4,
-   "W3": 5,
-   "W4": 4,
-   "W5": 4
-  },
-  "faults": [
-   [
-    1,
-    "P1",
-    "only two boys in a dormitory of eight"
-   ],
-   [
-    2,
-    "P2",
-    "the small television and the desk run into each other"
-   ],
-   [
-    2,
     "P3",
-    "the television stands on a tiny table, turned away from the father"
+    "green slime in the cauldron, and a sea behind the workhouse"
    ],
    [
     1,
     "P4",
-    "a lady's bedroom with wallpaper and a wash jug, not a school dormitory of 1990"
+    "a town outside the windows; the school is in the country"
+   ],
+   [
+    2,
+    "P5",
+    "the tall dark boy can't be placed among his classmates in the book"
    ],
    [
     2,
     "W1",
-    "the father on Mandela could not be looked up, and in February Spud should be at school, not at home with him"
+    "that the boys argue is found, that it is in class is not"
    ],
    [
     3,
     "W2",
-    "the part he gets comes in the middle of the book"
+    "says that he gets the part"
    ],
    [
     2,
-    "W4",
-    "the day itself is in every history book"
+    "W3",
+    "'Spud has a father who swears the man's a communist' is a roundabout way to say his father does"
    ],
    [
     2,
     "W5",
-    "leaves the school and comes back to it"
+    "the three share only Spud"
    ]
-  ]
+  ],
+  "mended": true
  },
  "7bc9a515-d922-48b1-a075-05d0d1cf2cf4": {
   "title": "Switch on Your Brain",
@@ -7778,14 +7677,14 @@
  "a6074430-11e8-48f7-95be-14ef54fd8ac0": {
   "title": "Beaufort",
   "pass": true,
-  "clean": false,
+  "clean": true,
   "scores": {
    "P1": 4,
    "P2": 4,
    "P3": 4,
-   "P4": 3,
-   "P5": 3,
-   "W1": 5,
+   "P4": 4,
+   "P5": 4,
+   "W1": 4,
    "W2": 5,
    "W3": 4,
    "W4": 5,
@@ -7795,40 +7694,45 @@
    [
     3,
     "P1",
-    "a round cartoon bomb with a burning fuse lies in full view, where they should be searching"
+    "The man searching has nothing to search with, and nobody is waiting to go home"
    ],
    [
     2,
     "P2",
-    "many small things; it takes a while to find who is speaking"
+    "The football in the middle draws the eye before the two men"
    ],
    [
     3,
     "P3",
-    "the bomb is as big as his head and shoulders"
+    "The crawling man is half on the path, half on the grass"
    ],
    [
-    2,
+    1,
     "P4",
-    "a cowboys' bunkhouse with a saddle and a horseshoe; in 1 a ruined church with stained glass"
+    "Banners, shield and cannonballs belong to the crusaders, not to an Israeli post; the cellar with hams and wine is a poor bunker"
+   ],
+   [
+    1,
+    "P5",
+    "All in the same green; only the glasses tell them apart"
    ],
    [
     2,
-    "P5",
-    "uniforms of three colours and of the First World War; the crying one has a policeman's cap"
+    "W1",
+    "The game and the trophy are in the book's own opening; that it's played below ground is loose, since they play it anywhere"
    ],
    [
     2,
     "W3",
-    "\"He can't\" and \"one of them\" take a second to sort out"
+    "'they', 'there' and 'the dead boy' need a moment"
    ],
    [
     3,
     "W5",
-    "the third goes back to describing after the death"
+    "The friend's death isn't mentioned again"
    ]
   ],
-  "sizes": "same"
+  "mended": true
  },
  "d719b923-c967-45d5-826a-49c3b40d950b": {
   "title": "Moerbeibos",
@@ -8102,117 +8006,117 @@
  "816cb654-e7f3-4843-b26e-963e90c02309": {
   "title": "Talk with Your Mouth Full",
   "pass": true,
-  "clean": false,
+  "clean": true,
   "scores": {
    "P1": 4,
    "P2": 4,
    "P3": 4,
-   "P4": 3,
+   "P4": 4,
    "P5": 4,
    "W1": 5,
    "W2": 5,
    "W3": 4,
-   "W4": 3,
+   "W4": 4,
    "W5": 4
   },
   "faults": [
    [
     3,
     "P1",
-    "the two who say it are not there; the hostess sits alone and eats"
-   ],
-   [
-    3,
-    "P2",
-    "the guest in purple stands half behind the hostess and lamp"
-   ],
-   [
-    3,
-    "P3",
-    "the wine table stands apart from everybody"
-   ],
-   [
-    2,
-    "P4",
-    "a fairy-tale theatre with a painted castle, not a television studio"
-   ],
-   [
-    3,
-    "P5",
-    "three strangers"
+    "Nothing shows that they are on television"
    ],
    [
     1,
-    "W3",
-    "the title is worked in at the end of 3 like an advertisement"
+    "P2",
+    "The cake is lost against Dan's white apron and hand"
+   ],
+   [
+    2,
+    "P3",
+    "The trophy is almost as big as his head and hides his hat"
    ],
    [
     3,
+    "P4",
+    "A parlour with a grandfather clock instead of the end of a cooking show"
+   ],
+   [
+    1,
+    "P5",
+    "Two real men, told apart well, but in the same storybook chef's hats"
+   ],
+   [
+    2,
+    "W3",
+    "'and it's the two of them' has to be thought about"
+   ],
+   [
+    1,
     "W4",
-    "planning ahead is in any book on parties"
+    "The first could be any caterers"
    ],
    [
     3,
     "W5",
-    "after the prize it stops being a story and gives advice"
+    "The book itself only comes in at the last sentence"
    ]
   ],
-  "byEye": true
+  "mended": true
  },
  "80475e16-5081-4cbe-a256-4461d6037e7e": {
   "title": "Kringe in 'n bos",
   "pass": true,
-  "clean": false,
+  "clean": true,
   "scores": {
    "P1": 4,
    "P2": 4,
    "P3": 4,
-   "P4": 3,
-   "P5": 3,
+   "P4": 4,
+   "P5": 4,
    "W1": 5,
-   "W2": 4,
+   "W2": 5,
    "W3": 4,
    "W4": 5,
-   "W5": 5
+   "W5": 4
   },
   "faults": [
    [
     1,
     "P1",
-    "the hunter has found him already and Saul is behind; no tracks"
+    "No hunters, and Saul is already face to face with the elephant he means to find"
    ],
    [
-    3,
+    2,
     "P2",
-    "the tents run into each other and into the diggers"
+    "The two stand apart, with the shop between them drawing the eye"
    ],
    [
     1,
     "P3",
-    "the hunter stands right under the tusks, half the size he should be"
+    "The biggest elephant in the forest is only about one and a half times Saul's height"
    ],
    [
     1,
     "P4",
-    "fir trees; the Knysna forest is evergreen broadleaf. In 2 a German-looking village"
-   ],
-   [
-    1,
-    "P5",
-    "the hunter in red coat and red cap looks like Father Christmas; in 3 a digger looks like a pirate"
+    "A European wood with toadstools"
    ],
    [
     2,
-    "W2",
-    "his break with his people comes well into the book"
+    "P5",
+    "Saul looks the same as in the hunt years later"
    ],
    [
-    1,
+    2,
     "W3",
-    "the first sentence is long, with an insertion on top of an insertion"
+    "The step back in time needs attention"
+   ],
+   [
+    2,
+    "W5",
+    "Goes back in time after the first and doesn't return to the elephant"
    ]
   ],
-  "sizes": "new"
+  "mended": true
  },
  "76fb7dc8-e630-4bd7-b946-47be49a1ed65": {
   "title": "Moby Dick",
@@ -8317,56 +8221,47 @@
  "db983445-cc26-4168-b93e-9df0445d60ad": {
   "title": "The Complete Illustrated Works of Edgar Allan Poe",
   "pass": true,
-  "clean": false,
+  "clean": true,
   "scores": {
-   "P1": 3,
-   "P2": 4,
-   "P3": 3,
-   "P4": 3,
-   "P5": 4,
+   "P1": 4,
+   "P2": 5,
+   "P3": 4,
+   "P4": 4,
+   "P5": 5,
    "W1": 5,
-   "W2": 5,
+   "W2": 4,
    "W3": 5,
    "W4": 5,
-   "W5": 3
+   "W5": 4
   },
   "faults": [
    [
     1,
     "P1",
-    "the dog stands across the floor from him, not on his chest"
+    "the dog stands two steps away; the words have its weight on his chest"
+   ],
+   [
+    1,
+    "P3",
+    "the hold has room and light enough for a stroll, though he is hidden in the dark among the cargo"
    ],
    [
     1,
     "P4",
-    "lantern and a broad shaft of light, while the words say pitch dark"
+    "the same: a lit crew room with hammocks more than a hiding place"
    ],
    [
     2,
-    "P3",
-    "beetle on the floor as big as the teapot"
-   ],
-   [
-    3,
-    "P2",
-    "dancer and prince pressed together on the left"
-   ],
-   [
-    1,
-    "P5",
-    "ordinary teenager, nothing of a starving stowaway"
-   ],
-   [
-    3,
-    "P4",
-    "clockwork with gears instead of an abbey room with an ebony clock"
+    "W2",
+    "the skull is the first turn of the story"
    ],
    [
     3,
     "W5",
-    "three separate stories with no thread between them"
+    "three separate works, as it has to be here"
    ]
-  ]
+  ],
+  "mended": true
  },
  "a82cac8b-52e1-43e3-bcd4-03a314e24a50": {
   "title": "The Merchant of Venice",
@@ -8420,62 +8315,67 @@
  "cbc6a891-5bf7-49ae-8861-296f2f890e82": {
   "title": "Spud: The Madness Continues",
   "pass": true,
-  "clean": false,
+  "clean": true,
   "scores": {
    "P1": 4,
    "P2": 5,
-   "P3": 5,
+   "P3": 4,
    "P4": 4,
-   "P5": 3,
+   "P5": 4,
    "W1": 4,
    "W2": 4,
-   "W3": 5,
-   "W4": 3,
-   "W5": 4
+   "W3": 4,
+   "W4": 5,
+   "W5": 5
   },
   "faults": [
    [
-    3,
-    "P5",
-    "the play is Noah's Ark and Spud is the Dove of Peace; here he is a page in a tunic facing a king with a crown"
+    1,
+    "P4",
+    "hopscotch chalked on a boys' boarding-school yard, and the car looks newer than 1991"
+   ],
+   [
+    1,
+    "P1",
+    "nothing shows the new diary"
    ],
    [
     3,
-    "W4",
-    "leaves out the one thing only this book has: which play it is and that he's a dove"
+    "P3",
+    "Noah's raised hand lies on his own head"
    ],
    [
     3,
     "P1",
-    "a frightened boy and a stumbling king, no sign of the Ark"
-   ],
-   [
-    1,
-    "P3",
-    "school bags as big as his suitcase lie by themselves"
+    "Spud is dressed more as an angel than as a dove"
    ],
    [
     2,
-    "P4",
-    "any suburb, not South Africa"
+    "P5",
+    "the girls' long skirts look older than 1991"
    ],
    [
     2,
     "W1",
-    "Amanda's sudden flirting couldn't be found in a source"
+    "'without much to show for it' is thin: readers call the Mermaid his girlfriend, whom he loses"
    ],
    [
     3,
-    "W2",
-    "tells that the play fails"
+    "W1",
+    "it is a house play"
    ],
    [
     2,
-    "W5",
-    "the girls stand apart from the school story"
+    "W2",
+    "both girls named as in the book's middle, small"
+   ],
+   [
+    2,
+    "W3",
+    "'the pair of them' ends a little flat"
    ]
   ],
-  "sizes": "new"
+  "mended": true
  },
  "98ea31dc-9f39-45a4-8b59-5c5373225cee": {
   "title": "Richard III",
@@ -9009,56 +8909,57 @@
  "cd5c66ba-6b7b-41f9-a671-8973e410c98c": {
   "title": "The Way of Shadows",
   "pass": true,
-  "clean": false,
+  "clean": true,
   "scores": {
-   "P1": 3,
+   "P1": 4,
    "P2": 4,
-   "P3": 3,
+   "P3": 4,
    "P4": 4,
-   "P5": 4,
+   "P5": 5,
    "W1": 5,
    "W2": 4,
-   "W3": 4,
-   "W4": 5,
-   "W5": 5
+   "W3": 5,
+   "W4": 4,
+   "W5": 4
   },
   "faults": [
    [
     1,
     "P1",
-    "Blint stands in the cellar with the boy; the words have him overhead, above the floor"
-   ],
-   [
-    3,
-    "P3",
-    "the duke's son has his foot on the sleeping dog"
+    "Rat isn't there, and there's no mud"
    ],
    [
     1,
     "P2",
-    "barrel in the middle, Blint lost at the wine rack"
+    "The boy is small and low in a big cellar"
    ],
    [
     1,
+    "P3",
+    "He lies on the paving of a roomy cellar, not squeezed in under a floor"
+   ],
+   [
+    2,
     "P4",
-    "a tidy stone wine cellar, no mud"
+    "Rooftops are near enough, but it's an alley sort of meeting"
    ],
    [
     3,
-    "P5",
-    "the duke's son should be a giant beside him"
-   ],
-   [
-    2,
     "W2",
-    "says what he has to do to get in"
+    "His new name lets you guess that Rat was dealt with; the blurb gives the name too"
    ],
    [
-    2,
-    "W3",
-    "'He may come, says Blint' and four people in one sentence"
+    3,
+    "W4",
+    "The fight that makes friends is the more ordinary of the three"
+   ],
+   [
+    3,
+    "W5",
+    "Jumps over what became of Rat"
    ]
-  ]
+  ],
+  "mended": true
  },
  "e01fdfbc-ccbc-42f0-8a13-2ddbf6b290ff": {
   "title": "The Last King of Scotland",
@@ -9168,62 +9069,47 @@
  "b923f703-3fbd-4d8b-91da-2200e0c919b5": {
   "title": "Na 'n plaas in Afrika",
   "pass": true,
-  "clean": false,
+  "clean": true,
   "scores": {
-   "P1": 5,
-   "P2": 3,
+   "P1": 4,
+   "P2": 4,
    "P3": 4,
-   "P4": 3,
-   "P5": 4,
-   "W1": 4,
-   "W2": 4,
-   "W3": 5,
-   "W4": 4,
+   "P4": 5,
+   "P5": 5,
+   "W1": 5,
+   "W2": 5,
+   "W3": 4,
+   "W4": 5,
    "W5": 4
   },
   "faults": [
    [
-    1,
+    2,
+    "P1",
+    "the children made the bomb, but only Charles is there"
+   ],
+   [
+    2,
     "P2",
-    "the crying girl is stuck to the group behind her, her teddy gets lost"
+    "the blast is as big as the cottage and draws all the attention"
    ],
    [
     2,
-    "P4",
-    "half-timbered village with red roofs, not Scotland"
-   ],
-   [
-    1,
     "P3",
-    "suitcase larger than the bench"
+    "the blast is right beside Aunty Grace and as high as the house"
    ],
    [
     3,
-    "P5",
-    "Oswald in dress cap and hardly dressed for the front"
-   ],
-   [
-    2,
-    "W1",
-    "sources call her a distant elderly relative of his father's, 'Aunty Grace'"
-   ],
-   [
-    3,
-    "W2",
-    "tells where both stories end up"
-   ],
-   [
-    2,
-    "W4",
-    "evacuee and unknown aunt, could be another book"
+    "W3",
+    "'in the snow and far too cold' is clumsy"
    ],
    [
     3,
     "W5",
-    "jumps to a second story"
+    "a jump to another man in another country, though 'the bombs are real' bridges it"
    ]
   ],
-  "byEye": true
+  "mended": true
  },
  "b01dd089-48fb-477a-8f0b-4d6efc0bf974": {
   "title": "Christy",
@@ -9277,13 +9163,43 @@
  },
  "ea8daf84-9987-475d-bdde-b8df7777b666": {
   "title": "Angels and Demons",
-  "pass": false,
-  "clean": false,
+  "pass": true,
+  "clean": true,
   "scores": {
    "P1": 4,
-   "P2": 3,
+   "P2": 5,
    "P3": 4,
-   "P4": 3,
+   "P4": 5,
+   "P5": 5,
+   "W1": 5,
+   "W2": 5,
+   "W3": 5,
+   "W4": 5,
+   "W5": 5
+  },
+  "faults": [
+   [
+    3,
+    "P1",
+    "nothing of the stolen antimatter; the cardinals stroll in the street and aren't being locked in"
+   ],
+   [
+    2,
+    "P3",
+    "an atom as high as a wheelchair stands on the floor"
+   ]
+  ],
+  "mended": true
+ },
+ "8f3d7728-5b4a-4225-a729-6dba13d959bb": {
+  "title": "Nemesis",
+  "pass": true,
+  "clean": true,
+  "scores": {
+   "P1": 4,
+   "P2": 5,
+   "P3": 4,
+   "P4": 4,
    "P5": 4,
    "W1": 4,
    "W2": 4,
@@ -9293,241 +9209,137 @@
   },
   "faults": [
    [
-    3,
-    "P2",
-    "a statue of a horse behind him seems stuck to Langdon's face"
-   ],
-   [
     2,
-    "P4",
-    "an old alchemist's laboratory, not CERN"
-   ],
-   [
-    3,
-    "P4",
-    "Florence, not St Peter's Square"
-   ],
-   [
-    2,
-    "P1",
-    "coloured flask; nothing shows the danger or that it was hidden"
-   ],
-   [
-    1,
     "P3",
-    "bed far too short for him"
+    "the coach is far too small for the house and the two women; nobody could sit upright in it"
+   ],
+   [
+    2,
+    "P4",
+    "coach and clothes look like about 1920, the book is set around 1970"
+   ],
+   [
+    3,
+    "P1",
+    "the invitation is there, but the place is a tea room and not a hotel"
    ],
    [
     3,
     "P5",
-    "the cardinal strolls with a candle, he's not being locked in"
+    "Miss Marple's flowered hat and long coat are half a century too old"
    ],
    [
-    2,
+    3,
     "W1",
-    "'half a city' is a loose estimate"
+    "fits the outline (the sisters were written to by Mr Rafiel); 'a few days into the tour' could not be pinned down"
    ],
    [
     3,
     "W2",
-    "the theft is told, though it's the premise"
+    "already a step into the middle, but gives nothing away"
    ],
    [
     2,
     "W3",
-    "'the man and his daughter had made something new' is vague"
-   ],
-   [
-    3,
-    "script",
-    "only 8% of the clock tower can be seen"
+    "'to look into a crime, and he doesn't say which' needs a moment"
    ]
   ],
-  "byEye": true
+  "mended": true
  },
- "8f3d7728-5b4a-4225-a729-6dba13d959bb": {
-  "title": "Nemesis",
+ "adee59b2-17c3-4933-89dc-40012b4b6fc0": {
+  "title": "Billy Budd",
   "pass": true,
-  "clean": false,
+  "clean": true,
   "scores": {
-   "P1": 3,
-   "P2": 4,
-   "P3": 4,
-   "P4": 4,
-   "P5": 3,
+   "P1": 5,
+   "P2": 5,
+   "P3": 5,
+   "P4": 5,
+   "P5": 5,
    "W1": 5,
-   "W2": 4,
+   "W2": 5,
    "W3": 4,
    "W4": 5,
    "W5": 5
   },
   "faults": [
    [
-    3,
-    "P1",
-    "the greenhouse stands upright with creeper on it; the words say it has fallen in to a heap"
-   ],
-   [
-    3,
-    "P1",
-    "one sister, where the words have three"
-   ],
-   [
-    2,
-    "P5",
-    "half the passengers on a coach tour for older people are children, and Miss Marple strides like a young woman"
-   ],
-   [
-    2,
-    "P2",
-    "passengers in one tight clump over the front of the bus"
-   ],
-   [
-    2,
-    "P3",
-    "the bus is low beside the passengers"
-   ],
-   [
-    2,
-    "P4",
-    "a pre-war bus on an empty country road"
-   ],
-   [
-    3,
-    "W2",
-    "the creeper over the heap is a clue, a quiet one"
-   ],
-   [
-    3,
+    1,
     "W3",
-    "'wrote to them too' comes loose at the end"
+    "'The captain reproaches him': him could be Billy or the lieutenant for a moment"
    ]
   ],
-  "sizes": "same"
+  "mended": true
  },
- "adee59b2-17c3-4933-89dc-40012b4b6fc0": {
-  "title": "Billy Budd",
+ "e19aa9f4-5ee8-4871-b521-a06a6d754432": {
+  "title": "Versamelde Werke",
   "pass": true,
-  "clean": false,
+  "clean": true,
   "scores": {
-   "P1": 3,
-   "P2": 4,
+   "P1": 4,
+   "P2": 5,
    "P3": 4,
    "P4": 4,
-   "P5": 3,
-   "W1": 5,
+   "P5": 4,
+   "W1": 4,
    "W2": 4,
    "W3": 4,
-   "W4": 5,
+   "W4": 4,
    "W5": 4
   },
   "faults": [
    [
     1,
     "P1",
-    "his hat stays on his head, the words have him wave it"
+    "none of the family is to be seen"
    ],
    [
     2,
     "P1",
-    "the soup pot stands upright, nothing is spilled"
+    "neither the landing nor the magistrate is there, only two men meeting"
    ],
    [
-    1,
-    "P5",
-    "peaked sailor's cap and striped jersey a century too late for 1797"
-   ],
-   [
-    2,
-    "P5",
-    "Claggart in a bow tie and frock coat"
-   ],
-   [
-    2,
-    "P2",
-    "empty floor between them, pot off to one side"
-   ],
-   [
-    1,
+    3,
     "P3",
-    "ship's wheel at the rail"
+    "the cow is small next to the wagon and isn't yoked; a big bird sits against his leg"
    ],
    [
     2,
     "P4",
-    "store room rather than a mess deck"
+    "an ordinary garden with nothing of Oudtshoorn"
    ],
    [
-    3,
+    2,
+    "P5",
+    "the visitor from Venus looks like a prophet from the Bible"
+   ],
+   [
+    2,
+    "W1",
+    "jail and a magistrate are mentioned in what can be found, but thinly"
+   ],
+   [
+    2,
     "W2",
-    "the plot on board is hinted at"
+    "the wish to lock him up comes from further on in the story"
    ],
    [
-    2,
+    1,
     "W3",
-    "who 'keeps order on board' takes a moment"
+    "long second sentence"
+   ],
+   [
+    3,
+    "W4",
+    "about the poem and the anthem, less of a story than the other two"
    ],
    [
     3,
     "W5",
-    "deck again, only the hour differs"
-   ]
-  ]
- },
- "e19aa9f4-5ee8-4871-b521-a06a6d754432": {
-  "title": "Versamelde Werke",
-  "pass": true,
-  "clean": false,
-  "scores": {
-   "P1": 4,
-   "P2": 3,
-   "P3": 4,
-   "P4": 4,
-   "P5": 4,
-   "W1": 5,
-   "W2": 5,
-   "W3": 4,
-   "W4": 5,
-   "W5": 3
-  },
-  "faults": [
-   [
-    3,
-    "P2",
-    "a black bird lies across Langenhoven's shoulder and looks like part of him"
-   ],
-   [
-    3,
-    "P1",
-    "one loose cow beside the wagon, no team of oxen"
-   ],
-   [
-    3,
-    "P3",
-    "the cow isn't harnessed to anything"
-   ],
-   [
-    2,
-    "P4",
-    "an English brick house for Oudtshoorn"
-   ],
-   [
-    2,
-    "P5",
-    "a cartoon alien with feelers for a well-mannered guest"
-   ],
-   [
-    3,
-    "W3",
-    "'stood up for it': you only get it if you know it was the anthem"
-   ],
-   [
-    3,
-    "W5",
-    "three separate works"
+    "three separate works, held together by 'another time' and 'too'"
    ]
   ],
-  "byEye": true
+  "mended": true
  },
  "e3cd2647-73e5-48bc-950b-8e179d63b9e0": {
   "title": "Die Suiderkruis",
@@ -9592,57 +9404,62 @@
  "af75edfd-ec51-4151-a1c9-a1603919b591": {
   "title": "The Crimes of Dr. Watson",
   "pass": true,
-  "clean": false,
+  "clean": true,
   "scores": {
    "P1": 4,
    "P2": 4,
-   "P3": 3,
-   "P4": 3,
-   "P5": 4,
-   "W1": 5,
-   "W2": 5,
-   "W3": 5,
-   "W4": 4,
+   "P3": 4,
+   "P4": 4,
+   "P5": 5,
+   "W1": 4,
+   "W2": 4,
+   "W3": 4,
+   "W4": 5,
    "W5": 4
   },
   "faults": [
    [
     2,
-    "P4",
-    "a burnt village with trees and hills, not a London street"
+    "P3",
+    "the burning house is a small cottage in the middle of the street, hardly higher than the men"
    ],
    [
     2,
-    "P3",
-    "the violin stands on the dead man's arm, wheel and toy lie off the page"
+    "P4",
+    "half-timbered cottage, not a Baker Street terrace"
    ],
    [
-    3,
+    2,
     "P1",
-    "three things on the table, not twelve papers"
+    "no body and no sign that he is being arrested but the pointing"
    ],
    [
     3,
     "P2",
-    "newspaper hides half the reader"
-   ],
-   [
-    2,
-    "P5",
-    "the body in modern rags with bare feet"
+    "Watson stands small and dark against the bookcase"
    ],
    [
     3,
-    "W4",
-    "says how the book works, not what happens"
+    "W1",
+    "the letters came from America, small; that he takes them for Holmes's is right"
+   ],
+   [
+    3,
+    "W2",
+    "lets you wonder whether Holmes lives, but only as Watson's belief"
+   ],
+   [
+    3,
+    "W3",
+    "'whoever cares to puzzle it out' has a loose 'it'"
    ],
    [
     3,
     "W5",
-    "steps from the story to the reader"
+    "goes back to before the fire, so the order is prison, fire, before the fire"
    ]
   ],
-  "byEye": true
+  "mended": true
  },
  "b263449c-306f-4c0f-8bc1-8bb1875927c3": {
   "title": "Pieternella van die Kaap",
@@ -10603,43 +10420,73 @@
  },
  "a4b8510e-e8f4-4c92-9394-dd23912c5ace": {
   "title": "The Ludlum Triad",
-  "pass": false,
-  "clean": false,
+  "pass": true,
+  "clean": true,
   "scores": {
-   "P1": 5,
-   "P2": 5,
-   "P3": 5,
+   "P1": 4,
+   "P2": 4,
+   "P3": 4,
    "P4": 4,
-   "P5": 5,
-   "W1": 5,
-   "W2": 5,
-   "W3": 5,
-   "W4": 5,
+   "P5": 4,
+   "W1": 4,
+   "W2": 4,
+   "W3": 4,
+   "W4": 4,
    "W5": 4
   },
   "faults": [
    [
     1,
+    "P1",
+    "banker and architect already sit together, while the words have him waiting"
+   ],
+   [
+    2,
+    "P2",
+    "two walking men with empty ground between them, no one thing to look at first"
+   ],
+   [
+    2,
     "P3",
-    "The car is hardly higher than the bench beside it"
+    "the spy walks through a village with his pistol stretched out in front of him"
+   ],
+   [
+    2,
+    "P4",
+    "flat-roofed clay houses and snowy peaks are not very Corsican"
+   ],
+   [
+    2,
+    "P5",
+    "the two spies are told apart only by hat and build; nothing says which is the Russian"
    ],
    [
     1,
-    "P4",
-    "A riverside walk, no bank"
+    "W1",
+    "there is a prologue in 1945 before the train; otherwise right (compartment, Geneva station, Manfredi waiting)"
+   ],
+   [
+    2,
+    "W2",
+    "that the enemies join forces comes some way into the book"
+   ],
+   [
+    1,
+    "W3",
+    "'The father he never knew': for a moment it could be the banker's"
+   ],
+   [
+    2,
+    "W4",
+    "two enemy spies who join forces could be another thriller too"
    ],
    [
     3,
     "W5",
-    "Three novels, so three separate stories"
-   ],
-   [
-    1,
-    "script",
-    "all three begin with \"in the\""
+    "three separate stories, held together only by first, second, third; it can't be otherwise with this volume"
    ]
   ],
-  "sizes": "new"
+  "mended": true
  },
  "a84fc04f-9c52-49c1-9367-4e9b53888451": {
   "title": "A Memory of Light",
@@ -10783,53 +10630,53 @@
  },
  "bfbd9a88-a06f-4ae0-b2a0-8e9effaa0e3a": {
   "title": "Miljoen Spyskaarte",
-  "pass": false,
-  "clean": false,
+  "pass": true,
+  "clean": true,
   "scores": {
    "P1": 4,
    "P2": 4,
    "P3": 4,
-   "P4": 5,
+   "P4": 4,
    "P5": 5,
-   "W1": 3,
+   "W1": 5,
    "W2": 5,
-   "W3": 5,
+   "W3": 4,
    "W4": 4,
-   "W5": 4
+   "W5": 5
   },
   "faults": [
    [
     1,
-    "P3",
-    "a whole goose, a pot and a birthday cake in a row as if they were one size"
-   ],
-   [
-    3,
-    "W5",
-    "the band and the split pages belong with opening 1, opening 2 stands loose"
-   ],
-   [
-    3,
-    "W1",
-    "the elastic band that holds the pages is not in what we have and not in two sellers' descriptions, which do confirm the three separate parts and the million menus"
+    "P1",
+    "the book she holds is an ordinary one, nothing shows the three loose parts"
    ],
    [
     1,
     "P2",
-    "pan rack and herbs hang right behind her head"
+    "the table is full and she stands small behind the end of it"
+   ],
+   [
+    1,
+    "P3",
+    "ice cream cone stands upright on the table by itself, and the bird is as wide as she is tall"
+   ],
+   [
+    2,
+    "P4",
+    "a guest at a tiny table in a sitting room"
    ],
    [
     3,
-    "P1",
-    "the book is an ordinary one: no split pages, no band"
+    "W3",
+    "'If he made a new one' comes before you know who he is"
    ],
    [
     2,
     "W4",
-    "the advice about the guests is general"
+    "the cook and his guest are made up as an example; it's the idea that is particular, not the scene"
    ]
   ],
-  "sizes": "same"
+  "mended": true
  },
  "d09f9b5d-0e89-497f-9cf1-26d519e067b0": {
   "title": "Corner Shop",
@@ -11767,57 +11614,47 @@
  "dbe0cfd1-bf95-4876-9edd-6fa9f8ad9935": {
   "title": "An Introduction to Anthropology",
   "pass": true,
-  "clean": false,
+  "clean": true,
   "scores": {
-   "P1": 3,
-   "P2": 4,
-   "P3": 3,
-   "P4": 3,
+   "P1": 4,
+   "P2": 5,
+   "P3": 5,
+   "P4": 5,
    "P5": 5,
    "W1": 4,
    "W2": 5,
-   "W3": 5,
+   "W3": 4,
    "W4": 4,
    "W5": 4
   },
   "faults": [
    [
-    1,
-    "P1",
-    "three identical modern skulls: no ridge, no growing brain, which is all the words are about"
-   ],
-   [
-    1,
-    "P3",
-    "skulls as high as his thigh"
-   ],
-   [
-    1,
-    "P4",
-    "fairy cave with glowing crystals and mushrooms"
-   ],
-   [
-    3,
-    "P2",
-    "boy, hut and canoe crowd together on the right"
-   ],
-   [
-    3,
-    "W1",
-    "true of the Trobriand Islands, but not known for certain to be in this book"
-   ],
-   [
-    3,
-    "W4",
-    "standard matter of any such textbook"
-   ],
-   [
     2,
+    "P1",
+    "he has an open book but isn't writing"
+   ],
+   [
+    1,
+    "W1",
+    "true of the subject and in line with what the book covers; the scenes themselves are examples"
+   ],
+   [
+    3,
+    "W3",
+    "'a boy is one of his mother's family' has to be read twice; in 2 'the language, and some' changes from one to many"
+   ],
+   [
+    1,
+    "W4",
+    "could be any introduction to the subject"
+   ],
+   [
+    3,
     "W5",
-    "three subjects side by side"
+    "2 and 3 are both sitting on the ground and listening"
    ]
   ],
-  "byEye": true
+  "mended": true
  },
  "43f4008c-bb9e-585c-a0fb-17dbffa30985": {
   "title": "The Murder on the Links",
@@ -11872,66 +11709,37 @@
  "f4a701bf-e12f-4663-ac04-a661bdc8bbf7": {
   "title": "Reaper's Gale",
   "pass": true,
-  "clean": false,
+  "clean": true,
   "scores": {
-   "P1": 4,
+   "P1": 5,
    "P2": 4,
    "P3": 4,
-   "P4": 4,
-   "P5": 3,
-   "W1": 4,
-   "W2": 4,
+   "P4": 5,
+   "P5": 5,
+   "W1": 5,
+   "W2": 5,
    "W3": 4,
    "W4": 5,
-   "W5": 4
+   "W5": 5
   },
   "faults": [
    [
-    1,
-    "P1",
-    "the coins lie on a table; none are on his skin, which is what the words are about"
-   ],
-   [
-    3,
+    2,
     "P2",
-    "soldiers, two walkers and a big dragon compete"
+    "one hen is half hidden behind the bed, the other next to a cat"
    ],
    [
-    3,
+    2,
     "P3",
-    "the soldiers on their trail are one step behind them"
+    "the bed stands on the ridge of the tiles"
    ],
    [
     3,
-    "P4",
-    "flowery meadow with a path, not a climb high in the mountains"
-   ],
-   [
-    1,
-    "P5",
-    "Rhulad is a very young man; this is a full-bearded king in knight's armour"
-   ],
-   [
-    3,
-    "W1",
-    "right in outline; 'climbing for days' is loose"
-   ],
-   [
-    3,
-    "W2",
-    "says that the white one is a dragon"
-   ],
-   [
-    1,
     "W3",
-    "'more men to try' - to try what takes a second reading"
-   ],
-   [
-    3,
-    "W5",
-    "'Far away' starts a third story with no link to the first two"
+    "'brother Fear has run away' and 'the white man' both make you stop for a moment"
    ]
-  ]
+  ],
+  "mended": true
  },
  "00092193-2c99-5967-a8b1-12f44d41eceb": {
   "title": "Destination Unknown",
@@ -12185,57 +11993,77 @@
  "f9429e0b-359f-4266-b621-d1b7cd17438f": {
   "title": "The Air We Breathe",
   "pass": true,
-  "clean": false,
+  "clean": true,
   "scores": {
-   "P1": 3,
+   "P1": 4,
    "P2": 4,
    "P3": 4,
-   "P4": 3,
-   "P5": 5,
+   "P4": 4,
+   "P5": 4,
    "W1": 4,
-   "W2": 5,
+   "W2": 4,
    "W3": 4,
    "W4": 4,
-   "W5": 5
+   "W5": 4
   },
   "faults": [
    [
-    1,
+    3,
     "P1",
-    "no porch: he lies in a bed alone in a snowfield, far from the sanatorium"
+    "the patients who are to tell each other things aren't there, only the three in the love story"
+   ],
+   [
+    1,
+    "P2",
+    "Leo lies small in the corner, the maid draws the eye"
    ],
    [
     2,
-    "P2",
-    "giant green flask in front is as large as Eudora"
-   ],
-   [
-    1,
     "P3",
-    "bed and suitcase stand out in the open snow"
+    "the X-ray plate stands on its own among the beds"
    ],
    [
     2,
     "P4",
-    "alchemist's laboratory with a lightning machine rather than an X-ray room"
+    "a ward with windows and a sunset, the words say a room under the dining hall"
    ],
    [
     3,
+    "P4",
+    "a private parlour, not the sanatorium"
+   ],
+   [
+    1,
+    "P5",
+    "Eudora looks like a parlour maid"
+   ],
+   [
+    1,
     "W1",
-    "right in outline; what the patients tell each other is started by Miles but soon taken over by them"
+    "Leo's first bed is in a ward with white beds, as far as can be found; 'long row' is a guess"
    ],
    [
-    2,
+    3,
+    "W2",
+    "who loves whom is told, but it is early in the book"
+   ],
+   [
+    3,
     "W3",
-    "'You soon notice who goes where' hangs loose before it gets to Eudora"
+    "four names in three sentences"
+   ],
+   [
+    1,
+    "W4",
+    "the least of its own"
    ],
    [
     2,
-    "W4",
-    "a wish, not yet anything that happens"
+    "W5",
+    "Leo is missing, so 2 stands a little apart"
    ]
   ],
-  "sizes": "same"
+  "mended": true
  },
  "9ff1a9da-9618-5b09-a5f9-6aba5b6d32e1": {
   "title": "Apology",
@@ -12294,48 +12122,53 @@
  },
  "e2a75d4d-a4d3-41b0-8e25-5877bef760ba": {
   "title": "The Iliad and the Odyssey",
-  "pass": false,
-  "clean": false,
+  "pass": true,
+  "clean": true,
   "scores": {
-   "P1": 5,
-   "P2": 5,
+   "P1": 4,
+   "P2": 4,
    "P3": 4,
    "P4": 4,
    "P5": 4,
-   "W1": 3,
+   "W1": 5,
    "W2": 5,
    "W3": 5,
-   "W4": 5,
-   "W5": 4
+   "W4": 4,
+   "W5": 5
   },
   "faults": [
    [
     3,
+    "P1",
+    "no stick tap or acorns to be seen; the man is still a man and the pigs are elsewhere"
+   ],
+   [
+    1,
+    "P2",
+    "tent, chest and two people share the attention"
+   ],
+   [
+    1,
     "P3",
-    "the two far pigs stand on the edge of the water"
+    "pirate's chest and a scout tent"
    ],
    [
     1,
     "P4",
-    "striped circus tent for a hut at Troy"
+    "a house with a light on the cliff behind the camp"
    ],
    [
-    3,
+    1,
     "P5",
-    "the man in front looks much like Odysseus himself, same blue tunic and beard"
-   ],
-   [
-    3,
-    "W1",
-    "wrong order: while the suitors sit in the house and Penelope unpicks her weaving, Odysseus is held by Calypso; Circe was years before, so he hasn't 'got as far as' her"
+    "Achilles could be taken for a girl"
    ],
    [
     2,
-    "W5",
-    "nothing says that the Iliad has ended and the Odyssey begins"
+    "W4",
+    "well known, but told with its own detail"
    ]
   ],
-  "byEye": true
+  "mended": true
  },
  "0c661053-7716-53ad-b29d-30117a5f12c0": {
   "title": "Stamboul Train",
@@ -12400,57 +12233,37 @@
  "f4dd0dbb-6a8d-49ed-8d4a-b907a8de8623": {
   "title": "The Republic and Other Dialogues",
   "pass": true,
-  "clean": false,
+  "clean": true,
   "scores": {
-   "P1": 3,
-   "P2": 4,
-   "P3": 3,
-   "P4": 4,
-   "P5": 4,
+   "P1": 4,
+   "P2": 5,
+   "P3": 4,
+   "P4": 5,
+   "P5": 5,
    "W1": 5,
    "W2": 5,
-   "W3": 4,
+   "W3": 5,
    "W4": 5,
-   "W5": 3
+   "W5": 4
   },
   "faults": [
    [
     1,
     "P1",
-    "the prisoners look at the man with the puppet, who stands in front of them and not out of sight behind; the chains can hardly be seen"
+    "the prisoners look at each other, and the shadows are behind them"
    ],
    [
     1,
-    "P2",
-    "shadows, prisoners, gold, puppet and fire all ask to be looked at"
-   ],
-   [
-    2,
     "P3",
-    "a scroll half as tall as a man stands upright by itself in the sand"
+    "the fire is in front of the prisoners and the chains can hardly be seen"
    ],
    [
     2,
-    "P4",
-    "pyramid right behind the temple gate"
-   ],
-   [
-    1,
-    "P5",
-    "the first prisoner is taken for a woman"
-   ],
-   [
-    2,
-    "W3",
-    "'it'll do wonders for the memory' - not said that these are the god's words"
-   ],
-   [
-    3,
     "W5",
-    "three dialogues side by side, each beginning anew with 'In the ...'"
+    "three separate stories, held together by Socrates"
    ]
   ],
-  "byEye": true
+  "mended": true
  },
  "f23d0619-be6d-473b-8993-c47602218057": {
   "title": "The Lion, the Witch and the Wardrobe",
@@ -13818,73 +13631,53 @@
  },
  "0f9b04e3-c1c1-4b22-99a4-88dfa62168d2": {
   "title": "A Clash of Kings",
-  "pass": false,
-  "clean": false,
+  "pass": true,
+  "clean": true,
   "scores": {
    "P1": 4,
    "P2": 4,
-   "P3": 3,
+   "P3": 4,
    "P4": 4,
    "P5": 4,
-   "W1": 3,
+   "W1": 5,
    "W2": 4,
-   "W3": 4,
+   "W3": 5,
    "W4": 5,
-   "W5": 4
+   "W5": 5
   },
   "faults": [
    [
     2,
     "P1",
-    "The statue stands untouched beside a campfire; no gods are burning, and the sword is clean and straight"
+    "one statue stands unharmed behind a campfire, and the sword is clean and bright, neither from the fire nor black"
    ],
    [
-    3,
-    "P1",
-    "One dragon where the words say three"
-   ],
-   [
-    3,
+    2,
     "P2",
-    "The knight with his flag is bigger than Daenerys and comes first"
+    "statue, fire, castle and comet all ask for attention"
    ],
    [
     2,
     "P3",
-    "The castle is no higher than the priestess and the bust is as big as the king"
+    "a huge philosopher's bust on a pillar on the beach"
    ],
    [
-    3,
+    1,
     "P4",
-    "Palms and a camel train in a waste where nothing lives"
+    "a friendly green farm road for a land at war"
    ],
    [
     1,
     "P5",
-    "Arya is barefoot and in a short frock, hardly passing for a boy"
-   ],
-   [
-    2,
-    "W1",
-    "The sword comes out burnt and blackened; that it is bent could not be found in two chapter summaries or the wiki, so this needs checking or cutting"
-   ],
-   [
-    2,
-    "W3",
-    "A long opening with a third sentence that adds a second thought"
+    "Arya's hair is a neat head of curls, not hacked off"
    ],
    [
     1,
     "W2",
-    "Tells how the first book ended, though this one begins there"
-   ],
-   [
-    2,
-    "W5",
-    "Three separate threads, and the comet that joins 1 and 3 is missing here"
+    "tells how the first book ended for her father; hardly to be avoided in a sequel"
    ]
   ],
-  "byEye": true
+  "mended": true
  },
  "20d9075d-5d40-4e98-a22a-1cfd107a9486": {
   "title": "Boesman and Lena and Other Plays",
@@ -13943,73 +13736,48 @@
  },
  "1ddd4466-55e8-4986-ba3c-266a7275d830": {
   "title": "Die Uile en die rampokkers",
-  "pass": false,
-  "clean": false,
+  "pass": true,
+  "clean": true,
   "scores": {
-   "P1": 3,
-   "P2": 4,
+   "P1": 4,
+   "P2": 5,
    "P3": 5,
-   "P4": 3,
-   "P5": 4,
-   "W1": 3,
+   "P4": 4,
+   "P5": 5,
+   "W1": 4,
    "W2": 5,
    "W3": 4,
-   "W4": 3,
-   "W5": 2
+   "W4": 4,
+   "W5": 5
   },
   "faults": [
    [
-    3,
-    "W1",
-    "Told of other books in the series; the quarrel fits the title Breuk onder die Uile, but that they join the army could not be found"
+    1,
+    "P1",
+    "only two of the five Owls, and that the teacher is gone has to be read from an empty chair"
+   ],
+   [
+    2,
+    "P4",
+    "the small town looks like the Wild West rather than South Africa"
    ],
    [
     2,
     "W1",
-    "The picture has a pistol, a sack and a boy behind a crate, and nothing we know of the book has this"
+    "that a gang is behind both is drawn from the title; the synopsis gives only the two disappearances"
    ],
    [
     2,
     "W3",
-    "A dictionary entry rather than somebody telling a story"
+    "'that's not the work of a few schoolboys' makes you wonder who said it was"
    ],
    [
     2,
     "W4",
-    "About a word, not about anything that happens in the book; no opening tells an event from it"
-   ],
-   [
-    3,
-    "W5",
-    "Three loose notes: the series, a word, other books"
-   ],
-   [
-    2,
-    "P1",
-    "The words are about the sound of a word, the picture is a robbery"
-   ],
-   [
-    1,
-    "P2",
-    "Three people, an owl and a full classroom"
-   ],
-   [
-    1,
-    "P3",
-    "A live owl on the classroom floor"
-   ],
-   [
-    3,
-    "P4",
-    "A cowboy bunkhouse with a saddle and a lasso, not an army hut"
-   ],
-   [
-    3,
-    "P5",
-    "The Owls grown up look just as they did at school"
+    "stolen goods and a gang could be many a boys' book"
    ]
   ],
-  "sizes": "new"
+  "mended": true
  },
  "5edc5561-7a7e-4e15-9aa5-d4c1290480d1": {
   "title": "Alice's Adventures in Wonderland and Through the Looking-Glass",
@@ -14269,31 +14037,52 @@
  "a17938a3-7314-4fd8-9462-7da4446ac078": {
   "title": "Journey to the Centre of the Earth",
   "pass": true,
-  "clean": false,
+  "clean": true,
   "scores": {
-   "P1": 5,
-   "P2": 5,
+   "P1": 4,
+   "P2": 4,
    "P3": 4,
-   "P4": 3,
+   "P4": 4,
    "P5": 5,
    "W1": 5,
-   "W2": 5,
-   "W3": 5,
+   "W2": 4,
+   "W3": 4,
    "W4": 5,
    "W5": 5
   },
   "faults": [
    [
     3,
+    "P1",
+    "Hans has a hand at his ear but stands in the open, away from any rock"
+   ],
+   [
+    1,
+    "P2",
+    "The scrap of writing is small among all the books"
+   ],
+   [
+    3,
+    "P3",
+    "Axel lies stiff as a board"
+   ],
+   [
+    3,
     "P4",
-    "moon, sky and a forest seen through the cave mouth, though they are deep under the earth"
+    "Shallow pools on the cave floor, while the words say that the water has run out"
+   ],
+   [
+    3,
+    "W2",
+    "Close to the middle of the book, but it stops before the outcome"
    ],
    [
     2,
-    "P3",
-    "Axel stands in a little turret that is hardly taller than the professor; no spire"
+    "W3",
+    "'it says' leans on the scrap of writing from the opening before"
    ]
-  ]
+  ],
+  "mended": true
  },
  "a9083efc-a1b8-4707-b487-e262293a5a9e": {
   "title": "Holy Fools",
@@ -14568,67 +14357,42 @@
  "2f4267c2-bba6-47dd-9784-bcda045d69f4": {
   "title": "Love Among the Haystacks",
   "pass": true,
-  "clean": false,
+  "clean": true,
   "scores": {
-   "P1": 3,
+   "P1": 4,
    "P2": 4,
-   "P3": 3,
-   "P4": 3,
-   "P5": 4,
-   "W1": 4,
-   "W2": 4,
-   "W3": 5,
+   "P3": 4,
+   "P4": 5,
+   "P5": 5,
+   "W1": 5,
+   "W2": 5,
+   "W3": 4,
    "W4": 5,
    "W5": 5
   },
   "faults": [
    [
-    3,
-    "P1",
-    "Maurice stands on a stepladder in the corner, away from the stack, and there is no cloth; no rain to be seen"
-   ],
-   [
-    3,
-    "P3",
-    "the ladder leans on nothing"
-   ],
-   [
     2,
     "P1",
-    "the wife stands right between the two men, though she keeps her distance"
-   ],
-   [
-    2,
-    "P4",
-    "a road with an iron gate at dusk; in the book it is in the hayfield, at the midday meal"
-   ],
-   [
-    2,
-    "P5",
-    "the tramp's wife is tall and red-haired; the book has her small and finely made"
+    "dinner has only one of the family at it"
    ],
    [
     1,
     "P2",
-    "Maurice's feet cover Paula and the cart behind him"
+    "Maurice falls across the cottage and close to Paula"
    ],
    [
     1,
     "P3",
-    "the stack is hardly higher than a man, and Maurice falls a long way from it"
+    "the haystack is hardly higher than the man on it, and Maurice falls from higher than its top; in 3 the stack stands at the water's edge"
    ],
    [
     1,
-    "W1",
-    "in the book they jostle for room and Maurice slips over; it is Paula who says that Geoffrey knocked him off"
-   ],
-   [
-    3,
-    "W2",
-    "the night on the stack is well past the middle"
+    "W3",
+    "it isn't said that Paula is the governess"
    ]
   ],
-  "sizes": "same"
+  "mended": true
  },
  "029a1d03-757b-4715-93fe-312bbf046a09": {
   "title": "The Adventures of Tom Sawyer",
@@ -15134,63 +14898,53 @@
  },
  "9caa7fb9-faa3-4b4a-956b-d86a99f8ad0f": {
   "title": "Susters van Eva",
-  "pass": false,
-  "clean": false,
+  "pass": true,
+  "clean": true,
   "scores": {
-   "P1": 3,
+   "P1": 4,
    "P2": 4,
-   "P3": 4,
+   "P3": 5,
    "P4": 4,
-   "P5": 3,
-   "W1": 2,
+   "P5": 4,
+   "W1": 4,
    "W2": 5,
    "W3": 4,
    "W4": 5,
-   "W5": 4
+   "W5": 5
   },
   "faults": [
    [
-    1,
+    3,
     "P1",
-    "the detective stands right behind her in the open, so she isn't hiding from anybody"
-   ],
-   [
-    1,
-    "P3",
-    "farmyard with fence and windmill instead of somewhere to hide"
-   ],
-   [
-    1,
-    "P4",
-    "a farmyard, while the words say in the mountains"
+    "three women in a kitchen; nothing of the men, or of cleaning"
    ],
    [
     3,
     "P2",
-    "of the four who tell, only three are there"
+    "Sofia's finger all but touches the back of Cecelia's head"
+   ],
+   [
+    2,
+    "P4",
+    "a green churchyard with cypresses, for a farm in the dry Roggeveld"
    ],
    [
     3,
     "P5",
-    "three light-skinned farm wives; one of the four who tell cleans the farmhouses, and she isn't to be seen"
+    "Louise and Cecelia aren't named in the words, so you can't tell who they are"
    ],
    [
     3,
     "W1",
-    "not four farmers' wives telling about her: reader descriptions name Jessie herself as one of the four, and another is Sofia, who cleans the houses"
+    "sources say Sofia cleans for the three families and helped bring up the children; that Ses was one of them was not found in so many words"
    ],
    [
     2,
     "W3",
-    "'they've been counting' has to be worked out"
-   ],
-   [
-    3,
-    "W5",
-    "stays outside the story after two strong openings"
+    "'eleven of them' has to be carried back to the months in the sentence before"
    ]
   ],
-  "byEye": true
+  "mended": true
  },
  "04457af9-cf58-484c-bbd8-34eccca81ec6": {
   "title": "The Da Vinci Code",
@@ -15304,52 +15058,72 @@
  "0c1b9b2c-f46e-4eb1-bdae-c2eb9124abec": {
   "title": "King Solomon's Mines",
   "pass": true,
-  "clean": false,
+  "clean": true,
   "scores": {
-   "P1": 3,
-   "P2": 5,
-   "P3": 3,
+   "P1": 4,
+   "P2": 4,
+   "P3": 4,
    "P4": 4,
-   "P5": 3,
-   "W1": 5,
-   "W2": 5,
+   "P5": 4,
+   "W1": 4,
+   "W2": 4,
    "W3": 4,
    "W4": 5,
-   "W5": 4
+   "W5": 5
   },
   "faults": [
    [
     3,
     "P1",
-    "one cheek shaved and trousers off can't be seen: he has a full beard and a long nightshirt"
-   ],
-   [
-    3,
-    "P3",
-    "a standing bedroom mirror in the veld"
+    "Good only looks in a mirror: no razor, no grin, no teeth, and he wears trousers"
    ],
    [
     2,
+    "P1",
+    "Good is missing in the desert"
+   ],
+   [
+    2,
+    "P2",
+    "two dark figures far apart with nothing between them"
+   ],
+   [
+    1,
+    "P3",
+    "Quatermain is as small as a boy beside the others"
+   ],
+   [
+    1,
     "P4",
-    "cactus and table rocks look American"
+    "sailing ships and a mast; it is a steamer in the 1880s"
    ],
    [
     3,
     "P5",
-    "Good has a full beard and no visible eyeglass"
+    "the big green feather crown looks more like carnival than the black plumes of the book"
+   ],
+   [
+    2,
+    "P5",
+    "Sir Henry crosses the desert in suit and tie"
+   ],
+   [
+    3,
+    "W1",
+    "small: a knife is thrown at Good before the teeth"
+   ],
+   [
+    3,
+    "W2",
+    "says that they get through the desert, a third into the book"
    ],
    [
     2,
     "W3",
-    "'It was drawn' leans on the last word of the opening before"
-   ],
-   [
-    3,
-    "W5",
-    "Good comes in only now, as 'their friend'"
+    "'long before the other side the water is gone' is turned round"
    ]
   ],
-  "sizes": "same"
+  "mended": true
  },
  "4c68aa26-0096-4f62-8be7-7c73744adb72": {
   "title": "The Children's Book",
@@ -15612,14 +15386,14 @@
  "a1301f15-e689-48ff-bf8a-316ee2621a6d": {
   "title": "My Traitor's Heart",
   "pass": true,
-  "clean": false,
+  "clean": true,
   "scores": {
    "P1": 4,
-   "P2": 4,
+   "P2": 5,
    "P3": 4,
    "P4": 4,
-   "P5": 3,
-   "W1": 5,
+   "P5": 4,
+   "W1": 4,
    "W2": 4,
    "W3": 4,
    "W4": 5,
@@ -15629,45 +15403,45 @@
    [
     3,
     "P1",
-    "the hammer is in the judge's hand"
+    "nothing in the picture tells what the man is accused of"
    ],
    [
     2,
-    "P2",
-    "the officer, plant and seats crowd each other"
-   ],
-   [
-    3,
     "P3",
-    "the judge sits at a small table on the floor while his bench is empty"
+    "the suitcase stands by itself on the moving walkway behind him"
    ],
    [
     1,
     "P4",
-    "European-looking cart track"
+    "thorn trees and antelope, more East Africa than the Cape"
    ],
    [
     3,
     "P5",
-    "striped American convict clothes and a full wig"
+    "the accused's brown shirt looks like a uniform jacket"
+   ],
+   [
+    1,
+    "W1",
+    "right as to year, farm and flight; other sources write Zara"
    ],
    [
     3,
     "W2",
-    "the trial is from further on in the book"
+    "the hammer man is from further on in the book"
    ],
    [
-    3,
+    1,
     "W3",
-    "very long sentence, 'and sits in court to hear a man who'"
+    "'over the border' without saying of what"
    ],
    [
     2,
     "W5",
-    "opening 1 is two centuries away from the rest"
+    "two centuries' jump between 1 and 2, though the words bridge it"
    ]
   ],
-  "sizes": "new"
+  "mended": true
  },
  "5412556d-0348-4c9c-8b2a-80cd5941f292": {
   "title": "The Count of Monte Cristo",
@@ -15941,53 +15715,48 @@
  },
  "33965444-ead9-42cc-a290-d8007c0e16bb": {
   "title": "Lord of the Flies",
-  "pass": false,
-  "clean": false,
+  "pass": true,
+  "clean": true,
   "scores": {
    "P1": 4,
-   "P2": 4,
+   "P2": 5,
    "P3": 4,
-   "P4": 5,
-   "P5": 2,
+   "P4": 4,
+   "P5": 4,
    "W1": 5,
-   "W2": 4,
-   "W3": 4,
+   "W2": 5,
+   "W3": 5,
    "W4": 5,
-   "W5": 5
+   "W5": 4
   },
   "faults": [
    [
-    1,
+    2,
     "P1",
-    "the boys come out of the sea side, not from under the trees"
-   ],
-   [
-    3,
-    "P2",
-    "the hunters are a tangle of arms and poles"
+    "the fire that got away is a second small campfire on bare rock, not in the forest"
    ],
    [
     3,
     "P3",
-    "the pig hangs across the legs of the bearers"
+    "the pig is as large as the boys who carry it, and its back nearly drags on the ground"
+   ],
+   [
+    2,
+    "P4",
+    "a flat rock with forest behind it, not the top of a mountain"
    ],
    [
     1,
     "P5",
-    "there are girls in dresses among them; this island has only boys"
+    "Ralph in a buttoned blue jacket and long trousers, Piggy in a waistcoat and tie, not schoolboys in shorts"
    ],
    [
-    2,
-    "W2",
-    "hints that a child has died"
-   ],
-   [
-    2,
-    "W3",
-    "'It gets away from them' comes after the spectacles"
+    3,
+    "W5",
+    "openings 2 and 3 are at the same rock"
    ]
   ],
-  "byEye": true
+  "mended": true
  },
  "ad02a96a-04bd-4fb6-a385-ad1aadb65ad1": {
   "title": "The Catcher in the Rye",
@@ -16041,47 +15810,22 @@
  },
  "3a168952-6f1e-40c5-81d2-3cc3fcb1b0f9": {
   "title": "Macbeth",
-  "pass": false,
-  "clean": false,
+  "pass": true,
+  "clean": true,
   "scores": {
-   "P1": 3,
+   "P1": 5,
    "P2": 5,
-   "P3": 4,
+   "P3": 5,
    "P4": 5,
-   "P5": 3,
+   "P5": 5,
    "W1": 5,
-   "W2": 4,
+   "W2": 5,
    "W3": 5,
    "W4": 5,
    "W5": 5
   },
-  "faults": [
-   [
-    1,
-    "P1",
-    "no beards, and a cauldron that isn't in this scene"
-   ],
-   [
-    3,
-    "P3",
-    "the dagger nearly touches his hair"
-   ],
-   [
-    1,
-    "P5",
-    "one of the witches is a young redhead with a smooth face"
-   ],
-   [
-    3,
-    "W2",
-    "shows that they mean to kill the king"
-   ],
-   [
-    2,
-    "script",
-    "goblet doesn't stand out from what is behind"
-   ]
-  ]
+  "faults": [],
+  "mended": true
  },
  "97fd5e37-a07c-47dd-9b35-1c3ab1a82a45": {
   "title": "One Flew Over the Cuckoo's Nest",
@@ -16201,142 +15945,142 @@
  "36cb623c-a80b-4638-b493-d10ba614d346": {
   "title": "Huisgenoot Koekboek: Wenresepte",
   "pass": true,
-  "clean": false,
+  "clean": true,
   "scores": {
-   "P1": 3,
-   "P2": 5,
+   "P1": 4,
+   "P2": 4,
    "P3": 4,
    "P4": 4,
    "P5": 4,
    "W1": 4,
    "W2": 5,
    "W3": 4,
-   "W4": 3,
+   "W4": 4,
    "W5": 4
   },
   "faults": [
    [
     2,
     "P1",
-    "she's stirring a pan on a stove; nothing is beaten in a bowl"
+    "The girl crouches well away from the oven, by the carrots, and looks across the room, not into it"
    ],
    [
-    3,
-    "P1",
-    "no teapot, and the girl is already eating"
+    2,
+    "P2",
+    "Mother and daughter stand at opposite sides with an empty floor between them"
    ],
    [
     1,
-    "P2",
-    "Carmen Niehaus is tucked behind the table at the edge"
-   ],
-   [
-    3,
     "P3",
-    "barefoot, with a tiered cake as wide as she is"
+    "The cake is as wide as Carmen Niehaus and larger than it should be"
    ],
    [
     2,
     "P4",
-    "an old range and a second stove in one kitchen"
+    "A farmhouse range with an open fire; an oven with a door to look through isn't to be seen"
    ],
    [
-    1,
+    2,
     "P5",
-    "she's dressed for 1900"
+    "The mother's apron can't be made out"
    ],
    [
     2,
     "W1",
-    "true of cakes, but not known to be in this book"
-   ],
-   [
-    2,
-    "W3",
-    "long sentence that ends in 'it curdles' after 'them'"
-   ],
-   [
-    2,
-    "W4",
-    "any cake book could say this"
+    "The mother and daughter are made up as an example, which does no harm; name, prizes and magazine are right"
    ],
    [
     3,
+    "W3",
+    "'as far as the garden, where the girl has been sitting ready at the table since it came out' is a long breath"
+   ],
+   [
+    2,
     "W4",
-    "no cake or recipe of this book's own"
+    "Any cake book could have this kitchen"
    ],
    [
     3,
     "W5",
-    "the magazine and the prizes of opening 1 are forgotten"
+    "The magazine and Carmen Niehaus are gone after the first opening"
    ]
   ],
-  "sizes": "new"
+  "mended": true
  },
  "7dca1350-9ba7-4520-aeb2-04d3e5e4eb72": {
   "title": "Spud: Learning to Fly",
-  "pass": false,
-  "clean": false,
+  "pass": true,
+  "clean": true,
   "scores": {
    "P1": 4,
    "P2": 4,
    "P3": 4,
-   "P4": 3,
+   "P4": 4,
    "P5": 4,
    "W1": 4,
-   "W2": 5,
-   "W3": 3,
+   "W2": 4,
+   "W3": 4,
    "W4": 4,
-   "W5": 3
+   "W5": 4
   },
   "faults": [
    [
+    1,
+    "P1",
+    "he holds an open book, writing can't be seen"
+   ],
+   [
     2,
     "P1",
-    "the crowd just stands there, nobody votes"
+    "nothing shows that it is about a vote"
    ],
    [
     1,
     "P2",
-    "the old enemy is small at the back and easily missed"
+    "three boys apart in a row, equally strong"
    ],
    [
-    3,
+    1,
     "P3",
-    "Spud's rose is as big as the girl's head"
+    "a ward stove and a teddy bear in a boarding school of 1992"
    ],
    [
     2,
     "P4",
-    "Cape Town and Table Mountain; the school is in Natal, at the other end of the country"
+    "an English country house, as near as it gets"
    ],
    [
-    3,
+    1,
     "P5",
-    "the Guv looks like a banker"
+    "fair; the enemy only shows by his crossed arms"
    ],
    [
-    3,
+    1,
     "W1",
-    "the play is confirmed; the girls' school as partner not found"
+    "in the publisher's outline: old enemy back, talkative Malawian; nothing more precise"
    ],
    [
     3,
-    "W3",
-    "teacher, acting, play and girls' school in one go; you lose the thread"
+    "W2",
+    "nothing given away"
    ],
    [
     2,
+    "W3",
+    "'and so does the Guv' hangs a little on behind the vote"
+   ],
+   [
+    1,
     "W4",
-    "a general remark, no event"
+    "the enemy has no name and does nothing"
    ],
    [
     3,
     "W5",
-    "three separate notes, no story that goes on"
+    "2 and 3 both turn round the Guv"
    ]
   ],
-  "sizes": "same"
+  "mended": true
  },
  "c89676b8-b2d4-42ef-a6ea-1ec53159e9aa": {
   "title": "Pride and Prejudice",
@@ -16438,57 +16182,63 @@
  },
  "f85faab1-3e8b-4e68-8414-e420f5d1d9f3": {
   "title": "The Fallen",
-  "pass": false,
-  "clean": false,
+  "pass": true,
+  "clean": true,
   "scores": {
    "P1": 4,
    "P2": 4,
    "P3": 4,
    "P4": 4,
-   "P5": 3,
-   "W1": 5,
+   "P5": 4,
+   "W1": 4,
    "W2": 5,
-   "W3": 5,
-   "W4": 5,
-   "W5": 4
+   "W3": 4,
+   "W4": 4,
+   "W5": 5
   },
   "faults": [
    [
-    1,
-    "P1",
-    "a band of children to get across, only two are shown"
-   ],
-   [
-    1,
-    "P3",
-    "the bus is a toy beside the sick man right in front of it"
-   ],
-   [
     3,
-    "P4",
-    "a mad-scientist lab with lightning and coils, not a museum room of today"
-   ],
-   [
-    1,
-    "P5",
-    "Maxie reads as a small boy, not a teenage girl"
+    "P1",
+    "that supplies are short isn't to be seen: the shelves are full of bottles"
    ],
    [
     2,
     "P2",
-    "Blue half hidden behind the group of children"
+    "Blue stands in front of the tail of the dinosaur, close behind Maxie"
    ],
    [
-    3,
-    "W5",
-    "Maxie drops out"
+    1,
+    "P3",
+    "the spear meets the sick man's hand, so it looks as if he is taking it from her"
    ],
    [
     2,
-    "script",
-    "only 40% of Blue can be seen"
+    "P4",
+    "a mummy case and a vase, which the Natural History Museum hasn't got"
+   ],
+   [
+    1,
+    "P5",
+    "the friends, and the children in 2, wear neat frocks and braces of the 1930s, not what is left after a year on the run"
+   ],
+   [
+    2,
+    "W1",
+    "'behind locked doors' was not found; the rest agrees with the synopsis and the series"
+   ],
+   [
+    3,
+    "W3",
+    "'the children Maxie meets there are at work in the museum's laboratories, to find out what the illness is' is long"
+   ],
+   [
+    1,
+    "W4",
+    "opening 1 could be any book about the sick and the survivors"
    ]
-  ]
+  ],
+  "mended": true
  },
  "bf33f370-b871-4175-be6d-cf2d381399c3": {
   "title": "The Mill on the Floss",
@@ -16578,72 +16328,52 @@
  "ebbc12b8-642b-413f-9d6a-f71580afd97a": {
   "title": "The Ladies of Grace Adieu and Other Stories",
   "pass": true,
-  "clean": false,
+  "clean": true,
   "scores": {
    "P1": 4,
-   "P2": 4,
+   "P2": 5,
    "P3": 4,
-   "P4": 3,
+   "P4": 4,
    "P5": 4,
-   "W1": 4,
-   "W2": 5,
-   "W3": 4,
-   "W4": 4,
+   "W1": 5,
+   "W2": 4,
+   "W3": 5,
+   "W4": 5,
    "W5": 4
   },
   "faults": [
    [
-    1,
-    "P1",
-    "the hairy helper looks like a gorilla"
-   ],
-   [
     2,
     "P1",
-    "the lady holds a framed portrait, not embroidery"
+    "she sits by a big loom, not at embroidery, and nothing shows him in it"
    ],
    [
-    1,
-    "P2",
-    "the flax and the dolls' house hide the helper and wheel"
-   ],
-   [
-    2,
+    3,
     "P3",
-    "the portrait stands on an easel in her lap"
-   ],
-   [
-    1,
-    "P4",
-    "electric bulb, gramophone and rocking horse in a seventeenth-century room"
+    "the town is small and half behind the tree; nothing says it lacks a bridge"
    ],
    [
     2,
+    "P4",
+    "a castle hall with banners for a plain stone house"
+   ],
+   [
+    1,
     "P5",
-    "Wellington in a pirate-like tricorne"
+    "the creature reads as a sad house-elf rather than a small black hairy thing"
    ],
    [
-    3,
-    "W1",
-    "\"for hundreds of years\" could not be confirmed"
+    2,
+    "W2",
+    "tells the turn of a very short story"
    ],
    [
-    3,
-    "W3",
-    "starts without saying it is another story"
-   ],
-   [
-    3,
-    "W4",
-    "quieter than the other two"
-   ],
-   [
-    3,
+    1,
     "W5",
-    "three separate stories with nothing to join them"
+    "three separate tales; Faerie isn't named until the second"
    ]
   ],
-  "byEye": true
+  "mended": true
  },
  "c4bd5eec-f8fe-49de-91f8-fe39ac2c6c53": {
   "title": "The Murder at the Vicarage",
@@ -17360,67 +17090,62 @@
  "ae5b081c-1a44-4d25-9691-ce62594215de": {
   "title": "The Fires of Heaven",
   "pass": true,
-  "clean": false,
+  "clean": true,
   "scores": {
    "P1": 4,
-   "P2": 4,
+   "P2": 5,
    "P3": 4,
    "P4": 4,
    "P5": 4,
-   "W1": 4,
+   "W1": 5,
    "W2": 4,
    "W3": 4,
    "W4": 5,
-   "W5": 3
+   "W5": 4
   },
   "faults": [
    [
-    3,
+    1,
     "P1",
-    "nothing tells of a barn, fine but bare"
-   ],
-   [
-    2,
-    "P2",
-    "elephant, balloons and friend compete with the tightrope"
+    "nothing in the picture hints at the burnt barn or the oath"
    ],
    [
     2,
     "P3",
-    "the rope is at knee height, a toy"
-   ],
-   [
-    2,
-    "P4",
-    "a ferris wheel and balloons in a world without them"
+    "the elephant is no taller than somebody on the ground would be"
    ],
    [
     1,
-    "P5",
-    "Aviendha has her hair hidden and looks like a farm girl"
+    "P4",
+    "fine as an inn, but it looks like a fishing pub"
    ],
    [
     3,
-    "W1",
-    "this hearing is the first chapter, long before the tightrope"
+    "P5",
+    "Rand's red tunic with bare legs is a bit childish for a chief"
    ],
    [
-    2,
+    3,
     "W2",
-    "the tightrope comes from around the middle"
+    "the sword comes in chapter 21, just inside the first half"
+   ],
+   [
+    1,
+    "W3",
+    "'because a farmer's barn has burnt down': who burnt it is left to guess"
    ],
    [
     3,
     "W3",
-    "a lot of names and a barn that is not explained"
+    "'the rest' of a sword needs a second thought"
    ],
    [
     3,
     "W5",
-    "three separate threads that do not touch"
+    "new people in each; only Elayne links the last two"
    ]
   ],
-  "sizes": "same"
+  "mended": true
  },
  "5a0ffe79-511d-4273-93ed-8f5fd1524a1c": {
   "title": "The History of Tom Jones",
@@ -18680,8 +18405,8 @@
  },
  "a397aad8-7309-47f1-9654-a90afb2d7cbd": {
   "title": "The Wide Window",
-  "pass": false,
-  "clean": false,
+  "pass": true,
+  "clean": true,
   "scores": {
    "P1": 4,
    "P2": 4,
@@ -18698,34 +18423,30 @@
    [
     1,
     "P1",
-    "The house stands on the ground behind the lawn: no stilts, and it does not lean out over the lake"
-   ],
-   [
-    2,
-    "P2",
-    "The big table hides most of the two, and the pot comes first"
+    "they stand on the beach far below; the baby, the third orphan, is hardly to be made out in Klaus's arms (2 as well)"
    ],
    [
     3,
+    "P2",
+    "the sailor's wooden leg, the point of the joke, is small and has to be looked for"
+   ],
+   [
+    1,
     "P3",
-    "The big ship looks right behind the people, larger than a lake would carry"
+    "the house leans out of the slope, though that nearly suits this house"
    ],
    [
-    2,
+    3,
     "P4",
-    "A warm kitchen with an evening sun; it should be chilly and wet"
+    "sunny park water with a bridge, not a grey lakeside town"
    ],
    [
-    2,
+    1,
     "P5",
-    "Violet and the baby are missing at the table"
-   ],
-   [
-    2,
-    "script",
-    "only 54% of Klaus can be seen"
+    "the baby has no face"
    ]
-  ]
+  ],
+  "mended": true
  },
  "51a6f80a-0dbf-41d0-ac2b-68cf6794333c": {
   "title": "Mark Twain: Five Novels",
@@ -19893,6 +19614,611 @@
     3,
     "W5",
     "Allanon is gone without a word"
+   ]
+  ],
+  "wave": 2
+ },
+ "86c26e40-e390-509a-b15e-d5aaadb08e76": {
+  "title": "Harry Potter and the Half-Blood Prince",
+  "pass": true,
+  "clean": true,
+  "scores": {
+   "P1": 4,
+   "P2": 4,
+   "P3": 4,
+   "P4": 4,
+   "P5": 4,
+   "W1": 4,
+   "W2": 4,
+   "W3": 4,
+   "W4": 5,
+   "W5": 5
+  },
+  "faults": [
+   [
+    3,
+    "P1",
+    "no fairies to be seen in the lamp, and Luna reaches for another lantern than the big one"
+   ],
+   [
+    3,
+    "P2",
+    "Harry stands half in front of the vampire"
+   ],
+   [
+    1,
+    "P3",
+    "Slughorn and his chair are small beside the other two"
+   ],
+   [
+    3,
+    "P4",
+    "the window shows a camp of tents in the snow, while the party is in a room at school"
+   ],
+   [
+    1,
+    "P5",
+    "Slughorn is hardly fat here, in opening 2 he is"
+   ],
+   [
+    1,
+    "W1",
+    "'squeals': the chair cries out in pain; small colouring"
+   ],
+   [
+    3,
+    "W2",
+    "the Christmas party is close to the middle of the book"
+   ],
+   [
+    2,
+    "W3",
+    "'who sticks to the rules' means the printed recipe; you think of school rules"
+   ]
+  ],
+  "wave": 2
+ },
+ "f54d6fa3-d164-5c81-8aa3-113762a3a347": {
+  "title": "Harry Potter and the Deathly Hallows",
+  "pass": true,
+  "clean": true,
+  "scores": {
+   "P1": 4,
+   "P2": 5,
+   "P3": 4,
+   "P4": 4,
+   "P5": 4,
+   "W1": 4,
+   "W2": 4,
+   "W3": 4,
+   "W4": 5,
+   "W5": 4
+  },
+  "faults": [
+   [
+    1,
+    "P1",
+    "only three of the seven Harrys, and the drink in the glasses is red"
+   ],
+   [
+    2,
+    "P3",
+    "the wedding tent is tiny beside the people"
+   ],
+   [
+    2,
+    "P4",
+    "the party itself was in the big tent; only the garden is shown"
+   ],
+   [
+    3,
+    "P5",
+    "nobody would know Harry and Hermione, but the words explain it"
+   ],
+   [
+    1,
+    "W1",
+    "'six friends': one of the six is Mundungus, who is no friend and does it against his will"
+   ],
+   [
+    3,
+    "W2",
+    "Christmas Eve is not far from the middle"
+   ],
+   [
+    3,
+    "W3",
+    "'a statue of them, with him as a baby': them and him have to be worked out"
+   ],
+   [
+    3,
+    "W5",
+    "a long jump from the wedding to Christmas, without why they came"
+   ]
+  ],
+  "wave": 2
+ },
+ "a8be6fd0-5e4c-55d1-88e4-3d1f624af140": {
+  "title": "Harry Potter en die Kamer van Geheimenisse",
+  "pass": true,
+  "clean": true,
+  "scores": {
+   "P1": 4,
+   "P2": 4,
+   "P3": 4,
+   "P4": 4,
+   "P5": 4,
+   "W1": 5,
+   "W2": 5,
+   "W3": 4,
+   "W4": 5,
+   "W5": 5
+  },
+  "faults": [
+   [
+    3,
+    "P1",
+    "the car still hangs in the tree, while the words end with it driving off"
+   ],
+   [
+    3,
+    "P2",
+    "tree with fists, car and castle towers run into each other"
+   ],
+   [
+    2,
+    "P3",
+    "Lockhart's hand lands in Harry's hair, and the camera is stuck on the photographer's face"
+   ],
+   [
+    1,
+    "P4",
+    "a grand four-poster room, where Harry has the smallest bedroom of a plain house"
+   ],
+   [
+    2,
+    "P5",
+    "Lockhart looks more like a stock wizard than a vain beauty"
+   ],
+   [
+    3,
+    "W3",
+    "'in the car of Ron's father' should be 'in Ron's father's car'"
+   ]
+  ],
+  "wave": 2
+ },
+ "f263f950-6828-5d03-82b1-e25e67ea58c8": {
+  "title": "The Colour of Magic",
+  "pass": true,
+  "clean": true,
+  "scores": {
+   "P1": 4,
+   "P2": 4,
+   "P3": 4,
+   "P4": 4,
+   "P5": 5,
+   "W1": 4,
+   "W2": 5,
+   "W3": 4,
+   "W4": 5,
+   "W5": 4
+  },
+  "faults": [
+   [
+    3,
+    "P1",
+    "the snake is on the ground between the wolves; in the book it's beside him in the tree"
+   ],
+   [
+    2,
+    "P2",
+    "the chest stands right in front of the burning city"
+   ],
+   [
+    1,
+    "P3",
+    "the 'little' legs are grown-up human ones, and the chest is nearly as big as the men"
+   ],
+   [
+    2,
+    "P4",
+    "a few burning houses in a meadow for a whole city"
+   ],
+   [
+    1,
+    "W1",
+    "the chest only gets up after he has asked his question, not while he reads it"
+   ],
+   [
+    3,
+    "W1",
+    "only Twoflower's horse bolts because of the troll; 'scares their horses apart' is loose"
+   ],
+   [
+    1,
+    "W3",
+    "'a chest' isn't said to be Twoflower's, and we don't hear what 'his question' is"
+   ],
+   [
+    3,
+    "W5",
+    "'On the road' and Twoflower is gone from the story without a word"
+   ]
+  ],
+  "wave": 2
+ },
+ "9d24a557-1149-5477-8734-799f14a7524f": {
+  "title": "Wyrd Sisters",
+  "pass": true,
+  "clean": true,
+  "scores": {
+   "P1": 4,
+   "P2": 4,
+   "P3": 4,
+   "P4": 4,
+   "P5": 4,
+   "W1": 5,
+   "W2": 4,
+   "W3": 4,
+   "W4": 4,
+   "W5": 4
+  },
+  "faults": [
+   [
+    1,
+    "P1",
+    "the coachman, who does what the words tell, isn't there; Granny already has the child"
+   ],
+   [
+    2,
+    "P2",
+    "trunk, wagon, wife and actor fill the right side"
+   ],
+   [
+    3,
+    "P3",
+    "the deer is nearly as high as the door of the cottage"
+   ],
+   [
+    2,
+    "P4",
+    "in the book it's in the town after the play, not on a village square"
+   ],
+   [
+    1,
+    "P5",
+    "Magrat has nothing of a witch about her"
+   ],
+   [
+    2,
+    "W2",
+    "says where the boy and the crown go, still early in the book"
+   ],
+   [
+    3,
+    "W3",
+    "'for they want her to do something' is old-fashioned"
+   ],
+   [
+    3,
+    "W4",
+    "the staring animals are good, but what she could do stays vague"
+   ],
+   [
+    3,
+    "W5",
+    "begins by saying opening 2 over again"
+   ]
+  ],
+  "wave": 2
+ },
+ "646b31ff-1966-5e9b-8761-d097291c6357": {
+  "title": "Elantris",
+  "pass": true,
+  "clean": true,
+  "scores": {
+   "P1": 5,
+   "P2": 5,
+   "P3": 5,
+   "P4": 5,
+   "P5": 5,
+   "W1": 5,
+   "W2": 4,
+   "W3": 5,
+   "W4": 5,
+   "W5": 4
+  },
+  "faults": [
+   [
+    3,
+    "W2",
+    "a meeting from about a third of the way in, still early enough"
+   ],
+   [
+    3,
+    "W5",
+    "same ruined city as opening 1, though the hour differs"
+   ]
+  ],
+  "wave": 2
+ },
+ "2aa18608-2f12-5ddb-8d37-e995f94635f6": {
+  "title": "The Wind in the Willows",
+  "pass": true,
+  "clean": true,
+  "scores": {
+   "P1": 4,
+   "P2": 4,
+   "P3": 4,
+   "P4": 5,
+   "P5": 4,
+   "W1": 5,
+   "W2": 5,
+   "W3": 5,
+   "W4": 5,
+   "W5": 5
+  },
+  "faults": [
+   [
+    1,
+    "P1",
+    "the boat is empty and both stand on the bank; the words have them out in it"
+   ],
+   [
+    2,
+    "P1",
+    "no Mole or Rat, though the words say 'the two of them'"
+   ],
+   [
+    2,
+    "P2",
+    "Toad and the caravan pull equally hard"
+   ],
+   [
+    2,
+    "P3",
+    "Toad is nearly as big as the caravan"
+   ],
+   [
+    1,
+    "P5",
+    "the Water Rat looks more like a beaver or guinea pig"
+   ]
+  ],
+  "wave": 2
+ },
+ "253659c3-6507-543b-a3cc-4469e63f50fe": {
+  "title": "Royal Assassin",
+  "pass": true,
+  "clean": true,
+  "scores": {
+   "P1": 4,
+   "P2": 5,
+   "P3": 4,
+   "P4": 4,
+   "P5": 4,
+   "W1": 4,
+   "W2": 4,
+   "W3": 4,
+   "W4": 4,
+   "W5": 4
+  },
+  "faults": [
+   [
+    3,
+    "P1",
+    "one man where the words have several, and the wolf stands calmly, it doesn't burst in"
+   ],
+   [
+    3,
+    "P3",
+    "Fitz sits in the snow in a thin tunic, without coat or wound"
+   ],
+   [
+    2,
+    "P4",
+    "a cheerful square with flags and gables for a grim castle town in a hard winter"
+   ],
+   [
+    1,
+    "P5",
+    "the raider is a stock viking"
+   ],
+   [
+    1,
+    "W1",
+    "known from memory; the dream isn't in the pages I could read"
+   ],
+   [
+    3,
+    "W2",
+    "the wolf's name comes about a third into the book"
+   ],
+   [
+    1,
+    "W3",
+    "'is running about in the middle of it' sounds like play"
+   ],
+   [
+    1,
+    "W4",
+    "a raid and a girl in danger could be many books; the dream is what makes it this one"
+   ],
+   [
+    2,
+    "W5",
+    "'The dream drives him back' skips that he had meant never to return"
+   ]
+  ],
+  "wave": 2
+ },
+ "ae62fddb-dbd3-5725-9876-7eeb250522ec": {
+  "title": "Ship of Magic",
+  "pass": true,
+  "clean": true,
+  "scores": {
+   "P1": 5,
+   "P2": 4,
+   "P3": 5,
+   "P4": 5,
+   "P5": 4,
+   "W1": 5,
+   "W2": 4,
+   "W3": 4,
+   "W4": 5,
+   "W5": 5
+  },
+  "faults": [
+   [
+    1,
+    "P2",
+    "the ship behind the figurehead is squeezed between houses and castle"
+   ],
+   [
+    3,
+    "P5",
+    "Althea keeps tunic, long ponytail and colour, so she hardly passes for a boy"
+   ],
+   [
+    3,
+    "W2",
+    "where she ends up after losing the ship is told, though still early in the book"
+   ],
+   [
+    2,
+    "W3",
+    "'the old mate' sounds like an elderly man; the former mate is meant, and he is young"
+   ]
+  ],
+  "wave": 2
+ },
+ "65303d36-fc12-575a-9d18-36a5243c0e32": {
+  "title": "The Lies of Locke Lamora",
+  "pass": true,
+  "clean": true,
+  "scores": {
+   "P1": 4,
+   "P2": 5,
+   "P3": 5,
+   "P4": 4,
+   "P5": 4,
+   "W1": 5,
+   "W2": 4,
+   "W3": 5,
+   "W4": 5,
+   "W5": 5
+  },
+  "faults": [
+   [
+    3,
+    "P1",
+    "only the talk afterwards; nothing of the gang or the strangling"
+   ],
+   [
+    1,
+    "P4",
+    "a churchyard with a lit church, where the book has a hill of graves with tunnels"
+   ],
+   [
+    1,
+    "P5",
+    "the orphans are neatly dressed in bright colours, not in rags"
+   ],
+   [
+    2,
+    "W2",
+    "tells early what the priest is really up to; it is the premise"
+   ]
+  ],
+  "wave": 2
+ },
+ "2cc8849c-bb57-5a75-86e2-89e82432709d": {
+  "title": "The Dragon Reborn",
+  "pass": true,
+  "clean": true,
+  "scores": {
+   "P1": 5,
+   "P2": 4,
+   "P3": 4,
+   "P4": 4,
+   "P5": 4,
+   "W1": 5,
+   "W2": 5,
+   "W3": 4,
+   "W4": 5,
+   "W5": 5
+  },
+  "faults": [
+   [
+    2,
+    "P2",
+    "Mat, whom it is about, lies low and small under two bigger women"
+   ],
+   [
+    2,
+    "P3",
+    "the bed is too short and small beside the women"
+   ],
+   [
+    1,
+    "P4",
+    "a dungeon with bars instead of a shed behind a village inn"
+   ],
+   [
+    2,
+    "P5",
+    "Mat is in bed in his coat and looks well rather than dying"
+   ],
+   [
+    1,
+    "W3",
+    "'a man is kept locked up who thinks he's a wolf': the clause comes too late"
+   ]
+  ],
+  "wave": 2
+ },
+ "f5a82b77-bb86-538d-b0a3-f8e6ef37aea9": {
+  "title": "Digital Fortress",
+  "pass": true,
+  "clean": true,
+  "scores": {
+   "P1": 4,
+   "P2": 5,
+   "P3": 5,
+   "P4": 5,
+   "P5": 4,
+   "W1": 4,
+   "W2": 5,
+   "W3": 4,
+   "W4": 4,
+   "W5": 5
+  },
+  "faults": [
+   [
+    3,
+    "P1",
+    "the dead man's things aren't there, only the two men and a covered slab"
+   ],
+   [
+    1,
+    "P5",
+    "Tankado looks healthy and calm for somebody whose heart is failing"
+   ],
+   [
+    3,
+    "W1",
+    "as I remember the novel he is sent for everything the dead man had on him, and the ring turns out to be what matters; the summary I found does say the ring"
+   ],
+   [
+    1,
+    "W3",
+    "'On a square' is not quite English; 'In a square'"
+   ],
+   [
+    2,
+    "W4",
+    "the plainest of the three"
    ]
   ],
   "wave": 2
