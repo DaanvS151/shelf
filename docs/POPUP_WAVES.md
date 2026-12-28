@@ -94,7 +94,7 @@ the descriptions of its books are there and all of the wave before has passed [t
 - [x] A Streetcar Named Desire
 - [x] The Glass Menagerie
 - [x] On the Beach
-- [ ] The Good Earth
+- [x] The Good Earth
 - [x] The Bridge of San Luis Rey
 - [x] In Cold Blood
 - [x] Revolutionary Road
@@ -113,34 +113,34 @@ the descriptions of its books are there and all of the wave before has passed [t
 
 28 books.
 
-- [ ] Life, the Universe and Everything
-- [ ] So Long, and Thanks for All the Fish
-- [ ] Mostly Harmless
-- [ ] The Last Continent
-- [ ] Carpe Jugulum
-- [ ] The Fifth Elephant
-- [ ] The Long Earth
-- [ ] Assassin's Quest
-- [ ] The Mad Ship
-- [ ] Ship of Destiny
-- [ ] A Crown of Swords
-- [ ] The Path of Daggers
-- [ ] Winter's Heart
-- [ ] Knife of Dreams
-- [ ] The Wandering Fire
-- [ ] Theft of Swords
-- [ ] Grave Peril
-- [ ] The Scorch Trials
-- [ ] Dust
-- [ ] The Slippery Slope
-- [ ] Terminal
-- [ ] The Prince of Mist
+- [x] Life, the Universe and Everything
+- [x] So Long, and Thanks for All the Fish
+- [x] Mostly Harmless
+- [x] The Last Continent
+- [x] Carpe Jugulum
+- [x] The Fifth Elephant
+- [x] The Long Earth
+- [x] Assassin's Quest
+- [x] The Mad Ship
+- [x] Ship of Destiny
+- [x] A Crown of Swords
+- [x] The Path of Daggers
+- [x] Winter's Heart
+- [x] Knife of Dreams
+- [x] The Wandering Fire
+- [x] Theft of Swords
+- [x] Grave Peril
+- [x] The Scorch Trials
+- [x] Dust
+- [x] The Slippery Slope
+- [x] Terminal
+- [x] The Prince of Mist
 - [ ] The Midnight Palace
-- [ ] The Prisoner of Heaven
-- [ ] Dark Alchemy
-- [ ] The Japanese Devil Fish Girl and Other Unnatural Attractions
-- [ ] Quicker Than the Eye
-- [ ] The Coral Island
+- [x] The Prisoner of Heaven
+- [x] Dark Alchemy
+- [x] The Japanese Devil Fish Girl and Other Unnatural Attractions
+- [x] Quicker Than the Eye
+- [x] The Coral Island
 
 ## Wave 6: afrikaans and South African stories, best known first
 

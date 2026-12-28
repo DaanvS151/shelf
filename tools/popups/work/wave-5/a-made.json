@@ -1,0 +1,1262 @@
+{
+ "3d87a99b-7894-5745-958f-36f3487a7f2c": {
+  "title": "Life, the Universe and Everything",
+  "openings": [
+   {
+    "place": "stream",
+    "time": "dawn",
+    "weather": "clear",
+    "things": [
+     {
+      "what": "cave",
+      "at": "middle"
+     },
+     {
+      "what": "ufo",
+      "at": "right",
+      "far": true,
+      "large": true
+     }
+    ],
+    "people": [
+     {
+      "who": "Arthur Dent",
+      "what": "man",
+      "at": "left",
+      "does": "standing",
+      "colour": "red",
+      "skin": "light",
+      "looks": [
+       "short hair",
+       "brown hair",
+       "dressing gown",
+       "tall"
+      ],
+      "feels": "amazed"
+     },
+     {
+      "who": "the alien",
+      "what": "alien captain",
+      "at": "right",
+      "does": "pointing",
+      "colour": "grey",
+      "skin": "light",
+      "looks": [
+       "green skin",
+       "bald",
+       "robe",
+       "tall",
+       "thin"
+      ],
+      "feels": "stern"
+     }
+    ],
+    "say": "Arthur Dent has been stuck on Earth in the Stone Age for years, alone in a cave. One day a spaceship lands. A tall grey-green alien gets out, tells him he's a jerk, and flies off again."
+   },
+   {
+    "place": "stadium",
+    "time": "day",
+    "weather": "clear",
+    "things": [
+     {
+      "what": "couch",
+      "at": "middle",
+      "colour": "brown"
+     }
+    ],
+    "people": [
+     {
+      "who": "Arthur Dent",
+      "what": "man",
+      "at": "left",
+      "does": "sitting on the ground",
+      "colour": "red",
+      "skin": "light",
+      "looks": [
+       "short hair",
+       "brown hair",
+       "dressing gown",
+       "tall"
+      ],
+      "feels": "amazed"
+     },
+     {
+      "who": "Ford",
+      "what": "man",
+      "at": "right",
+      "does": "arms up",
+      "colour": "teal",
+      "skin": "light",
+      "looks": [
+       "tousled hair",
+       "red hair",
+       "jersey"
+      ],
+      "feels": "laughing"
+     },
+     {
+      "who": "a cricketer",
+      "what": "young man",
+      "at": "middle",
+      "does": "batting",
+      "colour": "white",
+      "skin": "light",
+      "looks": [
+       "short hair",
+       "blond hair",
+       "cap",
+       "shirt"
+      ],
+      "holds": "cricket bat",
+      "far": true
+     }
+    ],
+    "say": "His friend Ford turns up as well, and after him an old sofa that drifts over the grass by itself. They jump on it, and it drops them in our own time, in the middle of a big cricket match in London."
+   },
+   {
+    "place": "tea room",
+    "time": "night",
+    "weather": "clear",
+    "things": [],
+    "people": [
+     {
+      "who": "Arthur Dent",
+      "what": "man",
+      "at": "left",
+      "does": "at a table",
+      "colour": "red",
+      "skin": "light",
+      "looks": [
+       "short hair",
+       "brown hair",
+       "dressing gown",
+       "tall"
+      ],
+      "feels": "amazed"
+     },
+     {
+      "who": "Slartibartfast",
+      "what": "old man",
+      "at": "right",
+      "does": "talking",
+      "colour": "grey",
+      "skin": "light",
+      "looks": [
+       "white hair",
+       "thin",
+       "tall",
+       "robe"
+      ]
+     },
+     {
+      "who": "the waiter",
+      "what": "robot",
+      "at": "middle",
+      "does": "standing",
+      "colour": "white",
+      "skin": "light",
+      "looks": [],
+      "holds": "tray"
+     }
+    ],
+    "say": "White robots have run off with the cricketers' trophy, and old Slartibartfast takes Arthur along to stop them. Inside, his spaceship looks like a small Italian restaurant, with a robot for a waiter."
+   }
+  ],
+  "facts": "Wikipedia, hitchhikers.fandom (Bowerick Wowbagger, Sofa, Bistromath), Everything2, tvtropes: Wowbagger's grey-green visitor at Arthur's cave; the sofa that takes Arthur and Ford to the final Test at Lord's; the robots steal the Ashes, Slartibartfast's ship with the Italian restaurant and robot waiters. All in the first third.",
+  "stuck": "P4 of opening 2: there is no cricket ground, so it is a stadium with a running track. In opening 1 the ship hangs in the air while its passenger stands below; in opening 3 the restaurant has a street behind its window."
+ },
+ "c5195089-e531-55b6-bb0a-d1b2e2f4a068": {
+  "title": "So Long, and Thanks for All the Fish",
+  "openings": [
+   {
+    "place": "road",
+    "time": "dusk",
+    "weather": "rain",
+    "things": [
+     {
+      "what": "truck",
+      "at": "middle",
+      "colour": "teal",
+      "large": true
+     }
+    ],
+    "people": [
+     {
+      "who": "Arthur Dent",
+      "what": "man",
+      "at": "right",
+      "does": "waving",
+      "colour": "red",
+      "skin": "light",
+      "looks": [
+       "short hair",
+       "brown hair",
+       "dressing gown",
+       "tall"
+      ],
+      "feels": "sad",
+      "faces": "left"
+     }
+    ],
+    "say": "Arthur Dent saw the Earth blown up years ago, and yet here he is by an English road, trying to get a lift home. The driver of the lorry has a name for 231 kinds of rain, and likes none of them."
+   },
+   {
+    "place": "parlour",
+    "time": "night",
+    "weather": "clear",
+    "things": [
+     {
+      "what": "gift",
+      "at": "middle",
+      "colour": "gold"
+     },
+     {
+      "what": "heap of letters",
+      "at": "left"
+     }
+    ],
+    "people": [
+     {
+      "who": "Arthur Dent",
+      "what": "man",
+      "at": "right",
+      "does": "kneeling",
+      "colour": "red",
+      "skin": "light",
+      "looks": [
+       "short hair",
+       "brown hair",
+       "dressing gown",
+       "tall"
+      ],
+      "feels": "amazed"
+     }
+    ],
+    "say": "His cottage is still there, with years of post behind the door. Somebody has left him a present as well. It's a glass bowl with a message on it: So long, and thanks for all the fish."
+   },
+   {
+    "place": "inn",
+    "time": "day",
+    "weather": "clear",
+    "things": [],
+    "people": [
+     {
+      "who": "Arthur Dent",
+      "what": "man",
+      "at": "left",
+      "does": "sitting",
+      "colour": "red",
+      "skin": "light",
+      "looks": [
+       "short hair",
+       "brown hair",
+       "dressing gown",
+       "tall"
+      ],
+      "feels": "sad"
+     },
+     {
+      "who": "Fenchurch",
+      "what": "young woman",
+      "at": "right",
+      "does": "at a table",
+      "colour": "blue",
+      "skin": "light",
+      "looks": [
+       "long hair",
+       "black hair",
+       "tall",
+       "dress"
+      ],
+      "feels": "glad",
+      "holds": "glass"
+     },
+     {
+      "who": "the woman with the tickets",
+      "what": "old woman",
+      "at": "middle",
+      "does": "standing",
+      "colour": "pink",
+      "skin": "light",
+      "looks": [
+       "curls",
+       "grey hair",
+       "stout",
+       "coat",
+       "flowered hat"
+      ],
+      "feels": "glad",
+      "holds": "letter",
+      "faces": "right"
+     }
+    ],
+    "say": "Arthur once saw Fenchurch asleep in the back of a car, and fell in love. Now he gives her a lift to her train. In the pub he wants to tell her so, but a woman keeps coming back with raffle tickets."
+   }
+  ],
+  "facts": "Penguin extract, Wikipedia characters, hitchhikers.fandom, sobrief, celsius233: Arthur hitches in the rain and Rob McKenna with his 231 kinds of rain drives past (ch. 2); the cottage, the junk mail and the gift-wrapped bowl; the station pub with Fenchurch and the raffle seller (ch. 12). All in the first third.",
+  "stuck": "Small: a glass bowl can't be cut, so the present is still wrapped; the driver of the lorry can't be seen."
+ },
+ "72a5bd72-827d-5aea-8276-cfb9cde93976": {
+  "title": "Mostly Harmless",
+  "openings": [
+   {
+    "place": "suburb",
+    "time": "night",
+    "weather": "clear",
+    "things": [
+     {
+      "what": "ufo",
+      "at": "middle"
+     },
+     {
+      "what": "alien",
+      "at": "middle",
+      "colour": "green"
+     }
+    ],
+    "people": [
+     {
+      "who": "Tricia",
+      "what": "young woman",
+      "at": "left",
+      "does": "standing",
+      "colour": "purple",
+      "skin": "light",
+      "looks": [
+       "long hair",
+       "black hair",
+       "thin",
+       "dress"
+      ],
+      "feels": "amazed"
+     }
+    ],
+    "say": "Tricia reads the news on television. Years ago at a party she could have left with a man from another planet, and she went back for her bag. Tonight a spaceship lands on her lawn."
+   },
+   {
+    "place": "corridor",
+    "time": "day",
+    "weather": "clear",
+    "things": [],
+    "people": [
+     {
+      "who": "Ford",
+      "what": "man",
+      "at": "left",
+      "does": "falling",
+      "colour": "teal",
+      "skin": "light",
+      "looks": [
+       "tousled hair",
+       "red hair",
+       "jersey"
+      ],
+      "feels": "amazed"
+     },
+     {
+      "who": "the guard robot",
+      "what": "robot",
+      "at": "right",
+      "does": "standing",
+      "colour": "grey",
+      "skin": "light",
+      "looks": []
+     }
+    ],
+    "say": "Far away in space, Ford goes back to the office of the travel guide he writes for. He never uses the front door, so he drops out of an air shaft in the ceiling, and a guard robot is waiting for him."
+   },
+   {
+    "place": "wood",
+    "time": "day",
+    "weather": "clear",
+    "things": [
+     {
+      "what": "hut",
+      "at": "left",
+      "far": true
+     },
+     {
+      "what": "hut",
+      "at": "right",
+      "far": true
+     }
+    ],
+    "people": [
+     {
+      "who": "Arthur Dent",
+      "what": "man",
+      "at": "left",
+      "does": "at a table",
+      "colour": "red",
+      "skin": "light",
+      "looks": [
+       "short hair",
+       "brown hair",
+       "dressing gown",
+       "tall"
+      ],
+      "holds": "bread",
+      "feels": "glad"
+     },
+     {
+      "who": "a villager",
+      "what": "man",
+      "at": "right",
+      "does": "eating",
+      "colour": "brown",
+      "skin": "light",
+      "looks": [
+       "beard",
+       "black hair",
+       "tunic"
+      ],
+      "holds": "bread",
+      "feels": "glad"
+     },
+     {
+      "who": "another villager",
+      "what": "woman",
+      "at": "middle",
+      "does": "waiting",
+      "colour": "yellow",
+      "skin": "light",
+      "looks": [
+       "brown hair",
+       "plaits",
+       "long dress"
+      ],
+      "feels": "glad",
+      "far": true
+     }
+    ],
+    "say": "Ford's old friend Arthur Dent has crashed on a quiet planet, and stayed. He lives in a small village there and makes the sandwiches. In that village the Sandwich Maker is a very important man."
+   }
+  ],
+  "facts": "Wikipedia, hitchhikers.fandom (Tricia McMillan, Grebulons), summaries.fyi, supersummary, wardspring ch. 6: Tricia, her bag and the ship on her lawn (ch. 4); Ford comes out of the ventilation shaft and meets a security robot (ch. 6); Arthur crashes and becomes the Sandwich Maker, before Trillian brings Random.",
+  "stuck": "Small: the robot is as tall as a man, in the book it is a small flying one, so the words only say guard robot."
+ },
+ "99c09f76-8de1-5981-9e4f-29461a0e48af": {
+  "title": "The Last Continent",
+  "openings": [
+   {
+    "place": "library",
+    "time": "night",
+    "weather": "clear",
+    "things": [
+     {
+      "what": "gorilla",
+      "at": "right",
+      "colour": "orange"
+     },
+     {
+      "what": "wooden chair",
+      "at": "middle"
+     }
+    ],
+    "people": [
+     {
+      "who": "the head of the university",
+      "what": "wizard",
+      "at": "left",
+      "does": "arms crossed",
+      "colour": "blue",
+      "skin": "light",
+      "looks": [
+       "grey hair",
+       "long beard",
+       "stout",
+       "robe",
+       "pointed hat"
+      ],
+      "feels": "stern"
+     }
+    ],
+    "say": "The librarian of a university for wizards is an ape, and he has caught a magic cold. Every time he sneezes he turns into something else. To cure him the wizards need his name, and nobody knows it."
+   },
+   {
+    "place": "dry plain",
+    "time": "day",
+    "weather": "clear",
+    "things": [
+     {
+      "what": "kangaroo",
+      "at": "right"
+     },
+     {
+      "what": "rock",
+      "at": "left"
+     }
+    ],
+    "people": [
+     {
+      "who": "Rincewind",
+      "what": "wizard",
+      "at": "left",
+      "does": "kneeling",
+      "colour": "red",
+      "skin": "light",
+      "looks": [
+       "brown hair",
+       "pointed beard",
+       "thin",
+       "tall",
+       "robe",
+       "pointed hat"
+      ],
+      "feels": "amazed",
+      "holds": "stone"
+     }
+    ],
+    "say": "Rincewind, a wizard who can't do magic, might know it. But he's lost in a desert on the other side of the world, and looks for grubs under the stones. A kangaroo tells him to bring back the rain."
+   },
+   {
+    "place": "island",
+    "time": "day",
+    "weather": "clear",
+    "things": [
+     {
+      "what": "window",
+      "at": "middle"
+     }
+    ],
+    "people": [
+     {
+      "who": "the head of the university",
+      "what": "wizard",
+      "at": "left",
+      "does": "arms up",
+      "colour": "blue",
+      "skin": "light",
+      "looks": [
+       "grey hair",
+       "long beard",
+       "stout",
+       "robe",
+       "pointed hat"
+      ],
+      "feels": "shouting"
+     },
+     {
+      "who": "the housekeeper",
+      "what": "woman",
+      "at": "right",
+      "does": "standing",
+      "colour": "pink",
+      "skin": "light",
+      "looks": [
+       "bun",
+       "brown hair",
+       "stout",
+       "long dress",
+       "apron"
+      ],
+      "holds": "tray",
+      "feels": "glad"
+     }
+    ],
+    "say": "To find him, the wizards search a professor's rooms. The bathroom window opens on a beach, thousands of years ago, and they climb out. Then the housekeeper brings them breakfast and shuts the window."
+   }
+  ],
+  "facts": "Wikipedia, lspace synopsis, discworld.fandom, funtrivia, bookstldr: the Librarian's magical cold and his name; Rincewind in the desert and Scrappy the kangaroo; the professor's bathroom window onto the beach and the housekeeper who shuts it. All in the first half.",
+  "stuck": "Small: the only ape is a gorilla, orange here, for an orang-utan."
+ },
+ "0f279f65-5b46-5f3f-937e-09adc1d8df97": {
+  "title": "Carpe Jugulum",
+  "openings": [
+   {
+    "place": "mountains",
+    "time": "night",
+    "weather": "clear",
+    "things": [
+     {
+      "what": "stagecoach",
+      "at": "middle",
+      "colour": "black",
+      "large": true
+     },
+     {
+      "what": "bat",
+      "at": "left",
+      "far": true
+     }
+    ],
+    "people": [
+     {
+      "who": "the count",
+      "what": "gentleman",
+      "at": "right",
+      "does": "standing",
+      "colour": "red",
+      "skin": "light",
+      "looks": [
+       "black hair",
+       "parted hair",
+       "tall",
+       "thin",
+       "frock coat",
+       "cloak"
+      ],
+      "feels": "glad"
+     }
+    ],
+    "say": "The king of a small country in the mountains has invited everybody to the naming of his daughter, also a count from far away. The count comes by night in a black coach. His whole family are vampires."
+   },
+   {
+    "place": "castle hall",
+    "time": "night",
+    "weather": "clear",
+    "things": [],
+    "people": [
+     {
+      "who": "Agnes",
+      "what": "young woman",
+      "at": "left",
+      "does": "frightened",
+      "colour": "blue",
+      "skin": "light",
+      "looks": [
+       "pointed hat",
+       "curls",
+       "loose hair",
+       "black hair",
+       "stout",
+       "long dress"
+      ],
+      "feels": "afraid"
+     },
+     {
+      "who": "the count",
+      "what": "gentleman",
+      "at": "right",
+      "does": "standing",
+      "colour": "red",
+      "skin": "light",
+      "looks": [
+       "black hair",
+       "parted hair",
+       "tall",
+       "thin",
+       "frock coat",
+       "cloak"
+      ],
+      "feels": "glad",
+      "holds": "glass"
+     }
+    ],
+    "say": "At the party the count says that he's staying, and that he'll rule the country now. Nearly everybody is happy with it, for vampires can bend people's minds. But Agnes, a young witch, isn't."
+   },
+   {
+    "place": "mountains",
+    "time": "day",
+    "weather": "clear",
+    "things": [
+     {
+      "what": "cave",
+      "at": "middle"
+     }
+    ],
+    "people": [
+     {
+      "who": "Nanny Ogg",
+      "what": "old woman",
+      "at": "left",
+      "does": "reaching out",
+      "colour": "purple",
+      "skin": "light",
+      "looks": [
+       "pointed hat",
+       "curls",
+       "white hair",
+       "stout",
+       "small",
+       "long dress"
+      ]
+     },
+     {
+      "who": "Agnes",
+      "what": "young woman",
+      "at": "left",
+      "does": "standing",
+      "colour": "blue",
+      "skin": "light",
+      "looks": [
+       "pointed hat",
+       "curls",
+       "loose hair",
+       "black hair",
+       "stout",
+       "long dress"
+      ]
+     },
+     {
+      "who": "Granny Weatherwax",
+      "what": "old woman",
+      "at": "right",
+      "does": "arms crossed",
+      "colour": "black",
+      "skin": "light",
+      "looks": [
+       "pointed hat",
+       "bun",
+       "grey hair",
+       "tall",
+       "thin",
+       "long dress"
+      ],
+      "feels": "stern"
+     }
+    ],
+    "say": "Granny Weatherwax is the strongest witch of all, but a magpie stole her invitation and she thinks nobody wants her. She has moved into a cave, and Agnes and Nanny Ogg climb up to fetch her."
+   }
+  ],
+  "facts": "lspace synopsis and wiki, Wikipedia, tvtropes, reactormag: the black coach to Lancre; the naming party where the Count says he will rule and only Agnes and Oats resist; the magpie, and Granny found in her cave. All in the first half.",
+  "stuck": ""
+ },
+ "b40cce5d-c5cd-5229-8144-2e907e9b216c": {
+  "title": "The Fifth Elephant",
+  "openings": [
+   {
+    "place": "art gallery",
+    "time": "night",
+    "weather": "clear",
+    "things": [
+     {
+      "what": "bread",
+      "at": "middle"
+     },
+     {
+      "what": "bread",
+      "at": "right"
+     }
+    ],
+    "people": [
+     {
+      "who": "Sam Vimes",
+      "what": "man",
+      "at": "left",
+      "does": "thinking",
+      "colour": "brown",
+      "skin": "light",
+      "looks": [
+       "short hair",
+       "black hair",
+       "thin",
+       "armour"
+      ],
+      "feels": "stern"
+     },
+     {
+      "who": "Carrot",
+      "what": "young man",
+      "at": "right",
+      "does": "pointing",
+      "colour": "orange",
+      "skin": "light",
+      "looks": [
+       "short hair",
+       "red hair",
+       "tall",
+       "armour",
+       "cloak"
+      ],
+      "holds": "lantern"
+     }
+    ],
+    "say": "Somebody has broken into a museum of dwarf bread, and Carrot fetches his commander, Sam Vimes. One piece is gone. It's a copy of the old stone scone on which every king of the dwarfs is crowned."
+   },
+   {
+    "place": "forest",
+    "time": "night",
+    "weather": "snow",
+    "things": [
+     {
+      "what": "dog",
+      "at": "middle",
+      "colour": "grey"
+     },
+     {
+      "what": "wolf",
+      "at": "right",
+      "colour": "grey"
+     },
+     {
+      "what": "wolf looking up",
+      "at": "right",
+      "far": true
+     }
+    ],
+    "people": [
+     {
+      "who": "Carrot",
+      "what": "young man",
+      "at": "left",
+      "does": "lying",
+      "colour": "orange",
+      "skin": "light",
+      "looks": [
+       "short hair",
+       "red hair",
+       "tall",
+       "armour",
+       "cloak"
+      ],
+      "feels": "asleep"
+     }
+    ],
+    "say": "Then Angua disappears, who's a guard too and also a werewolf. Carrot goes after her into the snow with a talking dog. He falls down from hunger and cold, and the dog has to face the wolves alone."
+   },
+   {
+    "place": "theatre",
+    "time": "night",
+    "weather": "clear",
+    "things": [],
+    "people": [
+     {
+      "who": "Sam Vimes",
+      "what": "man",
+      "at": "left",
+      "does": "in a theatre box",
+      "colour": "brown",
+      "skin": "light",
+      "looks": [
+       "short hair",
+       "black hair",
+       "thin",
+       "armour"
+      ],
+      "feels": "amazed"
+     },
+     {
+      "who": "a dwarf who sings",
+      "what": "dwarf",
+      "at": "middle",
+      "does": "arms up",
+      "colour": "red",
+      "skin": "light",
+      "looks": [
+       "long beard",
+       "red hair",
+       "armour",
+       "viking helmet"
+      ],
+      "feels": "shouting"
+     },
+     {
+      "who": "the other dwarf",
+      "what": "dwarf",
+      "at": "right",
+      "does": "kneeling",
+      "colour": "blue",
+      "skin": "light",
+      "looks": [
+       "long beard",
+       "blond hair",
+       "robe"
+      ],
+      "feels": "glad",
+      "holds": "bread"
+     }
+    ],
+    "say": "Vimes is sent to the land of the dwarfs, where the new king will be crowned on the real scone. First he has to sit through an opera. It's the love story of the two dwarfs who made the scone long ago."
+   }
+  ],
+  "facts": "lspace wiki, Wikipedia, discworld.fandom, reactormag, januarymagazine: Carrot tells Vimes of the break-in at the Dwarf Bread Museum; Carrot collapses in the snow and Gaspode faces the wolves; Vimes at the opera Bloodaxe and Ironhammer, about the two who made the Scone. First half.",
+  "stuck": "P4 of opening 1: a gallery with paintings and a loaf on the floor, for there is no museum of bread with loaves behind glass."
+ },
+ "b9429f8e-b52f-58a2-ab1e-3bc54d8bce2e": {
+  "title": "The Long Earth",
+  "openings": [
+   {
+    "place": "forest",
+    "time": "night",
+    "weather": "clear",
+    "things": [],
+    "people": [
+     {
+      "who": "the boy Joshua",
+      "what": "boy",
+      "at": "left",
+      "does": "reaching out",
+      "colour": "green",
+      "skin": "light",
+      "looks": [
+       "short hair",
+       "black hair",
+       "thin",
+       "jersey"
+      ],
+      "holds": "lantern"
+     },
+     {
+      "who": "the other children",
+      "what": "children",
+      "at": "right",
+      "does": "standing",
+      "colour": "yellow",
+      "skin": "light",
+      "looks": [],
+      "feels": "afraid"
+     }
+    ],
+    "say": "Children everywhere have built a small box with a switch and a potato in it. They press the switch, and they're in a wood where nobody lives. Joshua is thirteen, and helps the frightened ones home."
+   },
+   {
+    "place": "laboratory of today",
+    "time": "day",
+    "weather": "clear",
+    "things": [
+     {
+      "what": "computer",
+      "at": "middle"
+     }
+    ],
+    "people": [
+     {
+      "who": "Joshua",
+      "what": "young man",
+      "at": "left",
+      "does": "arms crossed",
+      "colour": "green",
+      "skin": "light",
+      "looks": [
+       "short hair",
+       "black hair",
+       "thin",
+       "jersey"
+      ],
+      "feels": "stern"
+     }
+    ],
+    "say": "The wood is on another Earth, and behind it are millions more. Joshua is grown up now, and can step there without a box. A computer called Lobsang hires him. It says it was a repairman in Tibet."
+   },
+   {
+    "place": "stream",
+    "time": "dusk",
+    "weather": "clear",
+    "things": [
+     {
+      "what": "airship",
+      "at": "left",
+      "far": true
+     },
+     {
+      "what": "bigfoot",
+      "at": "right"
+     },
+     {
+      "what": "bigfoot",
+      "at": "right",
+      "far": true
+     }
+    ],
+    "people": [
+     {
+      "who": "Joshua",
+      "what": "young man",
+      "at": "left",
+      "does": "standing",
+      "colour": "green",
+      "skin": "light",
+      "looks": [
+       "short hair",
+       "black hair",
+       "thin",
+       "jersey"
+      ],
+      "feels": "amazed",
+      "holds": "fish"
+     }
+    ],
+    "say": "They travel from world to world in an airship, and meet no people anywhere. On the third day Joshua comes across the trolls. They're big and hairy and friendly, and they've given him a salmon."
+   }
+  ],
+  "facts": "thelongearth.fandom (Joshua, Timeline, Earth West 33,157, Lobsang), Wikipedia, bookloons: Step Day; Lobsang hires Joshua at the transEarth Institute; day three of the journey, when the trolls give Joshua a salmon. First half.",
+  "stuck": "Opening 1: the box with the potato is in the words but can't be cut. In opening 2 Lobsang is a computer on a table."
+ },
+ "ef41ad72-f93c-5efa-99be-b78a241f44d1": {
+  "title": "The Coral Island",
+  "openings": [
+   {
+    "place": "ship’s deck",
+    "time": "dawn",
+    "weather": "storm",
+    "things": [
+     {
+      "what": "island",
+      "at": "middle",
+      "far": true
+     }
+    ],
+    "people": [
+     {
+      "who": "Jack",
+      "what": "young man",
+      "at": "left",
+      "does": "standing",
+      "colour": "blue",
+      "skin": "light",
+      "looks": [
+       "short hair",
+       "brown hair",
+       "tall",
+       "shirt"
+      ],
+      "holds": "oar"
+     },
+     {
+      "who": "Ralph",
+      "what": "teenage boy",
+      "at": "middle",
+      "does": "frightened",
+      "colour": "red",
+      "skin": "light",
+      "looks": [
+       "tousled hair",
+       "black hair",
+       "shirt"
+      ],
+      "feels": "afraid"
+     },
+     {
+      "who": "Peterkin",
+      "what": "boy",
+      "at": "right",
+      "does": "frightened",
+      "colour": "yellow",
+      "skin": "light",
+      "looks": [
+       "curls",
+       "blond hair",
+       "shirt"
+      ],
+      "feels": "afraid"
+     }
+    ],
+    "say": "After five days of storm the ship drives onto the reef of an island in the South Seas. Jack, who's eighteen, has got hold of a big oar. Ralph and Peterkin are to hang on to it with him in the water."
+   },
+   {
+    "place": "island",
+    "time": "day",
+    "weather": "clear",
+    "things": [
+     {
+      "what": "palm tree",
+      "at": "middle",
+      "large": true
+     }
+    ],
+    "people": [
+     {
+      "who": "Jack",
+      "what": "young man",
+      "at": "left",
+      "does": "hands on hips",
+      "colour": "blue",
+      "skin": "light",
+      "looks": [
+       "short hair",
+       "brown hair",
+       "tall",
+       "shirt"
+      ]
+     },
+     {
+      "who": "Peterkin",
+      "what": "boy",
+      "at": "middle",
+      "does": "drinking",
+      "colour": "yellow",
+      "skin": "light",
+      "looks": [
+       "curls",
+       "blond hair",
+       "shirt"
+      ],
+      "feels": "glad"
+     },
+     {
+      "who": "Ralph",
+      "what": "teenage boy",
+      "at": "right",
+      "does": "standing",
+      "colour": "red",
+      "skin": "light",
+      "looks": [
+       "tousled hair",
+       "black hair",
+       "shirt"
+      ],
+      "feels": "amazed"
+     }
+    ],
+    "say": "The three of them get ashore, and nobody lives there. Peterkin is thirsty, so Jack sends him up a palm for a green coconut. Jack has only read about them. Peterkin drinks, and says that it's lemonade."
+   },
+   {
+    "place": "underwater",
+    "time": "day",
+    "weather": "clear",
+    "things": [
+     {
+      "what": "coral",
+      "at": "middle",
+      "large": true
+     },
+     {
+      "what": "fish",
+      "at": "right"
+     }
+    ],
+    "people": [
+     {
+      "who": "Jack",
+      "what": "young man",
+      "at": "left",
+      "does": "floating",
+      "colour": "blue",
+      "skin": "light",
+      "looks": [
+       "short hair",
+       "brown hair",
+       "tall",
+       "shirt"
+      ]
+     },
+     {
+      "who": "Ralph",
+      "what": "teenage boy",
+      "at": "right",
+      "does": "flying",
+      "colour": "red",
+      "skin": "light",
+      "looks": [
+       "tousled hair",
+       "black hair",
+       "shirt"
+      ],
+      "feels": "amazed"
+     }
+    ],
+    "say": "They find a deep pool in the reef that sharks can't get into, and call it the Water Garden. Jack and Ralph can dive, and they swim about on the bottom, among the fish and the branches of the coral."
+   }
+  ],
+  "facts": "Gutenberg/Standard Ebooks/Wikisource, chapters II-IV and VIII: five days of storm and the oar at the wreck; the green coconut and the lemonade; the Water Garden, where Jack and Ralph dive.",
+  "stuck": "Small: no coconut can be cut, Peterkin drinks from something too small to see."
+ },
+ "42ba4a0b-a929-55f7-8512-4f85776bfbb6": {
+  "title": "Dust",
+  "openings": [
+   {
+    "place": "den",
+    "time": "night",
+    "weather": "clear",
+    "things": [
+     {
+      "what": "rock",
+      "at": "middle"
+     },
+     {
+      "what": "lantern",
+      "at": "middle"
+     }
+    ],
+    "people": [
+     {
+      "who": "Juliette",
+      "what": "young woman",
+      "at": "left",
+      "does": "digging",
+      "colour": "blue",
+      "skin": "light",
+      "looks": [
+       "ponytail",
+       "brown hair",
+       "thin",
+       "dungarees"
+      ],
+      "holds": "pickaxe"
+     },
+     {
+      "who": "a miner",
+      "what": "miner",
+      "at": "right",
+      "does": "digging",
+      "colour": "orange",
+      "skin": "light",
+      "looks": [
+       "miner’s helmet",
+       "beard",
+       "black hair",
+       "dungarees"
+      ],
+      "holds": "pickaxe"
+     }
+    ],
+    "say": "Juliette's people live in a silo deep under the ground, because the air outside is deadly. She knows that a few people are alive in the next silo. She's the mayor now, and has a tunnel dug to them."
+   },
+   {
+    "place": "rock library",
+    "time": "night",
+    "weather": "clear",
+    "things": [],
+    "people": [
+     {
+      "who": "Lukas",
+      "what": "young man",
+      "at": "left",
+      "does": "standing",
+      "colour": "grey",
+      "skin": "light",
+      "looks": [
+       "short hair",
+       "blond hair",
+       "thin",
+       "shirt"
+      ],
+      "holds": "telephone",
+      "feels": "afraid"
+     },
+     {
+      "who": "Juliette",
+      "what": "young woman",
+      "at": "right",
+      "does": "arms crossed",
+      "colour": "blue",
+      "skin": "light",
+      "looks": [
+       "ponytail",
+       "brown hair",
+       "thin",
+       "dungarees"
+      ],
+      "feels": "stern"
+     }
+    ],
+    "say": "Lukas, who loves her, looks after the silo's computers and a hidden room full of old books. A voice from another silo calls him there. It wants the digging stopped, but Juliette won't hear of it."
+   },
+   {
+    "place": "dry plain",
+    "time": "dusk",
+    "weather": "wind",
+    "things": [],
+    "people": [
+     {
+      "who": "Juliette in her suit",
+      "what": "astronaut",
+      "at": "middle",
+      "does": "kneeling",
+      "colour": "white",
+      "skin": "light",
+      "looks": [
+       "spacesuit",
+       "brown hair"
+      ],
+      "holds": "flask"
+     }
+    ],
+    "say": "The people in the silo are afraid as well, of what might come in through the tunnel. So Juliette puts on a suit and goes outside alone, to fetch some of the air and the soil and find out what's in it."
+   }
+  ],
+  "facts": "supersummary, AudioSilo recap, fictionhorizon, sobrief, ursummary, ajreader: the dig towards Silo 17; Lukas and the radio calls from Silo 1 that want it stopped; Juliette goes outside for samples because people are afraid. All in part one.",
+  "stuck": "Small: the digging is done with pickaxes, because the app leaves out a digging machine under the ground."
+ }
+}

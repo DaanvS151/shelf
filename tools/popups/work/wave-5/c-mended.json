@@ -1,0 +1,1244 @@
+{
+ "7e35ba1d-f04c-5ba0-bd2e-bf319cf147ab": {
+  "title": "Dark Alchemy",
+  "openings": [
+   {
+    "say": "Eighteen writers tell stories about magic here. In Neil Gaiman's, a boy called Bod lives in a graveyard among the ghosts. One of them is Liza, a witch without a headstone, and he wants to get her one.",
+    "place": "graveyard",
+    "time": "dusk",
+    "weather": "clear",
+    "things": [],
+    "people": [
+     {
+      "who": "Bod",
+      "what": "boy",
+      "at": "left",
+      "colour": "grey",
+      "skin": "light",
+      "looks": [
+       "tousled hair",
+       "brown hair",
+       "robe",
+       "barefoot"
+      ],
+      "does": "kneeling"
+     },
+     {
+      "who": "Liza",
+      "what": "ghost",
+      "at": "right",
+      "colour": "white",
+      "skin": "light",
+      "looks": [
+       "loose hair",
+       "long dress"
+      ],
+      "does": "sitting on the ground"
+     }
+    ]
+   },
+   {
+    "say": "In Kage Baker's story Svnae turns five, and her father, a sorcerer, takes her up onto the walls of his fortress. She may ask for anything she likes, and what she asks for is power.",
+    "place": "battlements",
+    "time": "day",
+    "weather": "clear",
+    "things": [],
+    "people": [
+     {
+      "who": "her father",
+      "what": "man",
+      "at": "left",
+      "colour": "black",
+      "skin": "light",
+      "looks": [
+       "black hair",
+       "long hair",
+       "pointed beard",
+       "cloak",
+       "tall",
+       "robe"
+      ],
+      "does": "bowing"
+     },
+     {
+      "who": "Svnae",
+      "what": "girl",
+      "at": "middle",
+      "colour": "purple",
+      "skin": "light",
+      "looks": [
+       "long hair",
+       "black hair",
+       "dress",
+       "small"
+      ],
+      "does": "arms up"
+     }
+    ]
+   },
+   {
+    "say": "Orson Scott Card tells of Runnel, a ninth son whose father beats him. One day he climbs the rocks above his village and simply keeps going, until he comes to the city of the water mages.",
+    "place": "mountain village",
+    "time": "day",
+    "weather": "clear",
+    "things": [
+     {
+      "what": "rock",
+      "at": "right",
+      "large": true
+     }
+    ],
+    "people": [
+     {
+      "who": "Runnel",
+      "what": "boy",
+      "colour": "brown",
+      "skin": "light",
+      "looks": [
+       "tousled hair",
+       "brown hair",
+       "rags",
+       "thin"
+      ],
+      "at": "middle",
+      "does": "climbing",
+      "faces": "right"
+     }
+    ]
+   }
+  ],
+  "changed": "Opening 3 has new words and a new scene: Runnel, the ninth son whose father beats him, climbs the rocks by his mountain village and keeps going to the city of the water mages. The guard is gone from 2; 1 reads more smoothly.",
+  "stuck": "No line under 4 to my eye. Small: he's at the foot of the rocks, not high up on them. 'Ninth son' and the climbing are from the reader's own search; I found the valley, the father and the city of the water mages again, not those two."
+ },
+ "f8a7f8fc-0ebb-5c37-bfff-30ca63b575ce": {
+  "title": "The Slippery Slope",
+  "openings": [
+   {
+    "say": "Count Olaf has kidnapped little Sunny and left her brother and sister in a caravan that rolls down the mountain. Violet and Klaus only just get it to stop, at the very edge of a cliff, and jump clear.",
+    "place": "cliff top",
+    "time": "day",
+    "weather": "snow",
+    "things": [
+     {
+      "what": "covered wagon",
+      "at": "middle",
+      "large": true,
+      "colour": "yellow"
+     }
+    ],
+    "people": [
+     {
+      "who": "Violet",
+      "what": "teenage girl",
+      "at": "left",
+      "colour": "purple",
+      "skin": "light",
+      "looks": [
+       "loose hair",
+       "black hair",
+       "hair ribbon",
+       "coat"
+      ],
+      "does": "running",
+      "faces": "left"
+     },
+     {
+      "who": "Klaus",
+      "what": "boy",
+      "at": "left",
+      "colour": "blue",
+      "skin": "light",
+      "looks": [
+       "glasses",
+       "brown hair",
+       "parted hair",
+       "jersey"
+      ],
+      "does": "jumping",
+      "faces": "left"
+     }
+    ]
+   },
+   {
+    "say": "They climb after her on foot, until stinging snow gnats chase them into a cave. In there they meet a Snow Scout in a mask, who quietly offers to show them a secret way up.",
+    "place": "den",
+    "time": "dusk",
+    "weather": "snow",
+    "things": [
+     {
+      "what": "campfire",
+      "at": "middle"
+     }
+    ],
+    "people": [
+     {
+      "who": "Violet",
+      "what": "teenage girl",
+      "at": "left",
+      "colour": "purple",
+      "skin": "light",
+      "looks": [
+       "loose hair",
+       "black hair",
+       "hair ribbon",
+       "coat"
+      ],
+      "does": "standing"
+     },
+     {
+      "who": "Klaus",
+      "what": "boy",
+      "at": "left",
+      "colour": "blue",
+      "skin": "light",
+      "looks": [
+       "glasses",
+       "brown hair",
+       "parted hair",
+       "jersey"
+      ],
+      "does": "standing"
+     },
+     {
+      "who": "the Snow Scout",
+      "what": "boy",
+      "at": "right",
+      "colour": "red",
+      "skin": "light",
+      "looks": [
+       "mask",
+       "woolly hat",
+       "jersey"
+      ],
+      "does": "pointing"
+     }
+    ]
+   },
+   {
+    "say": "On the top of the mountain Sunny has to make breakfast for Count Olaf, without a fire. There's cold coffee, raw toast and frozen orange juice, and Olaf is so angry that he throws it all about.",
+    "place": "broken plain",
+    "time": "dawn",
+    "weather": "snow",
+    "things": [
+     {
+      "what": "smashed cups",
+      "at": "middle"
+     }
+    ],
+    "people": [
+     {
+      "who": "Sunny",
+      "what": "toddler",
+      "at": "left",
+      "colour": "pink",
+      "skin": "light",
+      "looks": [
+       "short hair",
+       "brown hair",
+       "dress"
+      ],
+      "does": "standing",
+      "holds": "tray",
+      "feels": "afraid"
+     },
+     {
+      "who": "Count Olaf",
+      "what": "man",
+      "at": "right",
+      "colour": "black",
+      "skin": "light",
+      "looks": [
+       "hooked nose",
+       "grey hair",
+       "tall",
+       "thin",
+       "coat"
+      ],
+      "does": "shouting",
+      "feels": "angry"
+     }
+    ]
+   }
+  ],
+  "changed": "1: a whole wagon at the edge of a cliff, and both children run the same way. 2: the words speak of one Snow Scout, as in the picture. 3: a high bare plateau with drops, in place of the valley with the cabin.",
+  "stuck": "No line under 4 to my eye. Small: the caravan is a canvas-covered wagon, and below the cliff there's water. That it halts at the very edge was found this time (Wikipedia, by way of a search)."
+ },
+ "c210e5ae-3540-50bb-9a58-8786bc9a7185": {
+  "title": "The Prince of Mist",
+  "openings": [
+   {
+    "say": "It's 1943, and Max turns thirteen. His father, who makes watches, gives him one of his own. That same day the family hears that they're leaving the city for a house by the sea, away from the war.",
+    "place": "clock shop",
+    "time": "day",
+    "weather": "clear",
+    "things": [],
+    "people": [
+     {
+      "who": "Max",
+      "what": "boy",
+      "at": "left",
+      "colour": "blue",
+      "skin": "light",
+      "looks": [
+       "tousled hair",
+       "brown hair",
+       "shirt"
+      ],
+      "does": "standing",
+      "holds": "pocket watch"
+     },
+     {
+      "who": "his father",
+      "what": "man",
+      "at": "right",
+      "colour": "brown",
+      "skin": "light",
+      "looks": [
+       "short hair",
+       "brown hair",
+       "moustache",
+       "glasses",
+       "waistcoat"
+      ],
+      "does": "standing",
+      "feels": "glad"
+     }
+    ]
+   },
+   {
+    "say": "Behind the new house is a garden with a wall round it. Max goes in at first light, when it's misty, and finds it full of statues of circus people. In the middle of them stands a stone clown.",
+    "place": "garden",
+    "time": "dawn",
+    "weather": "fog",
+    "things": [
+     {
+      "what": "statue",
+      "at": "left",
+      "far": true
+     }
+    ],
+    "people": [
+     {
+      "who": "Max",
+      "what": "boy",
+      "at": "left",
+      "colour": "blue",
+      "skin": "light",
+      "looks": [
+       "tousled hair",
+       "brown hair",
+       "shirt"
+      ],
+      "does": "standing",
+      "feels": "amazed"
+     },
+     {
+      "who": "the stone clown",
+      "what": "statue",
+      "at": "middle",
+      "colour": "grey",
+      "skin": "light",
+      "looks": [
+       "jester’s hat",
+       "motley"
+      ],
+      "does": "standing",
+      "large": true
+     },
+     {
+      "who": "another statue",
+      "what": "statue",
+      "at": "right",
+      "colour": "grey",
+      "skin": "light",
+      "looks": [
+       "turban",
+       "robe"
+      ],
+      "does": "arms crossed"
+     }
+    ]
+   },
+   {
+    "say": "Max makes friends with Roland, an older boy who knows where a ship went down in 1918. They dive to it together, and there Max finds a flag with a sign on it that he has seen in the garden too.",
+    "place": "underwater",
+    "time": "day",
+    "weather": "clear",
+    "things": [
+     {
+      "what": "sinking ship",
+      "at": "middle",
+      "large": true
+     },
+     {
+      "what": "flag",
+      "at": "left",
+      "colour": "gold"
+     }
+    ],
+    "people": [
+     {
+      "who": "Max",
+      "what": "boy",
+      "at": "middle",
+      "colour": "blue",
+      "skin": "light",
+      "looks": [
+       "tousled hair",
+       "brown hair",
+       "swimming costume"
+      ],
+      "does": "flying",
+      "faces": "left"
+     },
+     {
+      "who": "Roland",
+      "what": "teenage boy",
+      "at": "right",
+      "colour": "red",
+      "skin": "light",
+      "looks": [
+       "short hair",
+       "black hair",
+       "swimming costume"
+      ],
+      "does": "floating"
+     }
+    ]
+   }
+  ],
+  "changed": "3: the flag stands large in front of Max and he swims to it, the ship is much bigger and behind him. 2: the stone clown is in the middle, with three statues in all.",
+  "stuck": "No line under 4 to my eye. Small: the sign on the flag can't be cut, and the garden is tidier than in the book."
+ },
+ "7ba9054a-a5de-59a8-8164-9fcb0851a086": {
+  "title": "Terminal",
+  "openings": [
+   {
+    "say": "Tory and three friends once caught a virus that gives them the senses and the strength of wolves. Nobody may know. But in a match it breaks out of her in front of people, and Shelton is alarmed.",
+    "place": "football ground",
+    "time": "day",
+    "weather": "clear",
+    "things": [],
+    "people": [
+     {
+      "who": "Tory",
+      "what": "teenage girl",
+      "at": "left",
+      "colour": "green",
+      "skin": "light",
+      "looks": [
+       "long hair",
+       "red hair",
+       "jersey"
+      ],
+      "does": "running"
+     },
+     {
+      "who": "Shelton",
+      "what": "teenage boy",
+      "at": "right",
+      "colour": "yellow",
+      "skin": "dark",
+      "looks": [
+       "short hair",
+       "black hair",
+       "glasses",
+       "jersey"
+      ],
+      "does": "on a bench",
+      "feels": "afraid",
+      "far": true
+     }
+    ]
+   },
+   {
+    "say": "They have to know what the virus is doing to them. So Chance gets them tested in his company's laboratory. He's rich and hasn't always been on their side, and Tory's friend Ben hates needing him.",
+    "place": "laboratory of today",
+    "time": "day",
+    "weather": "clear",
+    "things": [],
+    "people": [
+     {
+      "who": "Chance",
+      "what": "young man",
+      "at": "right",
+      "colour": "white",
+      "skin": "light",
+      "looks": [
+       "parted hair",
+       "black hair",
+       "tall",
+       "suit"
+      ],
+      "does": "standing",
+      "holds": "slate"
+     },
+     {
+      "who": "Tory",
+      "what": "teenage girl",
+      "at": "middle",
+      "colour": "green",
+      "skin": "light",
+      "looks": [
+       "long hair",
+       "red hair",
+       "jersey"
+      ],
+      "does": "sitting"
+     },
+     {
+      "who": "Ben",
+      "what": "teenage boy",
+      "at": "left",
+      "colour": "black",
+      "skin": "brown",
+      "looks": [
+       "long hair",
+       "black hair",
+       "shirt"
+      ],
+      "does": "arms crossed",
+      "feels": "angry"
+     }
+    ]
+   },
+   {
+    "say": "While they're inside, three others look down on the building from a church tower. They've got the same powers as Tory's pack, call themselves the Trinity, and want Charleston for themselves.",
+    "place": "rooftops",
+    "time": "dusk",
+    "weather": "clear",
+    "things": [],
+    "people": [
+     {
+      "who": "one of the Trinity",
+      "what": "young man",
+      "at": "middle",
+      "colour": "black",
+      "skin": "light",
+      "looks": [
+       "short hair",
+       "brown hair",
+       "jersey"
+      ],
+      "does": "crouching"
+     },
+     {
+      "who": "another of the Trinity",
+      "what": "young man",
+      "at": "left",
+      "colour": "brown",
+      "skin": "light",
+      "looks": [
+       "short hair",
+       "blond hair",
+       "jersey",
+       "tall"
+      ],
+      "does": "pointing"
+     },
+     {
+      "who": "the third of the Trinity",
+      "what": "teenage boy",
+      "at": "right",
+      "colour": "grey",
+      "skin": "light",
+      "looks": [
+       "hood",
+       "jersey",
+       "mask"
+      ],
+      "does": "standing"
+     }
+    ]
+   }
+  ],
+  "changed": "3: the third of the Trinity wears a hood and a mask. 1: Shelton sits at the side of the pitch. 2: the words about Chance are in shorter steps.",
+  "stuck": "No line under 4 to my eye. Small: that Ben hates needing Chance is from the excerpt by way of the maker, and I didn't find it again. The rooftops stand in for the church tower."
+ },
+ "13b18c85-56ac-5b5f-b864-8569277a236c": {
+  "title": "The Midnight Palace",
+  "openings": [
+   {
+    "say": "Calcutta, 1916. A British lieutenant called Peake is hunted through the city at night with newborn twins under his coat. He gets them to old Aryami Bose, who promises to keep them safe.",
+    "place": "indian street",
+    "time": "night",
+    "weather": "storm",
+    "things": [],
+    "people": [
+     {
+      "who": "Lieutenant Peake",
+      "what": "officer",
+      "at": "left",
+      "colour": "brown",
+      "skin": "light",
+      "looks": [
+       "short hair",
+       "brown hair",
+       "uniform"
+      ],
+      "does": "running",
+      "holds": "baby"
+     },
+     {
+      "who": "Aryami Bose",
+      "what": "old woman",
+      "at": "right",
+      "colour": "white",
+      "skin": "brown",
+      "looks": [
+       "bun",
+       "white hair",
+       "sari"
+      ],
+      "does": "reaching out",
+      "holds": "baby"
+     }
+    ]
+   },
+   {
+    "say": "Sixteen years later Ben, the boy, lives in an orphanage. One night a train that glows like fire comes racing straight at it, where there aren't any rails. It runs into the wall, and then it's gone.",
+    "place": "school yard",
+    "time": "night",
+    "weather": "clear",
+    "things": [
+     {
+      "what": "steam train",
+      "at": "right",
+      "large": true,
+      "colour": "orange"
+     }
+    ],
+    "people": [
+     {
+      "who": "Ben",
+      "what": "teenage boy",
+      "at": "left",
+      "colour": "white",
+      "skin": "brown",
+      "looks": [
+       "tousled hair",
+       "black hair",
+       "shirt",
+       "thin"
+      ],
+      "does": "frightened"
+     }
+    ]
+   },
+   {
+    "say": "Ben and six friends have a secret place, a ruin that they call the Midnight Palace. That's where he can talk to Sheere, a girl who has just come to Calcutta to look for her father's old house.",
+    "place": "ruins",
+    "time": "night",
+    "weather": "clear",
+    "things": [
+     {
+      "what": "candle",
+      "at": "middle"
+     }
+    ],
+    "people": [
+     {
+      "who": "Ben",
+      "what": "teenage boy",
+      "at": "left",
+      "colour": "white",
+      "skin": "brown",
+      "looks": [
+       "tousled hair",
+       "black hair",
+       "shirt",
+       "thin"
+      ],
+      "does": "pointing"
+     },
+     {
+      "who": "Sheere",
+      "what": "teenage girl",
+      "at": "right",
+      "colour": "teal",
+      "skin": "brown",
+      "looks": [
+       "plaits",
+       "black hair",
+       "dress"
+      ],
+      "does": "sitting on the ground"
+     }
+    ]
+   }
+  ],
+  "changed": "2 and 3: Ben has the same brown skin as his sister. 3: a ruined house in place of the towers and the gate of a city.",
+  "stuck": "No line under 4 to my eye. Small: the train glows orange but has no flames, and the ruin has a church window."
+ },
+ "49b141d1-7e3f-53ab-b2f1-ca96e9d0a6c4": {
+  "title": "The Good Earth",
+  "openings": [
+   {
+    "say": "Wang Lung, a farmer, marries today and has never seen his bride. She's a slave in the great House of Hwang. He has to go before the old mistress there, and she hands O-lan over to him.",
+    "place": "chinese house",
+    "time": "day",
+    "weather": "clear",
+    "things": [],
+    "people": [
+     {
+      "who": "the Old Mistress",
+      "what": "old woman",
+      "at": "right",
+      "colour": "purple",
+      "skin": "light",
+      "looks": [
+       "bun",
+       "white hair",
+       "robe"
+      ],
+      "does": "on a throne",
+      "feels": "stern"
+     },
+     {
+      "who": "Wang Lung",
+      "what": "young man",
+      "at": "left",
+      "colour": "blue",
+      "skin": "light",
+      "looks": [
+       "short hair",
+       "black hair",
+       "kurta"
+      ],
+      "does": "kneeling"
+     },
+     {
+      "who": "O-lan",
+      "what": "young woman",
+      "at": "middle",
+      "colour": "grey",
+      "skin": "light",
+      "looks": [
+       "bun",
+       "black hair",
+       "kurta"
+      ],
+      "does": "standing",
+      "faces": "left"
+     }
+    ]
+   },
+   {
+    "say": "O-lan doesn't say much. When the house is clean she comes out to the field and works beside him all day. As the sun goes down she tells him, quite calmly, that she's going to have a child.",
+    "place": "rice fields",
+    "time": "dusk",
+    "weather": "clear",
+    "things": [],
+    "people": [
+     {
+      "who": "Wang Lung",
+      "what": "young man",
+      "at": "left",
+      "colour": "blue",
+      "skin": "light",
+      "looks": [
+       "short hair",
+       "black hair",
+       "kurta"
+      ],
+      "does": "standing",
+      "holds": "rake",
+      "feels": "amazed"
+     },
+     {
+      "who": "O-lan",
+      "what": "young woman",
+      "at": "middle",
+      "colour": "grey",
+      "skin": "light",
+      "looks": [
+       "bun",
+       "black hair",
+       "kurta"
+      ],
+      "does": "standing",
+      "holds": "spade",
+      "faces": "left"
+     }
+    ]
+   },
+   {
+    "say": "Years later no rain falls, and there's nothing left to eat. So they sell the furniture and leave for the south. It's too far to walk with the children, and O-lan talks Wang Lung into taking the train.",
+    "place": "station",
+    "time": "day",
+    "weather": "clear",
+    "things": [],
+    "people": [
+     {
+      "who": "Wang Lung",
+      "what": "young man",
+      "at": "left",
+      "colour": "blue",
+      "skin": "light",
+      "looks": [
+       "short hair",
+       "black hair",
+       "kurta"
+      ],
+      "does": "looking out",
+      "holds": "bundle"
+     },
+     {
+      "who": "O-lan",
+      "what": "young woman",
+      "at": "right",
+      "colour": "grey",
+      "skin": "light",
+      "looks": [
+       "bun",
+       "black hair",
+       "kurta"
+      ],
+      "does": "standing",
+      "holds": "baby"
+     },
+     {
+      "who": "their son",
+      "what": "boy",
+      "at": "middle",
+      "colour": "red",
+      "skin": "light",
+      "looks": [
+       "short hair",
+       "black hair",
+       "kurta",
+       "small"
+      ],
+      "does": "standing",
+      "faces": "left"
+     }
+    ]
+   }
+  ],
+  "changed": "2: a Chinese field with a buffalo, and no giant wheat. 1: the Old Mistress has the size of a grown-up. 3: begins with 'Years later' in place of 'Then'.",
+  "stuck": "No line under 4 to my eye. Small: rice and palms where the book has mostly wheat; the station looks European, and one boy and a baby stand for all the children."
+ },
+ "322d042b-4ade-5da3-ab40-19154e0ebb1c": {
+  "title": "The Prisoner of Heaven",
+  "openings": [
+   {
+    "say": "Barcelona, just before Christmas 1957. Daniel is alone in his father's bookshop when an old man with a limp comes in. He wants the most expensive book they have, The Count of Monte Cristo.",
+    "place": "bookshop",
+    "time": "day",
+    "weather": "cloudy",
+    "things": [],
+    "people": [
+     {
+      "who": "Daniel",
+      "what": "young man",
+      "at": "right",
+      "colour": "blue",
+      "skin": "light",
+      "looks": [
+       "parted hair",
+       "brown hair",
+       "waistcoat"
+      ],
+      "does": "standing",
+      "holds": "book"
+     },
+     {
+      "who": "the stranger",
+      "what": "old man",
+      "at": "left",
+      "colour": "black",
+      "skin": "light",
+      "looks": [
+       "short hair",
+       "white hair",
+       "thin",
+       "coat"
+      ],
+      "does": "walking",
+      "holds": "walking stick"
+     }
+    ]
+   },
+   {
+    "say": "The stranger leaves the book behind as a present for Daniel's friend Fermín, who works in the shop. Daniel wants to know who this man is, so he follows him through the cold streets.",
+    "place": "dark street",
+    "time": "dusk",
+    "weather": "fog",
+    "things": [
+     {
+      "what": "street lamp",
+      "at": "middle"
+     }
+    ],
+    "people": [
+     {
+      "who": "the stranger",
+      "what": "old man",
+      "at": "right",
+      "colour": "black",
+      "skin": "light",
+      "looks": [
+       "short hair",
+       "white hair",
+       "thin",
+       "coat"
+      ],
+      "does": "walking",
+      "holds": "walking stick",
+      "faces": "right"
+     },
+     {
+      "who": "Daniel",
+      "what": "young man",
+      "at": "left",
+      "colour": "blue",
+      "skin": "light",
+      "looks": [
+       "parted hair",
+       "brown hair",
+       "coat"
+      ],
+      "does": "sneaking"
+     }
+    ]
+   },
+   {
+    "say": "In the end Fermín tells him what he has always kept quiet. In 1939 he was locked up in the castle above the city. David Martín, a writer, sat there too, and had to write a book for the governor.",
+    "place": "prison",
+    "time": "night",
+    "weather": "clear",
+    "things": [],
+    "people": [
+     {
+      "who": "Fermín",
+      "what": "man",
+      "at": "left",
+      "colour": "brown",
+      "skin": "light",
+      "looks": [
+       "short hair",
+       "black hair",
+       "hooked nose",
+       "thin",
+       "small",
+       "shirt"
+      ],
+      "does": "sitting"
+     },
+     {
+      "who": "David Martín",
+      "what": "man",
+      "at": "right",
+      "colour": "blue",
+      "skin": "light",
+      "looks": [
+       "parted hair",
+       "black hair",
+       "thin",
+       "shirt"
+      ],
+      "does": "writing"
+     },
+     {
+      "who": "the governor",
+      "what": "gentleman",
+      "at": "middle",
+      "colour": "black",
+      "skin": "light",
+      "looks": [
+       "parted hair",
+       "brown hair",
+       "moustache",
+       "suit"
+      ],
+      "does": "hands behind the back",
+      "feels": "glad",
+      "faces": "right"
+     }
+    ]
+   }
+  ],
+  "changed": "2: a dark street with a lamp in place of Paris with Notre-Dame. 3: no longer begins with 'Then'.",
+  "stuck": "No line under 4 to my eye. Small: the houses have northern gables."
+ },
+ "0017156e-10de-5fab-af6b-9b800f3d32f0": {
+  "title": "The Japanese Devil Fish Girl and Other Unnatural Attractions",
+  "openings": [
+   {
+    "say": "In 1895 George works for Professor Coffin, a showman who goes from fair to fair and lets people look at a pickled Martian. It has been dead for years, and every day it smells a bit worse.",
+    "place": "circus",
+    "time": "day",
+    "weather": "clear",
+    "things": [
+     {
+      "what": "octopus",
+      "at": "middle",
+      "large": true,
+      "colour": "grey"
+     }
+    ],
+    "people": [
+     {
+      "who": "Professor Coffin",
+      "what": "old man",
+      "at": "left",
+      "colour": "purple",
+      "skin": "light",
+      "looks": [
+       "top hat",
+       "white hair",
+       "pointed beard",
+       "thin",
+       "frock coat"
+      ],
+      "does": "pointing"
+     },
+     {
+      "who": "George",
+      "what": "young man",
+      "at": "right",
+      "colour": "brown",
+      "skin": "light",
+      "looks": [
+       "parted hair",
+       "brown hair",
+       "tall",
+       "suit"
+      ],
+      "does": "standing",
+      "feels": "sad"
+     }
+    ]
+   },
+   {
+    "say": "At the fair George slips into somebody else's tent, and a man in there tells him the future. It is George who has to find the Japanese Devil Fish Girl, and all the planets depend on it.",
+    "place": "tent",
+    "time": "night",
+    "weather": "clear",
+    "things": [],
+    "people": [
+     {
+      "who": "the prophet",
+      "what": "old man",
+      "at": "left",
+      "colour": "teal",
+      "skin": "light",
+      "looks": [
+       "turban",
+       "long beard",
+       "white hair",
+       "robe"
+      ],
+      "does": "standing",
+      "holds": "crystal ball"
+     },
+     {
+      "who": "George",
+      "what": "young man",
+      "at": "right",
+      "colour": "brown",
+      "skin": "light",
+      "looks": [
+       "parted hair",
+       "brown hair",
+       "tall",
+       "suit"
+      ],
+      "does": "sitting",
+      "feels": "amazed"
+     }
+    ]
+   },
+   {
+    "say": "So the Professor sells the whole show and buys two tickets for the Empress of Mars, the biggest airship on Earth. She leaves London today for her first voyage round the world.",
+    "place": "london",
+    "time": "day",
+    "weather": "clear",
+    "things": [
+     {
+      "what": "airship",
+      "at": "middle",
+      "large": true,
+      "far": true
+     }
+    ],
+    "people": [
+     {
+      "who": "Professor Coffin",
+      "what": "old man",
+      "at": "left",
+      "colour": "purple",
+      "skin": "light",
+      "looks": [
+       "top hat",
+       "white hair",
+       "pointed beard",
+       "thin",
+       "frock coat"
+      ],
+      "does": "walking",
+      "holds": "suitcase"
+     },
+     {
+      "who": "George",
+      "what": "young man",
+      "at": "left",
+      "colour": "brown",
+      "skin": "light",
+      "looks": [
+       "parted hair",
+       "brown hair",
+       "tall",
+       "suit"
+      ],
+      "does": "walking",
+      "holds": "suitcase"
+     }
+    ]
+   }
+  ],
+  "changed": "1: the Martian is grey and looks less alive. 2: the prophet holds the crystal ball, and George looks at it.",
+  "stuck": "No line under 4 to my eye. Small: the Martian still has its eyes open, and there's no tank."
+ },
+ "1b3922a3-dc02-53bf-9459-7b512a9881bb": {
+  "title": "The Scorch Trials",
+  "openings": [
+   {
+    "say": "Thomas and the other boys are out of the Maze and have slept in real beds at last. But in the morning their friend Teresa has gone, and in her bed sits a boy called Aris, whom nobody knows.",
+    "place": "dormitory",
+    "time": "dawn",
+    "weather": "clear",
+    "things": [],
+    "people": [
+     {
+      "who": "Thomas",
+      "what": "teenage boy",
+      "at": "left",
+      "colour": "blue",
+      "skin": "light",
+      "looks": [
+       "short hair",
+       "brown hair",
+       "shirt"
+      ],
+      "does": "standing",
+      "feels": "amazed"
+     },
+     {
+      "who": "Aris",
+      "what": "teenage boy",
+      "at": "right",
+      "colour": "green",
+      "skin": "brown",
+      "looks": [
+       "short hair",
+       "black hair",
+       "pyjamas"
+      ],
+      "does": "sitting on a bed",
+      "feels": "afraid"
+     }
+    ]
+   },
+   {
+    "say": "A thin man is reading at a desk, and nobody can get to him, because there's an invisible wall in front of him. When he's ready he tells the boys that they have two weeks to cross the Scorch.",
+    "place": "corridor",
+    "time": "day",
+    "weather": "clear",
+    "things": [],
+    "people": [
+     {
+      "who": "the thin man",
+      "what": "man",
+      "at": "right",
+      "colour": "white",
+      "skin": "light",
+      "looks": [
+       "short hair",
+       "grey hair",
+       "thin",
+       "suit"
+      ],
+      "does": "at a desk",
+      "holds": "open book",
+      "feels": "stern"
+     },
+     {
+      "who": "Thomas",
+      "what": "teenage boy",
+      "at": "left",
+      "colour": "blue",
+      "skin": "light",
+      "looks": [
+       "short hair",
+       "brown hair",
+       "shirt"
+      ],
+      "does": "pushing"
+     }
+    ]
+   },
+   {
+    "say": "The Scorch is so hot that the boys walk with their bedsheets over their heads. Thomas is talking to the new boy, Aris, when somebody shouts. From the town in the distance people come running at them.",
+    "place": "dry plain",
+    "time": "day",
+    "weather": "clear",
+    "things": [
+     {
+      "what": "city",
+      "at": "middle",
+      "far": true
+     }
+    ],
+    "people": [
+     {
+      "who": "Thomas",
+      "what": "teenage boy",
+      "at": "left",
+      "colour": "white",
+      "skin": "light",
+      "looks": [
+       "short hair",
+       "brown hair",
+       "hood",
+       "cloak",
+       "shirt"
+      ],
+      "does": "walking"
+     },
+     {
+      "who": "Aris",
+      "what": "teenage boy",
+      "at": "left",
+      "colour": "yellow",
+      "skin": "brown",
+      "looks": [
+       "short hair",
+       "black hair",
+       "hood",
+       "cloak",
+       "shirt"
+      ],
+      "does": "walking"
+     },
+     {
+      "who": "a stranger",
+      "what": "man",
+      "at": "right",
+      "colour": "brown",
+      "skin": "light",
+      "looks": [
+       "tousled hair",
+       "grey hair",
+       "rags"
+      ],
+      "does": "running",
+      "far": true
+     }
+    ]
+   }
+  ],
+  "changed": "3: the sheets are hoods and cloaks over ordinary clothes, no monks' robes. 2: 'an invisible wall' in place of a clumsy clause.",
+  "stuck": "No line under 4 to my eye. Small: one man for the people who come running."
+ }
+}

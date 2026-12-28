@@ -1,0 +1,370 @@
+[
+ {
+  "key": "3d87a99b-7894-5745-958f-36f3487a7f2c",
+  "title": "Life, the Universe and Everything",
+  "P1": 4,
+  "P2": 5,
+  "P3": 4,
+  "P4": 4,
+  "P5": 4,
+  "W1": 5,
+  "W2": 5,
+  "W3": 5,
+  "W4": 5,
+  "W5": 4,
+  "faults": [
+   {
+    "opening": 2,
+    "line": "P4",
+    "what": "An athletics ground (running track, hurdle, scoreboard) stands in for Lord's; there is no cricket ground in the lists, so near enough."
+   },
+   {
+    "opening": 3,
+    "line": "P1",
+    "what": "Ford is gone without a word; in the book he comes along on the ship. 'takes Arthur and Ford along' would mend it."
+   },
+   {
+    "opening": 3,
+    "line": "P4",
+    "what": "Through the window is a town street, though this is the inside of a spaceship. The words explain it."
+   },
+   {
+    "opening": 1,
+    "line": "W5",
+    "what": "Flying saucer with a beam plus green alien also opens Mostly Harmless; side by side the two look related. This one may stay, change the other."
+   },
+   {
+    "opening": 1,
+    "line": "P5",
+    "what": "Arthur's beard of the cave years is missing, and the alien's robe is grey. Small."
+   }
+  ],
+  "looked_up": true
+ },
+ {
+  "key": "c5195089-e531-55b6-bb0a-d1b2e2f4a068",
+  "title": "So Long, and Thanks for All the Fish",
+  "P1": 4,
+  "P2": 5,
+  "P3": 5,
+  "P4": 4,
+  "P5": 4,
+  "W1": 3,
+  "W2": 5,
+  "W3": 4,
+  "W4": 5,
+  "W5": 5,
+  "faults": [
+   {
+    "opening": 2,
+    "line": "W1",
+    "what": "'with years of post behind the door' is wrong: Arthur has been away for years, but on Earth only some months have passed, and what lies there is several months of junk mail. Right: 'with months of post behind the door'."
+   },
+   {
+    "opening": 1,
+    "line": "W1",
+    "what": "'has a name for 231 kinds of rain' is wrong: he has 231 kinds entered in a little book, by number (type 33, type 39). Right: 'has written down 231 kinds of rain in a little book, and likes none of them'."
+   },
+   {
+    "opening": 2,
+    "line": "P1",
+    "what": "The words are about a glass bowl with a message; what you see is a wrapped present. True to the book (it was gift-wrapped), so small."
+   },
+   {
+    "opening": 3,
+    "line": "P5",
+    "what": "Arthur still sits in the pub in his dressing gown, days after coming home. Keeps him recognisable, but odd."
+   }
+  ],
+  "looked_up": true
+ },
+ {
+  "key": "72a5bd72-827d-5aea-8276-cfb9cde93976",
+  "title": "Mostly Harmless",
+  "P1": 4,
+  "P2": 5,
+  "P3": 4,
+  "P4": 4,
+  "P5": 3,
+  "W1": 3,
+  "W2": 5,
+  "W3": 4,
+  "W4": 4,
+  "W5": 4,
+  "faults": [
+   {
+    "opening": 2,
+    "line": "W1",
+    "what": "'a guard robot is waiting for him' is wrong: Ford drops out of the shaft, twists his ankle and limps off, and about half a minute later a small flying robot, round and the size of a melon, comes down the corridor and spots him. Right: 'and soon a flying guard robot no bigger than a melon is after him'."
+   },
+   {
+    "opening": 2,
+    "line": "P5",
+    "what": "The robot is a man-high grey thing on two legs. In the book it is a flying ball the size of a melon (Colin). If that can't be cut, leave the robot out of picture and words, or tell another moment."
+   },
+   {
+    "opening": 1,
+    "line": "P1",
+    "what": "'lands on her lawn': the ship hangs high in the sky and the alien stands in the street."
+   },
+   {
+    "opening": 3,
+    "line": "P1",
+    "what": "The sandwiches are whole loaves, and Arthur and his guest sit at two tables with a path between them."
+   },
+   {
+    "opening": 2,
+    "line": "W5",
+    "what": "From Tricia to Ford there is no link at all, the second opening could begin another book. A half sentence that ties them would help."
+   },
+   {
+    "opening": 1,
+    "line": "W5",
+    "what": "Same saucer with a beam and green alien as the first opening of Life, the Universe and Everything, and nearly the same sentence ('a spaceship lands')."
+   }
+  ],
+  "looked_up": true
+ },
+ {
+  "key": "99c09f76-8de1-5981-9e4f-29461a0e48af",
+  "title": "The Last Continent",
+  "P1": 4,
+  "P2": 5,
+  "P3": 4,
+  "P4": 4,
+  "P5": 4,
+  "W1": 3,
+  "W2": 5,
+  "W3": 4,
+  "W4": 5,
+  "W5": 5,
+  "faults": [
+   {
+    "opening": 2,
+    "line": "W1",
+    "what": "'looks for grubs under the stones' can't be found. In the book he digs in a hole in the dry ground for water and grubs; what turns up under stones is ready-made food (a sandwich), and that is a later joke. Right: 'and digs in the ground for water and grubs', with him digging."
+   },
+   {
+    "opening": 1,
+    "line": "P1",
+    "what": "Sneezing and changing can't be seen; the wooden chair is a hint nobody will catch. The ape is a gorilla in orange, as near as the lists go."
+   },
+   {
+    "opening": 3,
+    "line": "W3",
+    "what": "'opens on a beach, thousands of years ago' has to be read twice; 'on a beach of thousands of years ago' is clearer. And it isn't said why they go to this professor (he knows about far countries)."
+   },
+   {
+    "opening": 3,
+    "line": "P1",
+    "what": "'the wizards' is one wizard."
+   },
+   {
+    "opening": 2,
+    "line": "P5",
+    "what": "The kangaroo has a young one in the pouch; in the book it's a he (Scrappy). Small."
+   }
+  ],
+  "looked_up": true
+ },
+ {
+  "key": "0f279f65-5b46-5f3f-937e-09adc1d8df97",
+  "title": "Carpe Jugulum",
+  "P1": 4,
+  "P2": 5,
+  "P3": 5,
+  "P4": 5,
+  "P5": 3,
+  "W1": 4,
+  "W2": 5,
+  "W3": 4,
+  "W4": 4,
+  "W5": 5,
+  "faults": [
+   {
+    "opening": 2,
+    "line": "P5",
+    "what": "Agnes is drawn with an ordinary figure and a waist, also in opening 3. That she is really fat, with a thin girl inside her, is what this book's readers know her by. The look 'very stout' exists, draws well in both openings and passes the script (tried)."
+   },
+   {
+    "opening": 3,
+    "line": "W1",
+    "what": "True as told, but Magrat goes along to the cave as well; the words sound as if only two went."
+   },
+   {
+    "opening": 2,
+    "line": "P1",
+    "what": "'At the party ... nearly everybody is happy with it', and the hall is empty but for these two. Some courtiers at the back would tell it."
+   },
+   {
+    "opening": 1,
+    "line": "W3",
+    "what": "'has invited everybody to the naming of his daughter, also a count from far away' limps; 'even a count from far away'."
+   },
+   {
+    "opening": 2,
+    "line": "W3",
+    "what": "'happy with it, for vampires can bend' : 'happy about it, because' is how a friend would say it."
+   }
+  ],
+  "looked_up": true
+ },
+ {
+  "key": "b40cce5d-c5cd-5229-8144-2e907e9b216c",
+  "title": "The Fifth Elephant",
+  "P1": 4,
+  "P2": 4,
+  "P3": 3,
+  "P4": 4,
+  "P5": 5,
+  "W1": 4,
+  "W2": 4,
+  "W3": 3,
+  "W4": 5,
+  "W5": 4,
+  "faults": [
+   {
+    "opening": 1,
+    "line": "P3",
+    "what": "Two loaves lie loose on the carpet between the two men, as if dropped from a shopping bag. In a museum they belong on or in something. Let Carrot or Vimes hold the piece (holds: bread) or put it where it doesn't lie on the floor. The place 'museum' is no better, it has a dinosaur."
+   },
+   {
+    "opening": 2,
+    "line": "W3",
+    "what": "'Then Angua disappears, who's a guard too and also a werewolf': the clause hangs in the wrong place, and 'too' points at nothing since nobody was called a guard. It isn't said either that she is Carrot's girlfriend, so you don't know why he goes. Say: 'Then Carrot's girlfriend Angua disappears. She's a guard as well, and a werewolf.'"
+   },
+   {
+    "opening": 2,
+    "line": "P2",
+    "what": "A little fir tree stands over Carrot's face and hair, so you have to look who lies there."
+   },
+   {
+    "opening": 3,
+    "line": "W1",
+    "what": "True (the opera is the love story of Bloodaxe and Ironhammer, and tells how the scone came to be). Strictly it was Ironhammer who baked it, so 'about the dwarf who baked the scone and the one he loved' is safer."
+   },
+   {
+    "opening": 3,
+    "line": "W5",
+    "what": "Goes back to Vimes with a jump, after an opening without him."
+   },
+   {
+    "opening": 3,
+    "line": "W2",
+    "what": "About the middle of the book, just before the chandelier. Gives nothing away."
+   }
+  ],
+  "looked_up": true
+ },
+ {
+  "key": "b9429f8e-b52f-58a2-ab1e-3bc54d8bce2e",
+  "title": "The Long Earth",
+  "P1": 5,
+  "P2": 5,
+  "P3": 4,
+  "P4": 5,
+  "P5": 5,
+  "W1": 4,
+  "W2": 5,
+  "W3": 4,
+  "W4": 5,
+  "W5": 5,
+  "faults": [
+   {
+    "opening": 3,
+    "line": "W1",
+    "what": "The third day and the salmon are right. 'meet no people anywhere' is only true so far, later on they do; 'and so far meet nobody' is safer."
+   },
+   {
+    "opening": 2,
+    "line": "W1",
+    "what": "'is grown up now, and can step there without a box' sounds as if he learned it later; he could from the first day. And 'motorcycle repairman' is the joke, 'repairman' loses it."
+   },
+   {
+    "opening": 3,
+    "line": "P3",
+    "what": "The fish hangs in front of his hands, and is orange. Small."
+   }
+  ],
+  "looked_up": true
+ },
+ {
+  "key": "ef41ad72-f93c-5efa-99be-b78a241f44d1",
+  "title": "The Coral Island",
+  "P1": 4,
+  "P2": 5,
+  "P3": 4,
+  "P4": 5,
+  "P5": 3,
+  "W1": 3,
+  "W2": 5,
+  "W3": 4,
+  "W4": 4,
+  "W5": 5,
+  "faults": [
+   {
+    "opening": 2,
+    "line": "W1",
+    "what": "'Peterkin drinks, and says that it's lemonade' is wrong: Peterkin calls it nectar, and it is Ralph, who tells the story, who says that it tastes like lemonade. Right: 'Peterkin calls it nectar, and Ralph thinks it's like lemonade'. (That Peterkin is thirsty, that Jack sends him up for a green one and has only read about it, is right.)"
+   },
+   {
+    "opening": 2,
+    "line": "P5",
+    "what": "Peterkin is about fourteen, only a year or so younger than Ralph. Here he looks seven or eight and comes no higher than Ralph's shoulder, also in opening 1. 'teenage boy' with 'small' draws well and passes the script (tried)."
+   },
+   {
+    "opening": 2,
+    "line": "P1",
+    "what": "No coconut to be seen: he drinks from something like a little cup."
+   },
+   {
+    "opening": 2,
+    "line": "W3",
+    "what": "Five short sentences one after the other; two of them could be one."
+   }
+  ],
+  "looked_up": true
+ },
+ {
+  "key": "42ba4a0b-a929-55f7-8512-4f85776bfbb6",
+  "title": "Dust",
+  "P1": 4,
+  "P2": 4,
+  "P3": 4,
+  "P4": 4,
+  "P5": 5,
+  "W1": 5,
+  "W2": 5,
+  "W3": 4,
+  "W4": 4,
+  "W5": 5,
+  "faults": [
+   {
+    "opening": 1,
+    "line": "P2",
+    "what": "The lantern stands behind the rock and is nearly gone (23% to be seen, says the script). Put it beside the rock."
+   },
+   {
+    "opening": 2,
+    "line": "P1",
+    "what": "Lukas holds his hand to his ear, but the telephone can't be made out."
+   },
+   {
+    "opening": 2,
+    "line": "P4",
+    "what": "A splendid hall with arches for a hidden room under a floor full of computers; as near as the lists go."
+   },
+   {
+    "opening": 3,
+    "line": "P1",
+    "what": "Air and soil, and what she holds is a flask with green liquid."
+   },
+   {
+    "opening": 3,
+    "line": "W3",
+    "what": "'are afraid as well': as well as who? Nobody was afraid yet. 'The people in the silo are afraid of what might come in through the tunnel.'"
+   }
+  ],
+  "looked_up": true
+ }
+]

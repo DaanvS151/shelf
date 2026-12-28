@@ -1,0 +1,367 @@
+[
+ {
+  "key": "1e6926fe-fcb1-5588-9027-bc69bbe39ec3",
+  "P1": 4,
+  "P2": 5,
+  "P3": 5,
+  "P4": 5,
+  "P5": 5,
+  "W1": 2,
+  "W2": 5,
+  "W3": 5,
+  "W4": 5,
+  "W5": 5,
+  "faults": [
+   {
+    "opening": 2,
+    "line": "W1",
+    "what": "Wrong order. When he is well again he does not set out for the mountains to look for his king: he sets out for Tradeford to kill Prince Regal, who has taken the throne, and fails. Only then does Verity call him through the Skill, and he joins the caravan as the shepherd Tom, without money. Say first that he went to kill Regal, or begin with \"Then his king calls him from the mountains\"."
+   },
+   {
+    "opening": 2,
+    "line": "P1",
+    "what": "A caravan with a flock, and one sheep is to be seen. Small."
+   }
+  ],
+  "looked_up": true
+ },
+ {
+  "key": "99695e07-f883-561c-ac5c-1c49dc52297d",
+  "P1": 4,
+  "P2": 4,
+  "P3": 5,
+  "P4": 3,
+  "P5": 4,
+  "W1": 3,
+  "W2": 5,
+  "W3": 5,
+  "W4": 5,
+  "W5": 5,
+  "faults": [
+   {
+    "opening": 2,
+    "line": "W1",
+    "what": "He has not come \"to ask if he may court her\": the two families agreed on the courtship before (a summary puts that at the end of the first book). This is the visit with which the courtship begins. \"A man called Reyn has come to court her\" is right."
+   },
+   {
+    "opening": 3,
+    "line": "W1",
+    "what": "\"One night\" is found nowhere. Known: Brashen and Amber call at the Vestrit house with the plan to buy the Paragon, and Althea comes home just then and is against it (chapter 19). Take the hour out, or make sure of it."
+   },
+   {
+    "opening": 3,
+    "line": "P4",
+    "what": "A Victorian clerks' office with barred gate, top hat and a red uniform on the wall. In the book they are in the Vestrits' own house, in the study of Althea's father. \"library\" (a study full of books) or \"study at night\" is nearer."
+   },
+   {
+    "opening": 3,
+    "line": "P5",
+    "what": "Brashen in a red jersey with a moustache, with the red uniform on the wall beside him, looks like a soldier, not a sailor. Small; another colour helps."
+   }
+  ],
+  "looked_up": true
+ },
+ {
+  "key": "d0c5e47c-8468-5bfe-96fc-8d34a3647b44",
+  "P1": 4,
+  "P2": 3,
+  "P3": 3,
+  "P4": 4,
+  "P5": 4,
+  "W1": 3,
+  "W2": 5,
+  "W3": 4,
+  "W4": 5,
+  "W5": 5,
+  "faults": [
+   {
+    "opening": 2,
+    "line": "W1",
+    "what": "\"Malta tells the captain off\" (about the river water) is found nowhere, and what is found goes the other way: she notices that the fools have heated river water, smiles because it will burn him, and pours more of it over the Satrap (chapter 8). That is a better moment as well."
+   },
+   {
+    "opening": 2,
+    "line": "P3",
+    "what": "Malta stands with her feet on the rim of the bath, as if she steps out of it or floats behind it."
+   },
+   {
+    "opening": 2,
+    "line": "P2",
+    "what": "The bath, which it is all about, is small and stands in between, under Malta's skirt and beside a chest; nobody looks at it."
+   },
+   {
+    "opening": 2,
+    "line": "P5",
+    "what": "The Satrap and Malta have the same black curls and the same face. Small."
+   },
+   {
+    "opening": 1,
+    "line": "P4",
+    "what": "A tidy room with a whole carpet and curtains; nothing shows that the house has been plundered. The branch and the ring in the window look like a bow and a hoop in the hands of the man in the hood. Small."
+   }
+  ],
+  "looked_up": true
+ },
+ {
+  "key": "c78c7899-4112-543f-bbb8-ac36c5c7caea",
+  "P1": 4,
+  "P2": 4,
+  "P3": 5,
+  "P4": 4,
+  "P5": 4,
+  "W1": 5,
+  "W2": 5,
+  "W3": 5,
+  "W4": 5,
+  "W5": 4,
+  "faults": [
+   {
+    "opening": 3,
+    "line": "P1",
+    "what": "One horse that walks in a courtyard, no other horse behind it: you have to be told that it is a race. Small."
+   },
+   {
+    "opening": 3,
+    "line": "P2",
+    "what": "The people at the races stand half behind the gate. Small."
+   },
+   {
+    "opening": 1,
+    "line": "P5",
+    "what": "Rand's hair looks brown rather than red. Small."
+   },
+   {
+    "opening": 2,
+    "line": "W5",
+    "what": "\"put the weather right\" is also in opening 1 of The Path of Daggers. Change one of the two."
+   }
+  ],
+  "looked_up": true
+ },
+ {
+  "key": "14966792-e8fe-5e93-b0eb-3ad1aafd6471",
+  "P1": 4,
+  "P2": 5,
+  "P3": 4,
+  "P4": 4,
+  "P5": 4,
+  "W1": 4,
+  "W2": 5,
+  "W3": 5,
+  "W4": 4,
+  "W5": 4,
+  "faults": [
+   {
+    "opening": 1,
+    "line": "P1",
+    "what": "Only three women, and the magic bowl that they do it with is neither in the picture nor in the words. Not wrong, but it is what you would want to see."
+   },
+   {
+    "opening": 3,
+    "line": "P5",
+    "what": "Egwene is outside in the snow in a thin grey dress; no cloak is to be seen. Perrin in 2 wears a tie. Small."
+   },
+   {
+    "opening": 3,
+    "line": "P4",
+    "what": "An orange tent that looks like one for camping. Small."
+   },
+   {
+    "opening": 1,
+    "line": "W5",
+    "what": "\"put the weather right\" is also in opening 2 of A Crown of Swords. Change one of the two."
+   }
+  ],
+  "looked_up": true
+ },
+ {
+  "key": "420cd3a1-0dc7-51bd-a96e-abcb4f1bddc1",
+  "P1": 5,
+  "P2": 4,
+  "P3": 5,
+  "P4": 4,
+  "P5": 5,
+  "W1": 5,
+  "W2": 5,
+  "W3": 5,
+  "W4": 5,
+  "W5": 4,
+  "faults": [
+   {
+    "opening": 2,
+    "line": "P4",
+    "what": "It is the middle of winter in the book, and there is no snow in the city. Small."
+   },
+   {
+    "opening": 2,
+    "line": "P2",
+    "what": "The people stand close against the head of Elayne's horse. Small."
+   },
+   {
+    "opening": 1,
+    "line": "W5",
+    "what": "Its three sentences come back almost word for word in Knife of Dreams (\"carried off his wife Faile\", \"Perrin's friend Mat\", \"Elayne wants ...\"). Counted there; when that one is rewritten this one can stay."
+   }
+  ],
+  "looked_up": true
+ },
+ {
+  "key": "8e36b2e3-57d7-5154-8e62-922fec62aa54",
+  "P1": 4,
+  "P2": 5,
+  "P3": 5,
+  "P4": 4,
+  "P5": 5,
+  "W1": 5,
+  "W2": 5,
+  "W3": 3,
+  "W4": 5,
+  "W5": 3,
+  "faults": [
+   {
+    "opening": 1,
+    "line": "W5",
+    "what": "A repeat of Winter's Heart, opening by opening: \"Desert warriors have carried off Perrin's wife Faile\" beside \"Warriors from the desert have carried off his wife Faile\", \"Perrin's friend Mat travels\" beside \"Perrin's friend Mat is stuck\", \"Elayne wants to be queen\" beside \"Elayne wants her mother's throne\". Side by side on the shelf that is noticed at once. Begin these three in another way."
+   },
+   {
+    "opening": 2,
+    "line": "W3",
+    "what": "\"One day a village stands beside the road that looks hundreds of years old\": it reads as if the road is that old, and you go back. For instance: \"One day they pass a village that looks hundreds of years old.\""
+   },
+   {
+    "opening": 1,
+    "line": "P1",
+    "what": "They shake hands, but there is a gap as wide as a hand between the two hands. Small."
+   },
+   {
+    "opening": 2,
+    "line": "P4",
+    "what": "A bright clean village by day; nothing old or strange about it, and the fog that was asked for is not to be seen. Small."
+   }
+  ],
+  "looked_up": true
+ },
+ {
+  "key": "4dfc0111-32eb-5b05-89c4-7b4e6dd88807",
+  "P1": 4,
+  "P2": 5,
+  "P3": 4,
+  "P4": 4,
+  "P5": 5,
+  "W1": 4,
+  "W2": 5,
+  "W3": 5,
+  "W4": 5,
+  "W5": 4,
+  "faults": [
+   {
+    "opening": 2,
+    "line": "P1",
+    "what": "The deer trot over the snow instead of being stuck in it, and the one wolf looks at Ivor. Small."
+   },
+   {
+    "opening": 3,
+    "line": "P3",
+    "what": "The two boys run and jump from floe to floe over open water while Vae looks on. Possible, but it looks dangerous."
+   },
+   {
+    "opening": 3,
+    "line": "P4",
+    "what": "A river with drifting ice for a lake; as near as the list allows."
+   },
+   {
+    "opening": 2,
+    "line": "W1",
+    "what": "That the herds are stuck in the snow and hunted by wolves is found; that Ivor \"doesn't know how to save them\" is a fair reading of it, not found in so many words."
+   },
+   {
+    "opening": 3,
+    "line": "W5",
+    "what": "Nothing ties Vae and the child to the first two. \"The son of Kimberly's friend Jennifer\" would do that, and it is true."
+   }
+  ],
+  "looked_up": true
+ },
+ {
+  "key": "05328a06-7c5b-5fe9-b036-4f2a886c7bed",
+  "P1": 4,
+  "P2": 4,
+  "P3": 4,
+  "P4": 4,
+  "P5": 3,
+  "W1": 5,
+  "W2": 5,
+  "W3": 4,
+  "W4": 5,
+  "W5": 5,
+  "faults": [
+   {
+    "opening": 1,
+    "line": "P5",
+    "what": "Royce wears the black eye mask of a burglar in a comic, here and in 2. In the book he has a hood and a dark cloak, no mask. It comes with \"thief\"; take \"young man\" with the same hood and cloak."
+   },
+   {
+    "opening": 2,
+    "line": "P5",
+    "what": "And he sits in the dungeon with a full sack of loot at his back, as a prisoner. The same cause."
+   },
+   {
+    "opening": 1,
+    "line": "P1",
+    "what": "\"Some robbers\", and there is one. Small."
+   },
+   {
+    "opening": 1,
+    "line": "W3",
+    "what": "\"explain to them how it's done\": how what is done? \"how to rob somebody properly\" is clearer and funnier."
+   },
+   {
+    "opening": 3,
+    "line": "P3",
+    "what": "Myron reaches for the back end of the horse, and it looks away from him. Small."
+   }
+  ],
+  "looked_up": true
+ },
+ {
+  "key": "6c3409bb-7ff5-5ad1-bc42-7dc1ec9a4787",
+  "P1": 3,
+  "P2": 3,
+  "P3": 3,
+  "P4": 4,
+  "P5": 5,
+  "W1": 3,
+  "W2": 5,
+  "W3": 5,
+  "W4": 5,
+  "W5": 4,
+  "faults": [
+   {
+    "opening": 1,
+    "line": "P1",
+    "what": "Laurel pulls at a piece of rope that ends in the air and points at Hardy like a stick; the piano stands far behind the other man. You don't see that the two are busy with it."
+   },
+   {
+    "opening": 1,
+    "line": "P3",
+    "what": "The same: the rope is tied to nothing. Give him another pose, or put the piano where the rope goes."
+   },
+   {
+    "opening": 1,
+    "line": "P2",
+    "what": "The piano is dark in the dark, behind a ladder, and Bella on her balcony is very small and half behind the rail. You have to look for both."
+   },
+   {
+    "opening": 2,
+    "line": "W1",
+    "what": "\"on leave\" and \"walks into the library\" are not found. What is found: Miss Adams, the librarian, is still at work after closing time, a man in uniform knocks, she says that they are closed, and he asks whether she remembers him. Say that; it is better too."
+   },
+   {
+    "opening": 3,
+    "line": "P4",
+    "what": "Dog lies in the middle of the road in front of a car, so it looks as if he was run over; he was twenty years old and simply died at home. A garden or a room would be better."
+   }
+  ],
+  "looked_up": true
+ }
+]

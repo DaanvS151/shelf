@@ -1,0 +1,1445 @@
+{
+ "1e6926fe-fcb1-5588-9027-bc69bbe39ec3": {
+  "title": "Assassin's Quest",
+  "openings": [
+   {
+    "say": "Everybody thinks Fitz is dead. His mind lived in his wolf for so long that he has forgotten how to talk or hold a spoon. Burrich, who brought him up, hides him and teaches him everything again.",
+    "place": "old farmhouse",
+    "time": "night",
+    "weather": "clear",
+    "people": [
+     {
+      "who": "Fitz",
+      "what": "young man",
+      "at": "left",
+      "does": "sitting on the ground",
+      "looks": [
+       "tousled hair",
+       "black hair",
+       "tunic"
+      ],
+      "colour": "blue",
+      "skin": "light",
+      "holds": "bread"
+     },
+     {
+      "who": "Burrich",
+      "what": "man",
+      "at": "right",
+      "does": "standing",
+      "looks": [
+       "ponytail",
+       "black hair",
+       "beard",
+       "tunic"
+      ],
+      "colour": "brown",
+      "skin": "light",
+      "feels": "sad",
+      "holds": "cup"
+     }
+    ],
+    "things": []
+   },
+   {
+    "say": "When he is well again, he sets out for the mountains to look for his king. He calls himself Tom and herds the sheep of a caravan. A singer called Starling likes to walk along with him.",
+    "place": "road",
+    "time": "day",
+    "weather": "clear",
+    "people": [
+     {
+      "who": "Fitz",
+      "what": "young man",
+      "at": "left",
+      "does": "walking",
+      "looks": [
+       "tousled hair",
+       "black hair",
+       "tunic"
+      ],
+      "colour": "blue",
+      "skin": "light",
+      "holds": "crook"
+     },
+     {
+      "who": "Starling",
+      "what": "young woman",
+      "at": "right",
+      "does": "walking",
+      "looks": [
+       "bob",
+       "black hair",
+       "long dress",
+       "shawl"
+      ],
+      "colour": "red",
+      "skin": "light",
+      "faces": "left"
+     }
+    ],
+    "things": [
+     {
+      "what": "sheep",
+      "at": "middle"
+     },
+     {
+      "what": "covered wagon",
+      "at": "right",
+      "far": true
+     }
+    ]
+   },
+   {
+    "say": "Then the snow comes, and Fitz has to drive the cart of a grumbling old woman called Kettle. She's asleep by the fire when he wakes up at night. His wolf has come back to him after weeks away.",
+    "place": "forest",
+    "time": "night",
+    "weather": "snow",
+    "people": [
+     {
+      "who": "Fitz",
+      "what": "young man",
+      "at": "right",
+      "does": "kneeling",
+      "looks": [
+       "tousled hair",
+       "black hair",
+       "tunic"
+      ],
+      "colour": "blue",
+      "skin": "light",
+      "feels": "glad",
+      "faces": "left"
+     },
+     {
+      "who": "Kettle",
+      "what": "old woman",
+      "at": "left",
+      "does": "sitting on the ground",
+      "looks": [
+       "bun",
+       "grey hair",
+       "long dress",
+       "shawl"
+      ],
+      "colour": "purple",
+      "skin": "light",
+      "feels": "asleep"
+     }
+    ],
+    "things": [
+     {
+      "what": "wolf",
+      "at": "middle"
+     },
+     {
+      "what": "campfire",
+      "at": "left"
+     },
+     {
+      "what": "covered wagon",
+      "at": "left",
+      "far": true
+     }
+    ]
+   }
+  ],
+  "facts": "Ch. 1 (cabin with Burrich, months more wolf than man), ch. 10-11 (shepherd called Tom with a caravan, Starling), ch. 15 (drives Kettle's cart in the snow, Nighteyes comes back and wakes him); chapter summaries at elliottrwi.com",
+  "stuck": ""
+ },
+ "99695e07-f883-561c-ac5c-1c49dc52297d": {
+  "title": "The Mad Ship",
+  "openings": [
+   {
+    "say": "The Paragon is a ship made of magic wood, and he can talk. He's blind, and people call him mad, so they've left him on a beach. Amber the woodcarver cooks her supper beside him, but he only sulks.",
+    "place": "flat beach",
+    "time": "dusk",
+    "weather": "cloudy",
+    "people": [
+     {
+      "who": "Amber",
+      "what": "young woman",
+      "at": "left",
+      "does": "kneeling",
+      "looks": [
+       "long hair",
+       "blond hair",
+       "long dress"
+      ],
+      "colour": "orange",
+      "skin": "light"
+     }
+    ],
+    "things": [
+     {
+      "what": "blind ship on the beach",
+      "at": "right",
+      "large": true
+     },
+     {
+      "what": "campfire",
+      "at": "middle"
+     }
+    ]
+   },
+   {
+    "say": "In the town nearby Malta has to sit up straight and be polite. A man called Reyn has come to ask if he may court her. He's from the Rain Wilds, and he won't let anybody see his face.",
+    "place": "parlour",
+    "time": "day",
+    "weather": "clear",
+    "people": [
+     {
+      "who": "Malta",
+      "what": "teenage girl",
+      "at": "left",
+      "does": "sitting",
+      "looks": [
+       "curls",
+       "black hair",
+       "long dress"
+      ],
+      "colour": "pink",
+      "skin": "light"
+     },
+     {
+      "who": "Reyn",
+      "what": "young man",
+      "at": "right",
+      "does": "bowing",
+      "looks": [
+       "face in shadow",
+       "hood",
+       "coat",
+       "cloak"
+      ],
+      "colour": "blue",
+      "skin": "light"
+     }
+    ],
+    "things": []
+   },
+   {
+    "say": "Malta's aunt Althea wants her family's own talking ship back, for pirates have taken it. One night the sailor Brashen comes in with Amber and a plan. They'll buy the mad ship and go after the pirates.",
+    "place": "counting-house",
+    "time": "night",
+    "weather": "clear",
+    "people": [
+     {
+      "who": "Brashen",
+      "what": "young man",
+      "at": "left",
+      "does": "talking",
+      "looks": [
+       "short hair",
+       "black hair",
+       "moustache",
+       "jersey"
+      ],
+      "colour": "red",
+      "skin": "light"
+     },
+     {
+      "who": "Amber",
+      "what": "young woman",
+      "at": "middle",
+      "does": "standing",
+      "looks": [
+       "long hair",
+       "blond hair",
+       "long dress"
+      ],
+      "colour": "orange",
+      "skin": "light"
+     },
+     {
+      "who": "Althea",
+      "what": "young woman",
+      "at": "right",
+      "does": "arms crossed",
+      "looks": [
+       "black hair",
+       "tunic",
+       "long hair"
+      ],
+      "colour": "teal",
+      "skin": "light"
+     }
+    ],
+    "things": []
+   }
+  ],
+  "facts": "Ch. 1 (Amber cooks beside the sulking Paragon), ch. 7 (Malta's first courting meeting with Reyn), ch. 19 (Brashen and Amber propose to buy the Paragon); chapter summaries at elliottrwi.com",
+  "stuck": "Reyn's veil is drawn as a hood with a dark face, because a veil leaves the face open; the parlour has a standard lamp (not lit)."
+ },
+ "d0c5e47c-8468-5bfe-96fc-8d34a3647b44": {
+  "title": "Ship of Destiny",
+  "openings": [
+   {
+    "say": "Enemies have plundered the town, and Ronica's house as well. She has crept back there, though people call her a traitor. A man in a hood is outside now, and she ducks so that he won't see her.",
+    "place": "night window",
+    "time": "dusk",
+    "weather": "cloudy",
+    "people": [
+     {
+      "who": "Ronica",
+      "what": "old woman",
+      "at": "left",
+      "does": "crouching",
+      "looks": [
+       "bun",
+       "grey hair",
+       "long dress",
+       "shawl"
+      ],
+      "colour": "green",
+      "skin": "light",
+      "feels": "afraid"
+     },
+     {
+      "who": "the man in the hood",
+      "what": "man",
+      "at": "middle",
+      "does": "standing",
+      "looks": [
+       "face in shadow",
+       "hood",
+       "cloak"
+      ],
+      "colour": "grey",
+      "skin": "light",
+      "far": true
+     }
+    ],
+    "things": []
+   },
+   {
+    "say": "Her granddaughter Malta is on an enemy ship with the Satrap, the spoilt young man who rules the country. He's to have a bath in river water, and that water burns the skin. Malta tells the captain off.",
+    "place": "ship cabin",
+    "time": "day",
+    "weather": "clear",
+    "people": [
+     {
+      "who": "the Satrap",
+      "what": "young man",
+      "at": "left",
+      "does": "arms crossed",
+      "looks": [
+       "curls",
+       "black hair",
+       "thin",
+       "robe"
+      ],
+      "colour": "purple",
+      "skin": "light"
+     },
+     {
+      "who": "Malta",
+      "what": "teenage girl",
+      "at": "right",
+      "does": "arguing",
+      "looks": [
+       "curls",
+       "black hair",
+       "long dress"
+      ],
+      "colour": "pink",
+      "skin": "light",
+      "feels": "angry",
+      "faces": "left"
+     },
+     {
+      "who": "the captain",
+      "what": "captain",
+      "at": "middle",
+      "does": "hands on hips",
+      "looks": [
+       "beard",
+       "brown hair",
+       "tricorne",
+       "coat"
+      ],
+      "colour": "brown",
+      "skin": "light"
+     }
+    ],
+    "things": [
+     {
+      "what": "bath",
+      "at": "left",
+      "large": true
+     }
+    ]
+   },
+   {
+    "say": "Malta's little brother Selden stands in the harbour, where the dragon Tintaglia has been fighting the enemy's ships. He isn't afraid of her. He sings about how beautiful she is, and she listens.",
+    "place": "harbour",
+    "time": "dawn",
+    "weather": "clear",
+    "people": [
+     {
+      "who": "Selden",
+      "what": "boy",
+      "at": "left",
+      "does": "arms up",
+      "looks": [
+       "tousled hair",
+       "brown hair",
+       "tunic"
+      ],
+      "colour": "yellow",
+      "skin": "light"
+     }
+    ],
+    "things": [
+     {
+      "what": "dragon",
+      "at": "right",
+      "colour": "blue",
+      "large": true
+     }
+    ]
+   }
+  ],
+  "facts": "Ch. 2 (Ronica in the plundered house hides from a hooded man), ch. 8 (Malta, the Satrap and the bath water on the Chalcedean ship), ch. 16 of about 41 (Selden sings Tintaglia's praises in Bingtown harbour); chapter summaries at elliottrwi.com",
+  "stuck": "The panes and a bare branch run across the hooded man at the window; the cabin always has bunting and a treasure map."
+ },
+ "c78c7899-4112-543f-bbb8-ac36c5c7caea": {
+  "title": "A Crown of Swords",
+  "openings": [
+   {
+    "say": "Rand is the most powerful man alive. While he was away, Colavaere made herself queen of one of his countries. He pulls the crown out of her hair, and when it breaks he mends it by magic.",
+    "place": "castle hall",
+    "time": "night",
+    "weather": "clear",
+    "people": [
+     {
+      "who": "Rand",
+      "what": "young man",
+      "at": "left",
+      "does": "standing",
+      "looks": [
+       "short hair",
+       "red hair",
+       "tall",
+       "coat"
+      ],
+      "colour": "red",
+      "skin": "light",
+      "holds": "crown",
+      "feels": "stern"
+     },
+     {
+      "who": "Colavaere",
+      "what": "woman",
+      "at": "right",
+      "does": "on a throne",
+      "looks": [
+       "pinned up hair",
+       "black hair",
+       "gown"
+      ],
+      "colour": "purple",
+      "skin": "light",
+      "feels": "afraid"
+     }
+    ],
+    "things": []
+   },
+   {
+    "say": "The heat won't stop, and only a lost magic bowl can put the weather right. Rand's friends Elayne and Nynaeve go to ask the Sea Folk for help, but the first sailor they meet tries to send them away.",
+    "place": "ship’s deck",
+    "time": "day",
+    "weather": "clear",
+    "people": [
+     {
+      "who": "Elayne",
+      "what": "young woman",
+      "at": "left",
+      "does": "standing",
+      "looks": [
+       "curls",
+       "red hair",
+       "long dress"
+      ],
+      "colour": "blue",
+      "skin": "light"
+     },
+     {
+      "who": "Nynaeve",
+      "what": "young woman",
+      "at": "middle",
+      "does": "arguing",
+      "looks": [
+       "ponytail",
+       "brown hair",
+       "long dress"
+      ],
+      "colour": "yellow",
+      "skin": "light"
+     },
+     {
+      "who": "the sailor",
+      "what": "sailor",
+      "at": "right",
+      "does": "arms crossed",
+      "looks": [
+       "bald",
+       "headscarf",
+       "sash",
+       "bare"
+      ],
+      "colour": "red",
+      "skin": "dark"
+     }
+    ],
+    "things": []
+   },
+   {
+    "say": "Their friend Mat is meant to be guarding them, but he's gone to the races. He puts all his money on Olver, a skinny boy on a horse called Wind, and Olver comes in four lengths ahead.",
+    "place": "city of domes",
+    "time": "day",
+    "weather": "clear",
+    "people": [
+     {
+      "who": "Olver",
+      "what": "boy",
+      "at": "middle",
+      "does": "riding",
+      "looks": [
+       "short hair",
+       "black hair",
+       "thin",
+       "small",
+       "shirt"
+      ],
+      "colour": "orange",
+      "skin": "light",
+      "faces": "left"
+     },
+     {
+      "who": "Mat",
+      "what": "young man",
+      "at": "left",
+      "does": "arms up",
+      "looks": [
+       "tousled hair",
+       "brown hair",
+       "felt hat",
+       "coat",
+       "scarf",
+       "thin"
+      ],
+      "colour": "green",
+      "skin": "light",
+      "feels": "glad",
+      "faces": "right"
+     },
+     {
+      "who": "people at the races",
+      "what": "crowd of long ago",
+      "at": "right",
+      "does": "standing",
+      "looks": [],
+      "colour": "brown",
+      "skin": "light",
+      "far": true
+     }
+    ],
+    "things": []
+   }
+  ],
+  "facts": "Ch. 5 (Rand takes the Sun Crown from Colavaere, breaks and mends it), ch. 13 (the Sea Folk sailors first turn the women away), ch. 14 (Olver wins on Wind for Mat), of 41; Tar Valon Library, WoT wiki, Reactor",
+  "stuck": "No racecourse could be cut, so the race ends on a square."
+ },
+ "14966792-e8fe-5e93-b0eb-3ad1aafd6471": {
+  "title": "The Path of Daggers",
+  "openings": [
+   {
+    "say": "It has been far too hot for months, and that isn't natural. Elayne and Nynaeve climb a hill above a farm with Aviendha and some other women. They join their powers to put the weather right.",
+    "place": "olive grove",
+    "time": "day",
+    "weather": "clear",
+    "people": [
+     {
+      "who": "Elayne",
+      "what": "young woman",
+      "at": "left",
+      "does": "arms up",
+      "looks": [
+       "curls",
+       "red hair",
+       "long dress"
+      ],
+      "colour": "blue",
+      "skin": "light"
+     },
+     {
+      "who": "Aviendha",
+      "what": "young woman",
+      "at": "middle",
+      "does": "arms up",
+      "looks": [
+       "long hair",
+       "red hair",
+       "blouse",
+       "shawl"
+      ],
+      "colour": "brown",
+      "skin": "light",
+      "far": true
+     },
+     {
+      "who": "Nynaeve",
+      "what": "young woman",
+      "at": "right",
+      "does": "arms up",
+      "looks": [
+       "ponytail",
+       "brown hair",
+       "long dress"
+      ],
+      "colour": "yellow",
+      "skin": "light"
+     }
+    ],
+    "things": []
+   },
+   {
+    "say": "Perrin was a blacksmith in the village where Nynaeve comes from, and now he leads a small army. A queen comes to him in secret and kneels down. His wife Faile has to whisper what he should say.",
+    "place": "tent",
+    "time": "day",
+    "weather": "clear",
+    "people": [
+     {
+      "who": "Perrin",
+      "what": "young man",
+      "at": "middle",
+      "does": "standing",
+      "looks": [
+       "tousled hair",
+       "brown hair",
+       "beard",
+       "stout",
+       "coat",
+       "tall"
+      ],
+      "colour": "gold",
+      "skin": "light",
+      "feels": "amazed",
+      "faces": "right"
+     },
+     {
+      "who": "Faile",
+      "what": "young woman",
+      "at": "left",
+      "does": "talking",
+      "looks": [
+       "long hair",
+       "black hair",
+       "long dress",
+       "small"
+      ],
+      "colour": "green",
+      "skin": "light"
+     },
+     {
+      "who": "Alliandre",
+      "what": "queen",
+      "at": "right",
+      "does": "kneeling",
+      "looks": [
+       "long hair",
+       "black hair",
+       "tiara",
+       "gown"
+      ],
+      "colour": "purple",
+      "skin": "light"
+     }
+    ],
+    "things": []
+   },
+   {
+    "say": "The heat is over, and now there's snow everywhere. Egwene, the young leader of a rebel army, steps out of her tent. Another army is in the way, says General Bryne, and she wants to talk with them.",
+    "place": "snowfield",
+    "time": "dawn",
+    "weather": "snow",
+    "people": [
+     {
+      "who": "Egwene",
+      "what": "young woman",
+      "at": "left",
+      "does": "standing",
+      "looks": [
+       "long hair",
+       "brown hair",
+       "long dress",
+       "scarf",
+       "cloak"
+      ],
+      "colour": "white",
+      "skin": "light"
+     },
+     {
+      "who": "General Bryne",
+      "what": "man",
+      "at": "right",
+      "does": "pointing",
+      "looks": [
+       "short hair",
+       "grey hair",
+       "armour",
+       "cloak"
+      ],
+      "colour": "brown",
+      "skin": "light"
+     }
+    ],
+    "things": [
+     {
+      "what": "tent",
+      "at": "middle",
+      "far": true
+     }
+    ]
+   }
+  ],
+  "facts": "Ch. 5 (the circle with the Bowl of the Winds near the Kin's farm), ch. 10 (Alliandre kneels to Perrin, Faile whispers), ch. 15 (Egwene and Bryne in the snow), of 31; Tar Valon Library, WoT wiki, Reactor",
+  "stuck": "The crystal bowl itself could not be cut, so the words speak only of the women and the weather."
+ },
+ "420cd3a1-0dc7-51bd-a96e-abcb4f1bddc1": {
+  "title": "Winter's Heart",
+  "openings": [
+   {
+    "say": "Perrin rides back into his camp in the snow, and Berelain comes to meet him. Warriors from the desert have carried off his wife Faile, she says. He asks the wolves for help, but they won't give it.",
+    "place": "forest",
+    "time": "dusk",
+    "weather": "snow",
+    "people": [
+     {
+      "who": "Perrin",
+      "what": "young man",
+      "at": "left",
+      "does": "riding",
+      "looks": [
+       "tousled hair",
+       "brown hair",
+       "beard",
+       "stout",
+       "coat"
+      ],
+      "colour": "gold",
+      "skin": "light",
+      "feels": "afraid"
+     },
+     {
+      "who": "Berelain",
+      "what": "young woman",
+      "at": "right",
+      "does": "reaching out",
+      "looks": [
+       "long hair",
+       "black hair",
+       "gown",
+       "cloak"
+      ],
+      "colour": "white",
+      "skin": "light",
+      "feels": "sad"
+     }
+    ],
+    "things": [
+     {
+      "what": "wolf",
+      "at": "middle",
+      "far": true
+     }
+    ]
+   },
+   {
+    "say": "Elayne wants her mother's throne, so she rides through the city with a woman in armour beside her and lets people look at her. Hardly anybody cheers, but nobody shouts at her either.",
+    "place": "market",
+    "time": "day",
+    "weather": "cloudy",
+    "people": [
+     {
+      "who": "Elayne",
+      "what": "young woman",
+      "at": "middle",
+      "does": "riding",
+      "looks": [
+       "curls",
+       "red hair",
+       "long dress"
+      ],
+      "colour": "blue",
+      "skin": "light",
+      "feels": "glad"
+     },
+     {
+      "who": "a guardswoman",
+      "what": "woman",
+      "at": "left",
+      "does": "riding",
+      "looks": [
+       "ponytail",
+       "blond hair",
+       "armour",
+       "feathered cap",
+       "white horse"
+      ],
+      "colour": "red",
+      "skin": "light",
+      "holds": "spear"
+     },
+     {
+      "who": "people of the city",
+      "what": "crowd of long ago",
+      "at": "right",
+      "does": "standing",
+      "looks": [],
+      "colour": "brown",
+      "skin": "light"
+     }
+    ],
+    "things": []
+   },
+   {
+    "say": "Perrin's friend Mat is stuck in another city, where Queen Tylin likes him so much that she won't let him go. Her visitor Tuon, a small woman in a veil, looks him up and down and offers to buy him.",
+    "place": "palace room",
+    "time": "night",
+    "weather": "clear",
+    "people": [
+     {
+      "who": "Mat",
+      "what": "young man",
+      "at": "left",
+      "does": "standing",
+      "looks": [
+       "tousled hair",
+       "brown hair",
+       "felt hat",
+       "coat",
+       "scarf",
+       "thin"
+      ],
+      "colour": "green",
+      "skin": "light",
+      "feels": "amazed"
+     },
+     {
+      "who": "Queen Tylin",
+      "what": "woman",
+      "at": "right",
+      "does": "arms crossed",
+      "looks": [
+       "long hair",
+       "black hair",
+       "gown",
+       "tiara"
+      ],
+      "colour": "purple",
+      "skin": "light"
+     },
+     {
+      "who": "Tuon",
+      "what": "young woman",
+      "at": "middle",
+      "does": "pointing",
+      "looks": [
+       "veil",
+       "small",
+       "thin",
+       "gown"
+      ],
+      "colour": "white",
+      "skin": "dark",
+      "faces": "left"
+     }
+    ],
+    "things": []
+   }
+  ],
+  "facts": "Ch. 2 (Berelain tells Perrin that Faile is taken, the wolves decline), ch. 7 (Elayne rides through Caemlyn), ch. 17 (Tuon offers to buy Mat, Tylin says no), of 35; Tar Valon Library, WoT wiki, Reactor",
+  "stuck": ""
+ },
+ "8e36b2e3-57d7-5154-8e62-922fec62aa54": {
+  "title": "Knife of Dreams",
+  "openings": [
+   {
+    "say": "Desert warriors have carried off Perrin's wife Faile, and he can't free her alone. In a forest he meets Tylee, an officer who is really his enemy. They make a deal and shake hands on it.",
+    "place": "forest",
+    "time": "day",
+    "weather": "cloudy",
+    "people": [
+     {
+      "who": "Perrin",
+      "what": "young man",
+      "at": "left",
+      "does": "reaching out",
+      "looks": [
+       "tousled hair",
+       "brown hair",
+       "beard",
+       "stout",
+       "coat"
+      ],
+      "colour": "gold",
+      "skin": "light"
+     },
+     {
+      "who": "Tylee",
+      "what": "woman",
+      "at": "middle",
+      "does": "reaching out",
+      "looks": [
+       "short hair",
+       "black hair",
+       "armour",
+       "cloak",
+       "tall"
+      ],
+      "colour": "teal",
+      "skin": "dark",
+      "faces": "left"
+     }
+    ],
+    "things": [
+     {
+      "what": "horse",
+      "at": "right",
+      "far": true
+     }
+    ]
+   },
+   {
+    "say": "Perrin's friend Mat travels with a circus. One day a village stands beside the road that looks hundreds of years old. A pedlar drives in, and Mat shouts at him to keep going, because it isn't real.",
+    "place": "village",
+    "time": "day",
+    "weather": "fog",
+    "people": [
+     {
+      "who": "Mat",
+      "what": "young man",
+      "at": "left",
+      "does": "shouting",
+      "looks": [
+       "tousled hair",
+       "brown hair",
+       "felt hat",
+       "coat",
+       "scarf",
+       "thin"
+      ],
+      "colour": "green",
+      "skin": "light"
+     },
+     {
+      "who": "the pedlar",
+      "what": "man",
+      "at": "right",
+      "does": "driving a cart",
+      "looks": [
+       "felt hat",
+       "grey hair",
+       "coat",
+       "beard"
+      ],
+      "colour": "brown",
+      "skin": "light"
+     }
+    ],
+    "things": []
+   },
+   {
+    "say": "Elayne wants to be queen, and her enemies are camped outside the city. She grew up in this palace, and now she and her friend Aviendha can't find her rooms. The passages have changed places.",
+    "place": "palace passage",
+    "time": "dusk",
+    "weather": "rain",
+    "people": [
+     {
+      "who": "Elayne",
+      "what": "young woman",
+      "at": "left",
+      "does": "standing",
+      "looks": [
+       "curls",
+       "red hair",
+       "long dress"
+      ],
+      "colour": "blue",
+      "skin": "light",
+      "feels": "amazed",
+      "faces": "right"
+     },
+     {
+      "who": "Aviendha",
+      "what": "young woman",
+      "at": "right",
+      "does": "pointing",
+      "looks": [
+       "long hair",
+       "red hair",
+       "blouse",
+       "shawl"
+      ],
+      "colour": "brown",
+      "skin": "light"
+     }
+    ],
+    "things": []
+   }
+  ],
+  "facts": "Ch. 4 (Perrin's deal with Tylee, a handshake), ch. 10 (the village that is not real and the pedlar), ch. 15 (Elayne lost in the palace), of 37; Tar Valon Library, WoT wiki, Reactor",
+  "stuck": ""
+ },
+ "4dfc0111-32eb-5b05-89c4-7b4e6dd88807": {
+  "title": "The Wandering Fire",
+  "openings": [
+   {
+    "say": "Kimberly is a student from Toronto who has learned magic in a land called Fionavar. At night she goes to Stonehenge and wakes a dead king. He knows how King Arthur can be called back.",
+    "place": "moor",
+    "time": "night",
+    "weather": "clear",
+    "people": [
+     {
+      "who": "Kimberly",
+      "what": "young woman",
+      "at": "left",
+      "does": "reaching out",
+      "looks": [
+       "long hair",
+       "white hair",
+       "coat"
+      ],
+      "colour": "green",
+      "skin": "light"
+     },
+     {
+      "who": "the dead king",
+      "what": "ghost",
+      "at": "right",
+      "does": "standing",
+      "looks": [
+       "crown",
+       "long beard"
+      ],
+      "colour": "white",
+      "skin": "light"
+     }
+    ],
+    "things": [
+     {
+      "what": "stonehenge",
+      "at": "middle",
+      "large": true
+     }
+    ]
+   },
+   {
+    "say": "In Fionavar the winter won't end. The deer of the plains get stuck in the deep snow, and wolves are after them. Ivor's people live from these herds, and he doesn't know how to save them.",
+    "place": "snowfield",
+    "time": "dusk",
+    "weather": "clear",
+    "people": [
+     {
+      "who": "Ivor",
+      "what": "man",
+      "at": "left",
+      "does": "riding",
+      "looks": [
+       "long hair",
+       "grey hair",
+       "tunic",
+       "fur hat",
+       "black horse"
+      ],
+      "colour": "brown",
+      "skin": "light",
+      "feels": "sad"
+     }
+    ],
+    "things": [
+     {
+      "what": "deer",
+      "at": "middle"
+     },
+     {
+      "what": "wolf",
+      "at": "right"
+     },
+     {
+      "what": "deer",
+      "at": "right",
+      "far": true
+     }
+    ]
+   },
+   {
+    "say": "In a cottage by an icy lake Vae is bringing up a strange child together with her own son Finn. Little Darien grows much faster than he should. They live out here so that nobody will notice.",
+    "place": "frozen river",
+    "time": "day",
+    "weather": "clear",
+    "people": [
+     {
+      "who": "Vae",
+      "what": "woman",
+      "at": "left",
+      "does": "standing",
+      "looks": [
+       "long hair",
+       "brown hair",
+       "long dress",
+       "shawl"
+      ],
+      "colour": "purple",
+      "skin": "light"
+     },
+     {
+      "who": "Finn",
+      "what": "teenage boy",
+      "at": "middle",
+      "does": "running",
+      "looks": [
+       "blond hair",
+       "tunic",
+       "scarf"
+      ],
+      "colour": "red",
+      "skin": "light"
+     },
+     {
+      "who": "Darien",
+      "what": "boy",
+      "at": "right",
+      "does": "jumping",
+      "looks": [
+       "blond hair",
+       "tunic",
+       "small"
+      ],
+      "colour": "white",
+      "skin": "light"
+     }
+    ],
+    "things": [
+     {
+      "what": "wood cabin",
+      "at": "left",
+      "far": true
+     }
+    ]
+   }
+  ],
+  "facts": "Opening (Kim raises Uther at Stonehenge), the long winter with the eltor and the wolves on the plains, Vae, Finn and Darien moved to the cottage by the lake; from search summaries",
+  "stuck": "The lake is a river with drifting ice in the word list; Tabor on his winged unicorn could not be cut."
+ },
+ "05328a06-7c5b-5fe9-b036-4f2a886c7bed": {
+  "title": "Theft of Swords",
+  "openings": [
+   {
+    "say": "Some robbers stop two riders on the road at night. They've picked the wrong men, for Royce is a master thief and Hadrian fights better than anybody. In the end the two explain to them how it's done.",
+    "place": "road",
+    "time": "night",
+    "weather": "clear",
+    "people": [
+     {
+      "who": "Royce",
+      "what": "thief",
+      "at": "left",
+      "does": "riding",
+      "looks": [
+       "short hair",
+       "black hair",
+       "thin",
+       "hood",
+       "cloak"
+      ],
+      "colour": "black",
+      "skin": "light",
+      "faces": "right"
+     },
+     {
+      "who": "Hadrian",
+      "what": "young man",
+      "at": "middle",
+      "does": "riding",
+      "looks": [
+       "long hair",
+       "brown hair",
+       "tall",
+       "tunic",
+       "cloak"
+      ],
+      "colour": "blue",
+      "skin": "light",
+      "faces": "right"
+     },
+     {
+      "who": "a robber",
+      "what": "man",
+      "at": "right",
+      "does": "standing",
+      "looks": [
+       "felt hat",
+       "brown hair",
+       "beard",
+       "waistcoat"
+      ],
+      "colour": "brown",
+      "skin": "light",
+      "feels": "amazed",
+      "holds": "club"
+     }
+    ],
+    "things": []
+   },
+   {
+    "say": "Then Royce and Hadrian are paid to steal a sword from a castle. They find the king lying dead there, and they get the blame. His daughter Arista will let them out if they carry off her brother.",
+    "place": "dungeon",
+    "time": "night",
+    "weather": "clear",
+    "people": [
+     {
+      "who": "Royce",
+      "what": "thief",
+      "at": "left",
+      "does": "sitting on the ground",
+      "looks": [
+       "short hair",
+       "black hair",
+       "thin",
+       "hood",
+       "cloak"
+      ],
+      "colour": "black",
+      "skin": "light"
+     },
+     {
+      "who": "Princess Arista",
+      "what": "princess",
+      "at": "middle",
+      "does": "standing",
+      "looks": [
+       "long hair",
+       "red hair",
+       "tiara",
+       "gown"
+      ],
+      "colour": "green",
+      "skin": "light",
+      "holds": "torch"
+     },
+     {
+      "who": "Hadrian",
+      "what": "young man",
+      "at": "right",
+      "does": "standing",
+      "looks": [
+       "long hair",
+       "brown hair",
+       "tall",
+       "tunic",
+       "cloak"
+      ],
+      "colour": "blue",
+      "skin": "light"
+     }
+    ],
+    "things": []
+   },
+   {
+    "say": "On the road with the prince they find a monastery that has been burned down. Only a young monk called Myron is left. He has never seen a horse before, and he asks if they come in blue as well.",
+    "place": "burned village",
+    "time": "day",
+    "weather": "cloudy",
+    "people": [
+     {
+      "who": "Myron",
+      "what": "monk",
+      "at": "left",
+      "does": "reaching out",
+      "looks": [
+       "tonsure",
+       "brown hair",
+       "thin",
+       "habit"
+      ],
+      "colour": "orange",
+      "skin": "light",
+      "feels": "amazed"
+     },
+     {
+      "who": "Hadrian",
+      "what": "young man",
+      "at": "right",
+      "does": "standing",
+      "looks": [
+       "long hair",
+       "brown hair",
+       "tall",
+       "tunic",
+       "cloak"
+      ],
+      "colour": "blue",
+      "skin": "light"
+     }
+    ],
+    "things": [
+     {
+      "what": "horse",
+      "at": "middle"
+     }
+    ]
+   }
+  ],
+  "facts": "Opening of The Crown Conspiracy (the clumsy robbers), then the dungeon with Arista, then Myron at the burned abbey, who has never seen a horse and wonders about blue ones; Riyria wiki, TV Tropes",
+  "stuck": "Only one of the robbers is drawn."
+ },
+ "6c3409bb-7ff5-5ad1-bc42-7dc1ec9a4787": {
+  "title": "Quicker Than the Eye",
+  "openings": [
+   {
+    "say": "In one of these stories a woman called Bella hears two men quarrelling outside at night about a piano. She knows them from old films. They're Laurel and Hardy, and they've been dead for years.",
+    "place": "under a window",
+    "time": "night",
+    "weather": "clear",
+    "people": [
+     {
+      "who": "Bella",
+      "what": "old woman",
+      "at": "middle",
+      "does": "on a balcony",
+      "looks": [
+       "curls",
+       "grey hair",
+       "nightshirt"
+      ],
+      "colour": "pink",
+      "skin": "light",
+      "far": true,
+      "feels": "amazed"
+     },
+     {
+      "who": "Stan Laurel",
+      "what": "man",
+      "at": "left",
+      "does": "hauling",
+      "looks": [
+       "bowler hat",
+       "short hair",
+       "brown hair",
+       "thin",
+       "suit"
+      ],
+      "colour": "white",
+      "skin": "light"
+     },
+     {
+      "who": "Oliver Hardy",
+      "what": "man",
+      "at": "right",
+      "does": "arguing",
+      "looks": [
+       "bowler hat",
+       "short hair",
+       "black hair",
+       "very stout",
+       "moustache",
+       "suit"
+      ],
+      "colour": "grey",
+      "skin": "light"
+     }
+    ],
+    "things": [
+     {
+      "what": "piano",
+      "at": "right"
+     }
+    ]
+   },
+   {
+    "say": "In another story a soldier on leave walks into the library where he read as a boy. The librarian still remembers him. She fetches the books that he loved then, and they look at them together.",
+    "place": "library",
+    "time": "dusk",
+    "weather": "cloudy",
+    "people": [
+     {
+      "who": "the soldier",
+      "what": "soldier",
+      "at": "left",
+      "does": "standing",
+      "looks": [
+       "short hair",
+       "brown hair",
+       "field uniform",
+       "field cap"
+      ],
+      "colour": "green",
+      "skin": "light",
+      "holds": "open book"
+     },
+     {
+      "who": "the librarian",
+      "what": "old woman",
+      "at": "right",
+      "does": "standing",
+      "looks": [
+       "bun",
+       "grey hair",
+       "glasses",
+       "long dress"
+      ],
+      "colour": "purple",
+      "skin": "light",
+      "holds": "book"
+     }
+    ],
+    "things": []
+   },
+   {
+    "say": "The Bentleys had a dog that was simply called Dog. He lived for twenty years, and today he has died. Mr Bentley's daughter can't stop crying, and he says that Dog shall have a real funeral with music.",
+    "place": "suburb",
+    "time": "day",
+    "weather": "clear",
+    "people": [
+     {
+      "who": "Mr Bentley",
+      "what": "man",
+      "at": "left",
+      "does": "kneeling",
+      "looks": [
+       "short hair",
+       "brown hair",
+       "shirt"
+      ],
+      "colour": "white",
+      "skin": "light",
+      "feels": "sad"
+     },
+     {
+      "who": "his daughter",
+      "what": "teenage girl",
+      "at": "right",
+      "does": "crying",
+      "looks": [
+       "ponytail",
+       "blond hair",
+       "dress"
+      ],
+      "colour": "yellow",
+      "skin": "light"
+     }
+    ],
+    "things": [
+     {
+      "what": "lying dog",
+      "at": "middle"
+     }
+    ]
+   }
+  ],
+  "facts": "Three separate stories: Another Fine Mess (Bella and the two ghosts with the piano), Exchange (soldier and librarian), No News, or What Killed the Dog? (Dog dies after twenty years, the funeral record)",
+  "stuck": "The outdoor stairs of the story could not be cut; the house is a southern one with a balcony. Bella's age is not in the summaries."
+ }
+}

@@ -1,0 +1,447 @@
+[
+ {
+  "key": "23d36ceb-9861-5143-a454-150782f858f0",
+  "P1": 4,
+  "P2": 5,
+  "P3": 5,
+  "P4": 4,
+  "P5": 4,
+  "W1": 5,
+  "W2": 5,
+  "W3": 5,
+  "W4": 5,
+  "W5": 4,
+  "faults": [
+   {
+    "opening": 2,
+    "line": "P1",
+    "what": "nothing in the picture says that something outside is trying to get in; it could be a quiet evening in church"
+   },
+   {
+    "opening": 3,
+    "line": "P4",
+    "what": "Harry lives in a basement flat; this is the ground floor hall of a block, and he doesn't stand at a door. Near enough"
+   },
+   {
+    "opening": 1,
+    "line": "P5",
+    "what": "Harry's long coat looks like a neat suit with a tie"
+   },
+   {
+    "opening": 2,
+    "line": "W5",
+    "what": "starts with 'That same night'; The Prince of Mist has 'That same day'. And opening 3 starts with 'Then', like the third of The Prisoner of Heaven and The Good Earth"
+   }
+  ],
+  "looked_up": true
+ },
+ {
+  "key": "1b3922a3-dc02-53bf-9459-7b512a9881bb",
+  "P1": 4,
+  "P2": 5,
+  "P3": 5,
+  "P4": 4,
+  "P5": 4,
+  "W1": 5,
+  "W2": 5,
+  "W3": 4,
+  "W4": 5,
+  "W5": 5,
+  "faults": [
+   {
+    "opening": 3,
+    "line": "P1",
+    "what": "'people come running', but there is one man (in the book two, a man and a woman)"
+   },
+   {
+    "opening": 2,
+    "line": "P4",
+    "what": "a desk in a hotel-like corridor with a red carpet; in the book it is the boys' own common room"
+   },
+   {
+    "opening": 1,
+    "line": "P4",
+    "what": "an old-fashioned dormitory with a stove and a teddy bear, for a book set in the future"
+   },
+   {
+    "opening": 3,
+    "line": "P5",
+    "what": "the sheets have become two robes with a cord, so the boys look a little like monks"
+   },
+   {
+    "opening": 2,
+    "line": "W3",
+    "what": "'a wall in front of him that you can't see' takes a moment"
+   }
+  ],
+  "looked_up": true
+ },
+ {
+  "key": "f8a7f8fc-0ebb-5c37-bfff-30ca63b575ce",
+  "P1": 3,
+  "P2": 4,
+  "P3": 4,
+  "P4": 4,
+  "P5": 5,
+  "W1": 4,
+  "W2": 5,
+  "W3": 5,
+  "W4": 5,
+  "W5": 5,
+  "faults": [
+   {
+    "opening": 1,
+    "line": "P1",
+    "what": "the words have a caravan that stops at the very edge of a cliff. The picture has a wreck on its side on a mound of earth and grass, one wheel off, in the middle of a flat snow field. There is no edge anywhere, so the danger is gone. Use a place with a drop, and a caravan that is whole"
+   },
+   {
+    "opening": 1,
+    "line": "P2",
+    "what": "Violet and Klaus run apart to both sides, the eye doesn't know whom to follow"
+   },
+   {
+    "opening": 2,
+    "line": "P1",
+    "what": "'Some Snow Scouts are camping', but there is one"
+   },
+   {
+    "opening": 3,
+    "line": "P4",
+    "what": "'On the top of the mountain', but this is a valley with a cabin and woods, with the mountains behind it"
+   },
+   {
+    "opening": 1,
+    "line": "W1",
+    "what": "that the caravan goes over the cliff once they are out was found; that it stood still at the edge first was not found in so many words"
+   },
+   {
+    "opening": 1,
+    "line": "P3",
+    "what": "the caravan is no higher than Violet"
+   }
+  ],
+  "looked_up": true
+ },
+ {
+  "key": "c210e5ae-3540-50bb-9a58-8786bc9a7185",
+  "P1": 3,
+  "P2": 4,
+  "P3": 3,
+  "P4": 4,
+  "P5": 5,
+  "W1": 5,
+  "W2": 5,
+  "W3": 5,
+  "W4": 5,
+  "W5": 5,
+  "faults": [
+   {
+    "opening": 3,
+    "line": "P1",
+    "what": "the flag is what this opening is about, and Max doesn't see it: it hangs behind his head and he swims away from it. It is also plain, without a sign. Put it in front of him, to the right of the ship, or let him face left"
+   },
+   {
+    "opening": 3,
+    "line": "P3",
+    "what": "the ship lies on the same sand as the two boys and is shorter than Roland: a toy steamer. It has to be far behind them, or much bigger"
+   },
+   {
+    "opening": 2,
+    "line": "P1",
+    "what": "'full of statues', and there are two; the clown is at the side, not in the middle"
+   },
+   {
+    "opening": 2,
+    "line": "P4",
+    "what": "a neat garden with a rose arch and a butterfly; in the book it is overgrown, walled and eerie. The mist does help"
+   },
+   {
+    "opening": 3,
+    "line": "P2",
+    "what": "the eye goes to the ship and Roland, the flag gets lost in the weeds"
+   }
+  ],
+  "looked_up": true
+ },
+ {
+  "key": "7ba9054a-a5de-59a8-8164-9fcb0851a086",
+  "P1": 4,
+  "P2": 5,
+  "P3": 5,
+  "P4": 4,
+  "P5": 3,
+  "W1": 4,
+  "W2": 5,
+  "W3": 4,
+  "W4": 4,
+  "W5": 5,
+  "faults": [
+   {
+    "opening": 3,
+    "line": "P5",
+    "what": "the third of the Trinity is drawn as a young man. By the Virals wiki the three are Will Speckman, Cole Gordon and Ella Francis, so the third is a girl. It should not be given away either: make it somebody in a hood whom you can't recognise"
+   },
+   {
+    "opening": 1,
+    "line": "P1",
+    "what": "Shelton stands on the pitch as if he plays too; in the book Tory plays (football, for her school) and her friends watch from the side"
+   },
+   {
+    "opening": 3,
+    "line": "P1",
+    "what": "you don't see what they are looking at, and it is a row of roofs, not a church tower"
+   },
+   {
+    "opening": 2,
+    "line": "W1",
+    "what": "that Chance's firm does the tests is right; that Ben hates needing him fits, but was not found in so many words"
+   },
+   {
+    "opening": 2,
+    "line": "W3",
+    "what": "'to know what the virus is doing to them. Chance, a rich boy who hasn't always been on their side' is a lot at once"
+   },
+   {
+    "opening": 1,
+    "line": "P4",
+    "what": "an English ground with rugby posts; near enough"
+   },
+   {
+    "opening": 2,
+    "line": "W4",
+    "what": "a test in a laboratory could be another book; Chance saves it"
+   }
+  ],
+  "looked_up": true
+ },
+ {
+  "key": "13b18c85-56ac-5b5f-b864-8569277a236c",
+  "P1": 4,
+  "P2": 5,
+  "P3": 4,
+  "P4": 4,
+  "P5": 3,
+  "W1": 5,
+  "W2": 4,
+  "W3": 5,
+  "W4": 5,
+  "W5": 5,
+  "faults": [
+   {
+    "opening": 2,
+    "line": "P5",
+    "what": "Ben is as pale as the English lieutenant, and Sheere is brown. They are twins, children of a Bengali engineer (Chandra Chatterghee). Give Ben the same brown skin in openings 2 and 3"
+   },
+   {
+    "opening": 2,
+    "line": "P1",
+    "what": "the train is orange but doesn't glow or burn, and it runs along the building, not at it"
+   },
+   {
+    "opening": 2,
+    "line": "P3",
+    "what": "the engine is lower than Ben is tall; it only just works because it stands near the wall"
+   },
+   {
+    "opening": 3,
+    "line": "P4",
+    "what": "towers and a city gate for a ruined house"
+   },
+   {
+    "opening": 3,
+    "line": "W2",
+    "what": "after 'twins' and 'Ben, the boy' it is easy to guess who Sheere is; the reader of the book is told early as well"
+   }
+  ],
+  "looked_up": true
+ },
+ {
+  "key": "322d042b-4ade-5da3-ab40-19154e0ebb1c",
+  "P1": 5,
+  "P2": 5,
+  "P3": 5,
+  "P4": 4,
+  "P5": 5,
+  "W1": 5,
+  "W2": 4,
+  "W3": 5,
+  "W4": 5,
+  "W5": 4,
+  "faults": [
+   {
+    "opening": 2,
+    "line": "P4",
+    "what": "it is Paris, with a church like Notre-Dame, where it should be Barcelona; near enough if there is no Spanish street"
+   },
+   {
+    "opening": 3,
+    "line": "W2",
+    "what": "tells part of what Fermín has kept quiet; it is in the first half and leaves the escape out"
+   },
+   {
+    "opening": 3,
+    "line": "W5",
+    "what": "starts with 'Then', like the third of Grave Peril and The Good Earth"
+   }
+  ],
+  "looked_up": true
+ },
+ {
+  "key": "7e35ba1d-f04c-5ba0-bd2e-bf319cf147ab",
+  "P1": 3,
+  "P2": 4,
+  "P3": 4,
+  "P4": 4,
+  "P5": 4,
+  "W1": 3,
+  "W2": 5,
+  "W3": 4,
+  "W4": 5,
+  "W5": 4,
+  "faults": [
+   {
+    "opening": 3,
+    "line": "W1",
+    "what": "'The others play a mean trick and leave him all alone on a mountain' can't be found in several searches. What is found: Runnel is the ninth son, his father beats him and his brothers and sisters taunt him, he is very good at climbing, and one day he climbs up the rocks, keeps going and doesn't look back, to the city of Mitherhome. One reviewer says he leaves without any plan. That he sees the way to the city from up there isn't found either. Say what is found"
+   },
+   {
+    "opening": 3,
+    "line": "P1",
+    "what": "he isn't on a mountain: he stands on a flat sandy place at the foot of a big village, which is right behind him. He is not high, not alone, and there is no way to a city to be seen"
+   },
+   {
+    "opening": 3,
+    "line": "P2",
+    "what": "one small boy at the side and an empty foreground"
+   },
+   {
+    "opening": 2,
+    "line": "P5",
+    "what": "the guard is as big as the two you should look at, and nobody mentions him"
+   },
+   {
+    "opening": 1,
+    "line": "W3",
+    "what": "three short sentences in a row about Liza and the headstone"
+   },
+   {
+    "opening": 3,
+    "line": "W5",
+    "what": "three separate stories, as the book is; each says whose it is, so it works"
+   },
+   {
+    "opening": 2,
+    "line": "P3",
+    "what": "the guard is very big next to the child and the tower"
+   },
+   {
+    "opening": 3,
+    "line": "P4",
+    "what": "the village fits, the height is missing (see P1)"
+   }
+  ],
+  "looked_up": true
+ },
+ {
+  "key": "0017156e-10de-5fab-af6b-9b800f3d32f0",
+  "P1": 4,
+  "P2": 4,
+  "P3": 4,
+  "P4": 5,
+  "P5": 5,
+  "W1": 4,
+  "W2": 5,
+  "W3": 5,
+  "W4": 5,
+  "W5": 5,
+  "faults": [
+   {
+    "opening": 1,
+    "line": "P1",
+    "what": "the Martian is an octopus that looks at you quite alive, with a gold star above it; you wouldn't guess 'pickled' or 'dead for years'"
+   },
+   {
+    "opening": 2,
+    "line": "P1",
+    "what": "the prophet stands as if he stretches, and nobody looks at the crystal ball"
+   },
+   {
+    "opening": 2,
+    "line": "P2",
+    "what": "the crystal ball is small and lies at the edge of the carpet, near a big sweet on a trunk"
+   },
+   {
+    "opening": 1,
+    "line": "P3",
+    "what": "the octopus is as wide as a cart; fine for a Martian"
+   },
+   {
+    "opening": 3,
+    "line": "W1",
+    "what": "sold show, tickets, biggest airship and first voyage round the world are all found; the start in London is only found as London's spaceport"
+   }
+  ],
+  "looked_up": true
+ },
+ {
+  "key": "49b141d1-7e3f-53ab-b2f1-ca96e9d0a6c4",
+  "P1": 4,
+  "P2": 4,
+  "P3": 3,
+  "P4": 4,
+  "P5": 4,
+  "W1": 5,
+  "W2": 5,
+  "W3": 5,
+  "W4": 4,
+  "W5": 4,
+  "faults": [
+   {
+    "opening": 2,
+    "line": "P3",
+    "what": "the wheat is one giant plant, nearly as high as O-lan, with ears as long as her head. Take it out, or use a place that is a field"
+   },
+   {
+    "opening": 2,
+    "line": "P4",
+    "what": "a flowery meadow with a signpost, a milestone and a red-roofed farm in Europe, not a field that two people have worked all day"
+   },
+   {
+    "opening": 3,
+    "line": "P4",
+    "what": "an English-looking station with a clock tower; near enough"
+   },
+   {
+    "opening": 1,
+    "line": "P3",
+    "what": "the Old Mistress is as small as a child on her throne"
+   },
+   {
+    "opening": 3,
+    "line": "P1",
+    "what": "'the children' are one boy and a baby; the book has two boys, a girl and the old father with them"
+   },
+   {
+    "opening": 2,
+    "line": "P5",
+    "what": "they wear Indian kurtas; near enough, and the same in all three"
+   },
+   {
+    "opening": 3,
+    "line": "W4",
+    "what": "the first sentence could be any famine; the train makes up for it"
+   },
+   {
+    "opening": 3,
+    "line": "W5",
+    "what": "starts with 'Then', like the third of Grave Peril and The Prisoner of Heaven"
+   },
+   {
+    "opening": 2,
+    "line": "P2",
+    "what": "the wheat draws the eye before O-lan does"
+   }
+  ],
+  "looked_up": true
+ }
+]

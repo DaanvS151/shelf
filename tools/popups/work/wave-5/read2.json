@@ -1,0 +1,806 @@
+[
+ {
+  "key": "c5195089-e531-55b6-bb0a-d1b2e2f4a068",
+  "title": "So Long, and Thanks for All the Fish",
+  "P1": 4,
+  "P2": 5,
+  "P3": 5,
+  "P4": 5,
+  "P5": 4,
+  "W1": 5,
+  "W2": 5,
+  "W3": 4,
+  "W4": 5,
+  "W5": 5,
+  "faults": [
+   {
+    "opening": 2,
+    "line": "P1",
+    "what": "The words are about a glass bowl with a message, you see a wrapped present. True to the book, small."
+   },
+   {
+    "opening": 3,
+    "line": "P5",
+    "what": "Still in his dressing gown in the pub, days later. Keeps him recognisable."
+   },
+   {
+    "opening": 1,
+    "line": "W3",
+    "what": "You could think that the lorry driver takes Arthur along; in the book he drives past. Small."
+   }
+  ],
+  "looked_up": true
+ },
+ {
+  "key": "72a5bd72-827d-5aea-8276-cfb9cde93976",
+  "title": "Mostly Harmless",
+  "P1": 4,
+  "P2": 5,
+  "P3": 5,
+  "P4": 5,
+  "P5": 4,
+  "W1": 5,
+  "W2": 5,
+  "W3": 4,
+  "W4": 5,
+  "W5": 5,
+  "faults": [
+   {
+    "opening": 2,
+    "line": "P1",
+    "what": "No air shaft or hole in the ceiling to be seen: without the words he does a cartwheel in a hotel corridor. Small, the words explain it."
+   },
+   {
+    "opening": 3,
+    "line": "P1",
+    "what": "Whole loaves, not sandwiches."
+   },
+   {
+    "opening": 1,
+    "line": "P5",
+    "what": "No source says that the aliens are green; only in the picture."
+   },
+   {
+    "opening": 2,
+    "line": "W3",
+    "what": "You have to go back for \"that party\". Works."
+   }
+  ],
+  "looked_up": true
+ },
+ {
+  "key": "99c09f76-8de1-5981-9e4f-29461a0e48af",
+  "title": "The Last Continent",
+  "P1": 4,
+  "P2": 5,
+  "P3": 4,
+  "P4": 5,
+  "P5": 4,
+  "W1": 5,
+  "W2": 5,
+  "W3": 4,
+  "W4": 5,
+  "W5": 5,
+  "faults": [
+   {
+    "opening": 1,
+    "line": "P1",
+    "what": "Sneezing and changing cannot be seen; the ape is a gorilla in orange, the nearest there is."
+   },
+   {
+    "opening": 2,
+    "line": "P5",
+    "what": "The kangaroo has a young one, in the book it is a he."
+   },
+   {
+    "opening": 3,
+    "line": "P3",
+    "what": "The window hangs on nothing on the beach; that is how it is in the book."
+   },
+   {
+    "opening": 3,
+    "line": "W3",
+    "what": "Much happens in three sentences: the search, the window, the climb, the tray, the slam. It can be followed."
+   }
+  ],
+  "looked_up": true
+ },
+ {
+  "key": "0f279f65-5b46-5f3f-937e-09adc1d8df97",
+  "title": "Carpe Jugulum",
+  "P1": 4,
+  "P2": 5,
+  "P3": 5,
+  "P4": 5,
+  "P5": 5,
+  "W1": 4,
+  "W2": 5,
+  "W3": 5,
+  "W4": 5,
+  "W5": 5,
+  "faults": [
+   {
+    "opening": 3,
+    "line": "P1",
+    "what": "Magrat goes along as well and is only \"the others\". Small."
+   },
+   {
+    "opening": 3,
+    "line": "W1",
+    "what": "Right; a little short: it is the vampires' magpies that took it, which is rightly left out."
+   }
+  ],
+  "looked_up": true
+ },
+ {
+  "key": "b40cce5d-c5cd-5229-8144-2e907e9b216c",
+  "title": "The Fifth Elephant",
+  "P1": 4,
+  "P2": 5,
+  "P3": 5,
+  "P4": 5,
+  "P5": 4,
+  "W1": 5,
+  "W2": 4,
+  "W3": 5,
+  "W4": 5,
+  "W5": 4,
+  "faults": [
+   {
+    "opening": 1,
+    "line": "P1",
+    "what": "An art gallery for the museum of dwarf bread; the bread in his hand makes up for it."
+   },
+   {
+    "opening": 2,
+    "line": "P1",
+    "what": "He leans back stiffly rather than collapses. Small."
+   },
+   {
+    "opening": 3,
+    "line": "W2",
+    "what": "About the middle of the book. Gives nothing away."
+   },
+   {
+    "opening": 3,
+    "line": "P5",
+    "what": "Vimes sits at the opera in armour. Small."
+   },
+   {
+    "opening": 3,
+    "line": "W5",
+    "what": "Goes back to Vimes after an opening without him; \"the same cold country\" ties it."
+   }
+  ],
+  "looked_up": true
+ },
+ {
+  "key": "ef41ad72-f93c-5efa-99be-b78a241f44d1",
+  "title": "The Coral Island",
+  "P1": 4,
+  "P2": 5,
+  "P3": 5,
+  "P4": 5,
+  "P5": 4,
+  "W1": 5,
+  "W2": 5,
+  "W3": 4,
+  "W4": 5,
+  "W5": 5,
+  "faults": [
+   {
+    "opening": 2,
+    "line": "P1",
+    "what": "Peterkin climbs in the air beside the trunk, not on it, and there is no coconut. Small."
+   },
+   {
+    "opening": 3,
+    "line": "P5",
+    "what": "They dive in shirt and trousers. Small."
+   },
+   {
+    "opening": 1,
+    "line": "W3",
+    "what": "\"are to hang on to it with him in the water\" takes a moment."
+   }
+  ],
+  "looked_up": true
+ },
+ {
+  "key": "1e6926fe-fcb1-5588-9027-bc69bbe39ec3",
+  "title": "Assassin's Quest",
+  "P1": 5,
+  "P2": 5,
+  "P3": 5,
+  "P4": 5,
+  "P5": 5,
+  "W1": 5,
+  "W2": 5,
+  "W3": 5,
+  "W4": 5,
+  "W5": 5,
+  "faults": [],
+  "looked_up": true
+ },
+ {
+  "key": "99695e07-f883-561c-ac5c-1c49dc52297d",
+  "title": "The Mad Ship",
+  "P1": 5,
+  "P2": 5,
+  "P3": 5,
+  "P4": 4,
+  "P5": 5,
+  "W1": 5,
+  "W2": 5,
+  "W3": 5,
+  "W4": 5,
+  "W5": 5,
+  "faults": [
+   {
+    "opening": 3,
+    "line": "P4",
+    "what": "The same library as in The Last Continent and Quicker Than the Eye; fine for a study."
+   }
+  ],
+  "looked_up": true
+ },
+ {
+  "key": "d0c5e47c-8468-5bfe-96fc-8d34a3647b44",
+  "title": "Ship of Destiny",
+  "P1": 4,
+  "P2": 5,
+  "P3": 5,
+  "P4": 4,
+  "P5": 4,
+  "W1": 5,
+  "W2": 5,
+  "W3": 5,
+  "W4": 5,
+  "W5": 5,
+  "faults": [
+   {
+    "opening": 1,
+    "line": "P1",
+    "what": "The branch and the hole in the pane behind the man in the hood look like a bow and a hoop in his hands. A step to the left in the window would free him. Small."
+   },
+   {
+    "opening": 1,
+    "line": "P4",
+    "what": "Crockery and papers lie about, but the curtains and carpet are whole for a plundered house. Small."
+   },
+   {
+    "opening": 2,
+    "line": "P5",
+    "what": "The Satrap and Malta have nearly the same face and hair. Small."
+   }
+  ],
+  "looked_up": true
+ },
+ {
+  "key": "8e36b2e3-57d7-5154-8e62-922fec62aa54",
+  "title": "Knife of Dreams",
+  "P1": 4,
+  "P2": 5,
+  "P3": 5,
+  "P4": 4,
+  "P5": 5,
+  "W1": 4,
+  "W2": 5,
+  "W3": 5,
+  "W4": 5,
+  "W5": 4,
+  "faults": [
+   {
+    "opening": 1,
+    "line": "P1",
+    "what": "A gap of a hand between the two hands. The words now say that they hold them out, so it fits."
+   },
+   {
+    "opening": 2,
+    "line": "P4",
+    "what": "A bright, tidy village, nothing strange about it. Small."
+   },
+   {
+    "opening": 3,
+    "line": "W1",
+    "what": "That Elayne gets lost because the passages have changed is found; that Aviendha is with her too, but not in so many words that she cannot find the rooms either."
+   },
+   {
+    "opening": 2,
+    "line": "W5",
+    "what": "Three groups of people in three places, as the book is; \"from the same village\" and \"their friend\" tie them."
+   }
+  ],
+  "looked_up": true
+ },
+ {
+  "key": "05328a06-7c5b-5fe9-b036-4f2a886c7bed",
+  "title": "Theft of Swords",
+  "P1": 4,
+  "P2": 4,
+  "P3": 5,
+  "P4": 5,
+  "P5": 5,
+  "W1": 5,
+  "W2": 5,
+  "W3": 5,
+  "W4": 5,
+  "W5": 5,
+  "faults": [
+   {
+    "opening": 1,
+    "line": "P1",
+    "what": "\"Some robbers\", and there is one. Small."
+   },
+   {
+    "opening": 2,
+    "line": "P2",
+    "what": "Hadrian is half behind Arista. Small."
+   }
+  ],
+  "looked_up": true
+ },
+ {
+  "key": "6c3409bb-7ff5-5ad1-bc42-7dc1ec9a4787",
+  "title": "Quicker Than the Eye",
+  "P1": 5,
+  "P2": 4,
+  "P3": 4,
+  "P4": 5,
+  "P5": 5,
+  "W1": 4,
+  "W2": 5,
+  "W3": 5,
+  "W4": 5,
+  "W5": 4,
+  "faults": [
+   {
+    "opening": 1,
+    "line": "P2",
+    "what": "Bella, Hardy and the tree stand close together at the left. Small."
+   },
+   {
+    "opening": 1,
+    "line": "P3",
+    "what": "A car stands right behind Laurel's heel. Small."
+   },
+   {
+    "opening": 1,
+    "line": "W5",
+    "what": "\"been dead for years\" is also in opening 1 of The Japanese Devil Fish Girl. Too common to matter."
+   },
+   {
+    "opening": 3,
+    "line": "W1",
+    "what": "Dog, Mr Bentley and the funeral with the record are found; the twenty years only by way of the maker."
+   }
+  ],
+  "looked_up": true
+ },
+ {
+  "key": "c78c7899-4112-543f-bbb8-ac36c5c7caea",
+  "title": "A Crown of Swords",
+  "P1": 4,
+  "P2": 5,
+  "P3": 5,
+  "P4": 4,
+  "P5": 4,
+  "W1": 4,
+  "W2": 5,
+  "W3": 5,
+  "W4": 5,
+  "W5": 5,
+  "faults": [
+   {
+    "opening": 1,
+    "line": "P5",
+    "what": "Rand's hair looks brown rather than red. Small."
+   },
+   {
+    "opening": 3,
+    "line": "P4",
+    "what": "A square in front of a mosque for a race course outside the city. Small."
+   },
+   {
+    "opening": 3,
+    "line": "W1",
+    "what": "That all his money goes on Olver and that he wins easily is found; \"four lengths\" only by way of the maker."
+   },
+   {
+    "opening": 3,
+    "line": "P1",
+    "what": "Two horses for a race, and the front one walks. Small."
+   }
+  ],
+  "looked_up": true
+ },
+ {
+  "key": "14966792-e8fe-5e93-b0eb-3ad1aafd6471",
+  "title": "The Path of Daggers",
+  "P1": 4,
+  "P2": 5,
+  "P3": 5,
+  "P4": 4,
+  "P5": 4,
+  "W1": 5,
+  "W2": 5,
+  "W3": 5,
+  "W4": 5,
+  "W5": 5,
+  "faults": [
+   {
+    "opening": 1,
+    "line": "P1",
+    "what": "The magic bowl is neither in the picture nor in the words. Small."
+   },
+   {
+    "opening": 3,
+    "line": "P4",
+    "what": "A little camping tent for the tent of a leader. Small."
+   },
+   {
+    "opening": 2,
+    "line": "P5",
+    "what": "Perrin wears a tie. Small."
+   }
+  ],
+  "looked_up": true
+ },
+ {
+  "key": "420cd3a1-0dc7-51bd-a96e-abcb4f1bddc1",
+  "title": "Winter's Heart",
+  "P1": 5,
+  "P2": 4,
+  "P3": 5,
+  "P4": 5,
+  "P5": 5,
+  "W1": 5,
+  "W2": 5,
+  "W3": 5,
+  "W4": 5,
+  "W5": 4,
+  "faults": [
+   {
+    "opening": 2,
+    "line": "P2",
+    "what": "The people stand close against the head of the horse. Small."
+   },
+   {
+    "opening": 2,
+    "line": "W5",
+    "what": "\"lets people look at\" is also in opening 1 of The Japanese Devil Fish Girl. Small."
+   }
+  ],
+  "looked_up": true
+ },
+ {
+  "key": "4dfc0111-32eb-5b05-89c4-7b4e6dd88807",
+  "title": "The Wandering Fire",
+  "P1": 4,
+  "P2": 5,
+  "P3": 4,
+  "P4": 4,
+  "P5": 5,
+  "W1": 4,
+  "W2": 5,
+  "W3": 5,
+  "W4": 5,
+  "W5": 5,
+  "faults": [
+   {
+    "opening": 2,
+    "line": "P1",
+    "what": "The deer trot over the snow instead of being stuck in it. Small."
+   },
+   {
+    "opening": 3,
+    "line": "P3",
+    "what": "The cottage and all three stand on drifting ice with open water between; on the edge. No lake in the lists, so near enough."
+   },
+   {
+    "opening": 2,
+    "line": "W1",
+    "what": "That Ivor does not know how to save them is a fair reading, not found in so many words."
+   },
+   {
+    "opening": 3,
+    "line": "P4",
+    "what": "A river with drift ice for a lake. Small."
+   }
+  ],
+  "looked_up": true
+ },
+ {
+  "key": "7e35ba1d-f04c-5ba0-bd2e-bf319cf147ab",
+  "title": "Dark Alchemy",
+  "P1": 4,
+  "P2": 5,
+  "P3": 5,
+  "P4": 5,
+  "P5": 5,
+  "W1": 5,
+  "W2": 5,
+  "W3": 5,
+  "W4": 5,
+  "W5": 4,
+  "faults": [
+   {
+    "opening": 3,
+    "line": "P1",
+    "what": "He is at the foot of the rocks with the village right behind him, not above it. Small."
+   },
+   {
+    "opening": 2,
+    "line": "P1",
+    "what": "She stands with her arms up, he bows; asking for power cannot be seen. Small."
+   },
+   {
+    "opening": 3,
+    "line": "W5",
+    "what": "Three separate stories, as the book is; each says whose it is."
+   }
+  ],
+  "looked_up": true
+ },
+ {
+  "key": "f8a7f8fc-0ebb-5c37-bfff-30ca63b575ce",
+  "title": "The Slippery Slope",
+  "P1": 4,
+  "P2": 5,
+  "P3": 5,
+  "P4": 4,
+  "P5": 5,
+  "W1": 5,
+  "W2": 5,
+  "W3": 5,
+  "W4": 5,
+  "W5": 5,
+  "faults": [
+   {
+    "opening": 1,
+    "line": "P1",
+    "what": "The wagon stands level near the edge; you do not see that it nearly goes over. Small."
+   },
+   {
+    "opening": 1,
+    "line": "P4",
+    "what": "There is sea below the cliff. Small."
+   },
+   {
+    "opening": 3,
+    "line": "P4",
+    "what": "Terraces of rock with cactus-like plants for a frozen mountain top. Small."
+   }
+  ],
+  "looked_up": true
+ },
+ {
+  "key": "c210e5ae-3540-50bb-9a58-8786bc9a7185",
+  "title": "The Prince of Mist",
+  "P1": 4,
+  "P2": 5,
+  "P3": 4,
+  "P4": 4,
+  "P5": 5,
+  "W1": 5,
+  "W2": 5,
+  "W3": 5,
+  "W4": 5,
+  "W5": 5,
+  "faults": [
+   {
+    "opening": 3,
+    "line": "P1",
+    "what": "The flag is plain, without the sign. Cannot be cut."
+   },
+   {
+    "opening": 2,
+    "line": "P4",
+    "what": "A neat garden with a rose arch, and no wall to be seen. Small."
+   },
+   {
+    "opening": 3,
+    "line": "P3",
+    "what": "The ship is a small steamer next to the boys; it does lie behind them."
+   }
+  ],
+  "looked_up": true
+ },
+ {
+  "key": "7ba9054a-a5de-59a8-8164-9fcb0851a086",
+  "title": "Terminal",
+  "P1": 4,
+  "P2": 5,
+  "P3": 5,
+  "P4": 5,
+  "P5": 5,
+  "W1": 4,
+  "W2": 5,
+  "W3": 4,
+  "W4": 5,
+  "W5": 5,
+  "faults": [
+   {
+    "opening": 3,
+    "line": "P1",
+    "what": "A row of roofs, no church tower, and you do not see the building. Small."
+   },
+   {
+    "opening": 1,
+    "line": "W1",
+    "what": "The match, the laboratory of Chance and the three on the church are found in the excerpt; that Shelton is alarmed only by way of the maker."
+   },
+   {
+    "opening": 2,
+    "line": "W3",
+    "what": "Four people and what they think of each other in one breath. It can be followed."
+   }
+  ],
+  "looked_up": true
+ },
+ {
+  "key": "13b18c85-56ac-5b5f-b864-8569277a236c",
+  "title": "The Midnight Palace",
+  "P1": 4,
+  "P2": 5,
+  "P3": 5,
+  "P4": 4,
+  "P5": 5,
+  "W1": 3,
+  "W2": 5,
+  "W3": 5,
+  "W4": 5,
+  "W5": 5,
+  "faults": [
+   {
+    "opening": 2,
+    "line": "W1",
+    "what": "Wrong order. The train of fire comes after Sheere has arrived, not before. In the book she comes to the orphanage with her grandmother on the last night of the club, talks with Ben and goes along to the Midnight Palace; the burning train that Ben sees, and the explosion in the headmaster's office, follow when she has been there (\"the previous night\", says the review at fantasyliterature.com). Right: the Midnight Palace with Sheere as opening 2 and the train as opening 3. That it runs into the wall was not found either; that it is on fire was, and there are children in it."
+   },
+   {
+    "opening": 3,
+    "line": "W1",
+    "what": "\"has just come to Calcutta to look for her father's old house\" was not found in several searches. What is found: she comes with her grandmother, Aryami Bose, and has long dreamed of the house that her father built; they look for it later. Right: \"Sheere, a girl who has just come to Calcutta with her grandmother\"."
+   },
+   {
+    "opening": 2,
+    "line": "P1",
+    "what": "The train runs along the building, not at it, and has no flames. If it is told again: \"in flames\" would want a fire."
+   },
+   {
+    "opening": 3,
+    "line": "P4",
+    "what": "A church window in the ruin of a house in Calcutta. Small."
+   }
+  ],
+  "looked_up": true
+ },
+ {
+  "key": "49b141d1-7e3f-53ab-b2f1-ca96e9d0a6c4",
+  "title": "The Good Earth",
+  "P1": 4,
+  "P2": 5,
+  "P3": 5,
+  "P4": 4,
+  "P5": 4,
+  "W1": 4,
+  "W2": 5,
+  "W3": 5,
+  "W4": 5,
+  "W5": 5,
+  "faults": [
+   {
+    "opening": 3,
+    "line": "W1",
+    "what": "\"O-lan talks Wang Lung into taking the train\": one summary says so, others say that he asks her, and then decides himself, because another day of walking would kill them. \"and they decide to take the train\" is safe either way."
+   },
+   {
+    "opening": 2,
+    "line": "P4",
+    "what": "Rice and palms where the book has mostly wheat. Small."
+   },
+   {
+    "opening": 3,
+    "line": "P4",
+    "what": "A European station. Small."
+   },
+   {
+    "opening": 2,
+    "line": "P5",
+    "what": "Indian kurtas, and Wang Lung has no pigtail. Small."
+   },
+   {
+    "opening": 3,
+    "line": "P1",
+    "what": "One boy and a baby for all the children, and the old father is missing. Small."
+   }
+  ],
+  "looked_up": true
+ },
+ {
+  "key": "322d042b-4ade-5da3-ab40-19154e0ebb1c",
+  "title": "The Prisoner of Heaven",
+  "P1": 5,
+  "P2": 5,
+  "P3": 5,
+  "P4": 4,
+  "P5": 5,
+  "W1": 5,
+  "W2": 5,
+  "W3": 5,
+  "W4": 5,
+  "W5": 5,
+  "faults": [
+   {
+    "opening": 2,
+    "line": "P4",
+    "what": "Gables of the north for Barcelona. Small."
+   }
+  ],
+  "looked_up": true
+ },
+ {
+  "key": "0017156e-10de-5fab-af6b-9b800f3d32f0",
+  "title": "The Japanese Devil Fish Girl and Other Unnatural Attractions",
+  "P1": 4,
+  "P2": 5,
+  "P3": 5,
+  "P4": 5,
+  "P5": 5,
+  "W1": 5,
+  "W2": 5,
+  "W3": 5,
+  "W4": 5,
+  "W5": 4,
+  "faults": [
+   {
+    "opening": 1,
+    "line": "P1",
+    "what": "The Martian looks at you quite alive, without a tank; you would not guess \"pickled\". Small."
+   },
+   {
+    "opening": 1,
+    "line": "W5",
+    "what": "\"been dead for years\" and \"lets people look at\" are also in Quicker Than the Eye and Winter's Heart. Small."
+   }
+  ],
+  "looked_up": true
+ },
+ {
+  "key": "1b3922a3-dc02-53bf-9459-7b512a9881bb",
+  "title": "The Scorch Trials",
+  "P1": 4,
+  "P2": 5,
+  "P3": 5,
+  "P4": 4,
+  "P5": 5,
+  "W1": 4,
+  "W2": 5,
+  "W3": 5,
+  "W4": 5,
+  "W5": 5,
+  "faults": [
+   {
+    "opening": 3,
+    "line": "P1",
+    "what": "\"people come running\", and there is one; two in the book. Small."
+   },
+   {
+    "opening": 2,
+    "line": "P4",
+    "what": "A hotel corridor for their common room. Small."
+   },
+   {
+    "opening": 1,
+    "line": "P4",
+    "what": "An old dormitory with a stove and a teddy bear. Small."
+   },
+   {
+    "opening": 1,
+    "line": "W1",
+    "what": "Right; that he sits in her bed is said of her room in most summaries."
+   }
+  ],
+  "looked_up": true
+ }
+]
