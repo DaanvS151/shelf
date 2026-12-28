@@ -95,5 +95,13 @@ and they are only in the finished picture, not as models. The same list is in th
 | [Armchair Chesterfield](https://sketchfab.com/3d-models/c0e3ebb460d84e249e9043e0c4f6a648) | Medji |
 | [Bowler Hat](https://sketchfab.com/3d-models/3c3f5bfb98284924a70cf410ab532bc9) | Joycestick |
 
+**Old classics**
+
+| What | By |
+|---|---|
+| [Cat sleeping, a 3D scan](https://sketchfab.com/3d-models/ae07a741be6944e8ba5e2657069d3aaf) | Alben Tan |
+| [Floor Globe](https://sketchfab.com/3d-models/0318ad51a7294885b452ff4f408353ba) | SneakyMrRed |
+| [Green banker's lamp](https://sketchfab.com/3d-models/70659923adc74413ba983516139e222d) | MAR.COS. |
+
 The photographed materials, and some chairs, chests and stools, are CC0, from [Poly Haven](https://polyhaven.com) and
 [ambientCG](https://ambientcg.com). They ask for no credit; we name them with thanks.
