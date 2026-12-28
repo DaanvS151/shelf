@@ -42,6 +42,12 @@ describe('the books of a room', () => {
       for (const p of places) if (p.on === n) expect(p.p[1]).toBeGreaterThan(board.at[1]), expect(p.p[1]).toBeLessThan(board.at[1] + board.high);
     });
   });
+  it('fill the boards they stand on well, so that no shelf looks bare', () => {
+    const all = books(110);
+    const { places } = place(all, boards, stands);
+    const full = boards.map((_, n) => places.filter((p) => p.on === n).reduce((sum, p) => sum + all.find((b) => b.id === p.id)!.thick * p.scale, 0)).filter(Boolean);
+    expect(full.reduce((a, b) => a + b, 0) / full.length).toBeGreaterThan(0.6); // boards of one metre
+  });
   it('show the best known covers closest by', () => {
     expect(byNearness(stands).stands.map((s) => stands.indexOf(s)).slice(0, 2)).toEqual([2, 1]);
     const { close, places } = place(books(60), boards, stands);

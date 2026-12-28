@@ -39,7 +39,7 @@ const AIR = 0.0012; // between two books
 const EDGE = 0.02; // at both ends of a board
 const FRONT = 0.014; // so far behind the edge of the board the spines stand
 const FULL = 0.9; // of a board
-const ROOMY = 0.46; // how full the boards are when there is room enough
+const ROOMY = 0.76; // how full the boards are when there is room enough: a bare shelf looks sad
 const SHOWN = 0.4; // of a small genre at most this share stands with its cover to you
 
 const long = ({ at, to }: Board) => Math.hypot(to[0] - at[0], to[2] - at[2]);
