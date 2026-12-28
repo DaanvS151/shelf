@@ -110,18 +110,21 @@ void main() {
     c += c * inside * falls * 0.7;
   #elif WEATHER == 1
     float flakes = 0.0;
-    for (int i = 0; i < 4; i++) {
+    for (int i = 0; i < 3; i++) { // near and large, middle, far and small
       float k = float(i);
-      vec2 s = p * (7.0 + k * 5.0);
-      s.y += time * (1.5 - k * 0.16);
-      s.x += sin(time * 0.6 + s.y * 0.5 + k * 2.0) * 0.5;
+      vec2 s = p * (4.5 + k * 4.0);
+      s.y += time * (0.42 - k * 0.07);
+      s.x += sin(time * 0.35 + s.y * 0.6 + k * 2.0) * 0.35;
       vec2 cell = floor(s);
       float r = hash2(cell + k * 13.0);
-      vec2 f = fract(s) - 0.5 - (vec2(hash(r * 31.0), hash(r * 57.0)) - 0.5) * 0.6;
-      flakes += step(0.5, r) * smoothstep(0.17, 0.04, length(f)) * (0.85 - k * 0.16);
+      vec2 f = fract(s) - 0.5 - (vec2(hash(r * 31.0), hash(r * 57.0)) - 0.5) * 0.7;
+      float size = 0.05 + 0.09 * hash(r * 83.0);
+      flakes += step(0.62, r) * smoothstep(size, size * 0.2, length(f)) * (0.75 - k * 0.18);
     }
-    float light_ = dot(roomAt(at), vec3(0.3, 0.6, 0.1));
-    c += inside * flakes * (0.1 + light_ * 0.8);
+    // Only where the night is seen: what is blue. So it follows any arch, and stays behind the lead and the bars.
+    float outside = smoothstep(1.15, 1.6, c.b / max(c.r, 0.001));
+    float light_ = dot(c, vec3(0.3, 0.6, 0.1));
+    c += inside * outside * flakes * (0.08 + light_ * 0.8);
   #else
     vec2 s = p * 26.0;
     vec2 cell = floor(s);
