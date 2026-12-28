@@ -150,18 +150,18 @@ the descriptions of its books are there and all of the wave before has passed [t
 - [ ] Magersfontein, o Magersfontein!
 - [x] Hierdie lewe
 - [x] Na die geliefde land
-- [ ] 'n Ander land
+- [x] 'n Ander land
 - [ ] Siener in die Suburbs
-- [ ] Mahala
+- [x] Mahala
 - [x] Kroniek van Perdepoort
 - [x] Bart Nel
-- [ ] Op soek na generaal Mannetjies Mentz
+- [x] Op soek na generaal Mannetjies Mentz
 - [x] Mafeking Road and Other Stories
 - [x] Gerugte van reën
 - [x] Die Ambassadeur
 - [x] Before I Forget
-- [ ] Die Verminktes
-- [ ] Ek stamel, ek sterwe
+- [x] Die Verminktes
+- [x] Ek stamel, ek sterwe
 - [x] Ons wag op die kaptein
 - [x] 'n Pawpaw vir my darling
 - [x] Die Nag van Legio
@@ -170,7 +170,7 @@ the descriptions of its books are there and all of the wave before has passed [t
 - [x] Verkenning
 - [x] By fakkellig
 - [x] Die Groot Anders-maak
-- [ ] Abjater wat so lag
+- [x] Abjater wat so lag
 
 ## Wave 7: young readers in Afrikaans, and the other South African books
 
@@ -207,24 +207,24 @@ the descriptions of its books are there and all of the wave before has passed [t
 
 18 books.
 
-- [ ] Barnaby Rudge
-- [ ] Martin Chuzzlewit
-- [ ] Dombey & Son
-- [ ] Edwin Drood; Master Humphrey's Clock
-- [ ] Christmas Books
-- [ ] Christmas Stories
-- [ ] Sketches by Boz
-- [ ] Kenilworth
-- [ ] Guy Mannering
-- [ ] Old Mortality
-- [ ] Redgauntlet
-- [ ] The Heart of Midlothian
-- [ ] St Ives
-- [ ] The Wrecker
-- [ ] The Ebb-Tide
-- [ ] New Arabian Nights
-- [ ] More New Arabian Nights
-- [ ] In the South Seas
+- [x] Barnaby Rudge
+- [x] Martin Chuzzlewit
+- [x] Dombey & Son
+- [x] Edwin Drood; Master Humphrey's Clock
+- [x] Christmas Books
+- [x] Christmas Stories
+- [x] Sketches by Boz
+- [x] Kenilworth
+- [x] Guy Mannering
+- [x] Old Mortality
+- [x] Redgauntlet
+- [x] The Heart of Midlothian
+- [x] St Ives
+- [x] The Wrecker
+- [x] The Ebb-Tide
+- [x] New Arabian Nights
+- [x] More New Arabian Nights
+- [x] In the South Seas
 
 ## Wave 9: the rest of Kipling, Wells and other older books
 

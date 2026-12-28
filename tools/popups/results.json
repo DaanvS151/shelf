@@ -24146,5 +24146,1105 @@
    ]
   ],
   "wave": 6
+ },
+ "ac23bf85-804c-525f-bad0-c82fe4fb9107": {
+  "title": "Barnaby Rudge",
+  "pass": true,
+  "clean": true,
+  "scores": {
+   "P1": 4,
+   "P2": 5,
+   "P3": 5,
+   "P4": 4,
+   "P5": 4,
+   "W1": 5,
+   "W2": 5,
+   "W3": 5,
+   "W4": 5,
+   "W5": 5
+  },
+  "faults": [
+   [
+    1,
+    "P1",
+    "The stranger sits a good way from the hearth, and the inn's regulars are missing."
+   ],
+   [
+    1,
+    "P4",
+    "A farmhouse kitchen for the bar of an inn. Near enough."
+   ],
+   [
+    3,
+    "P5",
+    "Barnaby's lower face is in such shadow that he seems to have a grey beard."
+   ]
+  ],
+  "wave": 8
+ },
+ "115ad7e8-b1ae-5527-833c-1c93a76e9aa2": {
+  "title": "Martin Chuzzlewit",
+  "pass": true,
+  "clean": true,
+  "scores": {
+   "P1": 4,
+   "P2": 5,
+   "P3": 5,
+   "P4": 4,
+   "P5": 5,
+   "W1": 5,
+   "W2": 5,
+   "W3": 4,
+   "W4": 5,
+   "W5": 4
+  },
+  "faults": [
+   [
+    1,
+    "P1",
+    "The daughter stands in the street beside a shut door instead of looking out of it. As near as the app comes."
+   ],
+   [
+    3,
+    "P1",
+    "Martin lies on the bare floor, though there are hammocks; in the book he lies in his berth."
+   ],
+   [
+    3,
+    "P4",
+    "A cargo hold with a beam of daylight, for steerage at night in a storm."
+   ],
+   [
+    2,
+    "W3",
+    "The last sentence is long and has three names in it."
+   ],
+   [
+    3,
+    "W5",
+    "A jump from the arrival of Martin to the quarrel and the voyage, but the words bridge it."
+   ]
+  ],
+  "wave": 8
+ },
+ "a83dcff4-a065-5e83-a6c6-0280caa5529b": {
+  "title": "Dombey & Son",
+  "pass": true,
+  "clean": true,
+  "scores": {
+   "P1": 4,
+   "P2": 5,
+   "P3": 5,
+   "P4": 4,
+   "P5": 4,
+   "W1": 5,
+   "W2": 5,
+   "W3": 5,
+   "W4": 5,
+   "W5": 5
+  },
+  "faults": [
+   [
+    3,
+    "P1",
+    "In the book his father is there and Paul has been set on a table; here he's alone with the Doctor. Small."
+   ],
+   [
+    1,
+    "P4",
+    "The same blue parlour with the same red rug, chair and cat as Ek stamel, ek sterwe opening 2. Different people, so small."
+   ],
+   [
+    2,
+    "P5",
+    "Florence is about twelve, but in her long gown and bonnet she looks nearly grown up."
+   ]
+  ],
+  "wave": 8
+ },
+ "32921ddf-14aa-5992-b32e-00579346d527": {
+  "title": "Edwin Drood; Master Humphrey's Clock",
+  "pass": true,
+  "clean": true,
+  "scores": {
+   "P1": 5,
+   "P2": 4,
+   "P3": 5,
+   "P4": 4,
+   "P5": 4,
+   "W1": 5,
+   "W2": 5,
+   "W3": 5,
+   "W4": 5,
+   "W5": 4
+  },
+  "faults": [
+   [
+    3,
+    "P2",
+    "Jasper is small and dark in the background; you find him second."
+   ],
+   [
+    2,
+    "P4",
+    "A tea room for a small sweet shop, and in 3 a village for a cathedral town. Near enough."
+   ],
+   [
+    1,
+    "P5",
+    "The old woman sits on the floor like a beggar; small."
+   ],
+   [
+    3,
+    "W5",
+    "Edwin and Rosa don't come back, and nothing says that the volume holds Master Humphrey's Clock too."
+   ]
+  ],
+  "wave": 8
+ },
+ "ac0164ee-62ad-5bb2-b818-a7b591133813": {
+  "title": "Christmas Books",
+  "pass": true,
+  "clean": true,
+  "scores": {
+   "P1": 4,
+   "P2": 5,
+   "P3": 4,
+   "P4": 4,
+   "P5": 5,
+   "W1": 5,
+   "W2": 5,
+   "W3": 5,
+   "W4": 5,
+   "W5": 4
+  },
+  "faults": [
+   [
+    3,
+    "P1",
+    "He makes a climbing step on the flat floor in front of the stair, not on it."
+   ],
+   [
+    2,
+    "P3",
+    "Lilian is nine, but lies in Will's arms as small and stiff as a doll."
+   ],
+   [
+    1,
+    "P4",
+    "A bright sunny street for a bitterly cold New Year's Eve."
+   ],
+   [
+    1,
+    "W5",
+    "Beside Christmas Stories: both begin with 'In The ...' and both open in the same old street with somebody in front of a building in the middle. Hour, weather and people differ, so no more than small."
+   ]
+  ],
+  "wave": 8
+ },
+ "543e09d7-d157-5aed-a3a5-5894fa48a5c7": {
+  "title": "Christmas Stories",
+  "pass": true,
+  "clean": true,
+  "scores": {
+   "P1": 4,
+   "P2": 5,
+   "P3": 5,
+   "P4": 4,
+   "P5": 5,
+   "W1": 5,
+   "W2": 5,
+   "W3": 4,
+   "W4": 5,
+   "W5": 4
+  },
+  "faults": [
+   [
+    2,
+    "P1",
+    "Two of the six travellers are there. The words lean on 'all six'."
+   ],
+   [
+    2,
+    "P4",
+    "A tavern with barrels and bottles, while the supper is in the charity house."
+   ],
+   [
+    3,
+    "P4",
+    "An office with ledgers for an officer's quarters."
+   ],
+   [
+    2,
+    "W3",
+    "'with those fourpences' is a little stiff."
+   ],
+   [
+    1,
+    "W5",
+    "Beside Christmas Books: the same old street and the same beginning, 'In The ...'. Also, opening 3 goes over to a story within the story."
+   ]
+  ],
+  "wave": 8
+ },
+ "bb8baf55-840e-53c2-bd6f-a9c1d8052a47": {
+  "title": "In the South Seas",
+  "pass": true,
+  "clean": true,
+  "scores": {
+   "P1": 4,
+   "P2": 5,
+   "P3": 4,
+   "P4": 4,
+   "P5": 4,
+   "W1": 5,
+   "W2": 5,
+   "W3": 4,
+   "W4": 5,
+   "W5": 4
+  },
+  "faults": [
+   [
+    3,
+    "P1",
+    "The hands reach for each other but don't touch."
+   ],
+   [
+    2,
+    "P3",
+    "Chest of gold and a treasure map in a gentleman's yacht."
+   ],
+   [
+    2,
+    "P4",
+    "So the cabin looks like a pirate's; as near as the app comes."
+   ],
+   [
+    1,
+    "P5",
+    "Fanny was 48; she looks older with this white-grey hair."
+   ],
+   [
+    3,
+    "W3",
+    "Three things in a row in the last sentence; reads all right."
+   ],
+   [
+    3,
+    "W5",
+    "The same deck, wheel, mast and island as opening 1, only at another hour."
+   ]
+  ],
+  "wave": 8
+ },
+ "e37173bb-a63e-502f-9a7e-97e3682ceacd": {
+  "title": "The Ebb-Tide",
+  "pass": true,
+  "clean": true,
+  "scores": {
+   "P1": 5,
+   "P2": 4,
+   "P3": 5,
+   "P4": 4,
+   "P5": 4,
+   "W1": 5,
+   "W2": 5,
+   "W3": 5,
+   "W4": 5,
+   "W5": 5
+  },
+  "faults": [
+   [
+    3,
+    "P2",
+    "Herrick stands partly in front of Huish."
+   ],
+   [
+    3,
+    "P4",
+    "A treasure chest, a treasure map and flags in the cabin make it a pirate ship; this is a trading schooner."
+   ],
+   [
+    2,
+    "P4",
+    "A cell with bars; the old jail is an open, empty building where they shelter."
+   ],
+   [
+    3,
+    "P5",
+    "Small: Herrick is fair here; the book gives him a brown beard at the end."
+   ]
+  ],
+  "wave": 8
+ },
+ "cf46fb40-422a-5a24-82c3-d9ee5a1e1e5e": {
+  "title": "Kenilworth",
+  "pass": true,
+  "clean": true,
+  "scores": {
+   "P1": 4,
+   "P2": 5,
+   "P3": 5,
+   "P4": 4,
+   "P5": 5,
+   "W1": 5,
+   "W2": 5,
+   "W3": 4,
+   "W4": 5,
+   "W5": 4
+  },
+  "faults": [
+   [
+    3,
+    "P1",
+    "No mud is seen on the cloak; the pointing Queen carries it."
+   ],
+   [
+    1,
+    "P4",
+    "A castle hall for an old country house; in 2 the stones stand small at the edge."
+   ],
+   [
+    2,
+    "W3",
+    "The second sentence is long, with five things to do."
+   ],
+   [
+    3,
+    "W5",
+    "Three threads (Amy, Tressilian, Raleigh); the first sentence of each ties them."
+   ]
+  ],
+  "wave": 8
+ },
+ "bb24d817-d2ec-5107-96f5-20f2882b6761": {
+  "title": "Guy Mannering",
+  "pass": true,
+  "clean": true,
+  "scores": {
+   "P1": 4,
+   "P2": 4,
+   "P3": 4,
+   "P4": 4,
+   "P5": 5,
+   "W1": 5,
+   "W2": 4,
+   "W3": 4,
+   "W4": 5,
+   "W5": 5
+  },
+  "faults": [
+   [
+    2,
+    "P1",
+    "Two separate tables far apart, and no food on Brown's, though he's eating."
+   ],
+   [
+    3,
+    "P2",
+    "The black dog and the basket of puppies are rather lost behind the brown one."
+   ],
+   [
+    3,
+    "P3",
+    "The black dog is very large for a terrier."
+   ],
+   [
+    3,
+    "P4",
+    "An English brick farm for a farm in the Scottish hills."
+   ],
+   [
+    2,
+    "W3",
+    "'whose name is Dandie Dinmont' hangs behind a little."
+   ]
+  ],
+  "wave": 8
+ },
+ "50bb2cb3-8c7f-546e-9050-f1b7891895f6": {
+  "title": "Old Mortality",
+  "pass": true,
+  "clean": true,
+  "scores": {
+   "P1": 4,
+   "P2": 4,
+   "P3": 4,
+   "P4": 4,
+   "P5": 4,
+   "W1": 5,
+   "W2": 5,
+   "W3": 4,
+   "W4": 5,
+   "W5": 4
+  },
+  "faults": [
+   [
+    1,
+    "P1",
+    "The shot-down target is a living parrot that stands on the ground."
+   ],
+   [
+    1,
+    "P2",
+    "Morton's hair hides most of his face when he bows."
+   ],
+   [
+    1,
+    "P3",
+    "The rifle stands upright beside him against nothing."
+   ],
+   [
+    1,
+    "P4",
+    "A village street for the field of a shooting match."
+   ],
+   [
+    2,
+    "P5",
+    "Morton and Balfour wear what looks like a modern suit coat and tie, for 1679."
+   ],
+   [
+    1,
+    "W3",
+    "'her grandmother keeps an eye on her' is loosely tied on."
+   ],
+   [
+    3,
+    "W5",
+    "Same prison and nearly the same arrangement as The Heart of Midlothian, opening 2 (prisoner sits left, a woman comes from the right). Hour, people and words differ, so not more than small."
+   ]
+  ],
+  "wave": 8
+ },
+ "70a6e0fc-afc8-5d6d-9d29-3af53886d9a2": {
+  "title": "Redgauntlet",
+  "pass": true,
+  "clean": true,
+  "scores": {
+   "P1": 4,
+   "P2": 5,
+   "P3": 4,
+   "P4": 4,
+   "P5": 4,
+   "W1": 5,
+   "W2": 5,
+   "W3": 4,
+   "W4": 5,
+   "W5": 5
+  },
+  "faults": [
+   [
+    1,
+    "P1",
+    "The tide that comes in isn't to be seen."
+   ],
+   [
+    1,
+    "P3",
+    "A single large fish lies on the sand."
+   ],
+   [
+    2,
+    "P4",
+    "A counting-house for a lawyer's study in Edinburgh."
+   ],
+   [
+    1,
+    "P5",
+    "The fisherman's coat and tie are later than 1765."
+   ],
+   [
+    1,
+    "W3",
+    "'one of them rides over to fetch him' leaves for a moment open whether of the men or the salmon."
+   ]
+  ],
+  "wave": 8
+ },
+ "71c2864a-f4cf-5804-8220-1a72699b0c6b": {
+  "title": "The Heart of Midlothian",
+  "pass": true,
+  "clean": true,
+  "scores": {
+   "P1": 5,
+   "P2": 5,
+   "P3": 5,
+   "P4": 4,
+   "P5": 5,
+   "W1": 5,
+   "W2": 5,
+   "W3": 4,
+   "W4": 5,
+   "W5": 4
+  },
+  "faults": [
+   [
+    1,
+    "P4",
+    "A thin crescent moon for a meeting by moonlight."
+   ],
+   [
+    2,
+    "W3",
+    "Two sentences about lying and swearing that say nearly the same."
+   ],
+   [
+    2,
+    "W5",
+    "Same prison and nearly the same arrangement as Old Mortality, opening 3. Small."
+   ]
+  ],
+  "wave": 8
+ },
+ "0045e97c-a3e9-53f6-b034-fc50932e8dc4": {
+  "title": "The Wrecker",
+  "pass": true,
+  "clean": true,
+  "scores": {
+   "P1": 4,
+   "P2": 4,
+   "P3": 4,
+   "P4": 4,
+   "P5": 5,
+   "W1": 4,
+   "W2": 5,
+   "W3": 4,
+   "W4": 4,
+   "W5": 4
+  },
+  "faults": [
+   [
+    3,
+    "P1",
+    "Whoever keeps offering more isn't there, nor any other bidder."
+   ],
+   [
+    1,
+    "P2",
+    "The hammer is lost against the shelf behind Dodd's hand."
+   ],
+   [
+    3,
+    "P3",
+    "The painting stands on the floor in front of the bidder."
+   ],
+   [
+    3,
+    "P4",
+    "A counting-house for an auction room, and gabled old European houses for San Francisco in opening 2."
+   ],
+   [
+    1,
+    "W1",
+    "'given up business school' is a loose way to say that his father let him go to Paris to learn to be a sculptor."
+   ],
+   [
+    2,
+    "W3",
+    "Three short statements before one knows what the scene is."
+   ],
+   [
+    1,
+    "W4",
+    "The first opening is the plainest: two young men in a studio."
+   ],
+   [
+    3,
+    "W5",
+    "Loudon, whom the first two are about, isn't in the third."
+   ]
+  ],
+  "wave": 8
+ },
+ "a385273e-720d-53d8-beba-1cec72c7167b": {
+  "title": "New Arabian Nights",
+  "pass": true,
+  "clean": true,
+  "scores": {
+   "P1": 4,
+   "P2": 4,
+   "P3": 4,
+   "P4": 4,
+   "P5": 5,
+   "W1": 5,
+   "W2": 5,
+   "W3": 4,
+   "W4": 5,
+   "W5": 4
+  },
+  "faults": [
+   [
+    1,
+    "P1",
+    "A tall layer cake for a cream tart."
+   ],
+   [
+    2,
+    "P1",
+    "The president sits with a fan of cards and nobody else is at the table."
+   ],
+   [
+    1,
+    "P2",
+    "The prince still stands close in front of Geraldine's table."
+   ],
+   [
+    3,
+    "P3",
+    "The carriage is small behind the driver."
+   ],
+   [
+    3,
+    "P4",
+    "An open carriage for a hansom cab; the rain shows only as puddles in the still picture."
+   ],
+   [
+    1,
+    "W3",
+    "'He has to eat' could for a moment be the prince."
+   ],
+   [
+    3,
+    "W5",
+    "A new hero who has nothing to do with the first two, but the words say that it's another story."
+   ]
+  ],
+  "wave": 8
+ },
+ "3989fb15-a67d-5a81-8b41-d1b69e5633fd": {
+  "title": "More New Arabian Nights",
+  "pass": true,
+  "clean": true,
+  "scores": {
+   "P1": 4,
+   "P2": 5,
+   "P3": 4,
+   "P4": 4,
+   "P5": 5,
+   "W1": 5,
+   "W2": 5,
+   "W3": 4,
+   "W4": 5,
+   "W5": 4
+  },
+  "faults": [
+   [
+    1,
+    "P1",
+    "No house with smoke is seen, only people who run."
+   ],
+   [
+    3,
+    "P3",
+    "Each has a small table of their own, for one dinner."
+   ],
+   [
+    3,
+    "P4",
+    "A sitting room for the dim dining room; the same parlour as in New Arabian Nights 2, in other colours."
+   ],
+   [
+    1,
+    "W3",
+    "Short sentences in a row, and 'One of them ... One is' twice."
+   ],
+   [
+    3,
+    "W5",
+    "Only 'Challoner's friend' ties the third to the first two."
+   ]
+  ],
+  "wave": 8
+ },
+ "1c747d08-a1b7-5dea-8b5f-2b8ea32c2273": {
+  "title": "'n Ander land",
+  "pass": true,
+  "clean": true,
+  "scores": {
+   "P1": 4,
+   "P2": 4,
+   "P3": 5,
+   "P4": 4,
+   "P5": 5,
+   "W1": 5,
+   "W2": 5,
+   "W3": 4,
+   "W4": 4,
+   "W5": 4
+  },
+  "faults": [
+   [
+    2,
+    "P1",
+    "The shaving brush looks like a paintbrush, and Gustav is still a rug's length away from Versluis; you need the words to see that it is a shave."
+   ],
+   [
+    2,
+    "P2",
+    "Frau Schröder is partly hidden behind Gustav."
+   ],
+   [
+    2,
+    "P4",
+    "A grand canopy bed and a European village in the window, for a hotel in the Bloemfontein of about 1870. As near as the app comes."
+   ],
+   [
+    3,
+    "W3",
+    "The last sentence stands loose from the one about the widow, and 'bad lungs' was in opening 1 already."
+   ],
+   [
+    3,
+    "W4",
+    "Moving to a rented room is the plainest of the three."
+   ],
+   [
+    3,
+    "W5",
+    "The same teal parlour, seen the same way round, as opening 3 of Die Verminktes in this batch."
+   ]
+  ],
+  "wave": 8
+ },
+ "3cf16821-db56-545d-bfe4-58687148c48a": {
+  "title": "Mahala",
+  "pass": true,
+  "clean": true,
+  "scores": {
+   "P1": 4,
+   "P2": 5,
+   "P3": 5,
+   "P4": 4,
+   "P5": 5,
+   "W1": 5,
+   "W2": 4,
+   "W3": 5,
+   "W4": 5,
+   "W5": 4
+  },
+  "faults": [
+   [
+    3,
+    "P1",
+    "A mask with horns doesn't look like a man called Ritter, but it catches the eye."
+   ],
+   [
+    2,
+    "P4",
+    "A Mississippi steamer with a pillared house, for a river in Mozambique."
+   ],
+   [
+    3,
+    "W2",
+    "The mask sets the story going; the publisher's text tells it too."
+   ],
+   [
+    3,
+    "W5",
+    "Delport, whom the first two are about, isn't there."
+   ]
+  ],
+  "wave": 8
+ },
+ "45562e1e-deba-5694-8629-d873057eb355": {
+  "title": "Op soek na generaal Mannetjies Mentz",
+  "pass": true,
+  "clean": true,
+  "scores": {
+   "P1": 4,
+   "P2": 4,
+   "P3": 5,
+   "P4": 4,
+   "P5": 5,
+   "W1": 4,
+   "W2": 5,
+   "W3": 4,
+   "W4": 4,
+   "W5": 4
+  },
+  "faults": [
+   [
+    1,
+    "P1",
+    "Two men riding; nothing in the picture says that they are out to free prisoners."
+   ],
+   [
+    2,
+    "P2",
+    "Mother and daughter are at opposite sides, so there is not one thing to look at first."
+   ],
+   [
+    1,
+    "P4",
+    "Karoo with flat hills, for the mountains of the eastern Free State. Near enough."
+   ],
+   [
+    1,
+    "W1",
+    "The errand of the commando is right; that it is 'this morning' is only setting. Reviews spell Jan Witsie as well as Jan Witzie."
+   ],
+   [
+    3,
+    "W3",
+    "The last sentence is a bit of a report."
+   ],
+   [
+    1,
+    "W4",
+    "Nothing yet of how sinister Mentz and his men are, which is what this book is known for."
+   ],
+   [
+    3,
+    "W5",
+    "From the farm to the caves is one line, but Frans and Mentz of opening 1 don't come back."
+   ]
+  ],
+  "wave": 8
+ },
+ "0ee30a01-625d-5a71-90c3-8536ccbedbd7": {
+  "title": "Ek stamel, ek sterwe",
+  "pass": true,
+  "clean": true,
+  "scores": {
+   "P1": 4,
+   "P2": 5,
+   "P3": 5,
+   "P4": 4,
+   "P5": 4,
+   "W1": 4,
+   "W2": 5,
+   "W3": 5,
+   "W4": 5,
+   "W5": 4
+  },
+  "faults": [
+   [
+    2,
+    "P1",
+    "A quiet couple dancing by the hearth is a small party."
+   ],
+   [
+    2,
+    "P4",
+    "A Victorian parlour with a grandfather clock for a party in Johannesburg in modern times, and the same blue room as Dombey & Son 1."
+   ],
+   [
+    2,
+    "P5",
+    "Jude looks like a nun; for somebody between man and woman that does no harm."
+   ],
+   [
+    2,
+    "W1",
+    "Party and monk's cowl found, food from his mother on the way to Johannesburg found. That the habit is black was only found by the earlier reader."
+   ],
+   [
+    3,
+    "W5",
+    "'because Jude lives in Sydney' carries the whole jump to Australia."
+   ]
+  ],
+  "wave": 8
+ },
+ "481b7461-1564-58e3-8a73-0018d6802170": {
+  "title": "Abjater wat so lag",
+  "pass": true,
+  "clean": true,
+  "scores": {
+   "P1": 4,
+   "P2": 4,
+   "P3": 5,
+   "P4": 4,
+   "P5": 5,
+   "W1": 4,
+   "W2": 4,
+   "W3": 4,
+   "W4": 5,
+   "W5": 4
+  },
+  "faults": [
+   [
+    3,
+    "P1",
+    "She sits against the wall, a bed's width away, and not beside him."
+   ],
+   [
+    2,
+    "P2",
+    "Nurse and child are at opposite sides of the garden."
+   ],
+   [
+    1,
+    "P4",
+    "A large town school for a small country town."
+   ],
+   [
+    3,
+    "W1",
+    "The war in East Africa and the heart attack: the writer gives LitNet as the source and the earlier reader let it stand, but five searches of mine didn't show it. The rest was found."
+   ],
+   [
+    3,
+    "W2",
+    "Goes to the last of her patients, but she looks back from there and the publisher's text tells more."
+   ],
+   [
+    2,
+    "W3",
+    "The donkey sentence still comes a bit out of the blue."
+   ],
+   [
+    3,
+    "W5",
+    "A long jump from her young years to his bed."
+   ]
+  ],
+  "wave": 8
+ },
+ "cc3c5fab-d312-5ac9-83d9-5f3637474844": {
+  "title": "Sketches by Boz",
+  "pass": true,
+  "clean": true,
+  "scores": {
+   "P1": 4,
+   "P2": 4,
+   "P3": 5,
+   "P4": 4,
+   "P5": 5,
+   "W1": 4,
+   "W2": 5,
+   "W3": 5,
+   "W4": 5,
+   "W5": 4
+  },
+  "faults": [
+   [
+    2,
+    "W1",
+    "Put right after this reading, with the words the reader gave: 'in the crush his whole family ends up on the boat to Margate' isn't what happens. In 'The River' the stout father himself settles them in comfortable seats on the wrong boat; an officer sees 'Passenger to Gravesend' on the luggage, and they are hurried over to the Gravesend boat, where the luggage is but their good seats aren't. Say for instance: 'A stout father has found his family fine seats, but it's the boat to Margate, and they want to go to Gravesend.'"
+   ],
+   [
+    2,
+    "P1",
+    "Father and mother both walk on the quay, away from the boat, and the family has no children of its own."
+   ],
+   [
+    2,
+    "P2",
+    "The boat is mostly hidden behind the mother and the crowd."
+   ],
+   [
+    3,
+    "P4",
+    "A stage with a sea backdrop for a circus ring."
+   ],
+   [
+    1,
+    "W5",
+    "Three loose sketches, but that is the book."
+   ]
+  ],
+  "wave": 8
+ },
+ "e1252a52-b1b9-5894-80e2-5bfe91740b6a": {
+  "title": "St Ives",
+  "pass": true,
+  "clean": true,
+  "scores": {
+   "P1": 4,
+   "P2": 4,
+   "P3": 5,
+   "P4": 4,
+   "P5": 5,
+   "W1": 4,
+   "W2": 5,
+   "W3": 4,
+   "W4": 5,
+   "W5": 4
+  },
+  "faults": [
+   [
+    2,
+    "W1",
+    "Put right after this reading, with the words the reader gave: 'he waits for hours for something to eat' is wrong. Ch. 8 says he spent 'half an hour at least' with the hens, hungry and thirsty, and then Flora comes back with a few crusts of bread and a jug of milk with whisky in it. (The earlier advice in b-read.json to say 'for hours' was mistaken.) Say for instance: 'so Flora hides him with the hens, and comes back later with crusts of bread and a jug of milk with whisky in it.'"
+   ],
+   [
+    2,
+    "P1",
+    "He is out in the open garden with the hens, not hidden; near enough."
+   ],
+   [
+    3,
+    "P2",
+    "Sim and Candlish are close together at the right."
+   ],
+   [
+    2,
+    "P4",
+    "A garden with a scarecrow for the inside of a hen-house."
+   ],
+   [
+    2,
+    "W3",
+    "'mustn't see him, so ... and he waits' strings a lot together."
+   ],
+   [
+    1,
+    "W5",
+    "'One of them is' also in More New Arabian Nights 1. Small."
+   ]
+  ],
+  "wave": 8
+ },
+ "f67c9710-6832-5ba4-9402-5dc30a74708a": {
+  "title": "Die Verminktes",
+  "pass": true,
+  "clean": true,
+  "scores": {
+   "P1": 4,
+   "P2": 5,
+   "P3": 5,
+   "P4": 4,
+   "P5": 5,
+   "W1": 4,
+   "W2": 4,
+   "W3": 4,
+   "W4": 5,
+   "W5": 4
+  },
+  "faults": [
+   [
+    2,
+    "W1",
+    "Put right after this reading, with the words the reader gave: 'When Frans was six' doesn't fit its own source: the writer's note in c-made.json gives Kannemeyer as 'in his sixth year', and that is five years old. I couldn't get to the sentence itself. Take the number out: 'When Frans was a small boy, his father came and fetched him from his mother.' The rest was found (senator's son by a coloured woman, adopted white sister Elize, their love)."
+   ],
+   [
+    3,
+    "P1",
+    "The senator stands by like a chaperon; that he forbids it has to come from the words."
+   ],
+   [
+    1,
+    "P4",
+    "A big European station; as near as the app comes. The library in 3 is a guess."
+   ],
+   [
+    3,
+    "W2",
+    "Their love is what the play is about; the end is left out."
+   ],
+   [
+    2,
+    "W3",
+    "'That father is Senator Harmse, who is white, and he brought' is a little stiff."
+   ],
+   [
+    3,
+    "W5",
+    "The same library as Dombey & Son 3, in other colours. Small."
+   ]
+  ],
+  "wave": 8
  }
 }
