@@ -1,0 +1,196 @@
+[
+ {
+  "key": "w05",
+  "P1": 4,
+  "P2": 4,
+  "P3": 4,
+  "P4": 4,
+  "P5": 4,
+  "W1": 4,
+  "W2": 4,
+  "W3": 4,
+  "W4": 5,
+  "W5": 4,
+  "faults": [
+   {
+    "opening": 2,
+    "line": "P1",
+    "what": "The door in the bedroom wall isn't there: they are already in the tower, some way apart. The meeting itself is clear."
+   },
+   {
+    "opening": 3,
+    "line": "P2",
+    "what": "Fitz is only a tuft of hair and eyes above a crate, so you find him last."
+   },
+   {
+    "opening": 1,
+    "line": "P3",
+    "what": "The boy lies stiff on a thin strip of straw, on top of it rather than in it."
+   },
+   {
+    "opening": 3,
+    "line": "P4",
+    "what": "A burned village fits; the big glowing sun is prettier than the moment."
+   },
+   {
+    "opening": 2,
+    "line": "P5",
+    "what": "Chade is clean and stately; the pockmarks he is known for are missing (perhaps not on the list)."
+   },
+   {
+    "opening": 3,
+    "line": "W1",
+    "what": "The threat to give people back, and that they return without feeling for kin, were found. 'Not even their own children' was not found in so many words; it follows from the rest."
+   },
+   {
+    "opening": 3,
+    "line": "W2",
+    "what": "Tells what comes back from Forge, chapter 10 of 24; still first half, and 'about' hints at it."
+   },
+   {
+    "opening": 3,
+    "line": "W3",
+    "what": "'Threaten to give them back if nobody pays' makes you stop a moment, though that is the point of it."
+   },
+   {
+    "opening": 3,
+    "line": "W5",
+    "what": "Jumps from the first lesson to Forge without a word on what takes Fitz there."
+   }
+  ],
+  "looked_up": true
+ },
+ {
+  "key": "w06",
+  "P1": 4,
+  "P2": 4,
+  "P3": 5,
+  "P4": 4,
+  "P5": 5,
+  "W1": 3,
+  "W2": 5,
+  "W3": 4,
+  "W4": 5,
+  "W5": 5,
+  "faults": [
+   {
+    "opening": 3,
+    "line": "P1",
+    "what": "They stand face to face and the man reaches out; you see a meeting, not somebody being followed."
+   },
+   {
+    "opening": 2,
+    "line": "P2",
+    "what": "Daniel and Clara sit far apart at the two edges, with an empty floor in the middle."
+   },
+   {
+    "opening": 1,
+    "line": "P4",
+    "what": "Five in the morning, but the sky over the glass roof is a bright daytime blue."
+   },
+   {
+    "opening": 3,
+    "line": "W1",
+    "what": "'Follows him through the dark streets' was not found. Summaries say Daniel wanders the city and the stranger comes up and speaks to him, one says at the port. Birthday, ruined face, wanting the book to burn it are right."
+   },
+   {
+    "opening": 1,
+    "line": "W3",
+    "what": "'He may choose one' comes after the name of the place, so you have to work out that it's one book."
+   }
+  ],
+  "looked_up": true
+ },
+ {
+  "key": "w09",
+  "P1": 4,
+  "P2": 4,
+  "P3": 4,
+  "P4": 4,
+  "P5": 5,
+  "W1": 5,
+  "W2": 5,
+  "W3": 5,
+  "W4": 5,
+  "W5": 4,
+  "faults": [
+   {
+    "opening": 3,
+    "line": "P1",
+    "what": "Paul crawls towards an open-lying coffin, not under it, and nobody else of the group is there."
+   },
+   {
+    "opening": 1,
+    "line": "P2",
+    "what": "Kat and Paul stand close together at the edge with sunflowers in front of their legs."
+   },
+   {
+    "opening": 3,
+    "line": "P3",
+    "what": "The shell bursts right at Paul's face and he crawls on unharmed."
+   },
+   {
+    "opening": 3,
+    "line": "P4",
+    "what": "A whole church with lit windows and burning lanterns at the gate, in the middle of a bombardment. In 1 the red barn and flower beds look a bit too cheerful."
+   },
+   {
+    "opening": 2,
+    "line": "W5",
+    "what": "Steps back to the teacher and then on to the hospital in one breath; the link with the beans is loose."
+   }
+  ],
+  "looked_up": true
+ },
+ {
+  "key": "w10",
+  "P1": 4,
+  "P2": 4,
+  "P3": 4,
+  "P4": 4,
+  "P5": 5,
+  "W1": 4,
+  "W2": 5,
+  "W3": 4,
+  "W4": 5,
+  "W5": 4,
+  "faults": [
+   {
+    "opening": 1,
+    "line": "P1",
+    "what": "The child sits beside the cubs, not in among them. In 2 the pack is only two wolves."
+   },
+   {
+    "opening": 3,
+    "line": "P2",
+    "what": "A big dark butterfly lies over the bear's side, and the monkeys with the boy are small and high in the corner."
+   },
+   {
+    "opening": 1,
+    "line": "P3",
+    "what": "The entrance is a loose boulder standing inside the cave, with blue showing under the tiger."
+   },
+   {
+    "opening": 2,
+    "line": "P4",
+    "what": "The council rock is only some low stones at the back."
+   },
+   {
+    "opening": 3,
+    "line": "W1",
+    "what": "In the book he weaves sticks into little huts, and the monkeys want that against the wind; 'plait a roof' is near, not exact."
+   },
+   {
+    "opening": 2,
+    "line": "W3",
+    "what": "'If two others, besides his wolf parents, speak up for him' needs a second look when read aloud."
+   },
+   {
+    "opening": 3,
+    "line": "W5",
+    "what": "'Years later' is a big step from the council to the monkeys."
+   }
+  ],
+  "looked_up": true
+ }
+]

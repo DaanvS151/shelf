@@ -1,0 +1,389 @@
+[
+ {
+  "key": "w08",
+  "P1": 4,
+  "P2": 4,
+  "P3": 4,
+  "P4": 4,
+  "P5": 4,
+  "W1": 5,
+  "W2": 5,
+  "W3": 4,
+  "W4": 5,
+  "W5": 4,
+  "faults": [
+   {
+    "opening": 3,
+    "line": "P1",
+    "what": "the dog stands calmly beside Cathy instead of having her ankle, and no Linton is to be seen"
+   },
+   {
+    "opening": 3,
+    "line": "P2",
+    "what": "the gatepost stands in front of Cathy, so the main figure is partly covered"
+   },
+   {
+    "opening": 3,
+    "line": "P3",
+    "what": "the bulldog is very large next to the children"
+   },
+   {
+    "opening": 1,
+    "line": "P4",
+    "what": "a wide room with curtains and a rug; in the book he lies in a closed oak bed built against the window"
+   },
+   {
+    "opening": 2,
+    "line": "P5",
+    "what": "Cathy, about six here, looks like a small grown lady in a long fitted dress"
+   },
+   {
+    "opening": 1,
+    "line": "W3",
+    "what": "Lockwood isn't introduced: who he is and why he is there stays open"
+   },
+   {
+    "opening": 2,
+    "line": "W5",
+    "what": "from Lockwood's dream to 'It all begins' is a jump back; nothing says that the hand has to do with Cathy"
+   }
+  ],
+  "looked_up": false
+ },
+ {
+  "key": "w09",
+  "P1": 3,
+  "P2": 4,
+  "P3": 4,
+  "P4": 4,
+  "P5": 4,
+  "W1": 5,
+  "W2": 5,
+  "W3": 4,
+  "W4": 5,
+  "W5": 4,
+  "faults": [
+   {
+    "opening": 1,
+    "line": "P1",
+    "what": "Kat has his back to the cook and argues with Paul, who holds his cup out to Kat; it reads as two soldiers quarrelling while the cook looks on, not as the men against the cook"
+   },
+   {
+    "opening": 1,
+    "line": "P2",
+    "what": "the field kitchen is half hidden behind Kat, no beans to be seen, and Paul's blue cup is hard to make out"
+   },
+   {
+    "opening": 3,
+    "line": "P3",
+    "what": "church windows and gate lanterns are brightly lit in the middle of a bombardment"
+   },
+   {
+    "opening": 1,
+    "line": "P4",
+    "what": "a spotless, sunny little town; nothing says war just behind the front"
+   },
+   {
+    "opening": 2,
+    "line": "P4",
+    "what": "all the other beds are empty, in a hospital that is overfull in the book"
+   },
+   {
+    "opening": 2,
+    "line": "P5",
+    "what": "Kemmerich looks healthy, not like somebody who is dying"
+   },
+   {
+    "opening": 1,
+    "line": "W3",
+    "what": "'the rest' has to be worked out: the food for the seventy who didn't come back"
+   },
+   {
+    "opening": 2,
+    "line": "W5",
+    "what": "opening 1 names nobody, and Paul comes in at 2 without a word on who he is"
+   }
+  ],
+  "looked_up": false
+ },
+ {
+  "key": "w10",
+  "P1": 4,
+  "P2": 4,
+  "P3": 4,
+  "P4": 4,
+  "P5": 4,
+  "W1": 5,
+  "W2": 5,
+  "W3": 4,
+  "W4": 5,
+  "W5": 4,
+  "faults": [
+   {
+    "opening": 1,
+    "line": "P1",
+    "what": "the tiger looks friendly, with his mouth shut, where the words have him roar"
+   },
+   {
+    "opening": 2,
+    "line": "P1",
+    "what": "the pack is one wolf and a cub; the bull isn't there"
+   },
+   {
+    "opening": 3,
+    "line": "P2",
+    "what": "the boy with the monkeys, whom it's all about, is small and high up in the corner"
+   },
+   {
+    "opening": 1,
+    "line": "P3",
+    "what": "the flat bright blue behind the tiger, with a straight edge, looks like a board and not like the night outside"
+   },
+   {
+    "opening": 3,
+    "line": "P5",
+    "what": "Mowgli's loincloth is orange here and brown in 1 and 2"
+   },
+   {
+    "opening": 1,
+    "line": "W3",
+    "what": "'his', 'he' and 'the child' close together; the child gets his name only in opening 2"
+   },
+   {
+    "opening": 3,
+    "line": "W5",
+    "what": "'Years later' is a big step, and Mowgli is only 'him' in this opening"
+   },
+   {
+    "opening": 2,
+    "line": "P4",
+    "what": "an open plain with a few flat rocks, not a hilltop full of boulders with the leader lying on his rock"
+   }
+  ],
+  "looked_up": false
+ },
+ {
+  "key": "w11",
+  "P1": 4,
+  "P2": 4,
+  "P3": 4,
+  "P4": 4,
+  "P5": 4,
+  "W1": 5,
+  "W2": 5,
+  "W3": 4,
+  "W4": 5,
+  "W5": 4,
+  "faults": [
+   {
+    "opening": 2,
+    "line": "P1",
+    "what": "Peggotty and her brother, who are in the words, aren't in the picture"
+   },
+   {
+    "opening": 3,
+    "line": "P1",
+    "what": "David sits at a little table with one bottle; you don't see that he washes them"
+   },
+   {
+    "opening": 2,
+    "line": "P2",
+    "what": "the two children are small in a lot of empty sand; the boat takes all the attention"
+   },
+   {
+    "opening": 1,
+    "line": "P4",
+    "what": "the standing lamp looks later than the 1820s"
+   },
+   {
+    "opening": 3,
+    "line": "P4",
+    "what": "coal, hams and a wine rack: the cellar of a house more than a warehouse by the river"
+   },
+   {
+    "opening": 1,
+    "line": "P5",
+    "what": "the doctor is as tall as Miss Betsey, while he is a very small man in the book"
+   },
+   {
+    "opening": 1,
+    "line": "W3",
+    "what": "'his head' can be taken for the baby's"
+   },
+   {
+    "opening": 3,
+    "line": "W5",
+    "what": "three new things in two sentences (marriage, warehouse, Micawber); it goes much faster than 1 and 2"
+   },
+   {
+    "opening": 3,
+    "line": "P3",
+    "what": "the rats behind the crate are nearly as big as David's head and lie there like dark lumps"
+   }
+  ],
+  "looked_up": false
+ },
+ {
+  "key": "w12",
+  "P1": 4,
+  "P2": 4,
+  "P3": 4,
+  "P4": 3,
+  "P5": 4,
+  "W1": 5,
+  "W2": 5,
+  "W3": 5,
+  "W4": 5,
+  "W5": 5,
+  "faults": [
+   {
+    "opening": 1,
+    "line": "P4",
+    "what": "a lovingly kept garden with roses, clipped hedges, flower beds and a swing; in the book it is bare and desolate, with one old peach tree, and there is expressly no swing. It takes away how miserable James is there"
+   },
+   {
+    "opening": 2,
+    "line": "P4",
+    "what": "the same hill, but it looks like another place altogether, with the sea right below"
+   },
+   {
+    "opening": 2,
+    "line": "P1",
+    "what": "the green things lie by the bag in the middle of the grass, well away from the tree they should vanish under"
+   },
+   {
+    "opening": 3,
+    "line": "P2",
+    "what": "James, the ladybird and the back of the centipede overlap in one spot"
+   },
+   {
+    "opening": 3,
+    "line": "P3",
+    "what": "the grasshopper is longer than James, while the words say as large as a dog"
+   },
+   {
+    "opening": 1,
+    "line": "P5",
+    "what": "Aunt Sponge is no more than plump, with a slim face and legs; the contrast with Spiker could be much stronger"
+   }
+  ],
+  "looked_up": false
+ },
+ {
+  "key": "w13",
+  "P1": 4,
+  "P2": 4,
+  "P3": 4,
+  "P4": 4,
+  "P5": 4,
+  "W1": 5,
+  "W2": 5,
+  "W3": 4,
+  "W4": 5,
+  "W5": 4,
+  "faults": [
+   {
+    "opening": 2,
+    "line": "P1",
+    "what": "Assef already has his hands up, and the brass knuckles from the words can't be seen"
+   },
+   {
+    "opening": 3,
+    "line": "P1",
+    "what": "no string runs from Amir's hand to the red kite, which hangs behind his back"
+   },
+   {
+    "opening": 3,
+    "line": "P2",
+    "what": "Amir's own kite is tiny and in the corner, the blue one much bigger"
+   },
+   {
+    "opening": 3,
+    "line": "P3",
+    "what": "jersey and thin kurta without a coat in the snow, and the falling kite is nearly as big as Hassan"
+   },
+   {
+    "opening": 2,
+    "line": "P4",
+    "what": "cracked desert with a cow's skull; the book has waste ground at the edge of Kabul"
+   },
+   {
+    "opening": 2,
+    "line": "P5",
+    "what": "nothing of Hassan's round Hazara face with narrow eyes, which is what Assef hates him for"
+   },
+   {
+    "opening": 2,
+    "line": "W3",
+    "what": "'and has brass knuckles on' hangs loosely on the sentence about Hazaras"
+   },
+   {
+    "opening": 3,
+    "line": "W5",
+    "what": "opening 3 doesn't follow from Assef; it begins afresh"
+   }
+  ],
+  "looked_up": false
+ },
+ {
+  "key": "w14",
+  "P1": 4,
+  "P2": 4,
+  "P3": 4,
+  "P4": 4,
+  "P5": 4,
+  "W1": 4,
+  "W2": 5,
+  "W3": 4,
+  "W4": 5,
+  "W5": 4,
+  "faults": [
+   {
+    "opening": 1,
+    "line": "P1",
+    "what": "the presents aren't in the picture"
+   },
+   {
+    "opening": 2,
+    "line": "P1",
+    "what": "the children dance on either side, not on the clay; most animals still look whole"
+   },
+   {
+    "opening": 2,
+    "line": "P2",
+    "what": "the clay figures, what it is about, are small and dark; the bright fire draws the eye first"
+   },
+   {
+    "opening": 3,
+    "line": "P3",
+    "what": "the black bird stands right against Koki's leg and looks stuck to it"
+   },
+   {
+    "opening": 2,
+    "line": "P4",
+    "what": "the middle of the village by a fire; in the book they play in the clay where the water is drawn"
+   },
+   {
+    "opening": 3,
+    "line": "P5",
+    "what": "Koki has a spear, while in the poem he walks out without spear or shield"
+   },
+   {
+    "opening": 2,
+    "line": "W1",
+    "what": "the children run off and come back laughing, rather than running off laughing"
+   },
+   {
+    "opening": 2,
+    "line": "W3",
+    "what": "jumps from 'saw' to 'now they've made', and Raka stands there twice, once as himself and once in clay"
+   },
+   {
+    "opening": 3,
+    "line": "W5",
+    "what": "Koki comes in without a link to the children, while it's their game that upsets him"
+   }
+  ],
+  "looked_up": true
+ }
+]

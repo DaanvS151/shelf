@@ -1,0 +1,333 @@
+[
+ {
+  "key": "w02",
+  "title": "Harry Potter and the Goblet of Fire",
+  "claims": [
+   {
+    "where": 3,
+    "claim": "At night Hagrid takes Harry along to the edge of the forest",
+    "verdict": "right",
+    "source": "shmoop.com ch. 19: at midnight, to the edge of the Forbidden Forest",
+    "better": ""
+   }
+  ]
+ },
+ {
+  "key": "w03",
+  "title": "Thief of Time",
+  "claims": [
+   {
+    "where": "about",
+    "claim": "That clock could be the end of time itself",
+    "verdict": "right",
+    "source": "Wikipedia: the clock will stop time; reactormag.com, book club part I: the world ends next Wednesday if it is finished",
+    "better": ""
+   },
+   {
+    "where": "about",
+    "claim": "The 26th Discworld novel",
+    "verdict": "right",
+    "source": "Wikipedia: 26th novel (only the wording of the sentence changed)",
+    "better": ""
+   },
+   {
+    "where": 3,
+    "claim": "Asked: Death asks Susan to come to his club, a gentlemen's club, not a pub or a house",
+    "verdict": "right",
+    "source": "wiki.lspace.org, Fidgett's: 'An exclusive (especially of women) Gentlemen's Club', frequented by Death in Thief of Time; reactormag.com, book club part I: Susan goes to Fidgett's to talk to her grandfather",
+    "better": ""
+   }
+  ]
+ },
+ {
+  "key": "w04",
+  "title": "The Way of Kings",
+  "claims": [
+   {
+    "where": "about",
+    "claim": "First volume of The Stormlight Archive, and a very thick one",
+    "verdict": "right",
+    "source": "Same facts as before (Wikipedia: 1,007 pages), only put differently",
+    "better": ""
+   },
+   {
+    "where": 2,
+    "claim": "He runs in front without a shield BECAUSE he and his crew have to carry the bridge",
+    "verdict": "inexact",
+    "source": "coppermind.net, Kaladin: Rock thinks shields would slow them down, 'but Kaladin realized it was because they were bait'. The bridge explains why he runs in front, not why he has no shield. The same 'because' was found inexact in the second reading",
+    "better": "'without a shield, because': 'He runs at the enemy in front, and isn't given a shield. He and his crew carry the bridge that the army will cross on.' (or the old wording with the colon)"
+   }
+  ]
+ },
+ {
+  "key": "w05",
+  "title": "Assassin's Apprentice",
+  "claims": [
+   {
+    "where": 1,
+    "claim": "He says that the prince is the father, so let him feed the boy",
+    "verdict": "right",
+    "source": "litres.com sample, ch. 1: 'Let him be fed by him what got him'; he names Prince Chivalry",
+    "better": ""
+   },
+   {
+    "where": 3,
+    "claim": "Fitz sees what was meant when they do come back, and care for no one now, not even their own children",
+    "verdict": "right",
+    "source": "Facts as in the fourth reading (sobrief.com; booksthatslay.com: he and Chade see the returned victims first-hand); only the sentence was joined. elliottrwi.com ch. 10: Fitz is there after the raid. Not contradicted by anything found now",
+    "better": ""
+   }
+  ]
+ },
+ {
+  "key": "w06",
+  "title": "The Shadow of the Wind",
+  "claims": [
+   {
+    "where": 1,
+    "claim": "The secret labyrinth of the Cemetery of Forgotten Books",
+    "verdict": "right",
+    "source": "lovereading.co.uk extract, ch. 1 (third and earlier readings); same fact, put differently",
+    "better": ""
+   },
+   {
+    "where": 2,
+    "claim": "A man goes round and burns every book of his that he can find (now a sentence of its own)",
+    "verdict": "right",
+    "source": "LitCharts, Days of Ashes ch. 4: a rumour that Roquefort heard. As a sentence of its own it still reads as what Clara has heard",
+    "better": ""
+   },
+   {
+    "where": 2,
+    "claim": "Asked: where does Clara tell Daniel about the burned books?",
+    "verdict": "right",
+    "source": "In the library of the Ateneo (Calle Canuda), on the afternoon they first meet, not at her home. Long quotations from the book at thithuthuytran.blogspot.com: Barceló waits in a gallery there, Clara sits in a white alpaca dress, she tells of Roquefort and of the stranger who sets fire to the books, and only then 'It was getting dark when we stepped out into Calle Canuda'. lovereading.co.uk extract: Barceló asks Daniel to 'drop by the Ateneo library'",
+    "better": ""
+   },
+   {
+    "where": 3,
+    "claim": "He knows which book the boy once chose",
+    "verdict": "right",
+    "source": "LitCharts, An Empty Plate ch. 7: he greets Daniel by name, knows a lot about him, and offers to buy The Shadow of the Wind",
+    "better": ""
+   },
+   {
+    "where": 3,
+    "claim": "He wants to have it only so that he can burn it",
+    "verdict": "right",
+    "source": "LitCharts, An Empty Plate ch. 7: he collects the books of Carax in order to burn them",
+    "better": ""
+   },
+   {
+    "where": 3,
+    "claim": "Nothing given away from the second half",
+    "verdict": "right",
+    "source": "Still the first quarter of the book; who the man is stays hidden",
+    "better": ""
+   }
+  ]
+ },
+ {
+  "key": "w07",
+  "title": "The Great Gatsby",
+  "claims": [
+   {
+    "where": 2,
+    "claim": "A man with owlish glasses",
+    "verdict": "right",
+    "source": "owleyes.org, ch. 3: 'enormous owl-eyed spectacles'",
+    "better": ""
+   },
+   {
+    "where": 2,
+    "claim": "He has found out that the books are real",
+    "verdict": "right",
+    "source": "owleyes.org, ch. 3: 'Absolutely real—have pages and everything'",
+    "better": ""
+   }
+  ]
+ },
+ {
+  "key": "w08",
+  "title": "Wuthering Heights",
+  "claims": [
+   {
+    "where": "about",
+    "claim": "Nelly Dean tells the story to a tenant who has fallen ill",
+    "verdict": "right",
+    "source": "Same fact as before, one word changed",
+    "better": ""
+   },
+   {
+    "where": 2,
+    "claim": "It all begins when old Mr Earnshaw comes back on foot from Liverpool",
+    "verdict": "right",
+    "source": "sparknotes.com full text, ch. 4: 'sixty miles each way', walked there and back, home about eleven on the third evening",
+    "better": ""
+   },
+   {
+    "where": 2,
+    "claim": "His daughter Cathy had asked for a whip, but that got lost on the way",
+    "verdict": "right",
+    "source": "sparknotes.com full text, ch. 4: lost 'in attending on the stranger'",
+    "better": ""
+   },
+   {
+    "where": 3,
+    "claim": "THE LINTONS carry her in",
+    "verdict": "wrong",
+    "source": "pressbooks.library.torontomu.ca, full text ch. 6: it is Robert, their servant: 'He carried her in; I followed'",
+    "better": "'the Lintons carry her in': 'she is carried in' (or 'a servant carries her in')"
+   },
+   {
+    "where": 3,
+    "claim": "He is sent away WHILE she is being carried in",
+    "verdict": "wrong",
+    "source": "Same text, ch. 6: Heathcliff goes in too and is looked at under the chandelier; Edgar recognises Cathy; only then 'Robert was ordered to take me off'",
+    "better": "'while ...': 'The bulldog gets her by the ankle, so she's carried in and put by the fire, and he is sent away.' (the old wording, which was right) or '... The Lintons keep her and look after her, but he is sent away.'"
+   }
+  ]
+ },
+ {
+  "key": "w09",
+  "title": "All Quiet on the Western Front",
+  "claims": [
+   {
+    "where": "about",
+    "claim": "A TEACHER TOLD THEM THAT IT WAS THEIR DUTY",
+    "verdict": "inexact",
+    "source": "Gutenberg 75011 / Standard Ebooks (Wheen), ch. 1: Kantorek 'gave us long lectures until the whole of our class went'; his quoted words are 'Won't you join up, Comrades?'. Duty is named only of the teachers in general: 'they taught that duty to one's country is the greatest thing'",
+    "better": "'told them that it was their duty': 'because a teacher lectured them until they all volunteered' (or the old 'talked them into it')"
+   },
+   {
+    "where": 1,
+    "claim": "Eighty came back from the front",
+    "verdict": "right",
+    "source": "Gutenberg 75011 / Standard Ebooks (Wheen), ch. 1: only eighty strong",
+    "better": ""
+   },
+   {
+    "where": 1,
+    "claim": "After the order everybody eats a double share",
+    "verdict": "right",
+    "source": "Gutenberg 75011 / Standard Ebooks (Wheen), ch. 1: 'Serve out all the rations'; double sausage and bread, 'practically two issues' for each man, and another mess-tin of beans for the evening. Yes: everybody, not only Paul and Kat",
+    "better": ""
+   },
+   {
+    "where": 1,
+    "claim": "Asked: is the field kitchen in or near a village?",
+    "verdict": "right",
+    "source": "Gutenberg 75011 / Standard Ebooks (Wheen), ch. 1: not in the caption, for the picture. The chapter names NO village (the word doesn't occur). They are at rest five miles behind the front, at a 'cook-house', with huts, billets and a meadow with poppies behind them. It says 'cook-house', not 'field kitchen'; whether it is a building or on wheels isn't said",
+    "better": "For a picture: huts and a meadow, no village street"
+   },
+   {
+    "where": 2,
+    "claim": "Paul's teacher lectured the class until they all went and joined up",
+    "verdict": "right",
+    "source": "Gutenberg 75011 / Standard Ebooks (Wheen), ch. 1: 'gave us long lectures until the whole of our class went, under his shepherding'",
+    "better": ""
+   },
+   {
+    "where": 3,
+    "claim": "On the way back at night shells come down on them",
+    "verdict": "right",
+    "source": "Standard Ebooks, ch. 4: about three in the morning, before it grows light",
+    "better": ""
+   },
+   {
+    "where": 3,
+    "claim": "Paul crawls under something, and feels that it's a coffin",
+    "verdict": "right",
+    "source": "Standard Ebooks, ch. 4: he creeps under 'the yielding thing'; his hand finds a sleeve, an arm, splinters of wood, and he remembers the graveyard; then 'under the coffin'",
+    "better": ""
+   },
+   {
+    "where": 3,
+    "claim": "Thrown up by the shells",
+    "verdict": "right",
+    "source": "Standard Ebooks, ch. 4: not said at that moment, but afterwards of the coffins and corpses: 'each of them that was flung up saved one of us'",
+    "better": ""
+   }
+  ]
+ },
+ {
+  "key": "w10",
+  "title": "The Jungle Book",
+  "claims": [
+   {
+    "where": 2,
+    "claim": "Baloo, the old bear who teaches the cubs",
+    "verdict": "right",
+    "source": "archive.org, The Jungle Book: 'the sleepy brown bear who teaches the wolf cubs the Law', 'old Baloo'",
+    "better": ""
+   },
+   {
+    "where": 2,
+    "claim": "Bagheera offers a fat bull as well, to pay for him",
+    "verdict": "right",
+    "source": "archive.org, The Jungle Book: to Baloo's word he will 'add one bull, and a fat one, newly killed', if they accept the cub",
+    "better": ""
+   }
+  ]
+ },
+ {
+  "key": "w12",
+  "title": "James and the Giant Peach",
+  "claims": [
+   {
+    "where": "about",
+    "claim": "James has lived with the aunts ever since a rhinoceros ate his parents",
+    "verdict": "right",
+    "source": "litcharts.com, ch. 1: after it the house is sold and he moves in with the aunts, at four",
+    "better": ""
+   }
+  ]
+ },
+ {
+  "key": "w13",
+  "title": "The Kite Runner",
+  "claims": [
+   {
+    "where": 2,
+    "claim": "Assef hates Hassan for being a Hazara",
+    "verdict": "right",
+    "source": "cliffsnotes, ch. 5: he hates all Hazaras; shmoop.com, ch. 5: his rant against them, and Hassan is one",
+    "better": ""
+   }
+  ]
+ },
+ {
+  "key": "w14",
+  "title": "Raka",
+  "claims": [
+   {
+    "where": 2,
+    "claim": "The children saw Raka leaping about on the sand, and ran off, frightened and laughing",
+    "verdict": "right",
+    "source": "mierleeu.blogspot.com (English translation), part 1: he tumbles on the sand, their fear gives way to laughter, they flee giggling into the bush",
+    "better": ""
+   },
+   {
+    "where": 2,
+    "claim": "Now they've made a Raka of clay",
+    "verdict": "right",
+    "source": "mierleeu.blogspot.com, part 2: one child shapes it, the others huddle round; LitNet, leeskringbespreking: 'Die kinders maak 'n kleibeeld van Raka'",
+    "better": ""
+   },
+   {
+    "where": 2,
+    "claim": "They stamp until all their clay animals lie broken at its feet",
+    "verdict": "right",
+    "source": "NWU thesis (repository.nwu.ac.za), p. 11 of the poem: 'die kleidiere plat met sy voet getrap', 'tot alles voor Raka se voet gebreek'; mierleeu.blogspot.com: one child begins, then all dance on them, and the pieces lie before the figure. The poem says only 'Raka's foot'; that this is the clay one is the likeliest reading",
+    "better": ""
+   },
+   {
+    "where": 2,
+    "claim": "Asked: is it set in the morning?",
+    "verdict": "right",
+    "source": "YES. NWU thesis: part 2 opens 'In die silwer oggend', and Koki sees 'hoe die spel vanmôre anders was'; mierleeu.blogspot.com: 'In the silver morning', warm sunlight on the kraal. It is at the waterhole, with yellow mud",
+    "better": ""
+   }
+  ]
+ }
+]

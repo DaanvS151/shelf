@@ -1,0 +1,53 @@
+[
+ {
+  "key": "d71792e6",
+  "title": "Triomf",
+  "author": "Marlene van Niekerk",
+  "year": 1994,
+  "about": "Mol Benade lives with her family - Treppie, Pop, and son Lambert - in a rotting government house, the only thing they have other than decaying appliances that break as soon as they're fixed, remembrances of a happy past that never really existed, and each other, a bond of intimacy that ranges from sympathetic to cruel, heartfelt to violently incestuous. In the months preceding South Africa's first free election in 1994, a secret will come to light that threatens to disintegrate and alter the bonds between this deranged quartet forever.",
+  "say": [
+   "Triomf is a white suburb of Johannesburg, built on top of a black one that was knocked flat. When Lambert digs behind the house, bits of the old place come up with the spade.",
+   "The hole is for petrol. It's 1994, there's going to be an election, and if it goes wrong the whole family will get in the car and drive north. Some days the car goes.",
+   "Until then they sit at home among things that break as soon as they're mended. There's a knock, and the dogs start barking. It's about the Bible, or about their votes."
+  ],
+  "scene": [
+   "poor suburb, day: Lambert (man) digging; Mol (old woman) arms crossed",
+   "poor suburb, night: Lambert (man) pushing; Treppie (man) laughing",
+   "poor room, dusk: the visitors at the door (two walking arm in arm) walking; Mol (old woman) in an armchair"
+  ]
+ },
+ {
+  "key": "4befa663",
+  "title": "Thud!",
+  "author": "Terry Pratchett",
+  "year": 2005,
+  "about": "Koom Valley? That was where the trolls ambushed the dwarfs, or the dwarfs ambushed the trolls. It was far away. It was a long time ago. But if he doesn't solve the murder of just one dwarf, Commander Sam Vimes of Ankh-Morpork City Watch is going to see it fought again, right outside his office. With his beloved Watch crumbling around him and war-drums sounding, he must unravel every clue, outwit every assassin and brave any darkness to find the solution. And darkness is following him. Oh . . . and at six o'clock every day, without fail, with no excuses, he must go home to read 'Where's My Cow?', with all the right farmyard noises, to his little boy. There are some things you have to do.",
+  "say": [
+   "At six every evening, whatever else is going on, Commander Vimes of the City Watch goes home to read to his little boy. It's about a lost cow, and he does all the noises.",
+   "Deep under the city a dwarf has been beaten to death, and beside him lies a troll's club. Dwarfs and trolls have never forgiven each other for the battle of Koom Valley.",
+   "Meanwhile a painting of that battle, fifty feet long, has been cut out of its frame in the museum. The man who painted it believed that a giant chicken was after him."
+  ],
+  "scene": [
+   "nursery, night: Sam Vimes (man) in an armchair; his little boy (boy) sitting on the ground",
+   "cave, night: Sam Vimes (man) kneeling; the dead dwarf (dwarf) lying; another dwarf (dwarf) arms crossed",
+   "art gallery, night: the thief (thief) sneaking"
+  ]
+ },
+ {
+  "key": "1b5ab82f",
+  "title": "The Republic",
+  "author": "Plato",
+  "year": null,
+  "about": "Socrates and his friends talk one evening about what justice is. To find out, he describes a perfect city, with philosophers as its rulers. The story of the prisoners in the cave, who take shadows for the real world, is in it too. Plato wrote it around 375 BC.",
+  "say": [
+   "Socrates has been to a festival at the port and wants to go home, but his friends won't let him. Tonight there's a torch race on horseback, and till then they can sit and talk.",
+   "One of them tells of a shepherd who found a ring that made him invisible, and before long he'd killed the king. We'd all do the same, he says, if we couldn't be caught.",
+   "So Socrates plans a city where everything is as it should be. Its guards, he says, should be like good dogs, gentle with friends and fierce with strangers."
+  ],
+  "scene": [
+   "coast, night: Socrates (old man) walking; a rider with a torch (young man) riding; the man who won’t let him go (man) reaching out",
+   "cave, night: the shepherd (man) kneeling",
+   "ancient city, day: the guard (roman soldier) standing; Socrates (old man) talking"
+  ]
+ }
+]

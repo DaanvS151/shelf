@@ -1,0 +1,150 @@
+[
+ {
+  "key": "4f39a1c6",
+  "title": "King Lear",
+  "claims": 14,
+  "sure": 11,
+  "faults": [
+   {
+    "opening": 2,
+    "kind": "inexact",
+    "what": "'learns that his other boy wants to kill him' goes further than the forged letter. It never speaks of killing, only of what Edmund would get 'if our father would sleep till I waked him'. Gloucester takes it for a plot on his life, so he believes it rather than learns it.",
+    "source": "King Lear, act 1 scene 2, https://shakespeare.mit.edu/lear/lear.1.2.html",
+    "better": "The Earl of Gloucester is no wiser. He catches his son Edmund hiding a letter, insists on reading it, and believes his other boy wants him dead. Edmund wrote it himself."
+   },
+   {
+    "opening": 2,
+    "kind": "scene",
+    "what": "The picture is at night. In the play the letter scene is by day: Edmund promises proof 'without any further delay than this very evening', and Edgar last saw his father 'the night gone by'.",
+    "source": "King Lear, act 1 scene 2, https://shakespeare.mit.edu/lear/lear.1.2.html",
+    "better": ""
+   }
+  ]
+ },
+ {
+  "key": "2584531d",
+  "title": "The Marbury Lens",
+  "claims": 13,
+  "sure": 12,
+  "faults": []
+ },
+ {
+  "key": "387ee797",
+  "title": "George Orwell: Novels",
+  "claims": 15,
+  "sure": 13,
+  "faults": [
+   {
+    "opening": 2,
+    "kind": "inexact",
+    "what": "'enormous horns' and 'terribly brave'. In the book the buffalo is huge and its horns are crescent-shaped. Elizabeth never calls him brave: she says he saved her life, and 'for the moment he was almost a hero in her eyes'.",
+    "source": "Burmese Days, chapter 6, http://www.telelib.com/words/authors/O/OrwellGeorge/prose/BurmeseDays/chapter6.html",
+    "better": "In Burmese Days a huge water buffalo has backed a young Englishwoman into a bush. Mr Flory smacks it on the nose and sends it off. For the moment he's almost a hero in her eyes."
+   }
+  ]
+ },
+ {
+  "key": "7a0e507c",
+  "title": "An Introduction to Prehistoric Archeology",
+  "claims": 11,
+  "sure": 8,
+  "faults": [
+   {
+    "opening": 3,
+    "kind": "inexact",
+    "what": "'The best place to look' is a superlative that I couldn't find a source for, in this book or elsewhere. That rubbish heaps show diet and season is common knowledge in archaeology. The book's own text wasn't available to check.",
+    "source": "general knowledge; no source found for 'best'",
+    "better": "A good place to look is the rubbish heap. Bones and burnt seeds show what there was for dinner thousands of years ago, and sometimes even that it was spring."
+   }
+  ]
+ },
+ {
+  "key": "3c7641a7",
+  "title": "A Student's A-Z of Psychology",
+  "claims": 12,
+  "sure": 10,
+  "faults": [
+   {
+    "opening": 1,
+    "kind": "inexact",
+    "what": "'So he gave them the sound, and no dinner' leaves out the step that makes it work, and reads as if it was the same sound they already knew. That first sound was the assistant's footsteps. Pavlov then sounded a bell or metronome just before the food, again and again, and only after that did the sound alone make them water.",
+    "source": "https://www.simplypsychology.org/pavlov.html",
+    "better": "Pavlov was studying how dogs digest, but their mouths watered at the footsteps of the man with the food. So he sounded a metronome before each meal, and soon the ticking alone was enough."
+   },
+   {
+    "opening": 2,
+    "kind": "inexact",
+    "what": "'Wake her earlier and she'll ask what time it is' states as certain something that isn't a finding. In Dement and Kleitman's study a dream was recalled in 152 of 191 wakings from REM sleep and in 11 of 160 from other sleep, so what differs is how often there is a dream to tell.",
+    "source": "https://www.simplypsychology.org/dement-kleitman.html",
+    "better": "Several times a night a sleeper's eyes begin to dart about behind the lids. Wake her then and she'll probably tell you a dream. Wake her at other times and she's much less likely to have one to tell."
+   }
+  ]
+ },
+ {
+  "key": "8ff0a725",
+  "title": "The Debutante",
+  "claims": 15,
+  "sure": 12,
+  "faults": [
+   {
+    "opening": 3,
+    "kind": "not_found",
+    "what": "'couldn't go to a party before the war without being in the papers': the publisher and the reviews say only that they were among the most famous debutantes of their generation. Newspapers aren't mentioned in any source I could read. The picture's man from the papers rests on the same claim.",
+    "source": "https://www.audible.co.uk/pd/The-Debutante-Audiobook/B004EW95QK ; https://www.rainy-daze.net/the-debutante-by-kathleen-tessaro/ ; https://fictionwritersreview.com/review/the-debutante-by-kathleen-tessaro/",
+    "better": "Back in London she looks for the girl who danced in those shoes, and finds two sisters, Irene and Diana Blythe, who were among the most famous debutantes of their generation."
+   }
+  ]
+ },
+ {
+  "key": "53755e27",
+  "title": "Graham Greene",
+  "claims": 15,
+  "sure": 14,
+  "faults": [
+   {
+    "opening": 1,
+    "kind": "inexact",
+    "what": "'whether one down the drain counts': there is a score for that, D.D., down the drain. What they quarrel about is whether this cockroach was already dead when Harris turned on the tap (Wilson) or perhaps only stunned (Harris).",
+    "source": "https://kochiread.blogspot.com/2018/11/graham-greene-heart-of-matter-nov-16.html (reading of the scene, with quotations)",
+    "better": "In The Heart of the Matter two Englishmen in a West African hotel hunt cockroaches in the evenings and keep the score. They fall out over whether one was dead before it went down the drain."
+   }
+  ]
+ },
+ {
+  "key": "34828dd6",
+  "title": "Little Women",
+  "claims": 15,
+  "sure": 14,
+  "faults": [
+   {
+    "opening": 2,
+    "kind": "inexact",
+    "what": "'told to keep it to the wall': Meg tells Jo to sit still and 'keep your back out of sight'. The wall isn't in what she is told.",
+    "source": "Little Women, chapter 3, https://www.sparknotes.com/lit/littlewomen/full-text/chapter-3/",
+    "better": "Jo has burned the back of her party dress, and has been told to keep it out of sight. She slips behind a curtain, and the shy boy from next door is there already."
+   }
+  ]
+ },
+ {
+  "key": "3451a890",
+  "title": "Moctezuma: Aztec Ruler",
+  "claims": 13,
+  "sure": 12,
+  "faults": [
+   {
+    "opening": 3,
+    "kind": "scene",
+    "what": "The picture is set at a temple. The meeting was out on the road into the city: Cortés had come off the causeway and over a bridge, and Moctezuma came to him down the middle of a wide street.",
+    "source": "Cortés, second letter, https://historians.org/resource/cortes-on-meeting-moctezuma ; https://www.publiconsulting.com/wordpress/hernancortes/chapter/1519-timeline-from-1-november-paso-de-cortes-to-8-november-tenochtitlan/",
+    "better": ""
+   }
+  ]
+ },
+ {
+  "key": "050d0c79",
+  "title": "Man on Earth",
+  "claims": 10,
+  "sure": 9,
+  "faults": []
+ }
+]

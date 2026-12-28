@@ -1,0 +1,1633 @@
+[
+ {
+  "title": "Harry Potter and the Order of the Phoenix",
+  "year": 2003,
+  "author": "J. K. Rowling",
+  "series": "Harry Potter, number 5 of 7",
+  "language": "English, the original language",
+  "facts": [
+   {
+    "text": "The fifth of seven. Harry is fifteen and in his fifth year at Hogwarts, the year of the big exams called O.W.L.s.",
+    "sure": "two sources",
+    "source": [
+     "https://www.litcharts.com/lit/harry-potter-and-the-order-of-the-phoenix/chapter-ten",
+     "https://www.hp-lexicon.org/source/the-harry-potter-novels/op/op10"
+    ]
+   },
+   {
+    "text": "It starts in a hot, dry summer in Little Whinging. Harry is starved of news about Voldemort's return, and one evening two Dementors come for him and his cousin Dudley.",
+    "sure": "two sources",
+    "source": [
+     "https://www.hp-lexicon.org/source/the-harry-potter-novels/op/op1/",
+     "https://www.litcharts.com/lit/harry-potter-and-the-order-of-the-phoenix/chapter-one"
+    ]
+   },
+   {
+    "text": "Harry defends the two of them by magic, and has to answer for it at a hearing at the Ministry of Magic.",
+    "sure": "two sources",
+    "source": [
+     "https://www.hp-lexicon.org/source/the-harry-potter-novels/op/op7",
+     "https://www.litcharts.com/lit/harry-potter-and-the-order-of-the-phoenix/chapter-seven"
+    ]
+   },
+   {
+    "text": "The Order of the Phoenix is the secret group Dumbledore founded against Voldemort. It meets at number twelve, Grimmauld Place, the gloomy London house of Harry's godfather Sirius Black.",
+    "sure": "two sources",
+    "source": [
+     "https://reactormag.com/the-harry-potter-reread-the-order-of-the-phoenix-chapters-3-and-4/",
+     "https://www.hp-lexicon.org/source/the-harry-potter-novels/op/op4/"
+    ]
+   },
+   {
+    "text": "The Ministry won't believe Voldemort is back and the Daily Prophet makes a joke of Harry. A Ministry woman, Dolores Umbridge, becomes a teacher at Hogwarts and gathers more and more power there.",
+    "sure": "two sources",
+    "source": [
+     "https://www.litcharts.com/lit/harry-potter-and-the-order-of-the-phoenix/chapter-four",
+     "https://www.hp-lexicon.org/source/the-harry-potter-novels/op/op13",
+     "https://www.hp-lexicon.org/source/the-harry-potter-novels/op/op19"
+    ]
+   },
+   {
+    "text": "Because Umbridge won't teach them to defend themselves, Harry teaches other pupils in secret. They call themselves Dumbledore's Army.",
+    "sure": "two sources",
+    "source": [
+     "https://www.litcharts.com/lit/harry-potter-and-the-order-of-the-phoenix/chapter-eighteen",
+     "https://www.hp-lexicon.org/source/the-harry-potter-novels/op/op18"
+    ]
+   },
+   {
+    "text": "Luna Lovegood, who reads her magazine upside down, comes into the story here. So do Tonks and Kingsley Shacklebolt.",
+    "sure": "one source",
+    "source": [
+     "https://www.hp-lexicon.org/source/the-harry-potter-novels/op/op10",
+     "https://www.hp-lexicon.org/source/the-harry-potter-novels/op/op3/"
+    ]
+   },
+   {
+    "text": "At about 257,000 words it is the longest book of the series (870 pages in the American edition).",
+    "sure": "one source",
+    "source": "https://www.hp-lexicon.org/source/the-harry-potter-novels/op/"
+   },
+   {
+    "text": "It came out on 21 June 2003 after a wait of three years, during which the first two films were shown.",
+    "sure": "one source",
+    "source": "https://www.hp-lexicon.org/source/the-harry-potter-novels/op/"
+   },
+   {
+    "text": "It is dedicated to Neil, Jessica and David, the author's husband and two of her children.",
+    "sure": "one source",
+    "source": "https://www.hp-lexicon.org/source/the-harry-potter-novels/op/"
+   }
+  ],
+  "moments": [
+   {
+    "chapter": "1, Dudley Demented",
+    "where": "A narrow alley between Magnolia Crescent and Wisteria Walk, Little Whinging",
+    "hour": "Just after nine on a hot, dry August evening, about half an hour after sunset. The warmth and the light suddenly go.",
+    "who": "Harry lights his wand, points it and sends out his Patronus, a big silver stag, which drives the two Dementors off. Dudley has run the wrong way and is down on the ground.",
+    "things": [
+     "the narrow alley",
+     "two tall hooded Dementors",
+     "a bright silver stag",
+     "Harry with his wand out",
+     "Dudley, large and heavy, on the ground"
+    ],
+    "why": "Harry had been teasing Dudley on the way home. Afterwards old Mrs Figg from round the corner runs up and tells him to keep his wand out, and Harry is charged with doing magic outside school.",
+    "detail": "There is a hosepipe ban on that summer because of the drought, and earlier the same evening Harry sat for an hour on the one swing in the park that Dudley's gang hadn't broken.",
+    "sure": "two sources",
+    "source": [
+     "https://www.hp-lexicon.org/source/the-harry-potter-novels/op/op1/",
+     "https://www.litcharts.com/lit/harry-potter-and-the-order-of-the-phoenix/chapter-one"
+    ],
+    "only_from_memory": "That Dudley lies curled up with his hands over his mouth, and that the stars and street lamps go out."
+   },
+   {
+    "chapter": "3, The Advance Guard",
+    "where": "High in the night sky between Little Whinging and London",
+    "hour": "Night, 6 August. Freezing cold up there.",
+    "who": "Harry flies his Firebolt in the middle of a ring of witches and wizards on brooms: guards in front, behind and below, the others circling. Mad-Eye Moody keeps ordering turns and doubling back to see if they're followed.",
+    "things": [
+     "broomsticks",
+     "Harry on his Firebolt",
+     "Tonks with pink hair",
+     "Moody with his wooden leg and magical eye",
+     "town lights far below"
+    ],
+    "why": "The Order fetches Harry from the Dursleys' to a place where he's safe. The Dursleys are out because Tonks wrote to them that they were up for a prize for the best-kept suburban lawn. The flight ends in a shabby London square.",
+    "detail": "Just before, in Aunt Petunia's spotless kitchen, Moody takes out his magical eye, which keeps sticking, and drops it in a glass of water, where it spins round and round.",
+    "sure": "two sources",
+    "source": [
+     "https://reactormag.com/the-harry-potter-reread-the-order-of-the-phoenix-chapters-3-and-4/",
+     "https://www.litcharts.com/lit/harry-potter-and-the-order-of-the-phoenix/chapter-three",
+     "https://www.hp-lexicon.org/source/the-harry-potter-novels/op/op3/"
+    ],
+    "only_from_memory": "That the signals to leave are red and then green sparks, and that the luggage hangs strapped to a broom. Note: Harry is under a Disillusionment Charm, so strictly he takes on the colours of what is behind him; a picture would have to let him be seen."
+   },
+   {
+    "chapter": "4, Number Twelve, Grimmauld Place",
+    "where": "A small, neglected square of grubby tall houses in London",
+    "hour": "Late the same night. The street lamps are out: Moody has sucked the light out of them with a gadget of Dumbledore's.",
+    "who": "Harry stands on the pavement with Moody and Lupin, thinks of the address he has just read on a scrap of parchment, and a narrow house pushes itself out between number eleven and number thirteen.",
+    "things": [
+     "a row of grubby houses",
+     "a battered front door appearing in the gap",
+     "the unlit street lamps",
+     "a scrap of parchment",
+     "broomsticks"
+    ],
+    "why": "The house is hidden and can only be found by somebody who has been told the address. It is the headquarters of the Order. Lupin taps the door with his wand and they go in.",
+    "detail": "Inside stands an umbrella stand made from a troll's leg. Tonks knocks it over, and the noise wakes a life-size portrait of Sirius's mother, who screams insults until Sirius and Lupin drag the curtains shut.",
+    "sure": "two sources",
+    "source": [
+     "https://www.litcharts.com/lit/harry-potter-and-the-order-of-the-phoenix/chapter-four",
+     "https://www.hp-lexicon.org/source/the-harry-potter-novels/op/op4/",
+     "https://www.litcharts.com/lit/harry-potter-and-the-order-of-the-phoenix/chapter-three"
+    ],
+    "only_from_memory": "The serpent-shaped door knocker, that the door has no keyhole or letterbox, and that the neighbours notice nothing."
+   },
+   {
+    "chapter": "7, The Ministry of Magic",
+    "where": "The entrance hall (Atrium) of the Ministry of Magic, deep under London",
+    "hour": "A little before eight in the morning, 12 August.",
+    "who": "Harry and Mr Weasley come down in an old red telephone box and step out into a long splendid hall. In the middle is a fountain with golden statues, more than life-size.",
+    "things": [
+     "the red telephone box",
+     "a blue ceiling with golden signs moving on it",
+     "gilded fireplaces along the walls",
+     "the golden fountain: wizard, witch, centaur, goblin, house-elf",
+     "Harry with a visitor's badge"
+    ],
+    "why": "Harry is on his way to his hearing. He promises himself to put money in the fountain if he isn't expelled. Minutes later they hear the hearing has been moved forward to eight o'clock, and they have to run.",
+    "detail": "To get in, Mr Weasley dials six, two, four, four, two, which spells MAGIC. The machine gives Harry a badge that says he's there for a disciplinary hearing.",
+    "sure": "two sources",
+    "source": [
+     "https://www.hp-lexicon.org/source/the-harry-potter-novels/op/op7",
+     "https://www.litcharts.com/lit/harry-potter-and-the-order-of-the-phoenix/chapter-seven",
+     "https://harrypotter.fandom.com/wiki/Atrium",
+     "https://www.hp-lexicon.org/thing/fountain-of-magical-brethren"
+    ],
+    "only_from_memory": "That the badge is square and silver, and that the water springs from the wands, the centaur's arrow, the goblin's hat and the elf's ears."
+   },
+   {
+    "chapter": "10, Luna Lovegood",
+    "where": "A compartment on the Hogwarts Express",
+    "hour": "By day, 1 September. Unsettled weather, sunshine and dark grey clouds by turns.",
+    "who": "Neville shows off his birthday present, a small grey cactus covered in boils. When it's prodded it squirts thick, smelly sap over everyone. Luna sits in the corner behind a magazine that she is reading upside down. That is the moment Cho Chang opens the door.",
+    "things": [
+     "the grey cactus with boils (Mimbulus mimbletonia)",
+     "sap everywhere",
+     "Luna with an upside-down magazine",
+     "Neville's toad Trevor",
+     "the train window"
+    ],
+    "why": "Ron and Hermione have gone to the prefects' carriage, so Harry has to look for a seat with Ginny. He is embarrassed in front of Cho. Ginny cleans it all up with one flick of her wand.",
+    "detail": "Luna has her wand tucked behind her left ear and wears a necklace of butterbeer corks.",
+    "sure": "two sources",
+    "source": [
+     "https://www.hp-lexicon.org/source/the-harry-potter-novels/op/op10",
+     "https://www.litcharts.com/lit/harry-potter-and-the-order-of-the-phoenix/chapter-ten"
+    ],
+    "only_from_memory": "That it's Neville who pokes the plant, with his quill, while Harry is holding the toad (LitCharts says Harry pokes it; the book, as far as remembered, has Neville do it), and that the sap is dark green."
+   },
+   {
+    "chapter": "10, Luna Lovegood",
+    "where": "The road outside Hogsmeade station, by the school carriages",
+    "hour": "Evening of the same day; dark, and the weather has got worse",
+    "who": "Harry stops in front of the carriages he always thought drew themselves. Now he sees bony black winged horses between the shafts. Ron sees nothing at all. Luna says she sees them too.",
+    "things": [
+     "a dark school carriage",
+     "a black, skeletal, winged horse with a reptile look",
+     "Harry staring",
+     "Luna with an owl's cage",
+     "Ron looking puzzled"
+    ],
+    "why": "Harry fears he's going mad. Luna tells him he's as sane as she is, which isn't a great comfort.",
+    "detail": "Luna has been able to see them ever since her very first day at the school.",
+    "sure": "two sources",
+    "source": [
+     "https://www.litcharts.com/lit/harry-potter-and-the-order-of-the-phoenix/chapter-ten",
+     "https://www.hp-lexicon.org/source/the-harry-potter-novels/op/op10"
+    ],
+    "only_from_memory": "The blank white eyes of the horses. Whose cage Luna holds: LitCharts says Hedwig's; from memory it's Ron's small owl Pigwidgeon's."
+   },
+   {
+    "chapter": "13, Detention with Dolores",
+    "where": "Professor Umbridge's office",
+    "hour": "Evening, the first week of September, getting on for midnight",
+    "who": "Harry sits at a small table with lace on it and writes the same line over and over with a strange quill. Umbridge watches him from her desk with a smile.",
+    "things": [
+     "lace covers and doilies",
+     "dried flowers",
+     "a row of plates with kittens, each with a different bow",
+     "a quill without an ink pot",
+     "parchment"
+    ],
+    "why": "Umbridge has given him detention for saying aloud that Voldemort is back. The line is that he mustn't tell lies. The quill needs no ink: the words are cut into the back of his own hand. He keeps it secret, out of pride, until Ron sees his hand.",
+    "detail": "On the last evening Harry shifts his chair so that he can just see, through the window, the pitch where Ron is trying out for Keeper.",
+    "sure": "two sources",
+    "source": [
+     "https://www.hp-lexicon.org/source/the-harry-potter-novels/op/op13",
+     "https://www.litcharts.com/lit/harry-potter-and-the-order-of-the-phoenix/chapter-thirteen"
+    ],
+    "only_from_memory": "That the quill is long, thin, black and very sharp, and that Umbridge wears flowered robes that nearly vanish against the flowered cloth. For a gentle picture leave the hand out and let the missing ink pot tell it."
+   },
+   {
+    "chapter": "18, Dumbledore's Army",
+    "where": "The Room of Requirement, seventh floor of Hogwarts, opposite a tapestry of Barnabas the Barmy teaching trolls ballet",
+    "hour": "Half past seven in the evening, 9 October. Torches are burning.",
+    "who": "Harry teaches a roomful of friends the Disarming Charm. He takes Neville, who has no partner, for himself, and wands fly in all directions.",
+    "things": [
+     "a big room with flickering torches",
+     "walls of bookcases",
+     "pairs of pupils with wands raised",
+     "a wand flying through the air",
+     "Harry and Neville in front"
+    ],
+    "why": "Umbridge has forbidden them real defence lessons. The room only shows itself to somebody who walks up and down past it thinking hard of what they need. Dobby the house-elf told Harry of it.",
+    "detail": "Dobby came to tell him wearing what looked like every woolly hat Hermione had ever knitted for the elves, one on top of the other.",
+    "sure": "two sources",
+    "source": [
+     "https://www.hp-lexicon.org/source/the-harry-potter-novels/op/op18",
+     "https://www.litcharts.com/lit/harry-potter-and-the-order-of-the-phoenix/chapter-eighteen"
+    ],
+    "only_from_memory": "The big silk cushions on the floor, the shelf of Dark-detecting instruments, and that Neville does manage to disarm Harry once."
+   }
+  ],
+  "people": [
+   {
+    "name": "Harry Potter",
+    "age": "15 (his birthday was two days before the start)",
+    "hair": "black, untidy, never lies flat",
+    "eyes": "bright green, behind round glasses",
+    "skin": "not said beyond a thin lightning-shaped scar on the forehead",
+    "build": "thin; has just shot up; looks pinched",
+    "clothes": "scruffy Muggle clothes in the summer, black school robes later",
+    "carries": "his wand; glasses",
+    "sure": "build and scruffiness: one source; the rest from memory",
+    "source": [
+     "https://www.hp-lexicon.org/source/the-harry-potter-novels/op/op1/"
+    ]
+   },
+   {
+    "name": "Dudley Dursley",
+    "age": "about 15",
+    "hair": "blond (from memory)",
+    "eyes": "not said",
+    "skin": "not said",
+    "build": "very large, once fat, now muscular; junior boxing champion",
+    "clothes": "not said",
+    "carries": "not said",
+    "sure": "two sources",
+    "source": [
+     "https://www.hp-lexicon.org/source/the-harry-potter-novels/op/op1/",
+     "https://www.litcharts.com/lit/harry-potter-and-the-order-of-the-phoenix/chapter-one"
+    ]
+   },
+   {
+    "name": "Dementors",
+    "age": "not said",
+    "hair": "not said",
+    "eyes": "not said",
+    "skin": "not said",
+    "build": "tall, gliding, hooded and cloaked; no face to be seen",
+    "clothes": "long hooded cloaks",
+    "carries": "not said",
+    "sure": "only from memory",
+    "source": []
+   },
+   {
+    "name": "Alastor \"Mad-Eye\" Moody",
+    "age": "not said; old",
+    "hair": "long, grizzled, dark grey (from memory)",
+    "eyes": "one small and dark, the other a big round magical eye, bright blue, that turns every way (colour from memory)",
+    "skin": "badly scarred, a piece of the nose missing (from memory)",
+    "build": "wooden leg",
+    "clothes": "travelling cloak (from memory)",
+    "carries": "wand, broom, hip flask (flask from memory)",
+    "sure": "leg and eye: two sources; the rest from memory",
+    "source": [
+     "https://www.hp-lexicon.org/source/the-harry-potter-novels/op/op3/",
+     "https://www.litcharts.com/lit/harry-potter-and-the-order-of-the-phoenix/chapter-three"
+    ]
+   },
+   {
+    "name": "Nymphadora Tonks",
+    "age": "young, not said; an Auror for one year",
+    "hair": "short, spiky and violet; turns it pink while Harry packs",
+    "eyes": "dark, twinkling",
+    "skin": "pale, heart-shaped face",
+    "build": "not said; clumsy",
+    "clothes": "not said",
+    "carries": "not said",
+    "sure": "two sources",
+    "source": [
+     "https://www.hp-lexicon.org/source/the-harry-potter-novels/op/op3/",
+     "https://www.litcharts.com/lit/harry-potter-and-the-order-of-the-phoenix/chapter-three"
+    ]
+   },
+   {
+    "name": "Remus Lupin",
+    "age": "not said",
+    "hair": "light brown going grey (from memory)",
+    "eyes": "not said",
+    "skin": "tired and rather ill-looking",
+    "build": "not said",
+    "clothes": "patched, shabby robes",
+    "carries": "not said",
+    "sure": "one source",
+    "source": [
+     "https://www.hp-lexicon.org/source/the-harry-potter-novels/op/op3/"
+    ]
+   },
+   {
+    "name": "Arthur Weasley",
+    "age": "not said",
+    "hair": "red, balding (from memory)",
+    "eyes": "not said",
+    "skin": "not said",
+    "build": "thin, glasses (from memory)",
+    "clothes": "Muggle clothes for the journey: pinstriped trousers and an old bomber jacket (from memory)",
+    "carries": "not said",
+    "sure": "only from memory",
+    "source": []
+   },
+   {
+    "name": "Luna Lovegood",
+    "age": "14, a year below Harry (from memory)",
+    "hair": "long and blonde; straggly, to the waist (the last two from memory)",
+    "eyes": "pale, silvery, sticking out, which gives her a surprised look (from memory)",
+    "skin": "very pale eyebrows (from memory)",
+    "build": "not said",
+    "clothes": "school robes; necklace of butterbeer corks; radish earrings on another day",
+    "carries": "wand behind her left ear; the magazine The Quibbler",
+    "sure": "hair, necklace, wand: sources; the rest from memory",
+    "source": [
+     "https://www.hp-lexicon.org/source/the-harry-potter-novels/op/op10",
+     "https://www.litcharts.com/lit/harry-potter-and-the-order-of-the-phoenix/chapter-ten",
+     "https://www.hp-lexicon.org/source/the-harry-potter-novels/op/op13"
+    ]
+   },
+   {
+    "name": "Neville Longbottom",
+    "age": "15",
+    "hair": "not said in what was read",
+    "eyes": "not said",
+    "skin": "not said",
+    "build": "round-faced (from memory)",
+    "clothes": "school robes",
+    "carries": "his toad Trevor and the grey cactus",
+    "sure": "one source",
+    "source": [
+     "https://www.hp-lexicon.org/source/the-harry-potter-novels/op/op10"
+    ]
+   },
+   {
+    "name": "Ginny Weasley",
+    "age": "14 (from memory)",
+    "hair": "long, red (from memory)",
+    "eyes": "brown (from memory)",
+    "skin": "not said",
+    "build": "not said",
+    "clothes": "school robes",
+    "carries": "not said",
+    "sure": "only from memory",
+    "source": []
+   },
+   {
+    "name": "Ron Weasley",
+    "age": "15",
+    "hair": "red",
+    "eyes": "blue (from memory)",
+    "skin": "freckled",
+    "build": "tall and thin, long nose, big hands and feet",
+    "clothes": "school robes with a prefect's badge",
+    "carries": "not said",
+    "sure": "only from memory",
+    "source": []
+   },
+   {
+    "name": "Dolores Umbridge",
+    "age": "not said",
+    "hair": "short, curly, mousy brown, with a small black velvet bow (from memory)",
+    "eyes": "round and bulging (from memory)",
+    "skin": "not said",
+    "build": "short and squat, broad flabby face; likened to a toad (from memory)",
+    "clothes": "fluffy pink cardigan over her robes; in the office flowered robes (from memory)",
+    "carries": "a small notebook, and a little girlish cough",
+    "sure": "cough: one source; the look from memory",
+    "source": [
+     "https://www.hp-lexicon.org/source/the-harry-potter-novels/op/op16"
+    ]
+   }
+  ],
+  "beware": [
+   "The film leaves out Quidditch and so Ron's trials; in the film it's Cho who gives the group away, in the book it's her friend Marietta. (from memory)",
+   "In the film Harry finds Luna feeding the winged horses in the forest; in the book he first sees them at the station, in front of the carriages. (from memory)",
+   "The winged horses are called Thestrals, but Harry doesn't learn the name, or why only some people see them, until later in the book. Better not to explain it in a caption.",
+   "In the book the flight is cold, high and careful; the film shows a merry swoop low along the Thames. (from memory)",
+   "Tonks's hair is violet when she arrives and pink on the flight. In the film it stays purple. (film from memory)",
+   "The wand-carrying figures of the fountain look noble; Dumbledore later says the fountain told a lie. The other three gaze up adoringly, and that is meant to be uncomfortable.",
+   "Don't give away: the death near the end, what lies behind the door of Harry's dream, what the prophecy says, who betrays the group, what becomes of the fountain.",
+   "The Lexicon's own dates don't quite agree (weekdays); don't print weekdays."
+  ],
+  "note": "Where 'sure' says one or two sources, the events were read there. Small touches that weren't on those pages are named in 'only_from_memory' and should be checked before they're drawn or printed."
+ },
+ {
+  "title": "Harry Potter and the Half-Blood Prince",
+  "year": 2005,
+  "author": "J. K. Rowling",
+  "series": "Harry Potter, number 6 of 7",
+  "language": "English, the original language",
+  "facts": [
+   {
+    "text": "The sixth of seven. Harry is about to turn sixteen, and starts his sixth year. The war with Voldemort is now out in the open and has reached the Muggle world too.",
+    "sure": "two sources",
+    "source": [
+     "https://en.wikibooks.org/wiki/Muggles%27_Guide_to_Harry_Potter/Books/Half-Blood_Prince/Print_version",
+     "https://www.hp-lexicon.org/source/the-harry-potter-novels/hbp/"
+    ]
+   },
+   {
+    "text": "Dumbledore comes to fetch Harry from the Dursleys himself, and takes him along to talk an old teacher, Horace Slughorn, into coming back to Hogwarts.",
+    "sure": "two sources",
+    "source": [
+     "https://www.litcharts.com/lit/harry-potter-and-the-half-blood-prince/chapter-three-will-and-won-t",
+     "https://www.litcharts.com/lit/harry-potter-and-the-half-blood-prince/chapter-four-horace-slughorn"
+    ]
+   },
+   {
+    "text": "Harry is lent an old Potions book full of scribbled tips in the margin. They make him the best in the class. In the back it says that it belongs to the Half-Blood Prince.",
+    "sure": "two sources",
+    "source": [
+     "https://www.litcharts.com/lit/harry-potter-and-the-half-blood-prince/chapter-nine-the-half-blood-prince",
+     "https://en.wikibooks.org/wiki/Muggles%27_Guide_to_Harry_Potter/Books/Half-Blood_Prince/Print_version"
+    ]
+   },
+   {
+    "text": "Dumbledore gives Harry private lessons in which they look at other people's memories, to learn how Tom Riddle became Voldemort.",
+    "sure": "two sources",
+    "source": [
+     "https://en.wikibooks.org/wiki/Muggles%27_Guide_to_Harry_Potter/Books/Half-Blood_Prince/Print_version",
+     "https://www.litcharts.com/lit/harry-potter-and-the-half-blood-prince/chapter-fourteen-felix-felicis"
+    ]
+   },
+   {
+    "text": "Harry is sure that Draco Malfoy is up to something, and nobody believes him.",
+    "sure": "two sources",
+    "source": [
+     "https://www.litcharts.com/lit/harry-potter-and-the-half-blood-prince/chapter-seven-the-slug-club",
+     "https://www.hp-lexicon.org/source/the-harry-potter-novels/hbp/hbp12/"
+    ]
+   },
+   {
+    "text": "It is also the funniest book about being in love: Ron, Hermione, Lavender, Ginny and Dean keep getting it wrong.",
+    "sure": "two sources",
+    "source": [
+     "https://www.litcharts.com/lit/harry-potter-and-the-half-blood-prince/chapter-fourteen-felix-felicis",
+     "https://www.hp-lexicon.org/source/the-harry-potter-novels/hbp/hbp14/"
+    ]
+   },
+   {
+    "text": "Rowling had wanted to use the opening chapter, in which the Muggle Prime Minister gets a visit from the Minister for Magic, in three earlier books; only here did it fit.",
+    "sure": "one source",
+    "source": "https://www.hp-lexicon.org/source/the-harry-potter-novels/hbp/"
+   },
+   {
+    "text": "Rowling saw books six and seven almost as two halves of one novel.",
+    "sure": "one source",
+    "source": "https://www.hp-lexicon.org/source/the-harry-potter-novels/hbp/"
+   },
+   {
+    "text": "It came out on 16 July 2005 in Britain and America on the same day.",
+    "sure": "one source",
+    "source": "https://www.hp-lexicon.org/source/the-harry-potter-novels/hbp/"
+   },
+   {
+    "text": "She dedicated it to her daughter Mackenzie, calling the book her twin of ink and paper.",
+    "sure": "one source",
+    "source": "https://www.hp-lexicon.org/source/the-harry-potter-novels/hbp/"
+   }
+  ],
+  "moments": [
+   {
+    "chapter": "3, Will and Won't",
+    "where": "The living room of number four, Privet Drive",
+    "hour": "Eleven at night, a Friday in July. The street lamp outside has just gone out.",
+    "who": "Dumbledore sits at his ease while the three Dursleys are squashed together on the sofa. He has conjured glasses of mead, and because they won't drink, the glasses keep knocking against their heads.",
+    "things": [
+     "a spotless suburban living room",
+     "Dumbledore with his long beard",
+     "three Dursleys on one sofa",
+     "floating glasses of mead bumping their heads",
+     "Harry looking on"
+    ],
+    "why": "He comes to fetch Harry, and to tell him what Sirius has left him. He also tells the Dursleys, very politely, what he thinks of how they've treated the boy.",
+    "detail": "On the way in Dumbledore compliments Uncle Vernon on his agapanthus.",
+    "sure": "two sources",
+    "source": [
+     "https://www.litcharts.com/lit/harry-potter-and-the-half-blood-prince/chapter-three-will-and-won-t",
+     "https://www.hp-lexicon.org/event/dumbledore-chats-with-the-dursleys-in-their-living-room/",
+     "https://www.hp-lexicon.org/source/the-harry-potter-novels/hbp/hbp3/",
+     "https://en.wikibooks.org/wiki/Muggles%27_Guide_to_Harry_Potter/Books/Half-Blood_Prince/Print_version"
+    ],
+    "only_from_memory": "The night clothes of the Dursleys. In the picture Dumbledore's one hand is black and withered; that is in the sources."
+   },
+   {
+    "chapter": "4, Horace Slughorn",
+    "where": "The sitting room of a small house in the village of Budleigh Babberton",
+    "hour": "Around midnight, chilly, by the light of wands",
+    "who": "In a room that looks as if it has been wrecked, Dumbledore pokes a fat armchair with his wand. The chair squeals and turns into a round old man in pyjamas.",
+    "things": [
+     "broken chairs",
+     "a fallen chandelier",
+     "a piano",
+     "red splashes on the wallpaper",
+     "an armchair half turned into Slughorn",
+     "Dumbledore with his wand out",
+     "Harry"
+    ],
+    "why": "Slughorn is hiding and has staged an attack so that people would think he was dead. Then the two old wizards put the room to rights by magic. Harry, without knowing how, talks him into coming back to teach.",
+    "detail": "The blood on the wall is dragon's blood, and what gave him away was that no Dark Mark hung over the house.",
+    "sure": "two sources",
+    "source": [
+     "https://www.litcharts.com/lit/harry-potter-and-the-half-blood-prince/chapter-four-horace-slughorn",
+     "https://www.hp-lexicon.org/source/the-harry-potter-novels/hbp/hbp4/",
+     "https://en.wikibooks.org/wiki/Muggles%27_Guide_to_Harry_Potter/Books/Half-Blood_Prince/Print_version"
+    ],
+    "only_from_memory": "The colour of the pyjamas (lilac silk) and his big moustache."
+   },
+   {
+    "chapter": "6, Draco's Detour",
+    "where": "Weasleys' Wizard Wheezes, the joke shop of Fred and George in Diagon Alley",
+    "hour": "By day, a Saturday early in August",
+    "who": "Fred, in magenta robes that scream against his red hair, shows Harry round the packed shop: trick wands, love potions, Pygmy Puffs, horn-shaped things that scuttle off and make a din.",
+    "things": [
+     "a crowded, brightly coloured shop",
+     "Fred and George in magenta",
+     "trick wands, one turned into a rubber chicken",
+     "little round pink and purple Pygmy Puffs",
+     "black Decoy Detonators on legs"
+    ],
+    "why": "All round it the street is grim, with shops boarded up and wanted posters on the windows. This is the only place where people are laughing. The twins won't let Harry pay, because he gave them the money to start.",
+    "detail": "One product, U-NO-POO, promises constipation and makes fun of You-Know-Who.",
+    "sure": "two sources",
+    "source": [
+     "https://www.hp-lexicon.org/source/the-harry-potter-novels/hbp/hbp6/",
+     "https://www.litcharts.com/lit/harry-potter-and-the-half-blood-prince/chapter-six-draco-s-detour",
+     "https://en.wikibooks.org/wiki/Muggles%27_Guide_to_Harry_Potter/Books/Half-Blood_Prince/Print_version"
+    ],
+    "only_from_memory": "That the window dazzles like fireworks, and that the Pygmy Puffs roll about in a cage."
+   },
+   {
+    "chapter": "7, The Slug Club",
+    "where": "A compartment of the Hogwarts Express, among the Slytherins",
+    "hour": "Towards evening, 1 September; lamps are lit",
+    "who": "Harry lies flat on the luggage rack under his Invisibility Cloak and listens. Below him Draco lies along the seat with his head in Pansy Parkinson's lap, and boasts that he may not be back next year.",
+    "things": [
+     "a train compartment with a lamp",
+     "a luggage rack with trunks",
+     "Harry half under a shimmering cloak",
+     "one shoe sticking out",
+     "Draco stretched out on the seat"
+    ],
+    "why": "Harry wants to know what Draco is planning. A glimpse of his shoe gives him away: Draco stays behind, freezes him with a jinx, stamps on his nose and leaves him there under the cloak.",
+    "detail": "It is Harry's trainer that Draco saw.",
+    "sure": "two sources",
+    "source": [
+     "https://www.litcharts.com/lit/harry-potter-and-the-half-blood-prince/chapter-seven-the-slug-club",
+     "https://www.hp-lexicon.org/source/the-harry-potter-novels/hbp/hbp7/",
+     "https://en.wikibooks.org/wiki/Muggles%27_Guide_to_Harry_Potter/Books/Half-Blood_Prince/Print_version"
+    ],
+    "only_from_memory": "That there's a lamp swinging and dark outside. The Lexicon only lists an oil lamp."
+   },
+   {
+    "chapter": "9, The Half-Blood Prince",
+    "where": "The Potions classroom in the dungeons",
+    "hour": "Monday 2 September, a lesson by day; dim, full of steam",
+    "who": "Harry bends over his cauldron with a battered old book beside him and does what the scribbles in the margin say, not what the print says. Next to him Hermione, who follows the rules to the letter, is getting hot and cross. Slughorn walks by and is delighted.",
+    "things": [
+     "steaming cauldrons",
+     "a tattered textbook with handwriting in the margins",
+     "a tiny bottle with a golden potion",
+     "Harry",
+     "Hermione",
+     "Slughorn"
+    ],
+    "why": "The best potion wins a little bottle of Felix Felicis, liquid luck. Harry wins, with somebody else's cleverness, and Hermione doesn't like it at all.",
+    "detail": "One of the cauldrons smells to everybody of what they like best; to Harry of treacle tart, a broomstick handle and something flowery he can't place.",
+    "sure": "two sources",
+    "source": [
+     "https://www.litcharts.com/lit/harry-potter-and-the-half-blood-prince/chapter-nine-the-half-blood-prince",
+     "https://en.wikibooks.org/wiki/Muggles%27_Guide_to_Harry_Potter/Books/Half-Blood_Prince/Print_version",
+     "https://www.hp-lexicon.org/source/the-harry-potter-novels/hbp/hbp9/"
+    ],
+    "only_from_memory": "That Hermione's hair gets bushier in the steam, that the luck potion is gold and its drops leap like goldfish over the cauldron, and that Harry crushes a bean with the flat of a knife."
+   },
+   {
+    "chapter": "12, Silver and Opals",
+    "where": "The road from Hogsmeade back to the castle",
+    "hour": "A Saturday halfway through October; bitterly cold, stormy, a fierce wind",
+    "who": "Katie Bell rises straight up into the air, gracefully, arms out, eyes closed, her hair whipping round her. Her friend Leanne and Harry reach up to pull her down.",
+    "things": [
+     "a bare country road in the storm",
+     "Katie floating above the ground",
+     "her hair blowing",
+     "torn brown paper on the ground",
+     "a necklace of opals in it",
+     "Harry and Leanne reaching up"
+    ],
+    "why": "She has touched a cursed necklace that somebody made her carry to the school. She is badly hurt but lives. Harry suspects Draco at once.",
+    "detail": "Harry picks the necklace up with his scarf; he saw the same one months before in the window of a Dark shop, priced at 1500 Galleons.",
+    "sure": "two sources",
+    "source": [
+     "https://www.hp-lexicon.org/source/the-harry-potter-novels/hbp/hbp12/",
+     "https://www.litcharts.com/lit/harry-potter-and-the-half-blood-prince/chapter-twelve-silver-and-opals",
+     "https://www.hp-lexicon.org/source/the-harry-potter-novels/hbp/hbp6/"
+    ],
+    "only_from_memory": "That there is sleet. It's the most frightening of the eight; leave it out if the scenes have to be friendly."
+   },
+   {
+    "chapter": "14, Felix Felicis",
+    "where": "An empty classroom near Gryffindor Tower",
+    "hour": "Evening, after the match against Slytherin; the party goes on down the corridor",
+    "who": "Hermione sits alone with a little ring of twittering yellow birds that she has conjured. Ron comes in hand in hand with Lavender. A moment later Hermione sends the birds at him.",
+    "things": [
+     "an empty classroom with desks",
+     "small yellow birds flying in a circle",
+     "Hermione",
+     "Ron with his arms over his face",
+     "Harry at the side",
+     "the open door"
+    ],
+    "why": "Ron has just been kissing Lavender in front of everybody. Hermione walks out in tears and slams the door.",
+    "detail": "Earlier that day Ron saved every shot because he thought there was luck potion in his pumpkin juice. There wasn't: the bottle in Harry's pocket was still full.",
+    "sure": "two sources",
+    "source": [
+     "https://www.litcharts.com/lit/harry-potter-and-the-half-blood-prince/chapter-fourteen-felix-felicis",
+     "https://www.hp-lexicon.org/source/the-harry-potter-novels/hbp/hbp14/"
+    ],
+    "only_from_memory": "That Hermione sits on the teacher's desk and that the birds circle her head."
+   },
+   {
+    "chapter": "15, The Unbreakable Vow",
+    "where": "Professor Slughorn's office, got up as a huge tent for his Christmas party",
+    "hour": "Evening of 20 December. Snow whirls against the windows.",
+    "who": "Harry comes in with Luna in sparkling robes. Slughorn drags him off to be shown to his famous guests, among them a small stout man with glasses and a tall, thin, bored vampire.",
+    "things": [
+     "hangings of emerald, crimson and gold",
+     "a golden lamp with real fairies in it",
+     "house-elves almost hidden under silver trays",
+     "Luna in glittering robes",
+     "Slughorn",
+     "the vampire Sanguini"
+    ],
+    "why": "All the girls want Harry to ask them, so he asks Luna, as a friend, and she's delighted. Later that evening he follows Draco and Snape and hears what he wasn't meant to hear.",
+    "detail": "The fairies in the lamp are real ones, fluttering about as points of light.",
+    "sure": "two sources",
+    "source": [
+     "https://www.hp-lexicon.org/source/the-harry-potter-novels/hbp/hbp15/",
+     "https://www.litcharts.com/lit/harry-potter-and-the-half-blood-prince/chapter-fifteen-the-unbreakable-vow"
+    ],
+    "only_from_memory": "That Luna's robes are silver and that she has left off the radishes and corks."
+   }
+  ],
+  "people": [
+   {
+    "name": "Harry Potter",
+    "age": "15, turns 16 on 31 July",
+    "hair": "black, untidy, never lies flat",
+    "eyes": "bright green, behind round glasses",
+    "skin": "not said beyond a thin lightning-shaped scar on the forehead",
+    "build": "tall and thin by now (from memory)",
+    "clothes": "jeans and jumper at home, black school robes at Hogwarts; trainers",
+    "carries": "wand; the Invisibility Cloak, which Dumbledore tells him to keep on him always; the old Potions book",
+    "sure": "cloak, book, shoes: two sources; looks from memory",
+    "source": [
+     "https://www.litcharts.com/lit/harry-potter-and-the-half-blood-prince/chapter-four-horace-slughorn",
+     "https://en.wikibooks.org/wiki/Muggles%27_Guide_to_Harry_Potter/Books/Half-Blood_Prince/Print_version"
+    ]
+   },
+   {
+    "name": "Albus Dumbledore",
+    "age": "not said in what was read; very old",
+    "hair": "long silver hair and beard (from memory)",
+    "eyes": "blue, half-moon glasses (glasses from memory)",
+    "skin": "not said",
+    "build": "tall and thin (from memory); crooked nose",
+    "clothes": "long black travelling cloak and pointed hat (from memory)",
+    "carries": "wand; a ring with a cracked black stone; one hand blackened and withered",
+    "sure": "nose, eyes, hand, ring: sources; the rest from memory",
+    "source": [
+     "https://www.hp-lexicon.org/source/the-harry-potter-novels/hbp/hbp3/",
+     "https://www.hp-lexicon.org/source/the-harry-potter-novels/hbp/hbp4/",
+     "https://www.litcharts.com/lit/harry-potter-and-the-half-blood-prince/chapter-four-horace-slughorn"
+    ]
+   },
+   {
+    "name": "Vernon Dursley",
+    "age": "not said",
+    "hair": "dark, with a big moustache (from memory)",
+    "eyes": "not said",
+    "skin": "not said",
+    "build": "large, hardly any neck (from memory)",
+    "clothes": "dressing gown at that hour (from memory)",
+    "carries": "not said",
+    "sure": "only from memory",
+    "source": []
+   },
+   {
+    "name": "Petunia Dursley",
+    "age": "not said",
+    "hair": "blonde (from memory)",
+    "eyes": "not said",
+    "skin": "not said",
+    "build": "thin, bony, long neck (from memory)",
+    "clothes": "rubber gloves and a housecoat over her nightdress (from memory)",
+    "carries": "not said",
+    "sure": "only from memory",
+    "source": []
+   },
+   {
+    "name": "Dudley Dursley",
+    "age": "16",
+    "hair": "blond (from memory)",
+    "eyes": "not said",
+    "skin": "not said",
+    "build": "very large (from memory)",
+    "clothes": "pyjamas (from memory)",
+    "carries": "not said",
+    "sure": "only from memory",
+    "source": []
+   },
+   {
+    "name": "Horace Slughorn",
+    "age": "elderly",
+    "hair": "bald, with a huge silvery walrus moustache (from memory)",
+    "eyes": "round and bulging (from memory)",
+    "skin": "not said",
+    "build": "short and very fat",
+    "clothes": "pyjamas when he is found; later velvet jacket and waistcoat with straining buttons (from memory)",
+    "carries": "likes crystallised pineapple",
+    "sure": "elderly, squat, pyjamas, pineapple: sources; the rest from memory",
+    "source": [
+     "https://www.litcharts.com/lit/harry-potter-and-the-half-blood-prince/chapter-four-horace-slughorn",
+     "https://www.hp-lexicon.org/source/the-harry-potter-novels/hbp/hbp4/"
+    ]
+   },
+   {
+    "name": "Fred and George Weasley",
+    "age": "18 (from memory)",
+    "hair": "flaming red",
+    "eyes": "not said",
+    "skin": "freckled (from memory)",
+    "build": "stocky, alike as two drops of water (from memory)",
+    "clothes": "magenta shop robes",
+    "carries": "not said",
+    "sure": "hair and robes: one source",
+    "source": [
+     "https://www.hp-lexicon.org/source/the-harry-potter-novels/hbp/hbp6/"
+    ]
+   },
+   {
+    "name": "Draco Malfoy",
+    "age": "16",
+    "hair": "white-blond (from memory)",
+    "eyes": "grey (from memory)",
+    "skin": "pale, pointed face (from memory); looks ill by Christmas",
+    "build": "not said",
+    "clothes": "school robes",
+    "carries": "not said",
+    "sure": "looking ill: one source; the rest from memory",
+    "source": [
+     "https://www.litcharts.com/lit/harry-potter-and-the-half-blood-prince/chapter-fifteen-the-unbreakable-vow"
+    ]
+   },
+   {
+    "name": "Hermione Granger",
+    "age": "16, turns 17 in September (from memory)",
+    "hair": "brown and very bushy (from memory)",
+    "eyes": "brown (from memory)",
+    "skin": "not said",
+    "build": "not said",
+    "clothes": "school robes",
+    "carries": "a black eye in chapter 6, from a trick telescope (the telescope from memory)",
+    "sure": "the black eye: two sources",
+    "source": [
+     "https://www.hp-lexicon.org/source/the-harry-potter-novels/hbp/hbp6/",
+     "https://www.litcharts.com/lit/harry-potter-and-the-half-blood-prince/chapter-six-draco-s-detour"
+    ]
+   },
+   {
+    "name": "Ron Weasley",
+    "age": "16",
+    "hair": "red",
+    "eyes": "blue",
+    "skin": "freckled",
+    "build": "tall and gangling, long nose",
+    "clothes": "school robes; Quidditch robes on the day of the match",
+    "carries": "not said",
+    "sure": "only from memory",
+    "source": []
+   },
+   {
+    "name": "Katie Bell",
+    "age": "17 (from memory)",
+    "hair": "long enough to whip about in the wind; colour not said",
+    "eyes": "not said",
+    "skin": "not said",
+    "build": "not said",
+    "clothes": "not said",
+    "carries": "a brown paper package",
+    "sure": "two sources",
+    "source": [
+     "https://www.hp-lexicon.org/source/the-harry-potter-novels/hbp/hbp12/",
+     "https://www.litcharts.com/lit/harry-potter-and-the-half-blood-prince/chapter-twelve-silver-and-opals"
+    ]
+   },
+   {
+    "name": "Leanne",
+    "age": "not said",
+    "hair": "not said",
+    "eyes": "not said",
+    "skin": "not said",
+    "build": "not said",
+    "clothes": "not said",
+    "carries": "nothing said",
+    "sure": "only from memory",
+    "source": []
+   },
+   {
+    "name": "Luna Lovegood",
+    "age": "15",
+    "hair": "long, blonde, straggly (from memory)",
+    "eyes": "big, pale, silvery (from memory)",
+    "skin": "not said",
+    "build": "not said",
+    "clothes": "sparkling robes for the party; silver (the colour from memory)",
+    "carries": "not said",
+    "sure": "sparkling robes: one source",
+    "source": [
+     "https://www.litcharts.com/lit/harry-potter-and-the-half-blood-prince/chapter-fifteen-the-unbreakable-vow"
+    ]
+   },
+   {
+    "name": "Sanguini, a vampire",
+    "age": "not said",
+    "hair": "not said",
+    "eyes": "not said",
+    "skin": "dark shadows under his eyes",
+    "build": "tall and emaciated",
+    "clothes": "not said",
+    "carries": "not said",
+    "sure": "one source",
+    "source": [
+     "https://www.hp-lexicon.org/source/the-harry-potter-novels/hbp/hbp15/"
+    ]
+   },
+   {
+    "name": "Eldred Worple",
+    "age": "not said",
+    "hair": "not said",
+    "eyes": "not said",
+    "skin": "not said",
+    "build": "small, stout, with glasses",
+    "clothes": "not said",
+    "carries": "not said",
+    "sure": "one source",
+    "source": [
+     "https://www.hp-lexicon.org/source/the-harry-potter-novels/hbp/hbp15/"
+    ]
+   }
+  ],
+  "beware": [
+   "The film drops the visit to the Dursleys: Dumbledore picks Harry up at a London station. The mead scene is only in the book. (from memory)",
+   "On the train it is Tonks who finds Harry under the cloak; in the film it's Luna. (Tonks: Wikibooks; film from memory)",
+   "The film invents an attack on the Burrow at Christmas. (from memory)",
+   "Wikibooks says that the glasses 'bounce on the Dursleys' heads' and the Lexicon speaks of spilled drink; nobody is hurt, it's comic.",
+   "Who the Half-Blood Prince is mustn't be given away. The Lexicon pages say it openly.",
+   "Don't give away: what Draco's task is, that he's truly behind the necklace, what Dumbledore's hand means, what the memories lead to (the Horcruxes), Dumbledore's death and who kills him.",
+   "Sirius's death, at the end of book five, is spoken of from chapter 1. A description should say 'what his godfather left him' only if spoiling book five doesn't matter.",
+   "Ron did not have any luck potion; Harry only pretended. One of the two pages read tells it as if he had; LitCharts has it right."
+  ],
+  "note": "Where 'sure' says one or two sources, the events were read there. Small touches that weren't on those pages are named in 'only_from_memory' and should be checked before they're drawn or printed."
+ },
+ {
+  "title": "Harry Potter and the Deathly Hallows",
+  "year": 2007,
+  "author": "J. K. Rowling",
+  "series": "Harry Potter, number 7 of 7, the last",
+  "language": "English, the original language",
+  "warning": "The page-fetching limit ran out before this book's chapter pages could be opened. The publication facts were read. The moments are from memory, with the chapter titles checked against the Lexicon's list. They want checking before anybody writes from them; the addresses are in 'to_check'.",
+  "facts": [
+   {
+    "text": "The seventh and last book of the series.",
+    "sure": "one source",
+    "source": "https://www.hp-lexicon.org/source/the-harry-potter-novels/dh/"
+   },
+   {
+    "text": "Harry, Ron and Hermione don't go back to school. They set out by themselves to finish the task Dumbledore left them: to find and destroy the things that keep Voldemort from dying.",
+    "sure": "only from memory",
+    "source": "no page opened for this; from memory"
+   },
+   {
+    "text": "It opens as Harry, nearly seventeen, has to leave the Dursleys for good, because the magic that protected him there ends on his birthday.",
+    "sure": "only from memory",
+    "source": "no page opened for this; from memory"
+   },
+   {
+    "text": "Voldemort's people take over the Ministry of Magic, and the three friends live on the run, for a long time in a magic tent.",
+    "sure": "only from memory",
+    "source": "no page opened for this; from memory"
+   },
+   {
+    "text": "Along the way they come across an old wizarding fairy tale about three brothers who met Death, and a sign that keeps turning up.",
+    "sure": "only from memory",
+    "source": "no page opened for this; from memory"
+   },
+   {
+    "text": "It came out on 21 July 2007 in Britain and America.",
+    "sure": "one source",
+    "source": "https://www.hp-lexicon.org/source/the-harry-potter-novels/dh/"
+   },
+   {
+    "text": "The dedication is laid out on the page in the shape of a lightning bolt and is split seven ways: to six members of her family and to the reader who has stayed with Harry to the end.",
+    "sure": "one source",
+    "source": "https://www.hp-lexicon.org/source/the-harry-potter-novels/dh/"
+   },
+   {
+    "text": "At about 198,000 words it's longer than book six but shorter than book five.",
+    "sure": "one source",
+    "source": [
+     "https://www.hp-lexicon.org/source/the-harry-potter-novels/dh/",
+     "https://www.hp-lexicon.org/source/the-harry-potter-novels/hbp/",
+     "https://www.hp-lexicon.org/source/the-harry-potter-novels/op/"
+    ]
+   },
+   {
+    "text": "Translators who couldn't make anything of 'Hallows' were given another title to work from: Harry Potter and the Relics of Death.",
+    "sure": "one source",
+    "source": "https://www.hp-lexicon.org/source/the-harry-potter-novels/dh/"
+   },
+   {
+    "text": "The jacket of the American de luxe edition, by Mary GrandPré's hand, shows the three friends on the back of a dragon (the artist of that jacket from memory).",
+    "sure": "one source",
+    "source": "https://www.hp-lexicon.org/source/the-harry-potter-novels/dh/"
+   }
+  ],
+  "moments": [
+   {
+    "chapter": "4, The Seven Potters",
+    "where": "The sky over Little Whinging",
+    "hour": "Evening turning to night, late July",
+    "who": "Harry sits squeezed into the sidecar of a huge old motorbike, knees up, with his broom and his owl's cage. Hagrid fills the saddle beside him. The bike roars and lifts off the ground, with others on brooms around them.",
+    "things": [
+     "a big flying motorbike with a sidecar",
+     "Hagrid, enormous, in goggles",
+     "Harry folded into the sidecar",
+     "a snowy owl in a cage",
+     "roofs and gardens below"
+    ],
+    "why": "Harry has to be moved in secret. Six friends have drunk Polyjuice Potion and look exactly like him, so that seven Harrys leave at once. Hagrid carried him to the same house on the same bike when he was a baby.",
+    "detail": "When one of Harry's hairs goes into it, the potion turns a clear, bright gold, and in the kitchen Fred and George look at each other as two Harrys and are thrilled to be identical.",
+    "sure": "only from memory",
+    "source": "chapter title only: https://www.hp-lexicon.org/source/the-harry-potter-novels/dh/",
+    "only_from_memory": "everything in this entry"
+   },
+   {
+    "chapter": "7, The Will of Albus Dumbledore",
+    "where": "The small sitting room of the Burrow, the Weasleys' house",
+    "hour": "Evening of 31 July, Harry's seventeenth birthday",
+    "who": "The Minister for Magic lays out what Dumbledore has left the three friends: a silver lighter that takes in light for Ron, an old book of children's tales for Hermione, and for Harry the Golden Snitch from his very first match. Harry closes his hand round it while the Minister watches.",
+    "things": [
+     "three friends side by side on a sagging sofa",
+     "the Minister, with a mane of hair",
+     "a Golden Snitch with silver wings",
+     "a small worn book",
+     "a silver lighter",
+     "lanterns in the garden outside"
+    ],
+    "why": "The Minister hopes that the Snitch will open and show a secret. Nothing happens. Only afterwards does Harry remember how he caught that first one: in his mouth.",
+    "detail": "Out in the garden stands Mrs Weasley's cake: a Snitch the size of a beach ball.",
+    "sure": "only from memory",
+    "source": "chapter title only: https://www.hp-lexicon.org/source/the-harry-potter-novels/dh/",
+    "only_from_memory": "everything in this entry"
+   },
+   {
+    "chapter": "8, The Wedding",
+    "where": "A white marquee in the orchard beside the Burrow",
+    "hour": "Evening of 1 August, summer",
+    "who": "In the middle of the dance floor a big silver lynx, all light, lands among the dancers. Everyone stops. It opens its mouth and speaks with the deep slow voice of Kingsley Shacklebolt.",
+    "things": [
+     "a marquee with golden chairs and lanterns",
+     "dancers standing frozen",
+     "a shining silver lynx",
+     "Hermione in lilac",
+     "Harry looking like a red-haired stranger"
+    ],
+    "why": "It's the wedding of Bill and Fleur. The message is that the Ministry has fallen and that they are coming. The guests scatter, and Hermione grabs Harry and Ron and gets them away.",
+    "detail": "Harry is at the wedding disguised as a red-haired Weasley cousin called Barny.",
+    "sure": "only from memory",
+    "source": "chapter title only: https://www.hp-lexicon.org/source/the-harry-potter-novels/dh/",
+    "only_from_memory": "everything in this entry"
+   },
+   {
+    "chapter": "9, A Place to Hide",
+    "where": "A dark side street off Tottenham Court Road, London",
+    "hour": "Late on a Saturday night, still 1 August; people coming out of the pubs",
+    "who": "Hermione, still in her party dress, puts her arm up to the elbow into a tiny beaded evening bag and pulls out jeans, a sweatshirt, and the Invisibility Cloak. Harry and Ron can't believe their eyes.",
+    "things": [
+     "a grubby alley with neon light at the end",
+     "a tiny purple beaded bag",
+     "an arm much too far inside it",
+     "clothes and books coming out",
+     "Harry and Ron in dress robes"
+    ],
+    "why": "They've fled from the wedding with what they stand up in, but Hermione has had everything packed for days, just in case. Minutes later they're attacked in an all-night café.",
+    "detail": "When she shakes the bag it booms like a loaded hold: the books have fallen over in there.",
+    "sure": "only from memory",
+    "source": "chapter title only: https://www.hp-lexicon.org/source/the-harry-potter-novels/dh/",
+    "only_from_memory": "everything in this entry"
+   },
+   {
+    "chapter": "10, Kreacher's Tale",
+    "where": "The basement kitchen of number twelve, Grimmauld Place",
+    "hour": "By day, early August",
+    "who": "The old house-elf Kreacher sits on the floor and tells, sobbing, what his young master Regulus once asked of him. Harry kneels by him, and gives him Regulus's locket to keep.",
+    "things": [
+     "a gloomy basement kitchen with a long table",
+     "a small, very old house-elf with bat ears",
+     "a gold locket",
+     "Harry on his knees",
+     "Hermione in tears"
+    ],
+    "why": "Until now Harry could only hate Kreacher. A kind word changes everything: the elf goes to work for them, and before long the kitchen shines and there's soup.",
+    "detail": "The gift so overwhelms Kreacher that it takes them half an hour to quiet him.",
+    "sure": "only from memory",
+    "source": "chapter title only: https://www.hp-lexicon.org/source/the-harry-potter-novels/dh/",
+    "only_from_memory": "everything in this entry. The locket he is given is the false one from the end of book six."
+   },
+   {
+    "chapter": "12, Magic is Might",
+    "where": "The entrance hall of the Ministry of Magic, now dark",
+    "hour": "Morning, 2 September",
+    "who": "Harry, Ron and Hermione, each in the shape of somebody who works there, stand small before a huge statue in black stone: a witch and a wizard on carved thrones.",
+    "things": [
+     "a vast dim hall with fireplaces",
+     "a giant black statue",
+     "the words MAGIC IS MIGHT",
+     "three strangers in robes: a tall man with a beard, a small thin man, a little grey-haired woman"
+    ],
+    "why": "They have come for a locket that somebody at the Ministry is wearing. Then Hermione sees what the thrones are made of: carved Muggles, twisted and heaped into the shape of chairs.",
+    "detail": "To get in, the staff have to stand in a lavatory in a public toilet and flush themselves.",
+    "sure": "statue: one source; the scene only from memory",
+    "source": [
+     "https://www.hp-lexicon.org/thing/fountain-of-magical-brethren",
+     "chapter title: https://www.hp-lexicon.org/source/the-harry-potter-novels/dh/"
+    ],
+    "only_from_memory": "who stands there, their disguises, the date and the toilets"
+   },
+   {
+    "chapter": "15, The Goblin's Revenge",
+    "where": "A steep wooded river bank, by night in the wild",
+    "hour": "Dusk going into night, autumn",
+    "who": "Harry, Ron and Hermione sit in the mouth of their invisible tent with flesh-coloured strings in their ears. Below them, by the water, strangers have lit a fire and are cooking salmon: a few wizards on the run and two goblins.",
+    "things": [
+     "a tent among trees",
+     "three friends listening, long strings running down the bank",
+     "a small camp fire",
+     "two goblins and a few men round it",
+     "a river"
+    ],
+    "why": "They mustn't be heard or seen. They pick up news from school, and learn something about the sword of Gryffindor that sets everything moving again.",
+    "detail": "One of those round the fire is their own classmate Dean Thomas, and they can't let him know they're there.",
+    "sure": "only from memory",
+    "source": "chapter title only: https://www.hp-lexicon.org/source/the-harry-potter-novels/dh/",
+    "only_from_memory": "everything in this entry"
+   },
+   {
+    "chapter": "16, Godric's Hollow",
+    "where": "The snowy square of the village of Godric's Hollow",
+    "hour": "Christmas Eve, dusk to dark; snow lies and the church windows are lit",
+    "who": "Harry and Hermione stop at the war memorial. As they come close it changes: now it is a statue of a man with untidy hair and glasses, a woman with long hair, and a baby in her arms.",
+    "things": [
+     "a village square in deep snow",
+     "Christmas lights",
+     "a statue of two parents and a baby",
+     "snow on the stone heads like white caps",
+     "Harry and Hermione, small in front",
+     "the little church"
+    ],
+    "why": "Harry sees the place where he was born for the first time, and in the churchyard finds his parents' grave. Muggles see only an ordinary obelisk.",
+    "detail": "At the grave Hermione draws a circle in the air with her wand, and a wreath of Christmas roses appears that Harry lays down.",
+    "sure": "only from memory",
+    "source": "chapter title only: https://www.hp-lexicon.org/source/the-harry-potter-novels/dh/",
+    "only_from_memory": "everything in this entry. In the book the two are disguised as a middle-aged Muggle couple at this point."
+   }
+  ],
+  "people": [
+   {
+    "name": "Harry Potter",
+    "age": "16, turning 17 on 31 July",
+    "hair": "black, untidy, never lies flat",
+    "eyes": "bright green, behind round glasses",
+    "skin": "not said beyond a thin lightning-shaped scar on the forehead",
+    "build": "thin, not very tall as an adult",
+    "clothes": "jeans, jumper, jacket",
+    "carries": "wand of holly; a small pouch round his neck, given by Hagrid; the Snitch",
+    "sure": "only from memory",
+    "source": []
+   },
+   {
+    "name": "Rubeus Hagrid",
+    "age": "not said",
+    "hair": "wild, tangled, black; bushy beard",
+    "eyes": "black, like beetles",
+    "skin": "not said",
+    "build": "enormous, twice as tall as a man and much wider",
+    "clothes": "heavy coat, goggles on the motorbike",
+    "carries": "a pink flowered umbrella",
+    "sure": "only from memory",
+    "source": []
+   },
+   {
+    "name": "Ron Weasley",
+    "age": "17",
+    "hair": "red",
+    "eyes": "blue",
+    "skin": "freckled",
+    "build": "tall, lanky, long nose",
+    "clothes": "not said",
+    "carries": "the silver Deluminator, looks like a cigarette lighter",
+    "sure": "only from memory",
+    "source": []
+   },
+   {
+    "name": "Hermione Granger",
+    "age": "17, turns 18 in September",
+    "hair": "brown, bushy; sleek and shiny for the wedding",
+    "eyes": "brown",
+    "skin": "not said",
+    "build": "not said",
+    "clothes": "at the wedding a floaty lilac dress with high heels to match; later jeans and coat",
+    "carries": "the small beaded bag that everything goes into; her wand; the book of tales",
+    "sure": "only from memory",
+    "source": []
+   },
+   {
+    "name": "Rufus Scrimgeour, Minister for Magic",
+    "age": "not said",
+    "hair": "tawny mane streaked with grey, like an old lion; bushy eyebrows",
+    "eyes": "yellowish, behind wire glasses",
+    "skin": "not said",
+    "build": "limps",
+    "clothes": "not said",
+    "carries": "a walking stick",
+    "sure": "lion's mane and worn face: one source (book six); the rest from memory",
+    "source": [
+     "https://en.wikibooks.org/wiki/Muggles%27_Guide_to_Harry_Potter/Books/Half-Blood_Prince/Print_version"
+    ]
+   },
+   {
+    "name": "Kreacher",
+    "age": "very old",
+    "hair": "bald, white hair growing from his bat ears",
+    "eyes": "bloodshot, watery grey",
+    "skin": "pale, hanging in folds",
+    "build": "small, snout-like nose",
+    "clothes": "a filthy rag round the middle; later a snow-white towel",
+    "carries": "the locket round his neck",
+    "sure": "only from memory",
+    "source": []
+   },
+   {
+    "name": "Harry as Barny / as Runcorn",
+    "age": "not said",
+    "hair": "red and curly / black beard",
+    "eyes": "not said",
+    "skin": "not said",
+    "build": "boyish / very tall and powerful",
+    "clothes": "wedding robes / dark robes",
+    "carries": "not said",
+    "sure": "only from memory",
+    "source": []
+   },
+   {
+    "name": "Dean Thomas",
+    "age": "17",
+    "hair": "not said",
+    "eyes": "not said",
+    "skin": "black",
+    "build": "tall",
+    "clothes": "not said",
+    "carries": "not said",
+    "sure": "only from memory",
+    "source": []
+   },
+   {
+    "name": "Griphook and Gornuk, goblins",
+    "age": "not said",
+    "hair": "not said",
+    "eyes": "not said",
+    "skin": "not said",
+    "build": "small, long fingers, large domed heads",
+    "clothes": "not said",
+    "carries": "not said",
+    "sure": "only from memory",
+    "source": []
+   },
+   {
+    "name": "James and Lily Potter, as statues",
+    "age": "not said",
+    "hair": "he untidy, she long",
+    "eyes": "not said",
+    "skin": "not said",
+    "build": "he with glasses, she with a kind pretty face",
+    "clothes": "not said",
+    "carries": "not said",
+    "sure": "only from memory",
+    "source": []
+   }
+  ],
+  "beware": [
+   "Two deaths come during the flight in chapter 4 and 5 (Hedwig the owl and Mad-Eye Moody). Show the take-off only, and nothing of what follows.",
+   "This whole book spoils book six: Dumbledore is dead from page one. A description can hardly avoid that he has left them a task.",
+   "In the film Harry goes to the wedding, and to Godric's Hollow, as himself. In the book he's disguised both times.",
+   "The film's dance of Harry and Hermione in the tent isn't in the book.",
+   "The two Kreacher chapters, and why he changes, are nearly gone from the film.",
+   "What 'Hallows' are should be left for the reader: don't explain it in the description. The same goes for the sign that keeps turning up.",
+   "Don't give away: who dies at Hogwarts, what Harry himself carries, whose side Snape is on, who sent the silver doe, the last chapter 'nineteen years later', that Ron leaves and comes back, who waits for them in Godric's Hollow.",
+   "The silver doe is chapter 19 of 36, just past the middle, so it isn't listed here.",
+   "The things on the statue's thrones are naked human bodies in stone. In a book for a family home a hint is enough."
+  ],
+  "to_check": [
+   "https://www.hp-lexicon.org/source/the-harry-potter-novels/dh/dh4",
+   "https://www.hp-lexicon.org/source/the-harry-potter-novels/dh/dh7",
+   "https://www.hp-lexicon.org/source/the-harry-potter-novels/dh/dh8",
+   "https://www.hp-lexicon.org/source/the-harry-potter-novels/dh/dh9",
+   "https://www.hp-lexicon.org/source/the-harry-potter-novels/dh/dh10",
+   "https://www.hp-lexicon.org/source/the-harry-potter-novels/dh/dh12",
+   "https://www.hp-lexicon.org/source/the-harry-potter-novels/dh/dh15",
+   "https://www.hp-lexicon.org/source/the-harry-potter-novels/dh/dh16"
+  ],
+  "note": "Where 'sure' says one or two sources, the events were read there. Small touches that weren't on those pages are named in 'only_from_memory' and should be checked before they're drawn or printed."
+ },
+ {
+  "title": "Harry Potter en die Kamer van Geheimenisse",
+  "original_title": "Harry Potter and the Chamber of Secrets",
+  "year": 1998,
+  "year_of_translation": null,
+  "author": "J. K. Rowling",
+  "series": "Harry Potter, number 2 of 7",
+  "language": "Afrikaans, translated from English. The translator is Janie Oosthuysen and the publisher Human & Rousseau (both from memory; a bookseller's listing names her as the translator of the third book). The year of the Afrikaans edition could not be confirmed and is left empty rather than guessed. How she turned the names of people and places into Afrikaans wasn't found either: take the names from the book on the shelf.",
+  "warning": "The page-fetching limit ran out before this book's chapter pages could be opened. Only chapter 7 was read in a source. The rest is from memory, with the chapter titles checked against LitCharts' list. It wants checking before anybody writes from it; the addresses are in 'to_check'.",
+  "facts": [
+   {
+    "text": "The second of seven, first published in English in July 1998. Harry is twelve and in his second year.",
+    "sure": "only from memory",
+    "source": "no page opened for this; from memory"
+   },
+   {
+    "text": "In the summer a house-elf named Dobby turns up in Harry's bedroom and begs him not to go back to Hogwarts, because something terrible is going to happen there.",
+    "sure": "only from memory",
+    "source": "no page opened for this; from memory"
+   },
+   {
+    "text": "Harry goes all the same, and not by train: he and Ron miss it and take Mr Weasley's flying car.",
+    "sure": "only from memory",
+    "source": "no page opened for this; from memory"
+   },
+   {
+    "text": "At Halloween a message appears on a wall: the Chamber of Secrets has been opened. After that pupils are found turned to stone, and people begin to think Harry is behind it.",
+    "sure": "only from memory",
+    "source": "no page opened for this; from memory"
+   },
+   {
+    "text": "New here are the vain teacher Gilderoy Lockhart, the Burrow where the Weasleys live, and Ron's little sister Ginny in her first year at school.",
+    "sure": "only from memory",
+    "source": "no page opened for this; from memory"
+   },
+   {
+    "text": "It's the book in which the reader first hears of pure blood and of the insult 'Mudblood', which Draco Malfoy throws at Hermione.",
+    "sure": "one source",
+    "source": "https://www.litcharts.com/lit/harry-potter-and-the-chamber-of-secrets/chapter-7-mudbloods-and-murmurs"
+   },
+   {
+    "text": "Rowling dedicated it to Séan Harris, a friend from her school days who had a turquoise Ford Anglia; hence the flying car.",
+    "sure": "only from memory",
+    "source": "no page opened for this; from memory"
+   },
+   {
+    "text": "It won the Smarties Prize for children's books, as the first one had.",
+    "sure": "only from memory",
+    "source": "no page opened for this; from memory"
+   }
+  ],
+  "moments": [
+   {
+    "chapter": "2, Dobby's Warning",
+    "where": "Harry's small bedroom at number four, Privet Drive",
+    "hour": "Evening of 31 July, Harry's twelfth birthday",
+    "who": "A little creature with bat ears sits on Harry's bed and bursts into tears because Harry has politely asked him to sit down. Harry tries desperately to keep him quiet.",
+    "things": [
+     "a small shabby bedroom",
+     "a small creature in an old pillowcase",
+     "enormous green eyes and bat ears",
+     "Harry with a finger to his lips",
+     "an owl in a cage"
+    ],
+    "why": "Downstairs the Dursleys have important guests, and Harry has to pretend he isn't there. Dobby warns him not to go back to school. When Harry won't promise, Dobby lets Aunt Petunia's splendid pudding crash to the floor, and Harry gets the blame.",
+    "detail": "Whenever Dobby says something bad about his masters he punishes himself; he hits himself on the head with Harry's desk lamp.",
+    "sure": "only from memory",
+    "source": "chapter title only: https://www.litcharts.com/lit/harry-potter-and-the-chamber-of-secrets/chapter-7-mudbloods-and-murmurs",
+    "only_from_memory": "everything in this entry"
+   },
+   {
+    "chapter": "3, The Burrow",
+    "where": "Outside the first-floor window of number four, Privet Drive",
+    "hour": "Middle of the night, moonlight, early August",
+    "who": "An old turquoise car hangs in the air at Harry's window, with Ron leaning out and the twins in front. A rope runs from the car to the bars on the window, and the bars fly off with a crunch.",
+    "things": [
+     "a turquoise Ford Anglia in mid-air",
+     "a window with iron bars and a rope",
+     "Ron, Fred and George, red-haired",
+     "Harry in pyjamas",
+     "moon and neat roofs"
+    ],
+    "why": "Uncle Vernon has locked Harry in, with bars on the window and food through a flap. The Weasley brothers fetch him. At the last moment Uncle Vernon gets him by the ankle, but they pull harder.",
+    "detail": "They nearly get away in silence, and then Hedwig screeches because she has been forgotten.",
+    "sure": "only from memory",
+    "source": "chapter title only: https://www.litcharts.com/lit/harry-potter-and-the-chamber-of-secrets/chapter-7-mudbloods-and-murmurs",
+    "only_from_memory": "everything in this entry"
+   },
+   {
+    "chapter": "3, The Burrow",
+    "where": "The overgrown garden of the Burrow, the Weasleys' crooked house",
+    "hour": "Early next morning, soon after sunrise",
+    "who": "Ron grabs a gnome by the ankles, swings it round and round over his head and lets it fly over the hedge. Harry, trying his first, gets bitten.",
+    "things": [
+     "a crooked house of several storeys with chimneys",
+     "a wild garden with a pond",
+     "a small leathery gnome with a head like a potato",
+     "Ron swinging it round",
+     "Harry with a gnome hanging from his finger"
+    ],
+    "why": "It's the punishment for taking the car: the boys have to clear the garden of gnomes. For Harry this is the most wonderful house he has ever been in.",
+    "detail": "The gnomes come out to watch as soon as they hear there's a de-gnoming going on, and all of them wander back afterwards.",
+    "sure": "only from memory",
+    "source": "chapter title only: https://www.litcharts.com/lit/harry-potter-and-the-chamber-of-secrets/chapter-7-mudbloods-and-murmurs",
+    "only_from_memory": "everything in this entry"
+   },
+   {
+    "chapter": "4, At Flourish and Blotts",
+    "where": "A packed bookshop in Diagon Alley, London",
+    "hour": "Around the middle of the day in August",
+    "who": "Gilderoy Lockhart, all in forget-me-not blue, pulls Harry to the front, clamps an arm round him and beams at the camera of the Daily Prophet. Harry would like to sink through the floor.",
+    "things": [
+     "shelves and piles of books",
+     "many portraits of the same smiling, winking face",
+     "Lockhart in blue with a pointed hat at an angle",
+     "a photographer with a big black smoking camera",
+     "Harry, red in the face"
+    ],
+    "why": "Lockhart is signing his life story, and grabs the famous Harry for the front page. He announces that he's to teach at Hogwarts, and gives Harry all his books. Harry tips them into Ginny's cauldron.",
+    "detail": "The camera gives off puffs of purple smoke with every flash.",
+    "sure": "only from memory",
+    "source": "chapter title only: https://www.litcharts.com/lit/harry-potter-and-the-chamber-of-secrets/chapter-7-mudbloods-and-murmurs",
+    "only_from_memory": "everything in this entry"
+   },
+   {
+    "chapter": "5, The Whomping Willow",
+    "where": "The grounds of Hogwarts castle",
+    "hour": "Night, 1 September",
+    "who": "The flying car has given up and is stuck in a tree, and the tree is hitting back: thick knotted branches hammer the roof while Harry and Ron crouch inside.",
+    "things": [
+     "a huge old willow with branches like fists",
+     "a battered turquoise car",
+     "Harry and Ron in the front seats",
+     "the lit castle behind",
+     "headlamps in the dark"
+    ],
+    "why": "They couldn't get through the barrier to the train, and flew after it all day. The car throws them out, trunks and all, and drives off into the forest, offended. They are nearly expelled.",
+    "detail": "Ron's wand is broken in the crash and hangs together by a few splinters; that goes on causing trouble all year.",
+    "sure": "only from memory",
+    "source": "chapter title only: https://www.litcharts.com/lit/harry-potter-and-the-chamber-of-secrets/chapter-7-mudbloods-and-murmurs",
+    "only_from_memory": "everything in this entry"
+   },
+   {
+    "chapter": "6, Gilderoy Lockhart",
+    "where": "Greenhouse Three at Hogwarts",
+    "hour": "Morning of the first day of lessons, 2 September",
+    "who": "Professor Sprout pulls a tufty plant from its pot, and instead of roots there comes out a muddy, ugly, bawling baby with leaves growing out of its head. Everyone stands there in earmuffs.",
+    "things": [
+     "a hot greenhouse full of plants",
+     "a screaming Mandrake baby",
+     "a big plant pot",
+     "Professor Sprout in a patched hat",
+     "Harry, Ron and Hermione with earmuffs"
+    ],
+    "why": "The cry of a grown Mandrake kills whoever hears it; these are still young and would only knock you out for hours. They have to be repotted, and later in the year they turn out to be badly needed.",
+    "detail": "There's a scramble when the earmuffs are handed out, because nobody wants to end up with the pink fluffy pair.",
+    "sure": "only from memory",
+    "source": "chapter title only: https://www.litcharts.com/lit/harry-potter-and-the-chamber-of-secrets/chapter-7-mudbloods-and-murmurs",
+    "only_from_memory": "everything in this entry"
+   },
+   {
+    "chapter": "7, Mudbloods and Murmurs",
+    "where": "Hagrid's wooden hut at the edge of the forest",
+    "hour": "Saturday morning, the first weekend of term",
+    "who": "Ron sits bent over a basin and brings up slugs. Hagrid stands by quite calmly: better out than in. Harry and Hermione look on, worried.",
+    "things": [
+     "Hagrid's one-room hut",
+     "a big basin or bucket",
+     "slugs",
+     "Ron, green in the face",
+     "Hagrid",
+     "Harry and Hermione"
+    ],
+    "why": "On the Quidditch pitch Draco Malfoy called Hermione a Mudblood. Ron tried to curse him, but his broken wand fired backwards. Hagrid explains what the word means and says that there's no spell Hermione can't do.",
+    "detail": "Hagrid has been teasing Lockhart: he tells Harry he said Harry didn't need to give out signed photos, being more famous than Lockhart as it is.",
+    "sure": "one source",
+    "source": "https://www.litcharts.com/lit/harry-potter-and-the-chamber-of-secrets/chapter-7-mudbloods-and-murmurs",
+    "only_from_memory": "The words 'better out than in', the big boarhound Fang, and the giant pumpkins in the garden. LitCharts speaks of a bucket; from memory it's a big copper basin."
+   },
+   {
+    "chapter": "8, The Deathday Party",
+    "where": "A large, cold dungeon at Hogwarts",
+    "hour": "Halloween evening, 31 October",
+    "who": "Harry, Ron and Hermione, the only living guests, stand shivering among hundreds of floating pearly ghosts. Nearly Headless Nick receives them with a sweeping bow.",
+    "things": [
+     "a dungeon hung in black",
+     "black candles burning blue",
+     "a crowd of see-through ghosts",
+     "Nearly Headless Nick in ruff and plumed hat",
+     "a table with mouldy food",
+     "three shivering friends"
+    ],
+    "why": "Harry promised to come to the five hundredth anniversary of Nick's death. The three miss the Halloween feast for it, and on the way back Harry hears a voice that nobody else hears.",
+    "detail": "The food has been left to rot on purpose, so that the ghosts can almost taste it, and the music comes from thirty musical saws.",
+    "sure": "only from memory",
+    "source": "chapter title only: https://www.litcharts.com/lit/harry-potter-and-the-chamber-of-secrets/chapter-7-mudbloods-and-murmurs",
+    "only_from_memory": "everything in this entry"
+   }
+  ],
+  "people": [
+   {
+    "name": "Harry Potter",
+    "age": "12 on 31 July",
+    "hair": "black, untidy, never lies flat",
+    "eyes": "bright green, behind round glasses",
+    "skin": "not said beyond a thin lightning-shaped scar on the forehead",
+    "build": "small and skinny for his age",
+    "clothes": "Dudley's old clothes, far too big; black school robes later",
+    "carries": "wand; his owl Hedwig",
+    "sure": "only from memory",
+    "source": []
+   },
+   {
+    "name": "Dobby, a house-elf",
+    "age": "not said",
+    "hair": "not said",
+    "eyes": "huge, round and green, like tennis balls",
+    "skin": "not said",
+    "build": "very small, long thin nose, bat-like ears",
+    "clothes": "an old pillowcase with holes for arms and legs",
+    "carries": "not said",
+    "sure": "only from memory",
+    "source": []
+   },
+   {
+    "name": "Ron Weasley",
+    "age": "12",
+    "hair": "red",
+    "eyes": "blue",
+    "skin": "freckled",
+    "build": "tall and thin, long nose",
+    "clothes": "hand-me-downs; robes a little short",
+    "carries": "a broken wand held together with tape, from chapter 6",
+    "sure": "broken wand: one source",
+    "source": [
+     "https://www.litcharts.com/lit/harry-potter-and-the-chamber-of-secrets/chapter-7-mudbloods-and-murmurs"
+    ]
+   },
+   {
+    "name": "Fred and George Weasley",
+    "age": "14",
+    "hair": "red",
+    "eyes": "not said",
+    "skin": "freckled",
+    "build": "twins, shorter and stockier than Ron",
+    "clothes": "not said",
+    "carries": "not said",
+    "sure": "only from memory",
+    "source": []
+   },
+   {
+    "name": "Hermione Granger",
+    "age": "12, turns 13 in September",
+    "hair": "brown and bushy",
+    "eyes": "brown",
+    "skin": "not said",
+    "build": "rather large front teeth",
+    "clothes": "school robes",
+    "carries": "books",
+    "sure": "only from memory",
+    "source": []
+   },
+   {
+    "name": "Gilderoy Lockhart",
+    "age": "not said",
+    "hair": "wavy, golden blond",
+    "eyes": "blue",
+    "skin": "gleaming white teeth",
+    "build": "not said",
+    "clothes": "robes in forget-me-not blue and other bright colours, hat worn at an angle",
+    "carries": "signed photographs of himself, a peacock quill",
+    "sure": "only from memory",
+    "source": []
+   },
+   {
+    "name": "Professor Sprout",
+    "age": "not said",
+    "hair": "grey, flyaway",
+    "eyes": "not said",
+    "skin": "not said",
+    "build": "small and squat",
+    "clothes": "patched hat, earth on her clothes",
+    "carries": "not said",
+    "sure": "only from memory",
+    "source": []
+   },
+   {
+    "name": "Hagrid",
+    "age": "not said",
+    "hair": "wild black hair and beard",
+    "eyes": "black",
+    "skin": "not said",
+    "build": "gigantic",
+    "clothes": "moleskin coat with many pockets",
+    "carries": "a pink flowered umbrella",
+    "sure": "only from memory",
+    "source": []
+   },
+   {
+    "name": "Nearly Headless Nick, a ghost",
+    "age": "not said",
+    "hair": "long and curly",
+    "eyes": "not said",
+    "skin": "pearly white, see-through",
+    "build": "not said",
+    "clothes": "tunic with a ruff, plumed hat; his head hangs on by a shred",
+    "carries": "not said",
+    "sure": "only from memory",
+    "source": []
+   },
+   {
+    "name": "Garden gnomes",
+    "age": "not said",
+    "hair": "not said",
+    "eyes": "not said",
+    "skin": "leathery, brown",
+    "build": "about 25 cm, large knobbly bald head like a potato, horny little feet",
+    "clothes": "not said",
+    "carries": "not said",
+    "sure": "only from memory",
+    "source": []
+   },
+   {
+    "name": "Mandrake",
+    "age": "not said",
+    "hair": "leaves growing out of its head",
+    "eyes": "not said",
+    "skin": "pale green, blotchy",
+    "build": "like a newborn baby, muddy",
+    "clothes": "not said",
+    "carries": "not said",
+    "sure": "only from memory",
+    "source": []
+   }
+  ],
+  "beware": [
+   "In the film the train comes up behind the car and Harry nearly falls out of the door; none of that is in the book. (from memory)",
+   "The Deathday party isn't in the film at all. (from memory)",
+   "The film's Mandrake scene has Neville fainting; in the book he isn't the point, and the earmuffs are. (from memory)",
+   "The car is turquoise in both.",
+   "The title page is in Afrikaans, so a description should say that the reader has the Afrikaans translation, not the English book.",
+   "'Mudblood' is a nasty term in the story. If a caption needs it, say so plainly or leave it out.",
+   "Don't give away: whose diary it is, who opened the Chamber, what lives in it and how it kills, who the heir is, who Dobby's masters are, what Lockhart really did, why Harry alone hears the voice.",
+   "The writing on the wall and Mrs Norris hanging stiff beside it close chapter 8; it's a famous picture but it is the first shock of the mystery, so it's mentioned only here.",
+   "LitCharts has Hagrid saying he told Lockhart about Harry's fame as a joke; it's Hagrid's teasing, not a rumour spread by Lockhart."
+  ],
+  "to_check": [
+   "https://www.hp-lexicon.org/source/the-harry-potter-novels/cs/",
+   "https://www.hp-lexicon.org/source/the-harry-potter-novels/cs/cs2/",
+   "https://www.hp-lexicon.org/source/the-harry-potter-novels/cs/cs3/",
+   "https://www.hp-lexicon.org/source/the-harry-potter-novels/cs/cs4/",
+   "https://www.hp-lexicon.org/source/the-harry-potter-novels/cs/cs5/",
+   "https://www.hp-lexicon.org/source/the-harry-potter-novels/cs/cs6/",
+   "https://www.hp-lexicon.org/source/the-harry-potter-novels/cs/cs8/",
+   "https://alltheprettybooks.net/south-africa (Afrikaans editions, with years)",
+   "https://ajol.info/index.php/jlt/article/view/6014/13021 (article on the Afrikaans names)"
+  ],
+  "note": "Where 'sure' says one or two sources, the events were read there. Small touches that weren't on those pages are named in 'only_from_memory' and should be checked before they're drawn or printed."
+ }
+]

@@ -1,0 +1,1205 @@
+[
+ {
+  "key": "w02",
+  "title": "Harry Potter and the Goblet of Fire",
+  "claims": [
+   {
+    "where": "about",
+    "claim": "Harry's fourth year; two foreign schools come to Hogwarts for the Triwizard Tournament",
+    "verdict": "right",
+    "source": "Wikipedia [wording unchanged; verdict of the earlier readings, not looked up again]",
+    "better": ""
+   },
+   {
+    "where": "about",
+    "claim": "Three dangerous tasks for one champion from each school",
+    "verdict": "right",
+    "source": "Wikipedia; Wikibooks Muggles' Guide ch. 16 [wording unchanged; verdict of the earlier readings, not looked up again]",
+    "better": ""
+   },
+   {
+    "where": "about",
+    "claim": "Harry is too young to enter",
+    "verdict": "right",
+    "source": "Wikibooks ch. 16: nobody under 17 may enter; he is 14 [wording unchanged; verdict of the earlier readings, not looked up again]",
+    "better": ""
+   },
+   {
+    "where": "about",
+    "claim": "The Goblet gives his name as well, and nobody knows who put it in",
+    "verdict": "right",
+    "source": "Wikibooks ch. 16 [wording unchanged; verdict of the earlier readings, not looked up again]",
+    "better": ""
+   },
+   {
+    "where": "about",
+    "claim": "Fourth book of the seven",
+    "verdict": "right",
+    "source": "Wikipedia [wording unchanged; verdict of the earlier readings, not looked up again]",
+    "better": ""
+   },
+   {
+    "where": "year",
+    "claim": "First published 2000",
+    "verdict": "right",
+    "source": "Wikipedia: 8 July 2000 [wording unchanged; verdict of the earlier readings, not looked up again]",
+    "better": ""
+   },
+   {
+    "where": 1,
+    "claim": "The Weasleys come to fetch Harry through the fireplace, as wizards do",
+    "verdict": "right",
+    "source": "hp-lexicon.org ch. 4; Shmoop ch. 4 (Floo network) [wording unchanged; verdict of the earlier readings, not looked up again]",
+    "better": ""
+   },
+   {
+    "where": 1,
+    "claim": "Mr Weasley blasts his way into the living room",
+    "verdict": "right",
+    "source": "Shmoop ch. 4; Reactor reread [wording unchanged; verdict of the earlier readings, not looked up again]",
+    "better": ""
+   },
+   {
+    "where": 1,
+    "claim": "His uncle's fireplace is boarded up",
+    "verdict": "right",
+    "source": "Shmoop ch. 4; LitCharts ch. 4 [wording unchanged; verdict of the earlier readings, not looked up again]",
+    "better": ""
+   },
+   {
+    "where": 1,
+    "claim": "In a cloud of rubble",
+    "verdict": "right",
+    "source": "The words are the book's own (from memory of the text, beyond doubt; no open source quoted it). The Lexicon (ch. 4) has \"blasted away half his living room wall\" [wording unchanged; verdict of the earlier readings, not looked up again]",
+    "better": ""
+   },
+   {
+    "where": 2,
+    "claim": "Three schools hold a dangerous tournament, and a cup of blue flames picks a champion for each",
+    "verdict": "right",
+    "source": "Wikipedia; Wikibooks ch. 16 (blue-white flames) [wording unchanged; verdict of the earlier readings, not looked up again]",
+    "better": ""
+   },
+   {
+    "where": 2,
+    "claim": "Then it throws out a fourth name: Harry Potter",
+    "verdict": "right",
+    "source": "Wikibooks ch. 16 [wording unchanged; verdict of the earlier readings, not looked up again]",
+    "better": ""
+   },
+   {
+    "where": 2,
+    "claim": "He is too young and never entered",
+    "verdict": "right",
+    "source": "Wikibooks ch. 16 [wording unchanged; verdict of the earlier readings, not looked up again]",
+    "better": ""
+   },
+   {
+    "where": 3,
+    "claim": "One night Hagrid takes him along to the edge of the forest",
+    "verdict": "right",
+    "source": "SparkNotes section 10: at midnight, following Hagrid into the Forbidden Forest ('deep into' there; Shmoop ch. 19 has the edge) [same claim as before]",
+    "better": ""
+   },
+   {
+    "where": 3,
+    "claim": "To show him what the first task will be",
+    "verdict": "right",
+    "source": "SparkNotes section 10; LitCharts ch. 19 [same claim as before]",
+    "better": ""
+   },
+   {
+    "where": 3,
+    "claim": "An enormous dragon rears up there",
+    "verdict": "right",
+    "source": "Shmoop, Fear quotes 19.95: 'Four fully grown, enormous, vicious-looking dragons were rearing onto their hind legs inside an enclosure'. There are FOUR of them (SparkNotes too): the singular isn't false, but the caption doesn't say that there are more",
+    "better": "optional: 'The first of four enormous dragons rears up behind a fence there'"
+   },
+   {
+    "where": 3,
+    "claim": "Behind a fence",
+    "verdict": "right",
+    "source": "Same quotation (an enclosure fenced with thick planks), as read in the third reading",
+    "better": ""
+   },
+   {
+    "where": 3,
+    "claim": "It spits fire into the dark",
+    "verdict": "right",
+    "source": "Shmoop quotation as read in the third reading: torrents of fire shoot into the dark sky from the dragons' mouths; so it holds for each",
+    "better": ""
+   },
+   {
+    "where": 3,
+    "claim": "Order; nothing given away from the second half",
+    "verdict": "right",
+    "source": "Chapters 4, 16 and 19 of 37",
+    "better": ""
+   }
+  ]
+ },
+ {
+  "key": "w05",
+  "title": "Assassin's Apprentice",
+  "claims": [
+   {
+    "where": "about",
+    "claim": "Fitz is the illegitimate son of a prince",
+    "verdict": "right",
+    "source": "Wikipedia; supersummary.com [wording unchanged; verdict of the earlier readings, not looked up again]",
+    "better": ""
+   },
+   {
+    "where": "about",
+    "claim": "He grows up among the horses and dogs of the stable master, Burrich",
+    "verdict": "right",
+    "source": "Wikipedia; supersummary.com [wording unchanged; verdict of the earlier readings, not looked up again]",
+    "better": ""
+   },
+   {
+    "where": "about",
+    "claim": "The king has him taught in secret to be an assassin",
+    "verdict": "right",
+    "source": "Wikipedia; supersummary.com [wording unchanged; verdict of the earlier readings, not looked up again]",
+    "better": ""
+   },
+   {
+    "where": "about",
+    "claim": "Raiders in red ships rob the coast, and do something worse to the people they send back",
+    "verdict": "right",
+    "source": "sobrief.com; cannonballread.com [wording unchanged; verdict of the earlier readings, not looked up again]",
+    "better": ""
+   },
+   {
+    "where": "about",
+    "claim": "First part of The Farseer Trilogy",
+    "verdict": "right",
+    "source": "Wikipedia [wording unchanged; verdict of the earlier readings, not looked up again]",
+    "better": ""
+   },
+   {
+    "where": "about",
+    "claim": "At six he is handed over at the door of a royal fortress",
+    "verdict": "right",
+    "source": "litres.com sample of chapter 1: a stronghouse \"like a fortress\", its guards wear the leaping buck, Prince Verity is there; Wikipedia: \"the Farseers' army base\" [wording unchanged; verdict of the earlier readings, not looked up again]",
+    "better": ""
+   },
+   {
+    "where": "year",
+    "claim": "First published 1995",
+    "verdict": "right",
+    "source": "Wikipedia [wording unchanged; verdict of the earlier readings, not looked up again]",
+    "better": ""
+   },
+   {
+    "where": 1,
+    "claim": "An old man leaves a boy of six at the door of a fortress",
+    "verdict": "right",
+    "source": "litres.com sample of chapter 1 [wording unchanged; verdict of the earlier readings, not looked up again]",
+    "better": ""
+   },
+   {
+    "where": 1,
+    "claim": "The prince is his father, he says, so let the prince feed him",
+    "verdict": "right",
+    "source": "litres.com sample of chapter 1: \"Let him be fed by him what got him\" [wording unchanged; verdict of the earlier readings, not looked up again]",
+    "better": ""
+   },
+   {
+    "where": 1,
+    "claim": "Burrich, who looks after the horses, beds him down in the straw beside a dog",
+    "verdict": "right",
+    "source": "litres.com sample of chapter 1: a stall with straw; he lies next to the old bitch Vixen, with the pup Nosy close [wording unchanged; verdict of the earlier readings, not looked up again]",
+    "better": ""
+   },
+   {
+    "where": 2,
+    "claim": "Not everybody at court wants the boy",
+    "verdict": "right",
+    "source": "booksthatslay.com: 'Queen Desire and Prince Regal resent him'; Wikipedia: Regal 'despises Fitz'",
+    "better": ""
+   },
+   {
+    "where": 2,
+    "claim": "They call him Fitz",
+    "verdict": "right",
+    "source": "Wikipedia: Burrich calls the boy, who doesn't know his own name, 'Fitz'",
+    "better": ""
+   },
+   {
+    "where": 2,
+    "claim": "The king can use him",
+    "verdict": "right",
+    "source": "supersummary.com ch. 1-6 [same claim as before]",
+    "better": ""
+   },
+   {
+    "where": 2,
+    "claim": "One night a door opens in his bedroom wall",
+    "verdict": "right",
+    "source": "hearwritenow.com; supersummary.com [wording unchanged]",
+    "better": ""
+   },
+   {
+    "where": 2,
+    "claim": "Old Chade takes him upstairs to teach him to kill quietly",
+    "verdict": "right",
+    "source": "supersummary.com ch. 1-6; booksthatslay.com: 'a scarred old man who lives hidden in a tower'; Wikipedia: a skilled assassin",
+    "better": ""
+   },
+   {
+    "where": 3,
+    "claim": "Forge is a town",
+    "verdict": "right",
+    "source": "sobrief.com: 'the coastal town of Forge'; the reread of ch. 10 at tapatalk.com (robinhobbmeganlindholm) says 'town' too (and quotes a line with 'our village'). Town is the usual word",
+    "better": ""
+   },
+   {
+    "where": 3,
+    "claim": "Raiders take people from it",
+    "verdict": "right",
+    "source": "sobrief.com: they 'have taken hostages'; Wikipedia",
+    "better": ""
+   },
+   {
+    "where": 3,
+    "claim": "They threaten to give them back if nobody pays",
+    "verdict": "right",
+    "source": "sobrief.com: 'pay gold, or the captives will be returned alive'; elliottrwi.com ch. 9: a ransom, or they will release the prisoners. (One other entry on sobrief.com puts it differently, but the chapter summaries agree)",
+    "better": ""
+   },
+   {
+    "where": 3,
+    "claim": "Then they do come back",
+    "verdict": "right",
+    "source": "Wikipedia: 'The hostages are returned'",
+    "better": ""
+   },
+   {
+    "where": 3,
+    "claim": "Fitz sees what was meant",
+    "verdict": "right",
+    "source": "booksthatslay.com: he and Chade 'witness the returned victims firsthand'; sobrief.com; tapatalk.com reread, ch. 10",
+    "better": ""
+   },
+   {
+    "where": 3,
+    "claim": "They care for no one now, not even their own children",
+    "verdict": "right",
+    "source": "sobrief.com: 'indifferent to their own kin and children'",
+    "better": ""
+   },
+   {
+    "where": 3,
+    "claim": "Order; nothing given away from the second half",
+    "verdict": "right",
+    "source": "Chapters 1, 4 and 9-10 of 24",
+    "better": ""
+   }
+  ]
+ },
+ {
+  "key": "w06",
+  "title": "The Shadow of the Wind",
+  "claims": [
+   {
+    "where": "about",
+    "claim": "Barcelona, 1945; Daniel is the son of a bookseller",
+    "verdict": "right",
+    "source": "lovereading.co.uk extract (chapter 1); Wikipedia (bookshop). The year 1945 is given in the opening lines (from memory of the text, beyond doubt; no open source quotes it) [wording unchanged; verdict of the earlier readings, not looked up again]",
+    "better": ""
+   },
+   {
+    "where": "about",
+    "claim": "He may take one book from the Cemetery of Forgotten Books, and chooses a novel by a Julián Carax",
+    "verdict": "right",
+    "source": "lovereading.co.uk extract (chapter 1); Wikipedia [wording unchanged; verdict of the earlier readings, not looked up again]",
+    "better": ""
+   },
+   {
+    "where": "about",
+    "claim": "When he looks for more, he hears that somebody is burning every copy of everything Carax wrote",
+    "verdict": "right",
+    "source": "LitCharts, Days of Ashes ch. 4 [wording unchanged; verdict of the earlier readings, not looked up again]",
+    "better": ""
+   },
+   {
+    "where": "about",
+    "claim": "He goes on asking as he grows up, in a city still afraid of its police",
+    "verdict": "right",
+    "source": "Wikipedia; LitCharts, Days of Ashes ch. 4 (Fumero, a feared police officer) [wording unchanged; verdict of the earlier readings, not looked up again]",
+    "better": ""
+   },
+   {
+    "where": "about",
+    "claim": "Lucia Graves translated it from the Spanish",
+    "verdict": "right",
+    "source": "Wikipedia [wording unchanged; verdict of the earlier readings, not looked up again]",
+    "better": ""
+   },
+   {
+    "where": "year",
+    "claim": "First published 2001",
+    "verdict": "right",
+    "source": "Wikipedia [wording unchanged; verdict of the earlier readings, not looked up again]",
+    "better": ""
+   },
+   {
+    "where": 1,
+    "claim": "He may choose one, and has to make sure that it never disappears",
+    "verdict": "right",
+    "source": "lovereading.co.uk extract (chapter 1): \"making sure that it will never disappear\" [wording unchanged; verdict of the earlier readings, not looked up again]",
+    "better": ""
+   },
+   {
+    "where": 1,
+    "claim": "Daniel is ten",
+    "verdict": "right",
+    "source": "lovereading.co.uk extract: \"He'll be eleven soon\"; penguinrandomhouse.com excerpt: \"In other words, ten\" [wording unchanged; verdict of the earlier readings, not looked up again]",
+    "better": ""
+   },
+   {
+    "where": 1,
+    "claim": "His father takes him at five in the morning",
+    "verdict": "right",
+    "source": "lovereading.co.uk extract: \"At five o'clock in the morning?\" [wording unchanged; verdict of the earlier readings, not looked up again]",
+    "better": ""
+   },
+   {
+    "where": 1,
+    "claim": "To a secret labyrinth, the Cemetery of Forgotten Books",
+    "verdict": "right",
+    "source": "lovereading.co.uk extract: \"A labyrinth of passageways\"; \"you mustn't tell anyone\" [wording unchanged; verdict of the earlier readings, not looked up again]",
+    "better": ""
+   },
+   {
+    "where": 2,
+    "claim": "Clara is blind",
+    "verdict": "right",
+    "source": "Wikipedia [wording unchanged; verdict of the earlier readings, not looked up again]",
+    "better": ""
+   },
+   {
+    "where": 2,
+    "claim": "He reads it in one night, and wants more by the same writer, Julián Carax",
+    "verdict": "right",
+    "source": "lovereading.co.uk extract; LitCharts, Days of Ashes ch. 1 [wording unchanged; verdict of the earlier readings, not looked up again]",
+    "better": ""
+   },
+   {
+    "where": 2,
+    "claim": "Clara has heard why there's nothing left: a man goes round and burns every book of his that he can find",
+    "verdict": "right",
+    "source": "LitCharts, Days of Ashes ch. 4: a rumour that her tutor Roquefort heard [wording unchanged; verdict of the earlier readings, not looked up again]",
+    "better": ""
+   },
+   {
+    "where": 3,
+    "claim": "On the night Daniel turns sixteen a man without a face stands waiting in the dark",
+    "verdict": "right",
+    "source": "supersummary.com, section 3: on the evening of his 16th birthday, at the docks, a stranger speaks from the shadows; by the light of a match a 'burned, scarred face' [same claim as before]",
+    "better": ""
+   },
+   {
+    "where": 3,
+    "claim": "He wants the book, to burn it",
+    "verdict": "right",
+    "source": "supersummary.com, section 3: he tries to buy it, and says that he will burn it when he finds it",
+    "better": ""
+   },
+   {
+    "where": 3,
+    "claim": "Later Daniel hears what name he goes by",
+    "verdict": "right",
+    "source": "LitCharts, An Empty Plate ch. 10; supersummary.com, section 3: Isaac tells him, later the same night, about a man called Laín Coubert. That this is the man from the docks is Daniel's conclusion, a sound one",
+    "better": ""
+   },
+   {
+    "where": 3,
+    "claim": "It's the devil's name in that very book",
+    "verdict": "right",
+    "source": "LitCharts, An Empty Plate ch. 10: it is the name that Carax gives to the devil in The Shadow of the Wind",
+    "better": ""
+   },
+   {
+    "where": 3,
+    "claim": "Order; nothing given away from the second half",
+    "verdict": "right",
+    "source": "All from the first quarter; who the man really is stays hidden",
+    "better": ""
+   }
+  ]
+ },
+ {
+  "key": "w09",
+  "title": "All Quiet on the Western Front",
+  "claims": [
+   {
+    "where": "about",
+    "claim": "Paul Bäumer is nineteen",
+    "verdict": "right",
+    "source": "Standard Ebooks (A. W. Wheen translation), ch. 1 [wording unchanged; verdict of the earlier readings, not looked up again]",
+    "better": ""
+   },
+   {
+    "where": "about",
+    "claim": "Straight from school to the front with his class, because their teacher talked them into it",
+    "verdict": "right",
+    "source": "Standard Ebooks (A. W. Wheen translation), ch. 1: the whole class volunteered under Kantorek [wording unchanged; verdict of the earlier readings, not looked up again]",
+    "better": ""
+   },
+   {
+    "where": "about",
+    "claim": "The trenches of the First World War",
+    "verdict": "right",
+    "source": "Wikipedia [wording unchanged; verdict of the earlier readings, not looked up again]",
+    "better": ""
+   },
+   {
+    "where": "about",
+    "claim": "Old Kat, who can find food anywhere",
+    "verdict": "right",
+    "source": "Standard Ebooks (A. W. Wheen translation), ch. 1: Katczinsky is forty; 'old' is as the boys see him [wording unchanged; verdict of the earlier readings, not looked up again]",
+    "better": ""
+   },
+   {
+    "where": "about",
+    "claim": "Remarque had been a soldier in that war himself",
+    "verdict": "right",
+    "source": "Wikipedia [wording unchanged; verdict of the earlier readings, not looked up again]",
+    "better": ""
+   },
+   {
+    "where": "about",
+    "claim": "The book came out in Germany in 1929",
+    "verdict": "right",
+    "source": "Wikipedia: 29 January 1929 [wording unchanged; verdict of the earlier readings, not looked up again]",
+    "better": ""
+   },
+   {
+    "where": "about",
+    "claim": "The Nazis burned it four years later",
+    "verdict": "right",
+    "source": "Wikipedia: 1933 [wording unchanged; verdict of the earlier readings, not looked up again]",
+    "better": ""
+   },
+   {
+    "where": "year",
+    "claim": "1929",
+    "verdict": "right",
+    "source": "Wikipedia: the book is January 1929; a newspaper ran it as a serial in November-December 1928 [wording unchanged; verdict of the earlier readings, not looked up again]",
+    "better": ""
+   },
+   {
+    "where": 1,
+    "claim": "The cook has made beans for a hundred and fifty men, but only eighty have come back from the front",
+    "verdict": "right",
+    "source": "Gutenberg 75011 (Wheen), ch. 1 [wording unchanged; verdict of the earlier readings, not looked up again]",
+    "better": ""
+   },
+   {
+    "where": 1,
+    "claim": "He won't give them the rest until the lieutenant orders it",
+    "verdict": "right",
+    "source": "Gutenberg 75011 (Wheen), ch. 1: \"I can only issue rations for eighty men\"; the company commander, a lieutenant: \"Serve out the whole issue\" [wording unchanged; verdict of the earlier readings, not looked up again]",
+    "better": ""
+   },
+   {
+    "where": 1,
+    "claim": "Then Paul and Kat eat for two",
+    "verdict": "right",
+    "source": "Ch. 1: everybody has a double ration, those two among them [wording unchanged; verdict of the earlier readings, not looked up again]",
+    "better": ""
+   },
+   {
+    "where": 2,
+    "claim": "Paul's whole class joined up, because their teacher talked them into it",
+    "verdict": "right",
+    "source": "Standard Ebooks (Wheen), ch. 1: 'the whole of our class went, under his shepherding, to the District Commandant and volunteered'",
+    "better": ""
+   },
+   {
+    "where": 2,
+    "claim": "HE and Müller visit Kemmerich",
+    "verdict": "inexact",
+    "source": "Standard Ebooks (Wheen), ch. 1: Paul, Kropp and Müller go, so the fact is right (Kropp is left out, which is no mistake). But 'he' stands straight after 'their teacher ... talked them into it', and there reads as the teacher",
+    "better": "'he': 'Now Paul and Müller visit Kemmerich'"
+   },
+   {
+    "where": 2,
+    "claim": "Kemmerich doesn't know yet that he has lost a foot",
+    "verdict": "right",
+    "source": "Standard Ebooks (Wheen), ch. 1: 'that Kemmerich has lost his foot. The leg is amputated'; he complains of pain in the foot, and Paul kicks Müller to stop him from telling",
+    "better": ""
+   },
+   {
+    "where": 2,
+    "claim": "Müller asks for his soft yellow boots",
+    "verdict": "right",
+    "source": "Standard Ebooks (Wheen), ch. 1: 'soft, yellow leather'; 'Won't you leave them with us?'",
+    "better": ""
+   },
+   {
+    "where": 3,
+    "claim": "One night, on the way back, shells come down on them",
+    "verdict": "right",
+    "source": "Ch. 4: about three in the morning, on the way to the lorries [wording unchanged]",
+    "better": ""
+   },
+   {
+    "where": 3,
+    "claim": "The only place to hide is a graveyard",
+    "verdict": "right",
+    "source": "Ch. 4: 'the only cover is the graveyard and the mounds' [wording unchanged]",
+    "better": ""
+   },
+   {
+    "where": 3,
+    "claim": "Paul crawls under something and pulls it over himself",
+    "verdict": "right",
+    "source": "Standard Ebooks (Wheen), ch. 4: 'I creep under the yielding thing, cover myself with it, draw it over me'. The shell-hole comes later, after the gas alarm",
+    "better": ""
+   },
+   {
+    "where": 3,
+    "claim": "It is a coffin",
+    "verdict": "right",
+    "source": "Standard Ebooks (Wheen), ch. 4: he feels wood and a dead man, remembers the graveyard, and crawls 'still farther under the coffin'",
+    "better": ""
+   },
+   {
+    "where": 3,
+    "claim": "The shells have thrown it up",
+    "verdict": "right",
+    "source": "Standard Ebooks (Wheen), ch. 4: not said at that moment, but the text says it of the coffins and corpses afterwards: 'each of them that was flung up saved one of us'",
+    "better": ""
+   },
+   {
+    "where": 3,
+    "claim": "Order; nothing given away from the second half",
+    "verdict": "right",
+    "source": "Chapters 1 and 4 of 12. Within caption 2 the joining up is told as looking back, as in the book",
+    "better": ""
+   }
+  ]
+ },
+ {
+  "key": "w10",
+  "title": "The Jungle Book",
+  "claims": [
+   {
+    "where": "about",
+    "claim": "Mowgli is brought up by wolves in the Indian jungle",
+    "verdict": "right",
+    "source": "Kipling Society full text, Mowgli's Brothers [wording unchanged; verdict of the earlier readings, not looked up again]",
+    "better": ""
+   },
+   {
+    "where": "about",
+    "claim": "He learns its laws from Baloo and Bagheera",
+    "verdict": "right",
+    "source": "Kipling Society full text, Baloo teaches the Law; Bagheera tells him never to touch cattle, and shows him how to climb [wording unchanged; verdict of the earlier readings, not looked up again]",
+    "better": ""
+   },
+   {
+    "where": "about",
+    "claim": "Shere Khan still thinks that the boy belongs to him",
+    "verdict": "right",
+    "source": "Kipling Society full text, 'he was my meat from the first' [wording unchanged; verdict of the earlier readings, not looked up again]",
+    "better": ""
+   },
+   {
+    "where": "about",
+    "claim": "The other stories are about other animals, among them the white seal Kotick and the mongoose Rikki-Tikki-Tavi",
+    "verdict": "right",
+    "source": "Wikipedia [wording unchanged; verdict of the earlier readings, not looked up again]",
+    "better": ""
+   },
+   {
+    "where": "about",
+    "claim": "Rikki-Tikki-Tavi fights two cobras in a garden",
+    "verdict": "right",
+    "source": "Wikipedia: Nag and Nagaina [wording unchanged; verdict of the earlier readings, not looked up again]",
+    "better": ""
+   },
+   {
+    "where": "year",
+    "claim": "1894",
+    "verdict": "right",
+    "source": "Wikipedia (the stories were in magazines in 1893-94) [wording unchanged; verdict of the earlier readings, not looked up again]",
+    "better": ""
+   },
+   {
+    "where": 1,
+    "claim": "Shere Khan has followed a small child to the cave of the wolves",
+    "verdict": "right",
+    "source": "Gutenberg 236, Mowgli's Brothers: he and Tabaqui have tracked it there [wording unchanged; verdict of the earlier readings, not looked up again]",
+    "better": ""
+   },
+   {
+    "where": 1,
+    "claim": "He roars that it's his",
+    "verdict": "right",
+    "source": "Gutenberg 236: he calls it his quarry and wants it handed over [wording unchanged; verdict of the earlier readings, not looked up again]",
+    "better": ""
+   },
+   {
+    "where": 1,
+    "claim": "He gets his head and shoulders in, but no further",
+    "verdict": "right",
+    "source": "Gutenberg 236: head and shoulders are thrust into the entrance; the mouth is too narrow for the rest [wording unchanged; verdict of the earlier readings, not looked up again]",
+    "better": ""
+   },
+   {
+    "where": 1,
+    "claim": "The child is already in among the cubs",
+    "verdict": "right",
+    "source": "Gutenberg 236: it pushes in between them before the tiger comes [wording unchanged; verdict of the earlier readings, not looked up again]",
+    "better": ""
+   },
+   {
+    "where": 2,
+    "claim": "The pack will only keep Mowgli if two who aren't his wolf parents speak up for him",
+    "verdict": "right",
+    "source": "Gutenberg 236: \"at least two members of the Pack who are not his father and mother\" [wording unchanged; verdict of the earlier readings, not looked up again]",
+    "better": ""
+   },
+   {
+    "where": 2,
+    "claim": "Old Baloo does, the bear who teaches the cubs",
+    "verdict": "right",
+    "source": "Gutenberg 236 [wording unchanged; verdict of the earlier readings, not looked up again]",
+    "better": ""
+   },
+   {
+    "where": 2,
+    "claim": "Bagheera the panther pays for him with a fat bull",
+    "verdict": "right",
+    "source": "Gutenberg 236: one bull, newly killed [wording unchanged; verdict of the earlier readings, not looked up again]",
+    "better": ""
+   },
+   {
+    "where": 3,
+    "claim": "It is years later",
+    "verdict": "right",
+    "source": "Gutenberg 236: at the council he is a small child; Kaa's Hunting is when Baloo teaches him the Law, some time before he is turned out of the pack, and that comes after \"ten or eleven whole years\". Kipling gives no number for this story, and the caption doesn't either [wording unchanged; verdict of the earlier readings, not looked up again]",
+    "better": ""
+   },
+   {
+    "where": 3,
+    "claim": "The monkeys carry him off through the treetops, because he can plait a roof and they can't",
+    "verdict": "right",
+    "source": "Gutenberg 236, Kaa's Hunting: he can weave sticks together for shelter, and is to teach them [wording unchanged; verdict of the earlier readings, not looked up again]",
+    "better": ""
+   },
+   {
+    "where": 3,
+    "claim": "The bear and the panther go for help to Kaa, the python, whom every monkey fears",
+    "verdict": "right",
+    "source": "Gutenberg 236, Kaa's Hunting: the Rock Python; the whisper of his name makes them tremble [wording unchanged; verdict of the earlier readings, not looked up again]",
+    "better": ""
+   },
+   {
+    "where": 3,
+    "claim": "Order; nothing given away from the second half",
+    "verdict": "right",
+    "source": "The first two stories, in order; no endings [wording unchanged; verdict of the earlier readings, not looked up again]",
+    "better": ""
+   }
+  ]
+ },
+ {
+  "key": "w11",
+  "title": "David Copperfield",
+  "claims": [
+   {
+    "where": "about",
+    "claim": "David tells the story of his own life",
+    "verdict": "right",
+    "source": "Wikipedia [wording unchanged; verdict of the earlier readings, not looked up again]",
+    "better": ""
+   },
+   {
+    "where": "about",
+    "claim": "He is born after his father's death",
+    "verdict": "right",
+    "source": "Lit2Go / Standard Ebooks full text, ch. 1: six months after [wording unchanged; verdict of the earlier readings, not looked up again]",
+    "better": ""
+   },
+   {
+    "where": "about",
+    "claim": "He gets a cruel stepfather",
+    "verdict": "right",
+    "source": "Wikipedia: Mr Murdstone [wording unchanged; verdict of the earlier readings, not looked up again]",
+    "better": ""
+   },
+   {
+    "where": "about",
+    "claim": "He has to work in a warehouse at ten",
+    "verdict": "right",
+    "source": "Lit2Go / Standard Ebooks full text, ch. 11 [wording unchanged; verdict of the earlier readings, not looked up again]",
+    "better": ""
+   },
+   {
+    "where": "about",
+    "claim": "He walks all the way to Dover to look for his great-aunt Betsey Trotwood",
+    "verdict": "right",
+    "source": "Wikipedia; Lit2Go ch. 1 for great-aunt [wording unchanged; verdict of the earlier readings, not looked up again]",
+    "better": ""
+   },
+   {
+    "where": "about",
+    "claim": "He becomes a writer, and meets the Micawbers, always in debt, and the creeping Uriah Heep",
+    "verdict": "right",
+    "source": "Wikipedia. That he becomes a writer belongs to the later part, but it gives no turn of the plot away [wording unchanged; verdict of the earlier readings, not looked up again]",
+    "better": ""
+   },
+   {
+    "where": "about",
+    "claim": "Dickens put much of his own childhood in it",
+    "verdict": "right",
+    "source": "Wikipedia [wording unchanged; verdict of the earlier readings, not looked up again]",
+    "better": ""
+   },
+   {
+    "where": "about",
+    "claim": "He liked it best of all his books",
+    "verdict": "right",
+    "source": "Lit2Go, preface: 'Of all my books, I like this the best' [wording unchanged; verdict of the earlier readings, not looked up again]",
+    "better": ""
+   },
+   {
+    "where": "year",
+    "claim": "1850",
+    "verdict": "inexact",
+    "source": "Looked up again, Wikipedia: 19 monthly parts, 1 May 1849 to 1 November 1850; as a book in 1850",
+    "better": "1850 is the usual date and right for the book; strictly, first publication was 1849-50"
+   },
+   {
+    "where": 1,
+    "claim": "Miss Betsey Trotwood is sure that it will be a girl",
+    "verdict": "right",
+    "source": "Gutenberg 766, ch. 1: \"I have a presentiment that it must be a girl\" [wording unchanged; verdict of the earlier readings, not looked up again]",
+    "better": ""
+   },
+   {
+    "where": 1,
+    "claim": "The child is her nephew's",
+    "verdict": "right",
+    "source": "Gutenberg 766, ch. 1: \"An aunt of my father's, and consequently a great-aunt of mine\" [wording unchanged; verdict of the earlier readings, not looked up again]",
+    "better": ""
+   },
+   {
+    "where": 1,
+    "claim": "She has come to be godmother",
+    "verdict": "right",
+    "source": "Gutenberg 766, ch. 1: \"I intend to be her godmother\" [wording unchanged; verdict of the earlier readings, not looked up again]",
+    "better": ""
+   },
+   {
+    "where": 1,
+    "claim": "When the doctor says that it's a boy, she swings her bonnet at his head",
+    "verdict": "right",
+    "source": "Gutenberg 766, ch. 1: \"aimed a blow at Mr. Chillip's head with it\" [wording unchanged; verdict of the earlier readings, not looked up again]",
+    "better": ""
+   },
+   {
+    "where": 1,
+    "claim": "She walks out for good",
+    "verdict": "right",
+    "source": "Gutenberg 766, ch. 1: \"walked out, and never came back\". (She does come back into the story in ch. 13, but David goes to her; so it holds) [wording unchanged; verdict of the earlier readings, not looked up again]",
+    "better": ""
+   },
+   {
+    "where": 2,
+    "claim": "That boy is David",
+    "verdict": "right",
+    "source": "Ch. 1 [wording unchanged]",
+    "better": ""
+   },
+   {
+    "where": 2,
+    "claim": "His nurse Peggotty takes him to her brother",
+    "verdict": "right",
+    "source": "Standard Ebooks, ch. 3: Mr Peggotty, the master of the house [wording unchanged]",
+    "better": ""
+   },
+   {
+    "where": 2,
+    "claim": "Who lives in a real boat on land by the sea, with a door in its side",
+    "verdict": "right",
+    "source": "Standard Ebooks, ch. 3: 'a real boat which had no doubt been upon the water hundreds of times'; Lit2Go, ch. 3: 'a delightful door cut in the side' [wording unchanged]",
+    "better": ""
+   },
+   {
+    "where": 2,
+    "claim": "David walks on the beach with little Em'ly",
+    "verdict": "right",
+    "source": "Lit2Go, ch. 3: they stroll a long way, picking up shells and pebbles",
+    "better": ""
+   },
+   {
+    "where": 2,
+    "claim": "He is sure it's love",
+    "verdict": "right",
+    "source": "Lit2Go, ch. 3: 'Of course I was in love with little Em'ly'",
+    "better": ""
+   },
+   {
+    "where": 3,
+    "claim": "Then his mother marries again",
+    "verdict": "right",
+    "source": "Lit2Go, ch. 3: he hears it on coming home from Yarmouth, so after caption 2 [wording unchanged; verdict of the earlier readings, not looked up again]",
+    "better": ""
+   },
+   {
+    "where": 3,
+    "claim": "When he's ten his stepfather sends him to wash bottles in a warehouse",
+    "verdict": "right",
+    "source": "GradeSaver e-text, ch. 11; ch. 10 for Mr Murdstone sending him [wording unchanged; verdict of the earlier readings, not looked up again]",
+    "better": ""
+   },
+   {
+    "where": 3,
+    "claim": "The warehouse is full of rats",
+    "verdict": "right",
+    "source": "GradeSaver e-text, ch. 11: overrun with them [wording unchanged; verdict of the earlier readings, not looked up again]",
+    "better": ""
+   },
+   {
+    "where": 3,
+    "claim": "He lodges with Mr Micawber, who has debts and waits for something to turn up",
+    "verdict": "right",
+    "source": "GradeSaver e-text, ch. 11 [wording unchanged; verdict of the earlier readings, not looked up again]",
+    "better": ""
+   },
+   {
+    "where": 3,
+    "claim": "Order and spoilers",
+    "verdict": "right",
+    "source": "Captions follow ch. 1, 3 and 11 of 64. That his mother has died before he goes to the warehouse (ch. 9) is left out, which isn't wrong and gives nothing away [wording unchanged; verdict of the earlier readings, not looked up again]",
+    "better": ""
+   }
+  ]
+ },
+ {
+  "key": "w13",
+  "title": "The Kite Runner",
+  "claims": [
+   {
+    "where": "about",
+    "claim": "Kabul in the 1970s",
+    "verdict": "right",
+    "source": "Wikipedia [wording unchanged; verdict of the earlier readings, not looked up again]",
+    "better": ""
+   },
+   {
+    "where": "about",
+    "claim": "Hassan is the son of Amir's father's servant and they grow up together",
+    "verdict": "right",
+    "source": "Wikipedia; SuperSummary [wording unchanged; verdict of the earlier readings, not looked up again]",
+    "better": ""
+   },
+   {
+    "where": "about",
+    "claim": "On the day of the contest Amir sees something happen to his friend and doesn't step in",
+    "verdict": "right",
+    "source": "Wikipedia; GradeSaver, ch. 7 of 25 [wording unchanged; verdict of the earlier readings, not looked up again]",
+    "better": ""
+   },
+   {
+    "where": "about",
+    "claim": "He takes the guilt to America, until a phone call years later asks him to come back",
+    "verdict": "right",
+    "source": "Wikipedia: Rahim Khan's call asks him to come to Pakistan first; the call is already on the first page of the book, so it isn't a spoiler [wording unchanged; verdict of the earlier readings, not looked up again]",
+    "better": ""
+   },
+   {
+    "where": "about",
+    "claim": "Hosseini's first novel; he was born in Kabul",
+    "verdict": "right",
+    "source": "Wikipedia for the first novel; birthplace Kabul from own knowledge, beyond doubt [wording unchanged; verdict of the earlier readings, not looked up again]",
+    "better": ""
+   },
+   {
+    "where": "about",
+    "claim": "Nobody can run after a falling kite like Hassan",
+    "verdict": "right",
+    "source": "LitCharts, Kites: Amir calls him the best kite runner in Kabul, who always knows where a kite will come down [wording unchanged; verdict of the earlier readings, not looked up again]",
+    "better": ""
+   },
+   {
+    "where": "year",
+    "claim": "2003",
+    "verdict": "right",
+    "source": "Wikipedia: 29 May 2003 [wording unchanged; verdict of the earlier readings, not looked up again]",
+    "better": ""
+   },
+   {
+    "where": 1,
+    "claim": "Amir reads to Hassan under a pomegranate tree on the hill",
+    "verdict": "right",
+    "source": "LitCharts ch. 4: under their pomegranate tree, in an old cemetery on a nearby hill; Shmoop ch. 4: a hill north of Baba's house",
+    "better": ""
+   },
+   {
+    "where": 1,
+    "claim": "Hassan, the servant's son, never learned how (to read)",
+    "verdict": "right",
+    "source": "LitCharts ch. 4: he can't read, because of his servant class",
+    "better": ""
+   },
+   {
+    "where": 1,
+    "claim": "One day Amir makes one up himself",
+    "verdict": "right",
+    "source": "LitCharts and Shmoop ch. 4; supersummary.com ch. 4-6: while he pretends to read. (Language only: no story has been mentioned yet when 'one' comes; it becomes clear at the end of the sentence)",
+    "better": "optional: 'One day Amir makes up a story himself, and Hassan says it's the best in a long time'"
+   },
+   {
+    "where": 1,
+    "claim": "Hassan says it's the best story in a long time",
+    "verdict": "right",
+    "source": "supersummary.com ch. 4-6: the best that Amir had read to him 'in a long time'",
+    "better": ""
+   },
+   {
+    "where": 2,
+    "claim": "On the way to the hill they meet Assef",
+    "verdict": "right",
+    "source": "Shmoop ch. 5 and LitCharts ch. 5: on the way to climb their tree; the tree is on the hill (LitCharts ch. 4)",
+    "better": ""
+   },
+   {
+    "where": 2,
+    "claim": "Assef hates people like Hassan",
+    "verdict": "right",
+    "source": "cliffsnotes ch. 5: he hates Hazaras; Shmoop ch. 5: his talk of ethnic cleansing [wording unchanged]",
+    "better": ""
+   },
+   {
+    "where": 2,
+    "claim": "He has brass knuckles on",
+    "verdict": "right",
+    "source": "Shmoop and LitCharts ch. 5: he takes them out during the quarrel",
+    "better": ""
+   },
+   {
+    "where": 2,
+    "claim": "THEN Hassan draws his slingshot",
+    "verdict": "right",
+    "source": "Shmoop ch. 5: the brass knuckles first, then the slingshot",
+    "better": ""
+   },
+   {
+    "where": 2,
+    "claim": "He tells Assef very politely",
+    "verdict": "right",
+    "source": "LitCharts ch. 5: he 'politely asks Assef to leave them alone'; thebestnotes.com ch. 5: he calls him 'agha', master",
+    "better": ""
+   },
+   {
+    "where": 2,
+    "claim": "He's aiming at Assef's left eye",
+    "verdict": "right",
+    "source": "Shmoop ch. 5: he aims at Assef's left eye; LitCharts ch. 5: 'One-Eyed Assef'",
+    "better": ""
+   },
+   {
+    "where": 3,
+    "claim": "In winter the boys of Kabul fight with kites, on strings coated with glass that cut the others loose",
+    "verdict": "right",
+    "source": "Shmoop, ch. 6; GradeSaver [wording unchanged; verdict of the earlier readings, not looked up again]",
+    "better": ""
+   },
+   {
+    "where": 3,
+    "claim": "Amir's kite is the last in the sky",
+    "verdict": "right",
+    "source": "LitCharts, ch. 7: he and a blue kite are left, and he cuts the blue one [wording unchanged; verdict of the earlier readings, not looked up again]",
+    "better": ""
+   },
+   {
+    "where": 3,
+    "claim": "Hassan runs off to fetch the blue one that it cut down",
+    "verdict": "right",
+    "source": "LitCharts, ch. 7 [wording unchanged; verdict of the earlier readings, not looked up again]",
+    "better": ""
+   },
+   {
+    "where": 3,
+    "claim": "Order and spoilers",
+    "verdict": "right",
+    "source": "Captions follow ch. 4, 5 and 6-7 of 25; what happens to Hassan is kept back [wording unchanged; verdict of the earlier readings, not looked up again]",
+    "better": ""
+   }
+  ]
+ },
+ {
+  "key": "w14",
+  "title": "Raka",
+  "claims": [
+   {
+    "where": "about",
+    "claim": "A long poem in Afrikaans, in five parts",
+    "verdict": "right",
+    "source": "scielo.org.za tvg v53n2 (five titled parts); Van Heerden & Visagie, Tydskrif vir Letterkunde (letterkunde.africa 5115) [wording unchanged; verdict of the earlier readings, not looked up again]",
+    "better": ""
+   },
+   {
+    "where": "about",
+    "claim": "Raka, half man and half animal",
+    "verdict": "right",
+    "source": "'die aap-mens'; 'meer as 'n dier, maar nog nie mens' (quoted in the articles) [wording unchanged; verdict of the earlier readings, not looked up again]",
+    "better": ""
+   },
+   {
+    "where": "about",
+    "claim": "He comes out of the marshes to a village somewhere in Africa",
+    "verdict": "right",
+    "source": "English translation of the poem at mierleeu.blogspot.com (2012): he steps out of the broken reeds across the water, and the women wonder if he came 'from beyond the great marshes'; NWU thesis also has him come out of the marsh [wording unchanged; verdict of the earlier readings, not looked up again]",
+    "better": ""
+   },
+   {
+    "where": "about",
+    "claim": "With his strength and his dancing he charms first the women and children, then nearly everybody",
+    "verdict": "right",
+    "source": "Van Heerden & Visagie, Tydskrif vir Letterkunde (letterkunde.africa 5115); core.ac.uk 80901588; Maroela Media [wording unchanged; verdict of the earlier readings, not looked up again]",
+    "better": ""
+   },
+   {
+    "where": "about",
+    "claim": "Only the leader, Koki, sees what will be lost, and goes to face him",
+    "verdict": "right",
+    "source": "Van Heerden & Visagie, Tydskrif vir Letterkunde (letterkunde.africa 5115) (leader and guardian of the tribe); LitNet [wording unchanged; verdict of the earlier readings, not looked up again]",
+    "better": ""
+   },
+   {
+    "where": "about",
+    "claim": "Often read as a poem about a culture under threat",
+    "verdict": "right",
+    "source": "ESAT; Versindaba review; Van Heerden & Visagie, Tydskrif vir Letterkunde (letterkunde.africa 5115) [wording unchanged; verdict of the earlier readings, not looked up again]",
+    "better": ""
+   },
+   {
+    "where": "year",
+    "claim": "1941",
+    "verdict": "right",
+    "source": "ESAT [wording unchanged; verdict of the earlier readings, not looked up again]",
+    "better": ""
+   },
+   {
+    "where": 1,
+    "claim": "The women are the first to see him",
+    "verdict": "right",
+    "source": "North-West University thesis chapter (repository.nwu.ac.za) quoting the poem: 'Die vroue het hom die eerste gewaar' [wording unchanged; verdict of the earlier readings, not looked up again]",
+    "better": ""
+   },
+   {
+    "where": 1,
+    "claim": "They're at the pools one lazy afternoon",
+    "verdict": "right",
+    "source": "North-West University thesis chapter (repository.nwu.ac.za) quoting the poem: 'loom namiddag', at the hippo pools [wording unchanged; verdict of the earlier readings, not looked up again]",
+    "better": ""
+   },
+   {
+    "where": 1,
+    "claim": "Raka comes out of the marsh, half man and half beast",
+    "verdict": "right",
+    "source": "North-West University thesis chapter (repository.nwu.ac.za) quoting the poem; the translation has 'the broken reeds' across the water [wording unchanged; verdict of the earlier readings, not looked up again]",
+    "better": ""
+   },
+   {
+    "where": 1,
+    "claim": "He has no words, so he brings presents, and dances",
+    "verdict": "right",
+    "source": "North-West University thesis chapter (repository.nwu.ac.za) quoting the poem: he says nothing; a young buck, fruit, nuts, sweet cane. In the poem the dance comes before he hands over the presents; the caption doesn't insist on an order [wording unchanged; verdict of the earlier readings, not looked up again]",
+    "better": ""
+   },
+   {
+    "where": 2,
+    "claim": "The children have seen Raka leaping about on the sand too",
+    "verdict": "right",
+    "source": "NWU thesis, p. 7 of the poem: 'het die kinders hom gesien'; mierleeu.blogspot.com, part 1 (third reading): 'gebuitel, soos 'n perd gerol, gegryns, gespring', on the sand",
+    "better": ""
+   },
+   {
+    "where": 2,
+    "claim": "They ran off frightened and laughing",
+    "verdict": "right",
+    "source": "NWU thesis, p. 7: 'lag-lag die biesies uit, maar lag-lag trug gekyk'; LitNet, leeskringbespreking: they are frightened, but he pleases them. (Language only: 'have seen ... and ran off' mixes two tenses)",
+    "better": "optional: 'saw Raka leaping about on the sand too, and ran off'"
+   },
+   {
+    "where": 2,
+    "claim": "Now they make one (a Raka) of clay",
+    "verdict": "right",
+    "source": "LitNet: 'Hulle maak 'n kleibeeld van Raka'; namibiana.de (Kellner's German translation of part 2): one child shapes it. It is another morning, so 'now' holds",
+    "better": ""
+   },
+   {
+    "where": 2,
+    "claim": "Among THEIR ANIMALS",
+    "verdict": "inexact",
+    "source": "namibiana.de, part 2: they are clay animals, a rhinoceros and an elephant, made by small hands; NWU thesis, p. 11: 'die kleidiere'. 'Their animals' can be read as live ones, goats or dogs, that then lie 'broken'",
+    "better": "'their animals': 'Now they make one of clay, among their clay animals' (or 'among the animals they've made')"
+   },
+   {
+    "where": 2,
+    "claim": "They stamp until everything lies broken at its feet",
+    "verdict": "right",
+    "source": "NWU thesis, p. 11: one child tramples the clay animals, then all dance on them; LitNet: 'tot alles stukkend voor Raka se voete lê'. That the feet are the clay figure's is the likeliest reading (the poem says only 'voor Raka se voet')",
+    "better": ""
+   },
+   {
+    "where": 3,
+    "claim": "Koki, the leader, walks out into the veld",
+    "verdict": "right",
+    "source": "namibiana.de, part 2: through the reeds, past the edge of the forest and on to the flat land in the sun",
+    "better": ""
+   },
+   {
+    "where": 3,
+    "claim": "His head is full of it (the children's game with the clay Raka)",
+    "verdict": "right",
+    "source": "namibiana.de, part 2: he watches the game to the end, sees that it is different that morning, and leaves in anger; LitNet: 'Hy let met ontsteltenis op hoe hul spel verander het'; NWU thesis, p. 10: 'die taai knoop van sy gedagtes'",
+    "better": ""
+   },
+   {
+    "where": 3,
+    "claim": "Then Raka stands before him",
+    "verdict": "right",
+    "source": "namibiana.de, part 2: both stand still, sixty paces apart; argief.litnet.co.za, p. 14 (third reading): 'Tot voor hom op 'n sestig tree lank en swart, Raka gestaan het'",
+    "better": ""
+   },
+   {
+    "where": 3,
+    "claim": "A dead zebra at his feet",
+    "verdict": "right",
+    "source": "argief.litnet.co.za, p. 14 (third reading): 'by sy voete 'n sebra'; LitNet: 'die sebra wat hy doodgemaak het'",
+    "better": ""
+   },
+   {
+    "where": 3,
+    "claim": "He invites him without a word to eat",
+    "verdict": "right",
+    "source": "namibiana.de, part 2: 'und lud ein, mit Tatz' und Maul bei seiner Beute Gast zu sein'; third reading: 'genooi / om aan te sluit rondom die prooi / met klou en bek'. He says no word",
+    "better": ""
+   },
+   {
+    "where": 3,
+    "claim": "Koki shudders, and turns away",
+    "verdict": "right",
+    "source": "namibiana.de, part 2: 'ein fremd Gefühl des Schauderns', then 'kehrt' er sich ab'; third reading: 'koud geril ... omgedraai'",
+    "better": ""
+   },
+   {
+    "where": 3,
+    "claim": "Order; nothing given away from the second half",
+    "verdict": "right",
+    "source": "Part 1, then the clay animals and the zebra, in that order, both part 2 of five; nothing of the end",
+    "better": ""
+   }
+  ]
+ }
+]

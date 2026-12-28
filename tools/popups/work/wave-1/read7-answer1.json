@@ -1,0 +1,309 @@
+[
+ {
+  "key": "w01",
+  "P1": 4,
+  "P2": 5,
+  "P3": 4,
+  "P4": 4,
+  "P5": 4,
+  "W1": 5,
+  "W2": 5,
+  "W3": 5,
+  "W4": 5,
+  "W5": 5,
+  "faults": [
+   {
+    "opening": 1,
+    "line": "P1",
+    "what": "Arthur lies in the foreground beside the bulldozer rather than in front of its blade, and the man from the council argues with his back to him"
+   },
+   {
+    "opening": 3,
+    "line": "P1",
+    "what": "the two sit in ordinary armchairs, nothing shows that they are strapped down"
+   },
+   {
+    "opening": 1,
+    "line": "P3",
+    "what": "a pond lies between Arthur and the machine, and the bulldozer covers half the house"
+   },
+   {
+    "opening": 1,
+    "line": "P4",
+    "what": "a farm with a thatched barn, where the book has a small house at the edge of a village"
+   },
+   {
+    "opening": 3,
+    "line": "P5",
+    "what": "the Vogon is a slim lizard in uniform, no bigger than the men; Vogons are huge and lumpish"
+   }
+  ],
+  "looked_up": false
+ },
+ {
+  "key": "w02",
+  "P1": 4,
+  "P2": 4,
+  "P3": 4,
+  "P4": 4,
+  "P5": 4,
+  "W1": 5,
+  "W2": 4,
+  "W3": 5,
+  "W4": 5,
+  "W5": 5,
+  "faults": [
+   {
+    "opening": 1,
+    "line": "P1",
+    "what": "only Mr Weasley is there of the Weasleys who come"
+   },
+   {
+    "opening": 2,
+    "line": "P2",
+    "what": "the goblet, which it is about, is small and stands low beside Harry's robe"
+   },
+   {
+    "opening": 3,
+    "line": "P3",
+    "what": "a low garden fence would not hold an enormous dragon"
+   },
+   {
+    "opening": 2,
+    "line": "P4",
+    "what": "fleurs-de-lis and a sleeping dog: any castle hall, not quite Hogwarts"
+   },
+   {
+    "opening": 2,
+    "line": "P5",
+    "what": "Harry in a red robe, where Hogwarts pupils wear black"
+   },
+   {
+    "opening": 3,
+    "line": "W2",
+    "what": "what the first task will be comes near the middle of the book"
+   }
+  ],
+  "looked_up": false
+ },
+ {
+  "key": "w03",
+  "P1": 4,
+  "P2": 5,
+  "P3": 5,
+  "P4": 4,
+  "P5": 4,
+  "W1": 5,
+  "W2": 4,
+  "W3": 4,
+  "W4": 5,
+  "W5": 4,
+  "faults": [
+   {
+    "opening": 1,
+    "line": "P1",
+    "what": "the fairy tale isn't in the picture, Jeremy holds up a watch"
+   },
+   {
+    "opening": 3,
+    "line": "P4",
+    "what": "a private study with a desk, where the words say a club"
+   },
+   {
+    "opening": 3,
+    "line": "P5",
+    "what": "Susan's hair is all white, without the black streak"
+   },
+   {
+    "opening": 3,
+    "line": "W2",
+    "what": "says straight out what the clock will do, which Jeremy isn't told; our description says it too"
+   },
+   {
+    "opening": 3,
+    "line": "W3",
+    "what": "'that clock' points back to opening 1, past the monks"
+   },
+   {
+    "opening": 3,
+    "line": "W5",
+    "what": "three groups of people, and only the clock ties them together"
+   }
+  ],
+  "looked_up": true
+ },
+ {
+  "key": "w04",
+  "P1": 4,
+  "P2": 5,
+  "P3": 4,
+  "P4": 5,
+  "P5": 4,
+  "W1": 5,
+  "W2": 5,
+  "W3": 4,
+  "W4": 5,
+  "W5": 4,
+  "faults": [
+   {
+    "opening": 3,
+    "line": "P1",
+    "what": "the jewels on Jasnah's hand can't be seen, though the words turn on them"
+   },
+   {
+    "opening": 1,
+    "line": "P3",
+    "what": "Szeth's feet end a little below the ceiling, against the wall"
+   },
+   {
+    "opening": 2,
+    "line": "P3",
+    "what": "the bridge is hardly more than a beam, too narrow for an army"
+   },
+   {
+    "opening": 1,
+    "line": "P5",
+    "what": "the guard is a European knight in full plate with a plume"
+   },
+   {
+    "opening": 2,
+    "line": "W3",
+    "what": "'runs at the enemy in front' has to be read twice"
+   },
+   {
+    "opening": 3,
+    "line": "W5",
+    "what": "a new main person in each opening; the murdered king holds them together"
+   }
+  ],
+  "looked_up": false
+ },
+ {
+  "key": "w05",
+  "P1": 4,
+  "P2": 5,
+  "P3": 4,
+  "P4": 4,
+  "P5": 4,
+  "W1": 5,
+  "W2": 4,
+  "W3": 4,
+  "W4": 5,
+  "W5": 5,
+  "faults": [
+   {
+    "opening": 1,
+    "line": "P1",
+    "what": "the old man at the door isn't seen, and the dog lies apart from the boy instead of beside him"
+   },
+   {
+    "opening": 1,
+    "line": "P3",
+    "what": "the dog is hardly bigger than the hen in front of it"
+   },
+   {
+    "opening": 2,
+    "line": "P4",
+    "what": "a ruined tower with a hole in the wall and a chain, rather than a hidden stair in a palace that is lived in"
+   },
+   {
+    "opening": 3,
+    "line": "P5",
+    "what": "Fitz is as small as at six, though years have passed"
+   },
+   {
+    "opening": 3,
+    "line": "W2",
+    "what": "what became of the people of Forge is a discovery from further on in the book"
+   },
+   {
+    "opening": 1,
+    "line": "W3",
+    "what": "'let him feed the boy': one has to work out who 'him' is"
+   }
+  ],
+  "looked_up": false
+ },
+ {
+  "key": "w06",
+  "P1": 4,
+  "P2": 5,
+  "P3": 5,
+  "P4": 4,
+  "P5": 5,
+  "W1": 4,
+  "W2": 5,
+  "W3": 5,
+  "W4": 5,
+  "W5": 4,
+  "faults": [
+   {
+    "opening": 3,
+    "line": "P1",
+    "what": "the stranger only stretches out a hand, no book is seen"
+   },
+   {
+    "opening": 1,
+    "line": "P4",
+    "what": "broad daylight through the glass roof, for just after five in the morning"
+   },
+   {
+    "opening": 3,
+    "line": "P4",
+    "what": "a street of northern gabled houses; in the book it is down by the port of Barcelona"
+   },
+   {
+    "opening": 3,
+    "line": "W1",
+    "what": "in the book he comes after Daniel and speaks to him near the port, he doesn't quite stand waiting"
+   },
+   {
+    "opening": 2,
+    "line": "W5",
+    "what": "openings 1 and 2 are two rather similar halls of books"
+   },
+   {
+    "opening": 3,
+    "line": "W5",
+    "what": "the burning of the books is told a second time"
+   }
+  ],
+  "looked_up": true
+ },
+ {
+  "key": "w07",
+  "P1": 4,
+  "P2": 5,
+  "P3": 4,
+  "P4": 4,
+  "P5": 5,
+  "W1": 5,
+  "W2": 4,
+  "W3": 5,
+  "W4": 5,
+  "W5": 5,
+  "faults": [
+   {
+    "opening": 1,
+    "line": "P1",
+    "what": "Gatsby stretches out one arm, not both, and seems to reach for Nick as much as for the light"
+   },
+   {
+    "opening": 3,
+    "line": "P3",
+    "what": "the clock hangs in the air clear of his hands; it can be taken for falling, but another clock still stands on the mantelpiece"
+   },
+   {
+    "opening": 3,
+    "line": "P4",
+    "what": "it pours in the book, and the rain asked for can't be seen; the window shows a village with a red spire"
+   },
+   {
+    "opening": 3,
+    "line": "W2",
+    "what": "the meeting again is the middle of the book"
+   }
+  ],
+  "looked_up": false
+ }
+]

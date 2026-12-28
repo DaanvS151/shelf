@@ -1,0 +1,188 @@
+[
+ {
+  "key": "a397aad8",
+  "title": "The Wide Window",
+  "claims": 17,
+  "sure": 15,
+  "faults": [
+   {
+    "opening": 2,
+    "kind": "inexact",
+    "what": "'after it a grammar lesson': the grammar lessons come in the days that follow (ch. 3). On the evening of the cold cucumber soup she shows the children her library after dinner, and it holds only grammar books. 'The greatest joy in life' is right, but she says it during the tour, before dinner.",
+    "source": "https://www.supersummary.com/the-wide-window/chapters-1-4-summary",
+    "better": "She won't light the stove, in case it bursts into flames. So one chilly evening there's cold cucumber soup. Then she shows them her library, all of it about grammar, the great joy of her life."
+   }
+  ]
+ },
+ {
+  "key": "66a3ba86",
+  "title": "The Age of Innocence",
+  "claims": 16,
+  "sure": 14,
+  "faults": [
+   {
+    "opening": 1,
+    "kind": "inexact",
+    "what": "Two words go further than the book. 'He sent her': chapters 1 to 3 describe May's bouquet of lilies-of-the-valley but never say who sent it (his daily lilies are only told of in ch. 9 and 10). 'Beside her': May sits behind, between her mother and her aunt, and Ellen sits in a front corner, in line with Mrs Lovell Mingott, so she is in the same box but not next to May.",
+    "source": "https://www.sparknotes.com/lit/ageofinnocence/full-text/chapter-i/ ; https://etc.usf.edu/lit2go/43/the-age-of-innocence/710/part-1-chapter-2/",
+    "better": "Across the opera house Newland Archer can see May, whom he's going to marry, with lilies of the valley on her knee. Everybody else is looking at the cousin who shares her box."
+   }
+  ]
+ },
+ {
+  "key": "563fceff",
+  "title": "Eat Right 4 Your Type",
+  "claims": 14,
+  "sure": 13,
+  "faults": [
+   {
+    "opening": 1,
+    "kind": "scene",
+    "what": "A light-skinned hunter on a savanna. In the book type O belongs to the earliest people, in Africa, and only later do those hunters move to Europe and Asia. On a savanna the hunter should be dark-skinned.",
+    "source": "https://ojs.library.dal.ca/nsis/article/download/nsis43-1thiemann/3341/5458 (sums up D'Adamo & Whitney 1996)"
+   },
+   {
+    "opening": 2,
+    "kind": "inexact",
+    "what": "'So there are two pans on the stove' goes further than the book. D'Adamo writes of his own marriage: he is A, his wife Martha is O, and they can usually share about two thirds of a meal. Only the rest differs, such as chicken for her and tofu for him.",
+    "source": "https://download.e-bookshelf.de/download/0008/4103/25/L-X-0008410325-0017322563.XHTML/index.xhtml (extract from D'Adamo & Whitney)",
+    "better": "Type A came along with the first farmers, as he tells it, and gets vegetables and tofu. He's an A himself and his wife is an O, so she may cook herself some chicken while he adds tofu."
+   },
+   {
+    "opening": 2,
+    "kind": "scene",
+    "what": "The picture has the wife as type A and the husband as type O. The couple in the book is the other way round: he is A, she is O. With the new caption only the two labels need to change.",
+    "source": "same extract as above"
+   }
+  ]
+ },
+ {
+  "key": "2748cb02",
+  "title": "Cinderella Man",
+  "claims": 17,
+  "sure": 15,
+  "faults": [
+   {
+    "opening": 1,
+    "kind": "wrong",
+    "what": "'He loads ships': he unloads them. Schaap has him unloading railway ties from the ships that brought them from the South, and carrying them to a flatbed railway car, with the left hand doing the heavy lifting.",
+    "source": "https://www.espn.com/sports/boxing/news/story?id=2082416 (extract from Schaap's book)",
+    "better": "In 1929 James Braddock boxed for the world title, and lost. Now he unloads ships in New Jersey, mostly with his left hand, because the right one is broken."
+   },
+   {
+    "opening": 2,
+    "kind": "not_found",
+    "what": "'Stand in the queue': the book's own extract has no queue. He goes to see an old friend, Harry Buesser, the commissioner over the municipal relief office, and then gets 24 dollars a month for ten months. The rest of the book could not be read, so a queue isn't ruled out.",
+    "source": "https://www.espn.com/sports/boxing/news/story?id=2082416",
+    "better": "Some mornings there's no ship. He has a wife and three children at home, and the day comes when he has to go to the relief office and ask for money."
+   }
+  ]
+ },
+ {
+  "key": "49eac9ec",
+  "title": "Memories of Ice",
+  "claims": 15,
+  "sure": 12,
+  "faults": [
+   {
+    "opening": 1,
+    "kind": "inexact",
+    "what": "'This merchant': Keruli isn't one. Gruntle takes him for a priest of a new temple, and he is a priest of an Elder God. Even in ch. 1 he doesn't behave like a merchant.",
+    "source": "https://reactormag.com/malazan-re-read-of-the-fallen-memories-of-ice-chapters-6-and-7 ; https://malazan-wiki.pages.dev/pages/entities/gruntle.html",
+    "better": "Gruntle guards merchants' wagons and keeps out of other people's wars. The man who has hired him now wants to go to Capustan, and there's an army on its way there as well."
+   },
+   {
+    "opening": 2,
+    "kind": "inexact",
+    "what": "'Eats everything it passes' is too wide. What Brood tells them is that the peasant army, the Tenescowri, is given no supplies and so eats its enemies.",
+    "source": "https://reactormag.com/malazan-re-read-of-the-fallen-memories-of-ice-chapters-2-and-3/",
+    "better": "Dujek Onearm and Caladan Brood have fought each other for years. Now they stand bent over one map, because an army is coming that is given no food and eats its enemies."
+   }
+  ]
+ },
+ {
+  "key": "6cfefff7",
+  "title": "Science in Seconds",
+  "claims": 15,
+  "sure": 14,
+  "faults": [
+   {
+    "opening": 3,
+    "kind": "inexact",
+    "what": "'Far too small to see': 'far' is too much. The eye can make out about 0.1 mm, and a cheek cell is roughly 0.05 to 0.08 mm across, so it is only just too small. The length of the DNA, about two metres, is right.",
+    "source": "https://sciencing.com/cells-can-seen-human-eye-6625247.html for the limit of the eye; the size of the cheek cell is general knowledge",
+    "better": "Take a single cell from your cheek, too small to see, and pull out the DNA that's folded up inside it. If you could lay it straight, it would be about as long as your bed."
+   }
+  ]
+ },
+ {
+  "key": "7323a01c",
+  "title": "Apocalypse Now Now",
+  "claims": 14,
+  "sure": 13,
+  "faults": []
+ },
+ {
+  "key": "34d627e8",
+  "title": "Sense and Sensibility",
+  "claims": 15,
+  "sure": 14,
+  "faults": [
+   {
+    "opening": 3,
+    "kind": "inexact",
+    "what": "'Need seven years' turns it round. Marianne says that seven years would be insufficient to make some people acquainted with each other, so for them even seven years aren't enough.",
+    "source": "https://gutenberg.org/files/161/161-h/161-h.htm , ch. 12",
+    "better": "Soon he wants to give her a horse. She hardly knows him, says her sister Elinor. For some people seven years aren't enough for that, says Marianne, and for others seven days are plenty."
+   },
+   {
+    "opening": 3,
+    "kind": "scene",
+    "what": "Willoughby leads a white horse into the garden. In the book the horse never comes: it is still in Somersetshire and he would have to send his groom for it. He isn't there either when the sisters talk about it. Better the two sisters alone, without man or horse.",
+    "source": "https://gutenberg.org/files/161/161-h/161-h.htm , ch. 12"
+   }
+  ]
+ },
+ {
+  "key": "626f4d51",
+  "title": "The Labyrinth of Dreaming Books",
+  "claims": 14,
+  "sure": 13,
+  "faults": [
+   {
+    "opening": 1,
+    "kind": "inexact",
+    "what": "'In his castle': the castle isn't his. Lindworm Castle is a whole fortified town on a rock where all the lindworms live, and he has a small house in it that he inherited from his godfather.",
+    "source": "https://www.lehmanns.ch/media/87231092 (publisher's extract, German)",
+    "better": "Optimus Yarnspinner is a dinosaur, and the most famous writer in Zamonia. He sits at home in Lindworm Castle, eats too much and reads the letters his admirers send."
+   },
+   {
+    "opening": 1,
+    "kind": "scene",
+    "what": "A castle hall. In the book he has his breakfast and his letters in the small kitchen of his little house.",
+    "source": "same extract"
+   },
+   {
+    "opening": 2,
+    "kind": "scene",
+    "what": "A library at night with a candle. In the book he reads the letter on a summer morning, at breakfast in the kitchen.",
+    "source": "same extract"
+   }
+  ]
+ },
+ {
+  "key": "311a587d",
+  "title": "Phaedrus",
+  "claims": 15,
+  "sure": 14,
+  "faults": [
+   {
+    "opening": 2,
+    "kind": "inexact",
+    "what": "'Up the stream': the text says only that they go along the brook and cool their feet in the water, not which way.",
+    "source": "https://classics.mit.edu/Plato/phaedrus.1b.txt",
+    "better": "So the speech will be read aloud. They wade along the stream to a tall plane tree with soft grass under it, and Phaedrus reads while the cicadas sing over their heads."
+   }
+  ]
+ }
+]

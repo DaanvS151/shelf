@@ -1,0 +1,370 @@
+[
+ {
+  "key": "w01",
+  "P1": 4,
+  "P2": 5,
+  "P3": 4,
+  "P4": 4,
+  "P5": 4,
+  "W1": 5,
+  "W2": 5,
+  "W3": 4,
+  "W4": 5,
+  "W5": 5,
+  "faults": [
+   {
+    "opening": 3,
+    "line": "P1",
+    "what": "They are said to be strapped down, but sit at ease in two armchairs with no strap to be seen."
+   },
+   {
+    "opening": 1,
+    "line": "P3",
+    "what": "The bulldozer stands right against the house and points away from it, so Arthur lies on the side where it isn't going to the house."
+   },
+   {
+    "opening": 3,
+    "line": "P4",
+    "what": "Saturn in the window, while the ship is above the Earth. Otherwise right."
+   },
+   {
+    "opening": 3,
+    "line": "P5",
+    "what": "The captain is green and in uniform, but slim; a Vogon is a big heavy lump."
+   },
+   {
+    "opening": 3,
+    "line": "W3",
+    "what": "'the two hitch a lift' sounds clipped; 'the two of them hitch a lift'."
+   }
+  ],
+  "looked_up": false
+ },
+ {
+  "key": "w05",
+  "P1": 4,
+  "P2": 5,
+  "P3": 4,
+  "P4": 4,
+  "P5": 4,
+  "W1": 4,
+  "W2": 4,
+  "W3": 4,
+  "W4": 5,
+  "W5": 4,
+  "faults": [
+   {
+    "opening": 1,
+    "line": "P1",
+    "what": "The dog lies in front of the boy at some distance, on the boards, not beside him in the straw."
+   },
+   {
+    "opening": 1,
+    "line": "P3",
+    "what": "The boy lies stiff as a board on a thin strip of straw, with his boots on."
+   },
+   {
+    "opening": 2,
+    "line": "P4",
+    "what": "A half ruined tower open to the moon, with an owl; in the book it's a hidden stair inside the castle walls."
+   },
+   {
+    "opening": 3,
+    "line": "P5",
+    "what": "Fitz is some years older by now, but still looks like the six-year-old."
+   },
+   {
+    "opening": 3,
+    "line": "W1",
+    "what": "That they stop caring for their families is confirmed; 'not even their own children' is what fits, but I found no source for the children themselves. Chade, who is with him there, isn't mentioned."
+   },
+   {
+    "opening": 3,
+    "line": "W2",
+    "what": "What has been done to the people of Forge is one of the book's dark discoveries, though still in the first half."
+   },
+   {
+    "opening": 1,
+    "line": "W3",
+    "what": "'says that the prince, his father, can feed him' takes a moment: whose father."
+   },
+   {
+    "opening": 3,
+    "line": "W5",
+    "what": "Jumps from the lessons to the raiders without a link, and some years have gone by."
+   }
+  ],
+  "looked_up": true
+ },
+ {
+  "key": "w06",
+  "P1": 4,
+  "P2": 5,
+  "P3": 5,
+  "P4": 4,
+  "P5": 5,
+  "W1": 4,
+  "W2": 4,
+  "W3": 4,
+  "W4": 5,
+  "W5": 5,
+  "faults": [
+   {
+    "opening": 1,
+    "line": "P1",
+    "what": "Daniel stretches his hand out to his father, with his back to the shelves; you don't see that he is choosing a book."
+   },
+   {
+    "opening": 3,
+    "line": "P4",
+    "what": "A northern street of gabled houses rather than Barcelona; as near as the app can, probably."
+   },
+   {
+    "opening": 3,
+    "line": "W1",
+    "what": "All found, except that the meeting is down by the harbour, not in the streets."
+   },
+   {
+    "opening": 3,
+    "line": "W2",
+    "what": "That the stranger burns the books himself is said in the scene; still early in the book."
+   },
+   {
+    "opening": 2,
+    "line": "W3",
+    "what": "Clara drops in without a word on who she is, and 'But' has nothing to push against."
+   }
+  ],
+  "looked_up": true
+ },
+ {
+  "key": "w07",
+  "P1": 4,
+  "P2": 5,
+  "P3": 4,
+  "P4": 4,
+  "P5": 4,
+  "W1": 5,
+  "W2": 4,
+  "W3": 5,
+  "W4": 5,
+  "W5": 5,
+  "faults": [
+   {
+    "opening": 3,
+    "line": "P1",
+    "what": "He holds the clock out in the air beside the mantelpiece, as if he were bringing it; there is another one still on the mantelpiece."
+   },
+   {
+    "opening": 3,
+    "line": "P3",
+    "what": "Three clocks close together, and the one in question hangs from his fingertips."
+   },
+   {
+    "opening": 3,
+    "line": "P4",
+    "what": "It pours in the book and rain was asked for; the window shows blue sky, and a foreign village with a red spire."
+   },
+   {
+    "opening": 1,
+    "line": "P5",
+    "what": "Gatsby stretches out one arm, not both, and is in mid-stride; his looks are good and the same in 1 and 3."
+   },
+   {
+    "opening": 3,
+    "line": "W2",
+    "what": "The tea with Daisy is the hinge in the middle of the book, though 'about' says as much."
+   }
+  ],
+  "looked_up": false
+ },
+ {
+  "key": "w09",
+  "P1": 3,
+  "P2": 4,
+  "P3": 4,
+  "P4": 4,
+  "P5": 4,
+  "W1": 4,
+  "W2": 5,
+  "W3": 3,
+  "W4": 5,
+  "W5": 3,
+  "faults": [
+   {
+    "opening": 1,
+    "line": "P1",
+    "what": "Paul's cup is a small blue-grey thing at the end of a straight arm, and reads as a pistol pointed at Kat's back. No beans, plate or ladle to be seen, so you wouldn't guess that it's about food."
+   },
+   {
+    "opening": 1,
+    "line": "P2",
+    "what": "Three people in a row and the field kitchen, the thing it is about, half hidden behind Kat."
+   },
+   {
+    "opening": 2,
+    "line": "P3",
+    "what": "Müller stands behind the head of the bed, and the bed is small for a grown man."
+   },
+   {
+    "opening": 1,
+    "line": "P4",
+    "what": "A tidy farm with a red American barn and sunflowers; possible as a rest place behind the front, but too sweet."
+   },
+   {
+    "opening": 1,
+    "line": "P5",
+    "what": "Paul and Kat wear peaked caps like policemen or railwaymen."
+   },
+   {
+    "opening": 3,
+    "line": "W1",
+    "what": "The graveyard is right, but it is on the way back from putting up barbed wire at the front, some time later; after opening 2 it says that it's the way back from the hospital."
+   },
+   {
+    "opening": 3,
+    "line": "W3",
+    "what": "'On the way back' from where? You have to go back and still don't find it."
+   },
+   {
+    "opening": 3,
+    "line": "W5",
+    "what": "'On the way back' ties it to the visit to Kemmerich, and that's a wrong link; the front itself has been skipped."
+   }
+  ],
+  "looked_up": true
+ },
+ {
+  "key": "w10",
+  "P1": 4,
+  "P2": 4,
+  "P3": 4,
+  "P4": 5,
+  "P5": 5,
+  "W1": 5,
+  "W2": 5,
+  "W3": 4,
+  "W4": 5,
+  "W5": 4,
+  "faults": [
+   {
+    "opening": 1,
+    "line": "P1",
+    "what": "The child sits next to the cubs, not in among them, and the tiger seems to have room enough to walk in."
+   },
+   {
+    "opening": 3,
+    "line": "P2",
+    "what": "The boy with the monkeys, whom it is all about, is tiny and in the top corner; you find him last."
+   },
+   {
+    "opening": 3,
+    "line": "P3",
+    "what": "The tree with the monkeys stands up in the sky above the other trees, partly over the edge of the backdrop. In 1 the tiger is hardly bigger than the wolf."
+   },
+   {
+    "opening": 2,
+    "line": "W3",
+    "what": "'if two others than his wolf parents speak up for him' isn't how one says it."
+   },
+   {
+    "opening": 3,
+    "line": "W5",
+    "what": "Years are skipped, and it isn't said that the pack took him."
+   }
+  ],
+  "looked_up": false
+ },
+ {
+  "key": "w12",
+  "P1": 5,
+  "P2": 4,
+  "P3": 4,
+  "P4": 4,
+  "P5": 4,
+  "W1": 5,
+  "W2": 5,
+  "W3": 4,
+  "W4": 5,
+  "W5": 5,
+  "faults": [
+   {
+    "opening": 3,
+    "line": "P2",
+    "what": "James is in front of the centipede's feet and gets a bit lost between the animals."
+   },
+   {
+    "opening": 3,
+    "line": "P3",
+    "what": "The sofa hangs on the wall rather than stands, and the grasshopper's knee runs into it."
+   },
+   {
+    "opening": 1,
+    "line": "P4",
+    "what": "A heath with purple heather instead of the bare garden on the hill."
+   },
+   {
+    "opening": 1,
+    "line": "P5",
+    "what": "Aunt Sponge is plump at most; in the book she is enormously fat."
+   },
+   {
+    "opening": 1,
+    "line": "W3",
+    "what": "'sit and boast, each about how beautiful she is' is a little stiff."
+   }
+  ],
+  "looked_up": false
+ },
+ {
+  "key": "w14",
+  "P1": 4,
+  "P2": 5,
+  "P3": 5,
+  "P4": 4,
+  "P5": 4,
+  "W1": 4,
+  "W2": 4,
+  "W3": 4,
+  "W4": 5,
+  "W5": 4,
+  "faults": [
+   {
+    "opening": 1,
+    "line": "P1",
+    "what": "Raka dances, but there are no presents to be seen."
+   },
+   {
+    "opening": 2,
+    "line": "P4",
+    "what": "Nothing found that says it's dawn; otherwise right."
+   },
+   {
+    "opening": 3,
+    "line": "P5",
+    "what": "Raka has a real ape's head and a loincloth; he is more beast than the half man of the words."
+   },
+   {
+    "opening": 3,
+    "line": "W1",
+    "what": "The zebra from his catch, the friendly gesture, the shudder and the turning away are all confirmed; that it is an invitation to eat is what the gift comes down to, not found in so many words."
+   },
+   {
+    "opening": 3,
+    "line": "W2",
+    "what": "Koki's refusal is the turn of the second part of five."
+   },
+   {
+    "opening": 2,
+    "line": "W3",
+    "what": "'saw' and 'Now they've made' go back and forth in time, after an opening in the present."
+   },
+   {
+    "opening": 3,
+    "line": "W5",
+    "what": "The women, the children and Koki are three meetings side by side; the link from 2 to 3 is thin."
+   }
+  ],
+  "looked_up": true
+ }
+]

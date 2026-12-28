@@ -1,0 +1,178 @@
+[
+ {
+  "key": "1fbca6a3",
+  "title": "Born Free",
+  "claims": 15,
+  "sure": 12,
+  "faults": [
+   {
+    "opening": 2,
+    "kind": "inexact",
+    "what": "'on holiday': the trip to the Indian Ocean, when Elsa was about a year old, is described as a safari. Found no source that calls it a holiday. That she was in the sea and on the beach is right.",
+    "source": "ebsco.com/research-starters/history/born-free-joy-adamson; thezooreviewer.blogspot.com review of Born Free",
+    "better": "The two big ones go to a zoo, and the smallest, Elsa, stays with George and his wife Joy. She rides on the roof of the car, and when they travel to the coast she comes too, and plays in the sea."
+   },
+   {
+    "opening": 3,
+    "kind": "wrong",
+    "what": "'Joy won't hear of a zoo': the Adamsons first planned to send Elsa to Rotterdam Zoo too, after her sisters, and only changed their minds when she was about 27 months old. She was then nearly, not quite, full-grown. Found nothing for 'everybody says she'll have to go'. (The book's own text wasn't readable, so this rests on a detailed review of it.)",
+    "source": "thezooreviewer.blogspot.com/2020/04/book-review-born-free-lioness-of-two.html",
+    "better": "Elsa was meant to follow her sisters to the zoo. But she's nearly full-grown now, and George and Joy have changed their minds. Out in the bush two people are trying to teach a lion to hunt."
+   }
+  ]
+ },
+ {
+  "key": "42cfb727",
+  "title": "Huisgenoot Wenresepte 2",
+  "claims": 8,
+  "sure": 6,
+  "faults": []
+ },
+ {
+  "key": "c392bc69",
+  "title": "Classics Appreciation Society Condensations",
+  "claims": 20,
+  "sure": 18,
+  "faults": [
+   {
+    "opening": 2,
+    "kind": "scene",
+    "what": "The picture is set at dawn. Franklin landed at the Market Street wharf on a Sunday morning at about eight or nine o'clock and bought the rolls after that, so it was full daylight. Caption is right.",
+    "source": "Franklin's Autobiography, gutenberg.org/files/20203",
+    "better": ""
+   }
+  ]
+ },
+ {
+  "key": "c4562f0a",
+  "title": "The Uncollected Henry James",
+  "claims": 11,
+  "sure": 8,
+  "faults": [
+   {
+    "opening": 3,
+    "kind": "inexact",
+    "what": "'Most people who know their Henry James don't believe a word of it' goes further than what can be found. Reviewers say not everyone is convinced, that all the evidence is internal, and that it is unlikely ever to be verified. No source counts most James readers, and none found rejects every word.",
+    "source": "lrb.co.uk/v26/n18/thomas-jones/short-cuts; publishersweekly.com/978-0-7867-1272-4; artsjournal.org/?p=21437",
+    "better": "Here are the stories, and his reasons. Not everyone who knows Henry James is convinced, and it will probably never be proved, but there's the evidence, on the table."
+   }
+  ]
+ },
+ {
+  "key": "bc3324a5",
+  "title": "Hamlet",
+  "claims": 16,
+  "sure": 16,
+  "faults": []
+ },
+ {
+  "key": "e60756a3",
+  "title": "St Mawr",
+  "claims": 17,
+  "sure": 16,
+  "faults": [
+   {
+    "opening": 1,
+    "kind": "inexact",
+    "what": "'feels he should mention that somebody has been hurt': he doesn't bring it up himself, Lou asks him 'Has he ever made a break?'. And 'hurt' is too weak: the son of the owner had his skull smashed against a bough, and a groom was crushed against the stall and injured fatally.",
+    "source": "St Mawr, text at archive.org/stream/bwb_W9-DDV-902",
+    "better": "Rico would look well on a horse, so his rich wife, Lou, means to buy him a splendid red stallion, St Mawr. When she asks, the man at the stables admits that the horse has killed a groom."
+   },
+   {
+    "opening": 2,
+    "kind": "wrong",
+    "what": "'which is all the garden she's got': the house also has a walled garden with fruit trees, currant bushes and rhubarb. The churchyard only stands in for grounds; she calls it her lawns and shrubbery and park. Also, the text says she 'had taken' the house.",
+    "source": "St Mawr, text at archive.org/stream/bwb_W9-DDV-902",
+    "better": "In Shropshire Lou's mother has taken a tall brick house right against the churchyard. She says that's her lawns and her park. When somebody is buried there, she watches from the window."
+   },
+   {
+    "opening": 2,
+    "kind": "scene",
+    "what": "The picture is set at dawn. The book gives no such hour for the funerals; she jokes about having 'funerals for lunch', and watches the mourners from her drawing-room by day. Daytime would fit.",
+    "source": "St Mawr, text at archive.org/stream/bwb_W9-DDV-902",
+    "better": ""
+   }
+  ]
+ },
+ {
+  "key": "cb9a1a7b",
+  "title": "A Burnt-Out Case",
+  "claims": 14,
+  "sure": 13,
+  "faults": [
+   {
+    "opening": 3,
+    "kind": "wrong",
+    "what": "Order and place. This comes after the night in the forest, but in the book Rycker recognises Querry first (Part Two, chapter 1), and a month later the whole leper village knows who he is; the night with Deo Gratias is only in chapter 4. Also, Rycker doesn't bring the magazine to the village: he meets Querry in the town of Luc and shows it to him in his own house. The new caption claims no order. Changing places with caption 2 would be better still.",
+    "source": "gradesaver.com/a-burntout-case/study-guide/summary-part-two; ebsco.com research starter; time.com/archive/6623054 (cover story with portrait)",
+    "better": "Nobody here knows who Querry is, which suits him, but it doesn't last. A man called Rycker has an old magazine in his house, and the face on the cover is his."
+   },
+   {
+    "opening": 3,
+    "kind": "scene",
+    "what": "The picture shows a poor room by day. Rycker shows the magazine after dinner, in the evening, in his own house beside the factory he manages.",
+    "source": "gradesaver.com/a-burntout-case/study-guide/summary-part-two",
+    "better": ""
+   }
+  ]
+ },
+ {
+  "key": "ea8daf84",
+  "title": "Angels and Demons",
+  "claims": 15,
+  "sure": 14,
+  "faults": [
+   {
+    "opening": 1,
+    "kind": "inexact",
+    "what": "'At dead of night': the phone rings at 5.18 in the morning and the picture comes just after it; when the talk is over the first hint of dawn is showing.",
+    "source": "Extract, penguinrandomhouse.co.za, Angels & Demons p1-35; bookreporter.com excerpt",
+    "better": "Before it's light Robert Langdon is sent a picture of a dead man with a word burnt into his chest. The word is Illuminati. Langdon once wrote a whole book about it."
+   },
+   {
+    "opening": 1,
+    "kind": "scene",
+    "what": "Small: the picture sits him on a bed. Only the phone call reaches him there. He sees the photograph on the fax in his study downstairs.",
+    "source": "Same extract",
+    "better": ""
+   },
+   {
+    "opening": 2,
+    "kind": "inexact",
+    "what": "'A few hours later': the flight takes about an hour. The call came at 5.18 and his watch says 7.07 when he lands, so it is less than two hours.",
+    "source": "Same extract",
+    "better": "An hour in a very fast plane, and he's in Switzerland, in the dead man's laboratory. In secret the man and his daughter had made something new. A speck of it can flatten half a city."
+   }
+  ]
+ },
+ {
+  "key": "653a5f1a",
+  "title": "Symbols",
+  "claims": 17,
+  "sure": 16,
+  "faults": [
+   {
+    "opening": 3,
+    "kind": "not_found",
+    "what": "The caption itself is right: the letters, and the usual explanation that Christians avoided the cross while it was still used for executions. Only that this book tells about the fish couldn't be confirmed; a review names the cross, the star and crescent and the Star of David among its religious symbols. No change needed on the facts.",
+    "source": "halfmanhalfbook.co.uk/review/symbols-by-joseph-piercy; perlego.com contents; Wikipedia, Christian cross; christianitytoday.com on the fish",
+    "better": ""
+   }
+  ]
+ },
+ {
+  "key": "a4b8510e",
+  "title": "The Ludlum Triad",
+  "claims": 16,
+  "sure": 15,
+  "faults": [
+   {
+    "opening": 1,
+    "kind": "scene",
+    "what": "The picture puts the architect and the banker on a bridge. In the book they meet in a private compartment of a train standing in Geneva station. Caption is right.",
+    "source": "Opening chapter, knjizara.com/pdf/150148.pdf",
+    "better": ""
+   }
+  ]
+ }
+]

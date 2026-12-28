@@ -1,0 +1,165 @@
+[
+ {
+  "key": "bfbd9a88",
+  "title": "Miljoen Spyskaarte",
+  "claims": 9,
+  "sure": 6,
+  "faults": [
+   {
+    "opening": 3,
+    "kind": "not_found",
+    "what": "The elastic band that holds the pages. A bookseller's detailed listing of the 1995 Afrikaans edition describes three sections of loose leaves you page through, but no band; several other searches gave nothing. The sums (over a million menus, over 2,700 years) are right, and the listing gives over 300 recipes.",
+    "source": "https://www.bobshop.co.za/lynn-bedford-hall-miljoen-spyskaarte-resepte-voorgeregte-hoogeregte-nageregte/p/195550663",
+    "better": "There are more than a million menus in the book, all made out of some 300 recipes. With a new one every evening you'd be busy for over 2,700 years."
+   }
+  ]
+ },
+ {
+  "key": "e2a75d4d",
+  "title": "The Iliad and the Odyssey",
+  "claims": 17,
+  "sure": 16,
+  "faults": [
+   {
+    "opening": 3,
+    "kind": "wrong",
+    "what": "'Has got as far as' puts Circe at the same time as the weaving in caption 2. Penelope kept up the trick for three years, not long before the story opens (Od. 2 and 19). Odysseus came to Circe years before that, stayed a year, and after her spent seven years with Calypso.",
+    "source": "Odyssey 10.56-487 and 19.148 ff. (https://cts.perseids.org/read/greekLit/tlg0012/tlg002/perseus-eng4/10.56-10.487); seven years with Calypso: https://www.open.edu/openlearn/history-the-arts/exploring-homers-odyssey/content-section-5",
+    "better": "Long before that, on his way home, Odysseus comes to the island of Circe, who asks his men in for a drink, taps them with a stick, shuts them in the sty and throws them some acorns."
+   }
+  ]
+ },
+ {
+  "key": "e8489277",
+  "title": "House of Sand and Fog",
+  "claims": 16,
+  "sure": 14,
+  "faults": [
+   {
+    "opening": 1,
+    "kind": "inexact",
+    "what": "'back into a suit': he does wash and change in a hotel lavatory before going home, but he says he wears a suit only in the cooler months. Now, in August, it is a dress shirt and tie. The neighbours as the reason is right: he never knows if there will be Persians in the lift.",
+    "source": "Sample text of the novel, https://catdir.loc.gov/catdir/samples/random041/99044258.html",
+    "better": "In Iran Behrani was a colonel. In California he picks up litter along the motorway, and changes into a clean shirt and a tie before he goes home, so the neighbours won't know."
+   },
+   {
+    "opening": 1,
+    "kind": "scene",
+    "what": "Dusk: the road crew stops at half past three, in August. It should be day.",
+    "source": "Same sample text: 'our work is finished at half past three'",
+    "better": ""
+   }
+  ]
+ },
+ {
+  "key": "0f9b04e3",
+  "title": "A Clash of Kings",
+  "claims": 16,
+  "sure": 14,
+  "faults": [
+   {
+    "opening": 2,
+    "kind": "wrong",
+    "what": "'comes out scorched and bent': it comes out burning, green flames round cherry-red steel, and only after the fire has died down is it 'burnt and blackened' and 'a proper mess'. No source calls it bent.",
+    "source": "Davos I, quoted at https://cantuse.wordpress.com/2014/08/15/the-false-sword-lightbringer/ and summarised at https://awoiaf.westeros.org/index.php/A_Clash_of_Kings-Chapter_10",
+    "better": "On Dragonstone the statues of the gods are burning. Stannis, who says he's the rightful king, goes up to the fire and pulls out a sword. It's meant to be a magic one, but it ends up burnt and black."
+   }
+  ]
+ },
+ {
+  "key": "1ddd4466",
+  "title": "Die Uile en die rampokkers",
+  "claims": 10,
+  "sure": 9,
+  "faults": []
+ },
+ {
+  "key": "9caa7fb9",
+  "title": "Susters van Eva",
+  "claims": 12,
+  "sure": 10,
+  "faults": [
+   {
+    "opening": 3,
+    "kind": "wrong",
+    "what": "'Four of the farmers' wives': the four women are Cecelia, a stud sheep farmer in her own right, Louise, the wife of a farmer and politician, Sofia, a coloured woman who cleans in the three houses, and Jessie herself. So 'each of them has noticed how her husband frets' can't be right either. The blurb says only that her disappearance troubles the men too.",
+    "source": "https://www.litnet.co.za/dalene-matthee-1938-2005/ and the reviews at https://goodreads.com/book/show/34742681.Susters_van_Eva",
+    "better": "Four women tell the story, and Jessie is one of them. The other three live and work on the farms, where the men are fretting too, now that she's gone."
+   },
+   {
+    "opening": 3,
+    "kind": "scene",
+    "what": "Two farm wives and 'the eldest' as an old woman don't match the four. The oldest of the women on the farms is Sofia (Souf), a coloured woman who works in the houses and helped raise Cecelia, Ses and Karel.",
+    "source": "Reviews at https://goodreads.com/book/show/34742681.Susters_van_Eva",
+    "better": ""
+   }
+  ]
+ },
+ {
+  "key": "33965444",
+  "title": "Lord of the Flies",
+  "claims": 15,
+  "sure": 15,
+  "faults": [
+   {
+    "opening": 3,
+    "kind": "scene",
+    "what": "The jungle: the hunters come back with the pig, and Ralph has it out with Jack, on the bare mountain top beside the dead fire, not among the trees.",
+    "source": "The novel, chapter 4 (from my own knowledge of the text; SparkNotes has the quarrel by the fire: https://www.sparknotes.com/lit/flies/section4/)",
+    "better": ""
+   }
+  ]
+ },
+ {
+  "key": "3a168952",
+  "title": "Macbeth",
+  "claims": 16,
+  "sure": 14,
+  "faults": [
+   {
+    "opening": 1,
+    "kind": "inexact",
+    "what": "'on his way home': he and Banquo are going to the king at Forres when the witches stop them. Home is Inverness, and he goes there only afterwards.",
+    "source": "Macbeth 1.3, 'How far is 't called to Forres?' and 'Let us toward the King', https://www.folger.edu/explore/shakespeares-works/macbeth/read/1",
+    "better": "Macbeth has won a battle and is on his way to the king over the heath when three women with beards stop him, and greet him as the man who's going to be king."
+   },
+   {
+    "opening": 2,
+    "kind": "inexact",
+    "what": "'at once': the play doesn't say when he writes. The letter already tells of the king's messengers, who came after the witches.",
+    "source": "Macbeth 1.5, https://www.folger.edu/explore/shakespeares-works/macbeth/read/1",
+    "better": "He writes to his wife about it. She's still holding the letter when a servant comes in to say that the king is on his way, and will be sleeping in their house tonight."
+   }
+  ]
+ },
+ {
+  "key": "7dca1350",
+  "title": "Spud: Learning to Fly",
+  "claims": 14,
+  "sure": 12,
+  "faults": [
+   {
+    "opening": 2,
+    "kind": "scene",
+    "what": "Cape Town: neither the school nor his home is there. Spud lives in Durban and the school is in the hills of Natal. A small town or a school hall in Natal would do.",
+    "source": "My own knowledge of the series; Mail & Guardian says the school is 'one rather like Michaelhouse', which is in the Natal Midlands: https://mg.co.za/article/2010-12-03-fate-like-potatoes",
+    "better": ""
+   }
+  ]
+ },
+ {
+  "key": "f85faab1",
+  "title": "The Fallen",
+  "claims": 13,
+  "sure": 11,
+  "faults": [
+   {
+    "opening": 3,
+    "kind": "inexact",
+    "what": "'have built a laboratory': Einstein's team uses the equipment in the science laboratories that the museum already had.",
+    "source": "https://theenemy.fandom.com/wiki/Natural_History_Museum_kids",
+    "better": "Some of the children there are at work in the museum's laboratories, to find out what the illness is. But they need medical supplies, and those are outside, with the grown-ups."
+   }
+  ]
+ }
+]

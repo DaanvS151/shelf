@@ -1,0 +1,17 @@
+[
+ {
+  "key": "w06",
+  "P1": 4, "P2": 4, "P3": 5, "P4": 4, "P5": 4,
+  "W1": 5, "W2": 5, "W3": 4, "W4": 5, "W5": 5,
+  "faults": [
+   {"opening": 1, "line": "P1", "what": "Daniel's hand reaches into empty air beside the ladder, not to a book or a shelf, so the choosing is only hinted at"},
+   {"opening": 2, "line": "P1", "what": "Clara's closed eyes and bowed head look like sleep; that she is blind and is telling him something comes only from the words"},
+   {"opening": 1, "line": "P2", "what": "the two stand far apart with an empty floor in the middle; the eye goes to the lit doorway first"},
+   {"opening": 1, "line": "P4", "what": "full daylight-blue sky with a white cloud over the glass dome, while the words say five in the morning"},
+   {"opening": 3, "line": "P4", "what": "steep northern gabled houses, not Barcelona; in the book he has walked down to the port that night. Near enough if the app has nothing better"},
+   {"opening": 3, "line": "P5", "what": "the stranger's missing face is a plain dark red-brown patch, which can be taken for a mask or dark skin beside his light hands"},
+   {"opening": 2, "line": "W3", "what": "'wants more by Julián Carax' brings in Carax without having said that he wrote the book Daniel chose; the listener has to work it out"}
+  ],
+  "looked_up": true
+ }
+]
