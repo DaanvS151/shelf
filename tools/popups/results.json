@@ -2213,37 +2213,52 @@
  "3894dd24-3855-45f0-af4b-d95f58a03c02": {
   "title": "The Bourne Identity",
   "pass": true,
-  "clean": false,
+  "clean": true,
   "scores": {
    "P1": 4,
-   "P2": 5,
-   "P3": 5,
-   "P4": 3,
+   "P2": 4,
+   "P3": 4,
+   "P4": 4,
    "P5": 5,
-   "W1": 5,
+   "W1": 4,
    "W2": 5,
    "W3": 5,
-   "W4": 5,
+   "W4": 4,
    "W5": 5
   },
   "faults": [
    [
-    2,
+    1,
     "P1",
-    "nothing in the room says bank but a small safe; in 3 he stands outside, in front of the car, and doesn't have her by the arm"
+    "No wounds and no water, he could be asleep on deck"
+   ],
+   [
+    2,
+    "P2",
+    "The safe stands half behind the armchair in the corner"
    ],
    [
     3,
     "P3",
-    "he stands in front of the bonnet of the car that he is making her drive"
+    "The pistol nearly touches Marie's hair, at first it looks as if the man is holding on to her"
+   ],
+   [
+    2,
+    "P4",
+    "A library with books and a globe, only the safe says bank"
    ],
    [
     3,
-    "P4",
-    "New York with skyscrapers and yellow cabs where it should be Zurich"
+    "W1",
+    "'The nearest guest' is a small simplification of how he comes to Marie"
+   ],
+   [
+    3,
+    "W4",
+    "Grabbing a stranger to get away could be another thriller too"
    ]
   ],
-  "sizes": "new"
+  "mended": true
  },
  "759a9700-dece-4299-9b87-687f94f347bc": {
   "title": "The Blinding Knife",
@@ -7737,16 +7752,16 @@
  "d719b923-c967-45d5-826a-49c3b40d950b": {
   "title": "Moerbeibos",
   "pass": true,
-  "clean": false,
+  "clean": true,
   "scores": {
    "P1": 4,
-   "P2": 4,
-   "P3": 3,
-   "P4": 3,
-   "P5": 4,
+   "P2": 5,
+   "P3": 4,
+   "P4": 4,
+   "P5": 5,
    "W1": 4,
-   "W2": 4,
-   "W3": 5,
+   "W2": 5,
+   "W3": 4,
    "W4": 5,
    "W5": 5
   },
@@ -7754,40 +7769,30 @@
    [
     1,
     "P1",
-    "the Italians are not there; two people outside a cabin"
+    "One sledge with a cushion on it and nobody pulling, for 'all they own on sledges'; in 3 one tent for a whole camp"
    ],
    [
-    2,
-    "P2",
-    "the wife stands before the tent in nearly the same orange"
-   ],
-   [
-    3,
+    1,
     "P3",
-    "the tent is as small as a toy beside the seedlings, and half in the water"
+    "It is a child's snow sleigh, not a forest sledge"
    ],
    [
     1,
     "P4",
-    "red autumn trees; the Knysna forest is evergreen. In 2 fir trees"
+    "Rust-coloured autumn trees and red toadstools; the Knysna forest is evergreen"
    ],
    [
-    2,
-    "P5",
-    "the farmer and his wife could be from anywhere"
-   ],
-   [
-    3,
+    1,
     "W1",
-    "\"won't grow\" is in the summary; whether they had the young trees with them could not be checked"
+    "The deal over the government land, the tents and the missing mulberries check out; the sledges and the June morning I could not find, though they landed on 3 May and took about three weeks more, so it fits"
    ],
    [
     3,
-    "W2",
-    "tells that the silk comes to nothing, as the blurb does"
+    "W3",
+    "Three facts packed together: no work, the rule about the land, and then the food"
    ]
   ],
-  "byEye": true
+  "mended": true
  },
  "4e309f6e-e577-44f2-91cf-012fbd5b5c6c": {
   "title": "Jane Austen: Four Novels",
@@ -9938,67 +9943,47 @@
  "d81f7d3d-2b74-4542-aefc-937e3d5ab855": {
   "title": "Die Uile Omnibus 1",
   "pass": true,
-  "clean": false,
+  "clean": true,
   "scores": {
    "P1": 4,
    "P2": 5,
-   "P3": 4,
+   "P3": 5,
    "P4": 4,
-   "P5": 4,
-   "W1": 4,
-   "W2": 5,
-   "W3": 4,
-   "W4": 3,
+   "P5": 5,
+   "W1": 5,
+   "W2": 4,
+   "W3": 5,
+   "W4": 4,
    "W5": 4
   },
   "faults": [
    [
-    1,
-    "W4",
-    "Only the name of the gang; nothing happens"
-   ],
-   [
     2,
-    "W4",
-    "Explains a word and guesses at the rest, no event from the story"
+    "P1",
+    "The missing teacher can't be seen, nor that anybody is missing"
    ],
    [
     3,
-    "W1",
-    "The break is right (one of the Owls leaves the group), but the words stay so general that they say no more than the title"
-   ],
-   [
-    2,
-    "W3",
-    "More about the books than a story being told"
-   ],
-   [
-    1,
-    "P1",
-    "You don't see a gang choosing a name; two boys and an owl"
-   ],
-   [
-    1,
     "P4",
-    "An American western street"
+    "Rugby posts, but a soccer ball and a soccer pitch"
+   ],
+   [
+    3,
+    "W2",
+    "Tells that Berrie leaves the gang; it's in the publisher's own text, so small"
    ],
    [
     1,
-    "P3",
-    "The owl on the ground is as high as a boy's knee"
-   ],
-   [
-    2,
-    "P5",
-    "One boy stands for the whole gang, and the others never appear"
+    "W4",
+    "Introduces three boys, but nothing happens yet"
    ],
    [
     3,
     "W5",
-    "Three titles explained one after the other"
+    "Three separate stories, as the volume is; and 'the five Owls' comes as news, since 1 names three and gives no number"
    ]
   ],
-  "byEye": true
+  "mended": true
  },
  "a5ad8b26-86a9-4ea4-bd89-e8ed4081d4f7": {
   "title": "The Last Battle",
@@ -11299,62 +11284,42 @@
  "f96f9e83-eb39-4fc5-a4ac-51d694c5a619": {
   "title": "The Iliad",
   "pass": true,
-  "clean": false,
+  "clean": true,
   "scores": {
-   "P1": 3,
-   "P2": 4,
-   "P3": 3,
-   "P4": 3,
+   "P1": 5,
+   "P2": 5,
+   "P3": 5,
+   "P4": 4,
    "P5": 4,
-   "W1": 5,
+   "W1": 4,
    "W2": 5,
-   "W3": 4,
+   "W3": 5,
    "W4": 5,
    "W5": 4
   },
   "faults": [
    [
-    1,
-    "P1",
-    "the words say he won't lift a spear, and he sits there with a spear in his hand; no ships"
-   ],
-   [
-    1,
-    "P3",
-    "a modern orange ridge tent with guy ropes"
-   ],
-   [
-    1,
+    3,
     "P4",
-    "a meadow with a camping tent, not a camp by the ships"
-   ],
-   [
-    2,
-    "P1",
-    "no mist round Paris"
+    "Marble temple town with a market stall is later Greece, not Troy; near enough"
    ],
    [
     2,
     "P5",
-    "Menelaus looks like Achilles from opening 1"
-   ],
-   [
-    2,
-    "P2",
-    "helmet and chariot are mixed up behind the goddess"
-   ],
-   [
-    2,
-    "W3",
-    "\"her husband ... the two men\": you have to work out who the second man is"
+    "Menelaus is a Roman legionary, and Paris's blue tunic reads as a long robe without any armour"
    ],
    [
     3,
+    "W1",
+    "Hector comes into the city to have the women pray to Athena; seeing his son is what he does while he is there"
+   ],
+   [
+    2,
     "W5",
-    "Achilles is dropped"
+    "From the quarrel to the duel over Helen is a jump; nothing ties 2 to 1"
    ]
   ],
-  "sizes": "same"
+  "mended": true
  },
  "dd819564-b904-4929-9776-a28ba89704fe": {
   "title": "Kommentaar sonder grense",
@@ -15601,57 +15566,62 @@
  "a4dd6488-324f-45c3-9015-fb6f62398961": {
   "title": "Jules Verne: Seven Novels",
   "pass": true,
-  "clean": false,
+  "clean": true,
   "scores": {
    "P1": 4,
    "P2": 4,
    "P3": 4,
-   "P4": 3,
+   "P4": 4,
    "P5": 4,
    "W1": 5,
    "W2": 5,
    "W3": 4,
    "W4": 5,
-   "W5": 3
+   "W5": 4
   },
   "faults": [
    [
-    1,
+    3,
     "P1",
-    "one priest instead of three, and the shoe is already off"
+    "Host and guest eat at two separate little tables with a carpet between"
    ],
    [
     1,
     "P2",
-    "the bicycle and train crowd the runners"
-   ],
-   [
-    1,
-    "P3",
-    "the shoe is as long as the priest's arm and the train toy-sized"
+    "The second priest is half behind the palm trees"
    ],
    [
     2,
+    "P3",
+    "The coins are as big as a hand"
+   ],
+   [
+    1,
     "P4",
-    "moon and stars in a cave miles under the ground"
+    "A city of mosques for a Hindu temple in Bombay"
+   ],
+   [
+    3,
+    "P4",
+    "The control room with the wheel, not a dining room"
    ],
    [
     2,
     "P5",
-    "Hans in waistcoat and tie looks like a clerk, not an Icelandic guide"
+    "The professor is young for a man of fifty"
    ],
    [
     3,
     "W3",
-    "'the submarine' and 'his guest' without a name"
+    "'Captain Nemo has a dining room in his ship under the sea' is stiff"
    ],
    [
     3,
     "W5",
-    "three separate novels, nothing joins them"
+    "Three stories; the third is the only one without its title or a bridge from the one before"
    ]
   ],
-  "sizes": "same"
+  "mended": true
  },
  "46cc4776-83f2-4c4a-995f-8896eaf7f2dc": {
   "title": "Murder on the Links / A Pocket Full of Rye / Destination Unknown",
@@ -18033,52 +18003,42 @@
  "84885354-b01f-4c13-bab7-7fea56791698": {
   "title": "To the Letter",
   "pass": true,
-  "clean": false,
+  "clean": true,
   "scores": {
-   "P1": 3,
-   "P2": 4,
-   "P3": 3,
+   "P1": 4,
+   "P2": 5,
+   "P3": 4,
    "P4": 4,
-   "P5": 4,
+   "P5": 5,
    "W1": 5,
    "W2": 5,
    "W3": 5,
    "W4": 5,
-   "W5": 3
+   "W5": 4
   },
   "faults": [
    [
-    1,
+    2,
     "P1",
-    "She reads a sheet of paper, not a slip of wood, and a living Roman walks up to her"
+    "No letter in the air: the passer-by already has it in hand while Wilde is still throwing"
    ],
    [
     2,
     "P3",
-    "The volcano across the bay is a molehill at the edge of the lawn, no larger than the boy"
+    "A ladder leans on the balcony for no reason"
    ],
    [
-    1,
-    "P2",
-    "Sandals, spade, letter and soldier: you do not know which century to look at"
-   ],
-   [
-    1,
+    2,
     "P4",
-    "Nothing of the Wall or a Roman fort"
-   ],
-   [
-    3,
-    "P5",
-    "Barker wears a peaked cap and a green dress uniform, not that of a signalman in the desert"
+    "A southern villa with shutters and roses, for Wilde's London"
    ],
    [
     3,
     "W5",
-    "Roman fort, Pliny, 1943: three loose notes with no sentence that ties them"
+    "Three letters from three times; 'a letter has further to go' is a thin thread"
    ]
   ],
-  "byEye": true
+  "mended": true
  },
  "4befa663-6da5-47e3-9490-baca47131ca0": {
   "title": "Thud!",
@@ -20219,6 +20179,336 @@
     2,
     "W4",
     "the plainest of the three"
+   ]
+  ],
+  "wave": 2
+ },
+ "79af1b70-7f22-5873-8bad-e87d0cde551e": {
+  "title": "Harry Potter and the Order of the Phoenix",
+  "pass": true,
+  "clean": true,
+  "scores": {
+   "P1": 5,
+   "P2": 4,
+   "P3": 4,
+   "P4": 4,
+   "P5": 4,
+   "W1": 4,
+   "W2": 5,
+   "W3": 4,
+   "W4": 5,
+   "W5": 4
+  },
+  "faults": [
+   [
+    1,
+    "P2",
+    "Dudley crouches right between stag and Dementor and covers part of both"
+   ],
+   [
+    3,
+    "P3",
+    "Umbridge standing is hardly taller than Harry sitting"
+   ],
+   [
+    2,
+    "P4",
+    "A green glass cellar with wine bottles and a laid table for the hall of the Ministry"
+   ],
+   [
+    3,
+    "P5",
+    "Umbridge is a girl's figure, not the broad woman of the book"
+   ],
+   [
+    1,
+    "W1",
+    "There are two Dementors, and it is in an alley near his street"
+   ],
+   [
+    2,
+    "W3",
+    "The money in the fountain comes out of nothing; say that he promises it to himself"
+   ],
+   [
+    3,
+    "W5",
+    "Doesn't say how the hearing went on to school"
+   ]
+  ],
+  "wave": 2
+ },
+ "bc9961c8-befd-50aa-ae7b-b1cc40f40226": {
+  "title": "The Truth",
+  "pass": true,
+  "clean": true,
+  "scores": {
+   "P1": 4,
+   "P2": 4,
+   "P3": 4,
+   "P4": 4,
+   "P5": 5,
+   "W1": 4,
+   "W2": 5,
+   "W3": 5,
+   "W4": 5,
+   "W5": 5
+  },
+  "faults": [
+   [
+    3,
+    "P1",
+    "No newspaper to be seen, and no picture being taken of anybody"
+   ],
+   [
+    2,
+    "P2",
+    "Goodmountain stands in front of the press with an axe and hides part of it"
+   ],
+   [
+    1,
+    "P3",
+    "The press stands flat in the snow without a cart, and the dwarfs push the air beside it"
+   ],
+   [
+    3,
+    "P4",
+    "A tidy counting-house, while the paper is made in the shed"
+   ],
+   [
+    2,
+    "W1",
+    "He makes William responsible for it, 'blame' is a little free"
+   ]
+  ],
+  "wave": 2
+ },
+ "477e5a52-a824-58ff-accd-c1c1438d31cb": {
+  "title": "The Restaurant at the End of the Universe",
+  "pass": true,
+  "clean": true,
+  "scores": {
+   "P1": 4,
+   "P2": 4,
+   "P3": 4,
+   "P4": 4,
+   "P5": 5,
+   "W1": 5,
+   "W2": 5,
+   "W3": 4,
+   "W4": 5,
+   "W5": 4
+  },
+  "faults": [
+   [
+    3,
+    "P1",
+    "Only Arthur sits at the table, the friends he came with aren't there"
+   ],
+   [
+    1,
+    "P2",
+    "Arthur is small and at the edge, the machine far off on the other side with an empty floor between"
+   ],
+   [
+    2,
+    "P3",
+    "The tank is hardly bigger than the robot, it should tower over him"
+   ],
+   [
+    2,
+    "P4",
+    "Looks like an old hotel corridor, not the offices of a publisher on another planet"
+   ],
+   [
+    2,
+    "W3",
+    "'so angry for him' is easily misheard as angry with him"
+   ],
+   [
+    3,
+    "W5",
+    "Jumps from Marvin and the tank to everybody together, without a word on how"
+   ]
+  ],
+  "wave": 2
+ },
+ "33d480a2-3270-5aa2-8470-6753f91fe854": {
+  "title": "Artemis Fowl and the Arctic Incident",
+  "pass": true,
+  "clean": true,
+  "scores": {
+   "P1": 4,
+   "P2": 4,
+   "P3": 4,
+   "P4": 4,
+   "P5": 4,
+   "W1": 4,
+   "W2": 5,
+   "W3": 4,
+   "W4": 4,
+   "W5": 5
+  },
+  "faults": [
+   [
+    2,
+    "P1",
+    "Butler has his hands up as in a robbery, he isn't laying anything down by magic"
+   ],
+   [
+    3,
+    "P2",
+    "Commander Root is tiny and lost at the side"
+   ],
+   [
+    2,
+    "P3",
+    "The revolver is large and lies on a little table of its own"
+   ],
+   [
+    1,
+    "P4",
+    "A grand private library for a school counsellor's room"
+   ],
+   [
+    3,
+    "P5",
+    "Root is hardly to be recognised, a small boy's figure with a pipe"
+   ],
+   [
+    2,
+    "W1",
+    "That she subdues Butler with her magic at the house was found, the laying down of weapons not in so many words"
+   ],
+   [
+    3,
+    "W3",
+    "'Somebody else sells the goblins batteries. He'll find out who': 'he' has to be worked out"
+   ],
+   [
+    3,
+    "W4",
+    "The last sentence is a summary of a deal"
+   ]
+  ],
+  "wave": 2
+ },
+ "d86a3357-858e-5fa7-94e4-5d39c12e30ec": {
+  "title": "The Dark Tower",
+  "pass": true,
+  "clean": true,
+  "scores": {
+   "P1": 4,
+   "P2": 4,
+   "P3": 4,
+   "P4": 4,
+   "P5": 4,
+   "W1": 4,
+   "W2": 5,
+   "W3": 4,
+   "W4": 5,
+   "W5": 4
+  },
+  "faults": [
+   [
+    1,
+    "P1",
+    "The turtle looks like a live one, not a small carving"
+   ],
+   [
+    2,
+    "P2",
+    "Three people in a row of the same weight, the cross is tiny"
+   ],
+   [
+    1,
+    "P3",
+    "The turtle is as big as the priest's head"
+   ],
+   [
+    1,
+    "P4",
+    "A night club with a disco ball for a restaurant"
+   ],
+   [
+    2,
+    "P5",
+    "Eddie looks like a pilot"
+   ],
+   [
+    1,
+    "W1",
+    "Jake and Oy walk in with him, it sounds as if he goes alone; only those who had started to get up sit down again"
+   ],
+   [
+    2,
+    "W3",
+    "Many names in a short time, and 'He gets a cross' comes without a reason"
+   ],
+   [
+    2,
+    "W5",
+    "Another place and other people each time, held together by a name only"
+   ]
+  ],
+  "wave": 2
+ },
+ "4b4d1f58-8a09-50b8-ab2c-95391a132070": {
+  "title": "Words of Radiance",
+  "pass": true,
+  "clean": true,
+  "scores": {
+   "P1": 4,
+   "P2": 4,
+   "P3": 4,
+   "P4": 4,
+   "P5": 4,
+   "W1": 4,
+   "W2": 5,
+   "W3": 4,
+   "W4": 5,
+   "W5": 4
+  },
+  "faults": [
+   [
+    1,
+    "P1",
+    "the tattooist holds a feather, the men with their new tattoos are missing, and no ink runs off"
+   ],
+   [
+    2,
+    "P2",
+    "a trident and a gladiator's helmet lie in front of the two who fight"
+   ],
+   [
+    1,
+    "P3",
+    "a chair out in the open between the tents"
+   ],
+   [
+    2,
+    "P4",
+    "a Roman arena; and in 3 a cow's skull, in a world that has no cows"
+   ],
+   [
+    3,
+    "P5",
+    "Shallan and Kaladin wear the same blue"
+   ],
+   [
+    1,
+    "W1",
+    "chapters 2, 14 and 28 bear it out; only the prince is really a highprince, one of several"
+   ],
+   [
+    2,
+    "W3",
+    "'He wins this one' comes right after 'swords', so you first think of a sword and not of the duel"
+   ],
+   [
+    2,
+    "W5",
+    "Adolin comes in with a story of his own, and the link to 1 is only that he is guarded"
    ]
   ],
   "wave": 2

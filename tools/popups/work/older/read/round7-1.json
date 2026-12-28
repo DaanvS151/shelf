@@ -1,0 +1,481 @@
+[
+ {
+  "key": "477e5a52",
+  "P1": 4,
+  "P2": 4,
+  "P3": 4,
+  "P4": 4,
+  "P5": 5,
+  "W1": 5,
+  "W2": 5,
+  "W3": 4,
+  "W4": 5,
+  "W5": 4,
+  "faults": [
+   {
+    "opening": 3,
+    "line": "P1",
+    "what": "Only Arthur sits at the table, the friends he came with aren't there"
+   },
+   {
+    "opening": 1,
+    "line": "P2",
+    "what": "Arthur is small and at the edge, the machine far off on the other side with an empty floor between"
+   },
+   {
+    "opening": 2,
+    "line": "P3",
+    "what": "The tank is hardly bigger than the robot, it should tower over him"
+   },
+   {
+    "opening": 2,
+    "line": "P4",
+    "what": "Looks like an old hotel corridor, not the offices of a publisher on another planet"
+   },
+   {
+    "opening": 2,
+    "line": "W3",
+    "what": "'so angry for him' is easily misheard as angry with him"
+   },
+   {
+    "opening": 3,
+    "line": "W5",
+    "what": "Jumps from Marvin and the tank to everybody together, without a word on how"
+   }
+  ],
+  "looked_up": false
+ },
+ {
+  "key": "4b4d1f58",
+  "P1": 4,
+  "P2": 5,
+  "P3": 4,
+  "P4": 4,
+  "P5": 4,
+  "W1": 3,
+  "W2": 5,
+  "W3": 4,
+  "W4": 5,
+  "W5": 4,
+  "faults": [
+   {
+    "opening": 2,
+    "line": "W1",
+    "what": "'Clumsily on purpose, so that others will call it luck' isn't what happens: he drops his elegant style and beats Salinor down brutally, largely in anger. That it was meant to make others underestimate him is what Navani praises him for afterwards; clumsiness and luck weren't found"
+   },
+   {
+    "opening": 1,
+    "line": "P1",
+    "what": "The running ink can't be seen, and the pen is a big blue feather"
+   },
+   {
+    "opening": 1,
+    "line": "P3",
+    "what": "The tattooist walks past at arm's length instead of working on him"
+   },
+   {
+    "opening": 2,
+    "line": "P4",
+    "what": "A Roman arena with a trident and shields"
+   },
+   {
+    "opening": 1,
+    "line": "P5",
+    "what": "Kaladin's hair comes down to his waist"
+   },
+   {
+    "opening": 2,
+    "line": "W3",
+    "what": "'dare to fight him for theirs' has to be thought about: their swords"
+   },
+   {
+    "opening": 2,
+    "line": "W5",
+    "what": "Leaves Kaladin for Adolin, and only the third brings them together"
+   }
+  ],
+  "looked_up": true
+ },
+ {
+  "key": "d86a3357",
+  "P1": 4,
+  "P2": 4,
+  "P3": 4,
+  "P4": 4,
+  "P5": 4,
+  "W1": 4,
+  "W2": 5,
+  "W3": 4,
+  "W4": 5,
+  "W5": 4,
+  "faults": [
+   {
+    "opening": 1,
+    "line": "P1",
+    "what": "The turtle looks like a live one, not a small carving"
+   },
+   {
+    "opening": 2,
+    "line": "P2",
+    "what": "Three people in a row of the same weight, the cross is tiny"
+   },
+   {
+    "opening": 1,
+    "line": "P3",
+    "what": "The turtle is as big as the priest's head"
+   },
+   {
+    "opening": 1,
+    "line": "P4",
+    "what": "A night club with a disco ball for a restaurant"
+   },
+   {
+    "opening": 2,
+    "line": "P5",
+    "what": "Eddie looks like a pilot"
+   },
+   {
+    "opening": 1,
+    "line": "W1",
+    "what": "Jake and Oy walk in with him, it sounds as if he goes alone; only those who had started to get up sit down again"
+   },
+   {
+    "opening": 2,
+    "line": "W3",
+    "what": "Many names in a short time, and 'He gets a cross' comes without a reason"
+   },
+   {
+    "opening": 2,
+    "line": "W5",
+    "what": "Another place and other people each time, held together by a name only"
+   }
+  ],
+  "looked_up": true
+ },
+ {
+  "key": "33d480a2",
+  "P1": 4,
+  "P2": 4,
+  "P3": 4,
+  "P4": 4,
+  "P5": 4,
+  "W1": 4,
+  "W2": 5,
+  "W3": 4,
+  "W4": 4,
+  "W5": 5,
+  "faults": [
+   {
+    "opening": 2,
+    "line": "P1",
+    "what": "Butler has his hands up as in a robbery, he isn't laying anything down by magic"
+   },
+   {
+    "opening": 3,
+    "line": "P2",
+    "what": "Commander Root is tiny and lost at the side"
+   },
+   {
+    "opening": 2,
+    "line": "P3",
+    "what": "The revolver is large and lies on a little table of its own"
+   },
+   {
+    "opening": 1,
+    "line": "P4",
+    "what": "A grand private library for a school counsellor's room"
+   },
+   {
+    "opening": 3,
+    "line": "P5",
+    "what": "Root is hardly to be recognised, a small boy's figure with a pipe"
+   },
+   {
+    "opening": 2,
+    "line": "W1",
+    "what": "That she subdues Butler with her magic at the house was found, the laying down of weapons not in so many words"
+   },
+   {
+    "opening": 3,
+    "line": "W3",
+    "what": "'Somebody else sells the goblins batteries. He'll find out who': 'he' has to be worked out"
+   },
+   {
+    "opening": 3,
+    "line": "W4",
+    "what": "The last sentence is a summary of a deal"
+   }
+  ],
+  "looked_up": true
+ },
+ {
+  "key": "3894dd24",
+  "P1": 4,
+  "P2": 4,
+  "P3": 4,
+  "P4": 4,
+  "P5": 5,
+  "W1": 4,
+  "W2": 5,
+  "W3": 5,
+  "W4": 4,
+  "W5": 5,
+  "faults": [
+   {
+    "opening": 1,
+    "line": "P1",
+    "what": "No wounds and no water, he could be asleep on deck"
+   },
+   {
+    "opening": 2,
+    "line": "P2",
+    "what": "The safe stands half behind the armchair in the corner"
+   },
+   {
+    "opening": 3,
+    "line": "P3",
+    "what": "The pistol nearly touches Marie's hair, at first it looks as if the man is holding on to her"
+   },
+   {
+    "opening": 2,
+    "line": "P4",
+    "what": "A library with books and a globe, only the safe says bank"
+   },
+   {
+    "opening": 3,
+    "line": "W1",
+    "what": "'The nearest guest' is a small simplification of how he comes to Marie"
+   },
+   {
+    "opening": 3,
+    "line": "W4",
+    "what": "Grabbing a stranger to get away could be another thriller too"
+   }
+  ],
+  "looked_up": false
+ },
+ {
+  "key": "3451a890",
+  "P1": 3,
+  "P2": 3,
+  "P3": 3,
+  "P4": 3,
+  "P5": 3,
+  "W1": 5,
+  "W2": 5,
+  "W3": 4,
+  "W4": 4,
+  "W5": 4,
+  "faults": [
+   {
+    "opening": 1,
+    "line": "P1",
+    "what": "No lake, no city in the water and no market: two people on dry sand"
+   },
+   {
+    "opening": 3,
+    "line": "P1",
+    "what": "The lord pushes towards the horse, not Cortes, and nobody is held back"
+   },
+   {
+    "opening": 3,
+    "line": "P2",
+    "what": "The horse stands between the lord and Cortes, just where the moment should be, and Cortes is half behind it and the reeds"
+   },
+   {
+    "opening": 1,
+    "line": "P3",
+    "what": "The canoe lies on sand far from any water"
+   },
+   {
+    "opening": 3,
+    "line": "P3",
+    "what": "The horse is a toy beside its rider, its back is at his waist"
+   },
+   {
+    "opening": 1,
+    "line": "P4",
+    "what": "A mountain village with tiled roofs, glass windows and goats, which weren't there before the Spanish"
+   },
+   {
+    "opening": 3,
+    "line": "P4",
+    "what": "A country river with a stone arched bridge and a willow instead of the causeway"
+   },
+   {
+    "opening": 1,
+    "line": "P5",
+    "what": "The market woman wears a modern red dress with collar, buttons and belt"
+   },
+   {
+    "opening": 2,
+    "line": "P5",
+    "what": "Moctezuma with gown, bob and tiara looks like a queen"
+   },
+   {
+    "opening": 1,
+    "line": "W3",
+    "what": "'with another great city in the middle of it' has to be read twice"
+   },
+   {
+    "opening": 1,
+    "line": "W4",
+    "what": "Little to make you ask how it goes on"
+   },
+   {
+    "opening": 2,
+    "line": "W5",
+    "what": "A custom between two scenes, not joined to either"
+   }
+  ],
+  "looked_up": false
+ },
+ {
+  "key": "79af1b70",
+  "P1": 5,
+  "P2": 4,
+  "P3": 4,
+  "P4": 4,
+  "P5": 4,
+  "W1": 4,
+  "W2": 5,
+  "W3": 4,
+  "W4": 5,
+  "W5": 4,
+  "faults": [
+   {
+    "opening": 1,
+    "line": "P2",
+    "what": "Dudley crouches right between stag and Dementor and covers part of both"
+   },
+   {
+    "opening": 3,
+    "line": "P3",
+    "what": "Umbridge standing is hardly taller than Harry sitting"
+   },
+   {
+    "opening": 2,
+    "line": "P4",
+    "what": "A green glass cellar with wine bottles and a laid table for the hall of the Ministry"
+   },
+   {
+    "opening": 3,
+    "line": "P5",
+    "what": "Umbridge is a girl's figure, not the broad woman of the book"
+   },
+   {
+    "opening": 1,
+    "line": "W1",
+    "what": "There are two Dementors, and it is in an alley near his street"
+   },
+   {
+    "opening": 2,
+    "line": "W3",
+    "what": "The money in the fountain comes out of nothing; say that he promises it to himself"
+   },
+   {
+    "opening": 3,
+    "line": "W5",
+    "what": "Doesn't say how the hearing went on to school"
+   }
+  ],
+  "looked_up": false
+ },
+ {
+  "key": "bc9961c8",
+  "P1": 4,
+  "P2": 4,
+  "P3": 4,
+  "P4": 4,
+  "P5": 5,
+  "W1": 4,
+  "W2": 5,
+  "W3": 5,
+  "W4": 5,
+  "W5": 5,
+  "faults": [
+   {
+    "opening": 3,
+    "line": "P1",
+    "what": "No newspaper to be seen, and no picture being taken of anybody"
+   },
+   {
+    "opening": 2,
+    "line": "P2",
+    "what": "Goodmountain stands in front of the press with an axe and hides part of it"
+   },
+   {
+    "opening": 1,
+    "line": "P3",
+    "what": "The press stands flat in the snow without a cart, and the dwarfs push the air beside it"
+   },
+   {
+    "opening": 3,
+    "line": "P4",
+    "what": "A tidy counting-house, while the paper is made in the shed"
+   },
+   {
+    "opening": 2,
+    "line": "W1",
+    "what": "He makes William responsible for it, 'blame' is a little free"
+   }
+  ],
+  "looked_up": true
+ },
+ {
+  "key": "a4dd6488",
+  "P1": 4,
+  "P2": 4,
+  "P3": 4,
+  "P4": 4,
+  "P5": 4,
+  "W1": 5,
+  "W2": 5,
+  "W3": 4,
+  "W4": 5,
+  "W5": 4,
+  "faults": [
+   {
+    "opening": 3,
+    "line": "P1",
+    "what": "Host and guest eat at two separate little tables with a carpet between"
+   },
+   {
+    "opening": 1,
+    "line": "P2",
+    "what": "The second priest is half behind the palm trees"
+   },
+   {
+    "opening": 2,
+    "line": "P3",
+    "what": "The coins are as big as a hand"
+   },
+   {
+    "opening": 1,
+    "line": "P4",
+    "what": "A city of mosques for a Hindu temple in Bombay"
+   },
+   {
+    "opening": 3,
+    "line": "P4",
+    "what": "The control room with the wheel, not a dining room"
+   },
+   {
+    "opening": 2,
+    "line": "P5",
+    "what": "The professor is young for a man of fifty"
+   },
+   {
+    "opening": 3,
+    "line": "W3",
+    "what": "'Captain Nemo has a dining room in his ship under the sea' is stiff"
+   },
+   {
+    "opening": 3,
+    "line": "W5",
+    "what": "Three stories; the third is the only one without its title or a bridge from the one before"
+   }
+  ],
+  "looked_up": false
+ }
+]

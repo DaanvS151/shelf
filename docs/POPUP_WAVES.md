@@ -27,16 +27,16 @@ the descriptions of its books are there and all of the wave before has passed [t
 
 24 books.
 
-- [ ] Harry Potter and the Order of the Phoenix
+- [x] Harry Potter and the Order of the Phoenix
 - [x] Harry Potter and the Half-Blood Prince
 - [x] Harry Potter and the Deathly Hallows
 - [x] Harry Potter en die Kamer van Geheimenisse
 - [x] The Colour of Magic
 - [x] Wyrd Sisters
 - [x] Feet of Clay
-- [ ] The Truth
-- [ ] The Restaurant at the End of the Universe
-- [ ] Words of Radiance
+- [x] The Truth
+- [x] The Restaurant at the End of the Universe
+- [x] Words of Radiance
 - [x] Elantris
 - [x] Royal Assassin
 - [x] Ship of Magic
@@ -48,9 +48,9 @@ the descriptions of its books are there and all of the wave before has passed [t
 - [x] The Dragon Reborn
 - [x] The Elfstones of Shannara
 - [x] Digital Fortress
-- [ ] Artemis Fowl and the Arctic Incident
+- [x] Artemis Fowl and the Arctic Incident
 - [x] The Wind in the Willows
-- [ ] The Dark Tower
+- [x] The Dark Tower
 
 ## Wave 3: the great classics
 

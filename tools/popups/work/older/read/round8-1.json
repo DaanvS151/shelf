@@ -1,0 +1,427 @@
+[
+ {
+  "key": "60ba06f5",
+  "P1": 4,
+  "P2": 4,
+  "P3": 5,
+  "P4": 3,
+  "P5": 5,
+  "W1": 4,
+  "W2": 5,
+  "W3": 5,
+  "W4": 4,
+  "W5": 5,
+  "faults": [
+   {
+    "opening": 2,
+    "line": "P1",
+    "what": "The corporal strides towards the two Owls instead of standing and shouting; it could be a quarrel"
+   },
+   {
+    "opening": 3,
+    "line": "P2",
+    "what": "Vaatjie, whom it is about, sits half hidden behind Berrie"
+   },
+   {
+    "opening": 3,
+    "line": "P4",
+    "what": "A cowboys' bunkhouse: saddle on a stand in front, lasso, horseshoe, two cowboy hats. Not a South African army barracks of the 1960s"
+   },
+   {
+    "opening": 3,
+    "line": "W1",
+    "what": "That they do their service at the Army Gymnasium is right; Corporal Viljoen and the bullies there I could not find anywhere online"
+   },
+   {
+    "opening": 3,
+    "line": "W4",
+    "what": "'What the Owls do have is each other' could stand under any book about friends"
+   }
+  ],
+  "looked_up": true
+ },
+ {
+  "key": "f96f9e83",
+  "P1": 5,
+  "P2": 5,
+  "P3": 5,
+  "P4": 4,
+  "P5": 4,
+  "W1": 4,
+  "W2": 5,
+  "W3": 5,
+  "W4": 5,
+  "W5": 4,
+  "faults": [
+   {
+    "opening": 3,
+    "line": "P4",
+    "what": "Marble temple town with a market stall is later Greece, not Troy; near enough"
+   },
+   {
+    "opening": 2,
+    "line": "P5",
+    "what": "Menelaus is a Roman legionary, and Paris's blue tunic reads as a long robe without any armour"
+   },
+   {
+    "opening": 3,
+    "line": "W1",
+    "what": "Hector comes into the city to have the women pray to Athena; seeing his son is what he does while he is there"
+   },
+   {
+    "opening": 2,
+    "line": "W5",
+    "what": "From the quarrel to the duel over Helen is a jump; nothing ties 2 to 1"
+   }
+  ],
+  "looked_up": true
+ },
+ {
+  "key": "f59a3351",
+  "P1": 3,
+  "P2": 4,
+  "P3": 4,
+  "P4": 5,
+  "P5": 4,
+  "W1": 5,
+  "W2": 5,
+  "W3": 5,
+  "W4": 5,
+  "W5": 4,
+  "faults": [
+   {
+    "opening": 1,
+    "line": "P1",
+    "what": "Eragon and Roran lie beside the rock, in full view, with the worshippers kneeling right at Roran's back; both look the other way, so they neither hide nor watch"
+   },
+   {
+    "opening": 1,
+    "line": "P2",
+    "what": "Roran's head runs into the feet of the praying people"
+   },
+   {
+    "opening": 3,
+    "line": "P3",
+    "what": "The horned warrior is about a head taller than Eragon; he should tower over him"
+   },
+   {
+    "opening": 3,
+    "line": "P5",
+    "what": "The warrior runs behind Eragon with a stern face and seems to chase him"
+   },
+   {
+    "opening": 2,
+    "line": "W5",
+    "what": "Leaves Katrina locked up without a word and starts something new"
+   }
+  ],
+  "looked_up": true
+ },
+ {
+  "key": "d719b923",
+  "P1": 4,
+  "P2": 5,
+  "P3": 4,
+  "P4": 4,
+  "P5": 5,
+  "W1": 4,
+  "W2": 5,
+  "W3": 4,
+  "W4": 5,
+  "W5": 5,
+  "faults": [
+   {
+    "opening": 1,
+    "line": "P1",
+    "what": "One sledge with a cushion on it and nobody pulling, for 'all they own on sledges'; in 3 one tent for a whole camp"
+   },
+   {
+    "opening": 1,
+    "line": "P3",
+    "what": "It is a child's snow sleigh, not a forest sledge"
+   },
+   {
+    "opening": 1,
+    "line": "P4",
+    "what": "Rust-coloured autumn trees and red toadstools; the Knysna forest is evergreen"
+   },
+   {
+    "opening": 1,
+    "line": "W1",
+    "what": "The deal over the government land, the tents and the missing mulberries check out; the sledges and the June morning I could not find, though they landed on 3 May and took about three weeks more, so it fits"
+   },
+   {
+    "opening": 3,
+    "line": "W3",
+    "what": "Three facts packed together: no work, the rule about the land, and then the food"
+   }
+  ],
+  "looked_up": true
+ },
+ {
+  "key": "e3cd2647",
+  "P1": 4,
+  "P2": 5,
+  "P3": 5,
+  "P4": 4,
+  "P5": 5,
+  "W1": 4,
+  "W2": 5,
+  "W3": 3,
+  "W4": 3,
+  "W5": 4,
+  "faults": [
+   {
+    "opening": 2,
+    "line": "P1",
+    "what": "Nothing shows that she is the principal; two young women with papers in a library"
+   },
+   {
+    "opening": 2,
+    "line": "P4",
+    "what": "A gentleman's library for a training college"
+   },
+   {
+    "opening": 3,
+    "line": "W1",
+    "what": "Checked: Erich, Eikenhof, the father who won't receive a foreigner, her trying to mend it. But that comes after her mother's death, which isn't said"
+   },
+   {
+    "opening": 1,
+    "line": "W3",
+    "what": "'That was in the first book, Orion. In this one her story goes on' is a catalogue note, not telling; 2 does it again with 'In Orion she was one herself'"
+   },
+   {
+    "opening": 2,
+    "line": "W4",
+    "what": "A job and the name of a college: nothing happens and nothing makes you want to go on. The thing this book is about, her finding faith, is in none of the three"
+   },
+   {
+    "opening": 2,
+    "line": "W5",
+    "what": "Tells once more that she was a student, which 1 has just said"
+   }
+  ],
+  "looked_up": true
+ },
+ {
+  "key": "d81f7d3d",
+  "P1": 4,
+  "P2": 5,
+  "P3": 5,
+  "P4": 4,
+  "P5": 5,
+  "W1": 5,
+  "W2": 4,
+  "W3": 5,
+  "W4": 4,
+  "W5": 4,
+  "faults": [
+   {
+    "opening": 2,
+    "line": "P1",
+    "what": "The missing teacher can't be seen, nor that anybody is missing"
+   },
+   {
+    "opening": 3,
+    "line": "P4",
+    "what": "Rugby posts, but a soccer ball and a soccer pitch"
+   },
+   {
+    "opening": 3,
+    "line": "W2",
+    "what": "Tells that Berrie leaves the gang; it's in the publisher's own text, so small"
+   },
+   {
+    "opening": 1,
+    "line": "W4",
+    "what": "Introduces three boys, but nothing happens yet"
+   },
+   {
+    "opening": 3,
+    "line": "W5",
+    "what": "Three separate stories, as the volume is; and 'the five Owls' comes as news, since 1 names three and gives no number"
+   }
+  ],
+  "looked_up": true
+ },
+ {
+  "key": "84885354",
+  "P1": 4,
+  "P2": 5,
+  "P3": 4,
+  "P4": 4,
+  "P5": 5,
+  "W1": 5,
+  "W2": 5,
+  "W3": 5,
+  "W4": 5,
+  "W5": 4,
+  "faults": [
+   {
+    "opening": 2,
+    "line": "P1",
+    "what": "No letter in the air: the passer-by already has it in hand while Wilde is still throwing"
+   },
+   {
+    "opening": 2,
+    "line": "P3",
+    "what": "A ladder leans on the balcony for no reason"
+   },
+   {
+    "opening": 2,
+    "line": "P4",
+    "what": "A southern villa with shutters and roses, for Wilde's London"
+   },
+   {
+    "opening": 3,
+    "line": "W5",
+    "what": "Three letters from three times; 'a letter has further to go' is a thin thread"
+   }
+  ],
+  "looked_up": true
+ },
+ {
+  "key": "e8489277",
+  "P1": 4,
+  "P2": 4,
+  "P3": 3,
+  "P4": 3,
+  "P5": 5,
+  "W1": 4,
+  "W2": 5,
+  "W3": 5,
+  "W4": 5,
+  "W5": 5,
+  "faults": [
+   {
+    "opening": 1,
+    "line": "P1",
+    "what": "He bows with a sack in his hands but picks nothing up; the shirt and tie he should only put on later are already on"
+   },
+   {
+    "opening": 1,
+    "line": "P2",
+    "what": "The newspaper stands before the car's front wheel and takes the eye"
+   },
+   {
+    "opening": 1,
+    "line": "P3",
+    "what": "The newspaper stands upright on the road, as high as the car behind it"
+   },
+   {
+    "opening": 1,
+    "line": "P4",
+    "what": "A country lane in Europe: red-topped kilometre stone, wooden finger signs, a farmhouse with a smoking chimney. Not a California highway"
+   },
+   {
+    "opening": 3,
+    "line": "W1",
+    "what": "A study guide has two carpenters at work on the roof; the one on a ladder I could not find"
+   }
+  ],
+  "looked_up": true
+ },
+ {
+  "key": "653a5f1a",
+  "P1": 4,
+  "P2": 5,
+  "P3": 4,
+  "P4": 4,
+  "P5": 3,
+  "W1": 4,
+  "W2": 5,
+  "W3": 5,
+  "W4": 5,
+  "W5": 4,
+  "faults": [
+   {
+    "opening": 1,
+    "line": "P1",
+    "what": "No animals and no hands to be seen, and that is what the words are about"
+   },
+   {
+    "opening": 1,
+    "line": "P3",
+    "what": "Two eyes look out of the dark of the cave"
+   },
+   {
+    "opening": 3,
+    "line": "P4",
+    "what": "A detective's office: wanted board with red threads, trench coat on the stand"
+   },
+   {
+    "opening": 1,
+    "line": "P5",
+    "what": "The diver has a bare face with round spectacles, no mask, no air, no flippers: a man in a dark suit under water"
+   },
+   {
+    "opening": 1,
+    "line": "W1",
+    "what": "The facts are right (found 1985, paintings seen 1991); that this book tells of Cosquer I could not find"
+   },
+   {
+    "opening": 2,
+    "line": "W5",
+    "what": "'Still' and then 1958, after an opening that starts in 1985: it goes back in time"
+   }
+  ],
+  "looked_up": true
+ },
+ {
+  "key": "4b4d1f58",
+  "P1": 4,
+  "P2": 5,
+  "P3": 4,
+  "P4": 4,
+  "P5": 4,
+  "W1": 4,
+  "W2": 4,
+  "W3": 3,
+  "W4": 5,
+  "W5": 4,
+  "faults": [
+   {
+    "opening": 1,
+    "line": "P1",
+    "what": "No ink running, and none of his men; only a woman with a pen a step away from him"
+   },
+   {
+    "opening": 3,
+    "line": "P3",
+    "what": "A heavy wagon with nothing to draw it"
+   },
+   {
+    "opening": 2,
+    "line": "P4",
+    "what": "A Roman circus with a gladiator's trident and shields"
+   },
+   {
+    "opening": 1,
+    "line": "P5",
+    "what": "Kaladin's hair to his waist makes him look like a woman beside the tattooist"
+   },
+   {
+    "opening": 2,
+    "line": "W1",
+    "what": "He wants the others to think less of him so that they accept a duel; the words leave that out and nearly say the opposite"
+   },
+   {
+    "opening": 3,
+    "line": "W2",
+    "what": "The boots come about a third in, and give away how the two leads meet"
+   },
+   {
+    "opening": 2,
+    "line": "W3",
+    "what": "'Now others have to dare to fight him too' has to be read twice: did he scare them off, or was that the plan?"
+   },
+   {
+    "opening": 3,
+    "line": "W5",
+    "what": "Shallan comes in new at the end; 1 and 2 don't lead to her"
+   }
+  ],
+  "looked_up": true
+ }
+]

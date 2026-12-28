@@ -1,0 +1,1314 @@
+{
+ "60ba06f5-af04-47fd-9264-c5254c1b6a02": {
+  "title": "Die Uile in die gimnasium",
+  "openings": [
+   {
+    "say": "At school in Kranskop the five Owls were one gang, with one adventure after another. Now school is over and all five are off to the army, fat Vaatjie and Berrie the rugby player among them.",
+    "time": "day",
+    "place": "school yard",
+    "people": [
+     {
+      "at": "left",
+      "who": "Vaatjie",
+      "does": "waving",
+      "skin": "light",
+      "what": "young man",
+      "looks": [
+       "black hair",
+       "tousled hair",
+       "very stout",
+       "shirt"
+      ],
+      "colour": "yellow",
+      "feels": "glad",
+      "holds": "suitcase"
+     },
+     {
+      "at": "right",
+      "who": "Berrie",
+      "does": "walking",
+      "skin": "light",
+      "what": "young man",
+      "looks": [
+       "red hair",
+       "curls",
+       "tall",
+       "jersey"
+      ],
+      "colour": "red",
+      "holds": "bag",
+      "faces": "right"
+     }
+    ],
+    "things": [],
+    "weather": "clear"
+   },
+   {
+    "say": "The gymnasium they're off to has no climbing ropes. It's the Army Gymnasium, where Corporal Viljoen shouts left, left, left, right and the Owls march along in the sun.",
+    "place": "veld",
+    "time": "day",
+    "weather": "clear",
+    "people": [
+     {
+      "who": "Vaatjie",
+      "skin": "light",
+      "what": "young man",
+      "looks": [
+       "black hair",
+       "tousled hair",
+       "very stout",
+       "field uniform",
+       "field cap"
+      ],
+      "colour": "brown",
+      "at": "left",
+      "does": "marching",
+      "feels": "sad"
+     },
+     {
+      "who": "Berrie",
+      "skin": "light",
+      "what": "young man",
+      "looks": [
+       "red hair",
+       "curls",
+       "tall",
+       "field uniform",
+       "field cap"
+      ],
+      "colour": "brown",
+      "at": "middle",
+      "does": "marching"
+     },
+     {
+      "who": "Corporal Viljoen",
+      "skin": "light",
+      "what": "man",
+      "looks": [
+       "uniform",
+       "beret",
+       "moustache",
+       "brown hair",
+       "short hair"
+      ],
+      "colour": "green",
+      "at": "right",
+      "does": "shouting"
+     }
+    ],
+    "things": [
+     {
+      "at": "right",
+      "what": "tent",
+      "far": true
+     }
+    ]
+   },
+   {
+    "say": "Marching isn't the worst of it. There are bullies in the Army Gymnasium too, and no teacher to go to any more. What the Owls do have is each other, the same as at Kranskop.",
+    "place": "tent",
+    "time": "night",
+    "weather": "clear",
+    "people": [
+     {
+      "who": "one of the bullies",
+      "skin": "light",
+      "what": "young man",
+      "looks": [
+       "brown hair",
+       "short hair",
+       "shirt"
+      ],
+      "colour": "white",
+      "at": "right",
+      "does": "pointing",
+      "feels": "laughing"
+     },
+     {
+      "who": "Vaatjie",
+      "skin": "light",
+      "what": "young man",
+      "looks": [
+       "black hair",
+       "tousled hair",
+       "very stout",
+       "field uniform"
+      ],
+      "colour": "brown",
+      "at": "left",
+      "does": "sitting on the ground",
+      "feels": "sad"
+     },
+     {
+      "who": "Berrie",
+      "skin": "light",
+      "what": "young man",
+      "looks": [
+       "red hair",
+       "curls",
+       "tall",
+       "field uniform"
+      ],
+      "colour": "brown",
+      "at": "middle",
+      "does": "hands on hips",
+      "feels": "stern"
+     }
+    ],
+    "things": []
+   }
+  ],
+  "changed": "1 and 3: all five Owls go to the army; 2: easier to read aloud, no claim about heat; 3: the bully in a white shirt; Berrie has the red curls he has in Die Uile Omnibus 1",
+  "stuck": ""
+ },
+ "f96f9e83-eb39-4fc5-a4ac-51d694c5a619": {
+  "title": "The Iliad",
+  "openings": [
+   {
+    "say": "For nine years the Greeks have been camped on the beach outside Troy. Now King Agamemnon takes a captured girl away from Achilles, his best fighter, and Achilles sits down and won't fight any more.",
+    "time": "dusk",
+    "place": "coast",
+    "people": [
+     {
+      "at": "left",
+      "who": "Agamemnon",
+      "does": "walking",
+      "skin": "light",
+      "what": "king",
+      "looks": [
+       "short hair",
+       "black hair",
+       "beard",
+       "crown",
+       "robe"
+      ],
+      "colour": "purple",
+      "faces": "left",
+      "feels": "stern"
+     },
+     {
+      "at": "middle",
+      "who": "the captured girl",
+      "does": "led away",
+      "skin": "light",
+      "what": "young woman",
+      "looks": [
+       "loose hair",
+       "black hair",
+       "long dress"
+      ],
+      "colour": "white",
+      "faces": "left"
+     },
+     {
+      "at": "right",
+      "who": "Achilles",
+      "does": "on a rock",
+      "skin": "light",
+      "what": "man",
+      "looks": [
+       "tousled hair",
+       "blond hair",
+       "beard",
+       "roman armour",
+       "bare head"
+      ],
+      "colour": "gold",
+      "feels": "angry"
+     }
+    ],
+    "things": [
+     {
+      "what": "tent",
+      "at": "right",
+      "far": true
+     }
+    ],
+    "weather": "clear"
+   },
+   {
+    "say": "The war is about Helen, who left Menelaus for Paris of Troy. The two men fight it out. Menelaus breaks his sword and goes for Paris with a spear, until a goddess takes Paris home to his bedroom.",
+    "place": "hill above the town",
+    "time": "dawn",
+    "weather": "fog",
+    "people": [
+     {
+      "who": "Menelaus",
+      "skin": "light",
+      "what": "roman soldier",
+      "looks": [
+       "short hair",
+       "red hair",
+       "beard",
+       "armour",
+       "roman helmet"
+      ],
+      "colour": "orange",
+      "at": "left",
+      "does": "fighting",
+      "holds": "spear",
+      "feels": "angry"
+     },
+     {
+      "who": "the goddess",
+      "skin": "light",
+      "what": "queen",
+      "looks": [
+       "long hair",
+       "blond hair",
+       "tiara",
+       "long dress"
+      ],
+      "colour": "pink",
+      "at": "middle",
+      "does": "reaching out",
+      "faces": "right"
+     },
+     {
+      "who": "Paris",
+      "skin": "light",
+      "what": "young man",
+      "looks": [
+       "curls",
+       "black hair",
+       "tunic"
+      ],
+      "colour": "blue",
+      "at": "right",
+      "does": "lying hurt"
+     }
+    ],
+    "things": []
+   },
+   {
+    "say": "Without Achilles the war goes on. Hector of Troy comes in from the battle to see his little boy, who screams at the great plume on his helmet. Hector laughs and puts it down on the ground.",
+    "time": "day",
+    "place": "ancient city",
+    "people": [
+     {
+      "at": "left",
+      "who": "the nurse",
+      "does": "standing",
+      "skin": "light",
+      "what": "young woman",
+      "feels": "glad",
+      "holds": "baby",
+      "looks": [
+       "pinned up hair",
+       "brown hair",
+       "long dress",
+       "shawl"
+      ],
+      "colour": "blue"
+     },
+     {
+      "at": "right",
+      "who": "Hector",
+      "does": "kneeling",
+      "skin": "light",
+      "what": "man",
+      "feels": "laughing",
+      "looks": [
+       "short hair",
+       "black hair",
+       "beard",
+       "roman armour",
+       "cloak"
+      ],
+      "colour": "red"
+     }
+    ],
+    "things": [
+     {
+      "at": "middle",
+      "what": "greek helmet"
+     }
+    ],
+    "weather": "clear"
+   }
+  ],
+  "changed": "1: the girl walks away from Achilles behind Agamemnon, Achilles with a beard, a tent for the Greek camp; 3 begins differently",
+  "stuck": ""
+ },
+ "f59a3351-4b8b-4cb5-a043-34a4a3e74a7e": {
+  "title": "Brisingr",
+  "openings": [
+   {
+    "say": "Eragon and his cousin Roran lie behind a rock and watch people pray to a black mountain. Some have cut off an arm or a leg for it. Katrina, whom Roran loves, is locked up inside.",
+    "place": "broken plain",
+    "time": "dusk",
+    "weather": "cloudy",
+    "people": [
+     {
+      "who": "Eragon",
+      "what": "teenage boy",
+      "colour": "blue",
+      "skin": "light",
+      "looks": [
+       "brown hair",
+       "tousled hair",
+       "tunic",
+       "thin"
+      ],
+      "at": "left",
+      "does": "kneeling",
+      "feels": "stern",
+      "faces": "right"
+     },
+     {
+      "who": "Roran",
+      "what": "young man",
+      "colour": "red",
+      "skin": "light",
+      "looks": [
+       "brown hair",
+       "short hair",
+       "beard",
+       "tunic"
+      ],
+      "at": "left",
+      "does": "kneeling",
+      "faces": "right",
+      "feels": "angry"
+     },
+     {
+      "who": "the people who pray",
+      "what": "praying people",
+      "colour": "black",
+      "skin": "light",
+      "looks": [],
+      "at": "right",
+      "far": true
+     }
+    ],
+    "things": [
+     {
+      "what": "mountain",
+      "at": "right",
+      "large": true,
+      "colour": "black"
+     },
+     {
+      "what": "rock",
+      "at": "middle"
+     }
+    ]
+   },
+   {
+    "say": "Eragon is fighting on the side of the rebels, whom young Nasuada leads. While he's away a chief claims her place. They settle it by cutting their own arms in turn, and whoever stops first has lost.",
+    "place": "tent",
+    "time": "night",
+    "weather": "clear",
+    "people": [
+     {
+      "who": "Nasuada",
+      "what": "young woman",
+      "at": "left",
+      "colour": "green",
+      "skin": "dark",
+      "looks": [
+       "black hair",
+       "pinned up hair",
+       "gown",
+       "tall"
+      ],
+      "does": "sitting on the ground",
+      "feels": "stern",
+      "holds": "knife"
+     },
+     {
+      "who": "the chief",
+      "what": "chief",
+      "at": "right",
+      "colour": "gold",
+      "skin": "dark",
+      "looks": [
+       "black hair",
+       "short hair",
+       "robe",
+       "stout"
+      ],
+      "does": "sitting on the ground",
+      "feels": "angry",
+      "holds": "knife"
+     }
+    ],
+    "things": []
+   },
+   {
+    "say": "Next Eragon has to go to the dwarves, and his dragon can't come along. So he runs there, for days on end, beside a grey warrior with ram's horns on his head.",
+    "place": "mountains",
+    "time": "dawn",
+    "weather": "clear",
+    "people": [
+     {
+      "who": "the warrior",
+      "what": "giant",
+      "colour": "grey",
+      "skin": "brown",
+      "looks": [
+       "horns",
+       "bald",
+       "bare",
+       "grey skin",
+       "tall"
+      ],
+      "at": "left",
+      "does": "running",
+      "feels": "stern",
+      "faces": "right"
+     },
+     {
+      "who": "Eragon",
+      "what": "teenage boy",
+      "colour": "blue",
+      "skin": "light",
+      "looks": [
+       "brown hair",
+       "tousled hair",
+       "tunic",
+       "thin"
+      ],
+      "at": "right",
+      "does": "running",
+      "faces": "right",
+      "feels": "stern"
+     }
+    ],
+    "things": []
+   }
+  ],
+  "changed": "1: Eragon and Roran both flat on the ground up against the rock, the black mountain large and far back with the worshippers at its foot; 3: no longer says that Nasuada won",
+  "stuck": ""
+ },
+ "d719b923-c967-45d5-826a-49c3b40d950b": {
+  "title": "Moerbeibos",
+  "openings": [
+   {
+    "say": "Silas Miggel lives deep in the Knysna forest with his daughter, and that's company enough. Then one June morning in 1881 a party of Italians comes through the trees with all they own on sledges.",
+    "place": "wood",
+    "time": "dawn",
+    "weather": "clear",
+    "people": [
+     {
+      "who": "Silas Miggel",
+      "what": "man",
+      "looks": [
+       "tousled hair",
+       "black hair",
+       "beard",
+       "braces"
+      ],
+      "colour": "blue",
+      "skin": "light",
+      "at": "left",
+      "does": "arms crossed",
+      "feels": "stern"
+     },
+     {
+      "who": "the Italians",
+      "what": "crowd of long ago",
+      "at": "middle",
+      "far": true,
+      "colour": "red",
+      "skin": "light",
+      "looks": []
+     },
+     {
+      "who": "the silk farmer",
+      "what": "man",
+      "looks": [
+       "curls",
+       "black hair",
+       "moustache",
+       "waistcoat",
+       "straw hat"
+      ],
+      "colour": "purple",
+      "skin": "light",
+      "at": "right",
+      "does": "walking"
+     }
+    ],
+    "things": [
+     {
+      "what": "sledge",
+      "at": "right"
+     }
+    ]
+   },
+   {
+    "say": "They've been brought here to make silk. All that's ready for them is a few tents in a clearing. Some of the trees round it are hundreds of years old, and not one of them is a mulberry.",
+    "place": "wood",
+    "time": "dusk",
+    "weather": "clear",
+    "people": [
+     {
+      "who": "the silk farmer",
+      "what": "man",
+      "looks": [
+       "curls",
+       "black hair",
+       "moustache",
+       "waistcoat",
+       "straw hat"
+      ],
+      "colour": "purple",
+      "skin": "light",
+      "at": "left",
+      "does": "looking out",
+      "feels": "amazed"
+     },
+     {
+      "who": "the silk farmer's wife",
+      "what": "woman",
+      "looks": [
+       "low bun",
+       "black hair",
+       "stout",
+       "headscarf",
+       "long dress"
+      ],
+      "colour": "red",
+      "skin": "light",
+      "at": "right",
+      "does": "crying"
+     }
+    ],
+    "things": [
+     {
+      "what": "tent",
+      "at": "middle",
+      "large": true
+     }
+    ]
+   },
+   {
+    "say": "A silkworm eats mulberry leaves or nothing, so there's no work for them. Silas may only live on government land if he looks after them, and now he's bringing food to a camp full of neighbours.",
+    "place": "stream",
+    "time": "day",
+    "weather": "rain",
+    "people": [
+     {
+      "who": "Silas Miggel",
+      "what": "man",
+      "looks": [
+       "tousled hair",
+       "black hair",
+       "beard",
+       "braces"
+      ],
+      "colour": "blue",
+      "skin": "light",
+      "at": "left",
+      "does": "walking",
+      "holds": "basket"
+     },
+     {
+      "who": "the silk farmer's wife",
+      "what": "woman",
+      "looks": [
+       "low bun",
+       "black hair",
+       "stout",
+       "headscarf",
+       "long dress"
+      ],
+      "colour": "red",
+      "skin": "light",
+      "at": "middle",
+      "does": "reaching out",
+      "feels": "glad",
+      "faces": "left"
+     }
+    ],
+    "things": [
+     {
+      "what": "tent",
+      "at": "right",
+      "large": true
+     }
+    ]
+   }
+  ],
+  "changed": "1 and 3: Silas is a man of about 45 with dark hair and a short beard; 1: the sledge stands free of the crowd",
+  "stuck": ""
+ },
+ "e3cd2647-73e5-48bc-950b-8e179d63b9e0": {
+  "title": "Die Suiderkruis",
+  "openings": [
+   {
+    "say": "As a student in Germany Eugenie Joubert, who comes from South Africa, loses her heart to a German called Erich. Her father is against foreigners, and he won't even let Erich in the house.",
+    "time": "dusk",
+    "place": "village",
+    "people": [
+     {
+      "at": "left",
+      "who": "Eugenie Joubert",
+      "does": "walking",
+      "skin": "light",
+      "what": "young woman",
+      "feels": "glad",
+      "holds": "book",
+      "looks": [
+       "bob",
+       "brown hair",
+       "woolly hat",
+       "scarf",
+       "coat"
+      ],
+      "colour": "blue"
+     },
+     {
+      "at": "right",
+      "who": "the German",
+      "does": "reaching out",
+      "skin": "light",
+      "what": "young man",
+      "feels": "glad",
+      "looks": [
+       "parted hair",
+       "blond hair",
+       "tall",
+       "felt hat",
+       "coat"
+      ],
+      "colour": "green"
+     }
+    ],
+    "things": [
+     {
+      "at": "middle",
+      "what": "street lamp",
+      "colour": "black"
+     }
+    ],
+    "weather": "snow",
+    "byEye": true
+   },
+   {
+    "say": "In South Africa Eugenie is made the principal of Eikenhof, a training college. Now she's the one the students come to with their questions, and her own troubles have to wait.",
+    "place": "library",
+    "time": "day",
+    "weather": "clear",
+    "people": [
+     {
+      "who": "Eugenie Joubert",
+      "what": "young woman",
+      "at": "left",
+      "does": "standing",
+      "looks": [
+       "bob",
+       "brown hair",
+       "dress"
+      ],
+      "colour": "blue",
+      "skin": "light",
+      "feels": "glad",
+      "holds": "book"
+     },
+     {
+      "who": "one of her students",
+      "what": "young woman",
+      "at": "right",
+      "does": "studying",
+      "looks": [
+       "plaits",
+       "blond hair",
+       "blouse"
+      ],
+      "colour": "red",
+      "skin": "light"
+     }
+    ],
+    "things": []
+   },
+   {
+    "say": "Eugenie can't leave things with her father as they are. She tries to make it up with him, under the stars of the Southern Cross, and that takes a lot of doing. He's a man who doesn't give in easily.",
+    "place": "garden",
+    "time": "night",
+    "weather": "clear",
+    "people": [
+     {
+      "who": "Eugenie Joubert",
+      "what": "young woman",
+      "at": "left",
+      "does": "reaching out",
+      "looks": [
+       "bob",
+       "brown hair",
+       "dress"
+      ],
+      "colour": "blue",
+      "skin": "light",
+      "feels": "glad"
+     },
+     {
+      "who": "her father",
+      "what": "old man",
+      "at": "right",
+      "does": "arms crossed",
+      "looks": [
+       "balding",
+       "grey hair",
+       "moustache",
+       "waistcoat"
+      ],
+      "colour": "brown",
+      "skin": "light",
+      "feels": "stern"
+     }
+    ],
+    "things": [
+     {
+      "what": "southern cross",
+      "at": "middle"
+     }
+    ]
+   }
+  ],
+  "changed": "2: principal of the training college Eikenhof; 3: she tries to make peace with her father under the Southern Cross; 1: Erich has his name (source: Afrikaans Wikipedia, Karin)",
+  "stuck": ""
+ },
+ "d81f7d3d-2b74-4542-aefc-937e3d5ab855": {
+  "title": "Die Uile Omnibus 1",
+  "openings": [
+   {
+    "say": "The gang at the school in Kranskop call themselves die Uile, which is Afrikaans for the Owls. Philip is their leader, Berrie plays rugby, and the small one with the glasses is Jorsie.",
+    "place": "school yard",
+    "time": "dusk",
+    "weather": "clear",
+    "people": [
+     {
+      "who": "Philip",
+      "what": "teenage boy",
+      "at": "left",
+      "does": "waving",
+      "looks": [
+       "blond hair",
+       "short hair",
+       "jersey"
+      ],
+      "colour": "green",
+      "skin": "light"
+     },
+     {
+      "who": "Jorsie",
+      "what": "teenage boy",
+      "at": "middle",
+      "does": "talking",
+      "looks": [
+       "black hair",
+       "parted hair",
+       "glasses",
+       "small",
+       "waistcoat"
+      ],
+      "colour": "blue",
+      "skin": "light"
+     },
+     {
+      "who": "Berrie",
+      "what": "teenage boy",
+      "at": "right",
+      "does": "hands on hips",
+      "looks": [
+       "red hair",
+       "curls",
+       "tall",
+       "football"
+      ],
+      "colour": "red",
+      "skin": "light"
+     }
+    ],
+    "things": [
+     {
+      "what": "owl",
+      "at": "left"
+     }
+    ]
+   },
+   {
+    "say": "In the second story Mr Scholtz, the teacher the Owls like best, is gone one night without a trace. What they run into is rampokkers, a splendid Afrikaans word for gangsters.",
+    "place": "small town",
+    "time": "night",
+    "weather": "clear",
+    "people": [
+     {
+      "who": "Philip",
+      "what": "teenage boy",
+      "at": "left",
+      "does": "crouching",
+      "looks": [
+       "blond hair",
+       "short hair",
+       "jersey"
+      ],
+      "colour": "green",
+      "skin": "light"
+     },
+     {
+      "who": "Jorsie",
+      "what": "teenage boy",
+      "at": "left",
+      "does": "crouching",
+      "looks": [
+       "black hair",
+       "parted hair",
+       "glasses",
+       "small",
+       "waistcoat"
+      ],
+      "colour": "blue",
+      "skin": "light",
+      "faces": "right"
+     },
+     {
+      "who": "a gangster",
+      "what": "man",
+      "at": "right",
+      "does": "sneaking",
+      "looks": [
+       "felt hat",
+       "moustache",
+       "stout",
+       "suit"
+      ],
+      "colour": "black",
+      "skin": "light",
+      "feels": "stern",
+      "holds": "sack"
+     }
+    ],
+    "things": [
+     {
+      "what": "fifties car",
+      "at": "middle",
+      "colour": "black",
+      "far": true
+     }
+    ]
+   },
+   {
+    "say": "In the third story the trouble comes from inside. Berrie has a new friend, Ernest, who bullies little Jorsie. So there's a crack in the gang, and before long the five Owls are only four.",
+    "place": "football ground",
+    "time": "day",
+    "weather": "cloudy",
+    "people": [
+     {
+      "who": "Jorsie",
+      "what": "teenage boy",
+      "at": "left",
+      "does": "standing",
+      "looks": [
+       "black hair",
+       "parted hair",
+       "glasses",
+       "small",
+       "waistcoat"
+      ],
+      "colour": "blue",
+      "skin": "light",
+      "feels": "sad"
+     },
+     {
+      "who": "Ernest",
+      "what": "teenage boy",
+      "at": "middle",
+      "does": "pointing",
+      "looks": [
+       "brown hair",
+       "short hair",
+       "jersey",
+       "stout"
+      ],
+      "colour": "purple",
+      "skin": "light",
+      "feels": "laughing",
+      "faces": "left"
+     },
+     {
+      "who": "Berrie",
+      "what": "teenage boy",
+      "at": "right",
+      "does": "arms crossed",
+      "looks": [
+       "red hair",
+       "curls",
+       "tall",
+       "football"
+      ],
+      "colour": "red",
+      "skin": "light",
+      "faces": "left",
+      "feels": "stern"
+     }
+    ],
+    "things": []
+   }
+  ],
+  "changed": "2: the teacher Mr Scholtz disappears one night (source: the bookseller's text at theronbooks.com); 3: Berrie's new friend Ernest bullies Jorsie, and both are in the picture (source: LitNet)",
+  "stuck": ""
+ },
+ "84885354-b01f-4c13-bab7-7fea56791698": {
+  "title": "To the Letter",
+  "openings": [
+   {
+    "say": "Nineteen hundred years ago somebody at a Roman fort in the north of England is sent a parcel of sandals, socks and underpants. The letter with it, on a slip of wood, is still there to read.",
+    "place": "moor",
+    "time": "day",
+    "weather": "cloudy",
+    "people": [
+     {
+      "who": "the soldier at the fort",
+      "what": "roman soldier",
+      "at": "left",
+      "does": "standing",
+      "looks": [
+       "short hair",
+       "black hair",
+       "roman helmet",
+       "cloak"
+      ],
+      "colour": "red",
+      "skin": "light",
+      "holds": "parcel",
+      "feels": "glad"
+     }
+    ],
+    "things": [
+     {
+      "what": "sandals",
+      "at": "middle"
+     },
+     {
+      "what": "watchtower",
+      "at": "right",
+      "far": true
+     }
+    ]
+   },
+   {
+    "say": "The story goes that Oscar Wilde can't be bothered with a postbox. He puts a stamp on a letter, throws it out of the window, and trusts whoever walks by underneath to post it for him.",
+    "place": "under a window",
+    "time": "day",
+    "weather": "cloudy",
+    "people": [
+     {
+      "who": "Oscar Wilde",
+      "what": "gentleman",
+      "at": "middle",
+      "does": "throwing",
+      "looks": [
+       "bob",
+       "brown hair",
+       "very stout",
+       "suit"
+      ],
+      "colour": "purple",
+      "skin": "light",
+      "far": true
+     },
+     {
+      "who": "a passer-by",
+      "what": "man",
+      "at": "left",
+      "does": "bowing",
+      "looks": [
+       "short hair",
+       "black hair",
+       "moustache",
+       "bowler hat",
+       "coat"
+      ],
+      "colour": "brown",
+      "skin": "light",
+      "holds": "letter"
+     }
+    ],
+    "things": [
+     {
+      "what": "postbox",
+      "at": "right",
+      "colour": "red"
+     }
+    ]
+   },
+   {
+    "say": "In the Second World War a letter has further to go. Chris Barker, a signalman in the North African desert, writes to Bessie, whom he knows from the post office. A few letters later they're in love.",
+    "place": "desert",
+    "time": "night",
+    "weather": "clear",
+    "people": [
+     {
+      "who": "Chris Barker",
+      "what": "soldier",
+      "at": "left",
+      "does": "writing",
+      "looks": [
+       "parted hair",
+       "brown hair",
+       "thin",
+       "beret",
+       "field uniform"
+      ],
+      "colour": "yellow",
+      "skin": "light",
+      "feels": "glad"
+     }
+    ],
+    "things": [
+     {
+      "what": "lantern",
+      "at": "middle"
+     },
+     {
+      "what": "tent",
+      "at": "right"
+     }
+    ]
+   }
+  ],
+  "changed": "2: Wilde throws from a balcony up on a house, the passer-by has the letter in his hand, the red postbox stands by the wall; 'Chelsea' is out of the words",
+  "stuck": ""
+ },
+ "e8489277-823a-4475-ae42-eed93240947e": {
+  "title": "House of Sand and Fog",
+  "openings": [
+   {
+    "say": "In Iran Behrani was a colonel. In California he picks up litter along the road, and changes into a clean shirt and a tie before he goes home, so the neighbours won't know.",
+    "place": "suburb",
+    "time": "dusk",
+    "weather": "clear",
+    "people": [
+     {
+      "who": "Behrani",
+      "what": "man",
+      "at": "left",
+      "does": "bowing",
+      "looks": [
+       "balding",
+       "grey hair",
+       "moustache",
+       "waistcoat"
+      ],
+      "colour": "orange",
+      "skin": "brown",
+      "feels": "sad",
+      "holds": "sack"
+     }
+    ],
+    "things": [
+     {
+      "what": "modern car",
+      "at": "right",
+      "colour": "red",
+      "far": true
+     }
+    ]
+   },
+   {
+    "say": "Early one morning the police put Kathy Nicolo out of her father's house, over a tax bill that isn't hers. By the time they find out it was a mistake, the house has been sold.",
+    "time": "dawn",
+    "place": "suburb",
+    "people": [
+     {
+      "who": "Kathy Nicolo",
+      "what": "woman",
+      "at": "left",
+      "does": "crying",
+      "looks": [
+       "loose hair",
+       "brown hair",
+       "thin",
+       "dressing gown"
+      ],
+      "colour": "blue",
+      "skin": "light"
+     },
+     {
+      "who": "the deputy",
+      "what": "policeman",
+      "at": "right",
+      "does": "pointing",
+      "looks": [
+       "short hair",
+       "black hair",
+       "moustache",
+       "uniform",
+       "peaked cap"
+      ],
+      "colour": "brown",
+      "skin": "light",
+      "feels": "stern",
+      "holds": "letter"
+     }
+    ],
+    "things": [
+     {
+      "what": "white villa",
+      "at": "middle"
+     }
+    ],
+    "weather": "fog"
+   },
+   {
+    "say": "Behrani has bought it at an auction, with nearly all his savings. When Kathy comes by to look, there's a carpenter on a ladder, already hammering away at her father's house.",
+    "place": "suburb",
+    "time": "day",
+    "weather": "clear",
+    "people": [
+     {
+      "who": "Kathy Nicolo",
+      "what": "woman",
+      "at": "left",
+      "does": "standing",
+      "looks": [
+       "loose hair",
+       "brown hair",
+       "thin",
+       "blouse"
+      ],
+      "colour": "blue",
+      "skin": "light",
+      "feels": "amazed"
+     },
+     {
+      "who": "a carpenter",
+      "what": "worker",
+      "at": "right",
+      "does": "on a ladder",
+      "looks": [
+       "black hair",
+       "short hair",
+       "cap",
+       "braces"
+      ],
+      "colour": "orange",
+      "skin": "light",
+      "holds": "hammer"
+     }
+    ],
+    "things": [
+     {
+      "what": "white villa",
+      "at": "right",
+      "large": true
+     }
+    ]
+   }
+  ],
+  "changed": "1: along the road, on a road through dry hills with a car",
+  "stuck": ""
+ },
+ "653a5f1a-01b6-4b1f-970a-4c6e47e7a54d": {
+  "title": "Symbols",
+  "openings": [
+   {
+    "say": "In 1985 Henri Cosquer, a diver, finds the way into a cave under the sea near Marseille. Years later he sees animals on its walls, and hands that somebody left there thousands of years ago.",
+    "place": "underwater",
+    "time": "day",
+    "weather": "clear",
+    "people": [
+     {
+      "who": "Henri Cosquer",
+      "what": "diver",
+      "at": "left",
+      "does": "floating",
+      "looks": [
+       "diving suit",
+       "black hair"
+      ],
+      "colour": "black",
+      "skin": "light"
+     }
+    ],
+    "things": [
+     {
+      "what": "cave",
+      "at": "right",
+      "large": true
+     }
+    ]
+   },
+   {
+    "say": "People still make new signs. For a march against the atom bomb in 1958 Gerald Holtom lays the flag signals for N and D, nuclear disarmament, over each other and draws a circle round them.",
+    "time": "day",
+    "place": "london",
+    "people": [
+     {
+      "who": "Gerald Holtom",
+      "what": "man",
+      "at": "right",
+      "does": "marching",
+      "looks": [
+       "grey hair",
+       "tousled hair",
+       "glasses",
+       "coat",
+       "scarf"
+      ],
+      "colour": "brown",
+      "skin": "light",
+      "holds": "peace sign",
+      "faces": "right"
+     },
+     {
+      "who": "the marchers",
+      "what": "crowd",
+      "at": "left",
+      "colour": "blue",
+      "far": true
+     }
+    ],
+    "things": [],
+    "weather": "cloudy"
+   },
+   {
+    "say": "Five years later an insurance company in Massachusetts wants its staff to be more cheerful. In ten minutes Harvey Ball has drawn a yellow face with a smile, and they pay him 45 dollars.",
+    "time": "day",
+    "place": "office",
+    "people": [
+     {
+      "at": "left",
+      "who": "the man from the insurance company",
+      "does": "reaching out",
+      "skin": "light",
+      "what": "man",
+      "holds": "money",
+      "looks": [
+       "grey hair",
+       "balding",
+       "moustache",
+       "stout",
+       "suit"
+      ],
+      "colour": "grey"
+     },
+     {
+      "at": "right",
+      "who": "Harvey Ball",
+      "does": "standing",
+      "skin": "light",
+      "what": "man",
+      "feels": "glad",
+      "holds": "smiley face",
+      "looks": [
+       "black hair",
+       "parted hair",
+       "glasses",
+       "thin",
+       "jersey"
+      ],
+      "colour": "teal"
+     }
+    ],
+    "things": [],
+    "weather": "clear"
+   }
+  ],
+  "changed": "1: the diver Henri Cosquer finds the way into the cave in 1985 and sees the animals and hands on its walls years later (source: the book's own first part at perlego.com); 2: begins from 1",
+  "stuck": ""
+ }
+}
