@@ -1,6 +1,6 @@
 # Credits
 
-What the librarians' own voices are made with, on the server at home and in the preview. How it works
+The work of others that is in Shelf: the voices, and things in the rooms of the genres. How it all works
 is in [ARCHITECTURE](ARCHITECTURE.md), how to switch it on in [SERVER](SERVER.md#their-own-voices).
 
 ## The speech model
@@ -56,3 +56,27 @@ The clip of `ramotswe` may only be passed on under CC BY-SA 4.0 too. Whoever pas
 
 Everything that stands up out of the pages is ours: the things (`app/scripts/popup-things`), the people
 (`app/src/popup/figure`) and the places (`app/src/popup/places`). No credit is needed for them.
+
+## The rooms of the genres
+
+Walls, wood, windows, books, candles, carpets and hangings are ours, made with code in `twin/genres`. These things in the rooms
+were made by others and are [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Their size, colours and light were changed,
+and they are only in the finished picture, not as models. The same list is in the app, in `app/public/licences/rooms.txt`.
+
+**Fantasy**
+
+| What | By |
+|---|---|
+| [Armillary sphere (astrolabe)](https://sketchfab.com/3d-models/d9c7e19aeef940fcac65efc964534a9c) | Stellarator |
+| [Planispheric astrolabe](https://sketchfab.com/3d-models/f6dac1748e964711ad4331767317d7b9) | Virtual Museums of Małopolska |
+| [Kirza Boots](https://sketchfab.com/3d-models/fac9f2745c0f47f5b4e63e2aaf8228f8) | unwave |
+| [Old Candle Holder](https://sketchfab.com/3d-models/6d5c188ddfe143db90961503933f17d9) | Scar56 |
+| [Chesterfield Sofa](https://sketchfab.com/3d-models/6efef1ffcc5d49e7bcd8b50fdccaff59) | Nelesh_surve |
+| [Copper coffee pot](https://sketchfab.com/3d-models/4d4f126e6a0d4988bf2d05027576def1) | Lassi Kaukonen |
+| [Dragon statuette](https://sketchfab.com/3d-models/6e142983fac847ec97adaeef74ecf829) | Loïc Norgeot |
+| [Firewood LOW POLY](https://sketchfab.com/3d-models/4929d9f83c4c465792dcdc07fa342e57) | Igor |
+| [Simple Tea Kettle](https://sketchfab.com/3d-models/e640e4eb430c40b6b376e93d306fa2bd) | iedalton |
+| [wingback chair](https://sketchfab.com/3d-models/152976a05b5942788e101f336eb90aa1) | Ben Esquilla |
+
+The photographed materials, and some chairs, chests and stools, are CC0, from [Poly Haven](https://polyhaven.com) and
+[ambientCG](https://ambientcg.com). They ask for no credit; we name them with thanks.
