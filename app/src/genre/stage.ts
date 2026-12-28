@@ -11,7 +11,7 @@ import { Case, type Hole } from './case';
 import { bestFirst, forStands, place, type Placed, type Volume } from './choose';
 import { AGAIN, carried, LONGEST, OPENS, over, pathOf, sample, timeFor, waves, type Now, type Path } from './flight';
 import { closer, edges, focal, gives, held, NEAREST, pulled, USUAL, type Gaze } from './gaze';
-import type { Eye, Lay, Walls } from './home';
+import { layOn, type Eye, type Lay, type Walls } from './home';
 import type { Pack } from './pack';
 import { Prints, type Print } from './prints';
 import { values } from './shading';
@@ -33,7 +33,6 @@ export interface Cast extends Print, Volume {
 export interface From {
   picture: ImageBitmap | HTMLCanvasElement;
   seen: Seen;
-  lay: Lay;
   eye: Eye;
   outline: [number, number][];
   walls?: Walls;
@@ -80,7 +79,12 @@ interface Held {
   goes: boolean;
   sharp: number;
   has: boolean;
+  /** When it was asked for. */
+  since: number;
 }
+
+/** The screen of a phone on its side: too low for a book with its words under it. */
+export const isLow = (width: number, height: number) => height < 430 && width > height;
 
 const dots = () => Math.min(devicePixelRatio || 1, 2.5);
 
@@ -93,6 +97,8 @@ export class GenreStage {
   private readonly books: Volumes;
   private case?: Case;
   private from?: From;
+  /** How the picture of the bookcase lies on the screen. */
+  private lay?: Lay;
   private shell?: Shell;
   private pack?: Pack;
   private pictures: Texture[] = [];
@@ -199,13 +205,16 @@ export class GenreStage {
     this.renderer.setPixelRatio(this.ratio);
     this.renderer.setSize(width, height, false);
     this.seen.screen.value.set(width * this.ratio, height * this.ratio);
-    if (this.shell) this.goal = held(this.goal, this.pack!.room.span, width, height);
+    if (this.pack) this.goal = held(this.goal, this.pack.room.span, width, height);
+    if (this.from) this.lay = layOn(this.from.seen, width, height);
+    if (this.paths.length && !this.done) this.aim();
     this.wake();
   }
 
   /** The books leave from here. Without a bookcase they come from the sides. */
   leave(from: From | undefined) {
     this.from = from;
+    this.lay = from && layOn(from.seen, this.width, this.height);
     const { cast, books } = this;
     if (from && this.how === 'first') {
       const { eye, seen, outline } = from;
@@ -245,9 +254,9 @@ export class GenreStage {
     const toEyes = this.base.clone().invert();
     const homeTurn = new Quaternion().setFromRotationMatrix(this.homeAway);
     const eyesTurn = this.baseTurn.clone().invert();
-    const half = this.width / 2 / (this.case ? Math.sqrt(this.lens * this.from!.lay.f) : this.lens); // the lens changes on the way
+    const half = this.width / 2 / (this.case ? Math.sqrt(this.lens * this.lay!.f) : this.lens); // the lens changes on the way
     this.paths = cast.map((b, n) => {
-      const placed = places[n];
+      const placed = this.pack && places[n]; // before that the eyes aren't there yet
       let from: (Pose & { out: Pose['p'] }) | undefined;
       if (b.stands && this.case) {
         const at = standAt(b.stands, b.deep);
@@ -376,13 +385,12 @@ export class GenreStage {
       });
     this.aim();
     if (this.how === 'there') this.settle();
-    else if (this.how === 'again' || !this.case) this.t = Math.max(this.t, AGAIN);
     else if (this.round) {
       // The stream that went round comes to where it was, onwards and never back.
       const turn = 2 * Math.PI;
       const to = Math.ceil((this.round + 0.8) / turn) * turn;
       this.unwinds = { from: this.round, to, t: 0 };
-    }
+    } else if (this.how === 'again') this.t = Math.max(this.t, AGAIN);
     this.wake();
   }
 
@@ -450,10 +458,6 @@ export class GenreStage {
   }
   get flies() {
     return !this.done;
-  }
-  /** The room is there, or it is still being waited for. */
-  get waits() {
-    return !this.pack;
   }
 
   // ------------------------------------------------------------------------------ frame by frame
@@ -537,10 +541,9 @@ export class GenreStage {
   private fly(dt: number) {
     const { books, seen, now } = this;
     this.moving = true;
-    const again = this.how === 'again' || !this.case;
     let rate = this.how === 'again' ? (over(this.paths) - AGAIN) / 1.3 : this.skips ? 4 : 1;
     if (!this.pack) {
-      if (again) return; // the picture stays until there is a room
+      if (this.how === 'again' || !this.paths.length) return; // the picture stays until there is a room, or until it is known where they leave from
       rate = Math.min(rate, clamp((OPENS - this.t) / (OPENS - HOLD), 0, 1));
       this.waited += dt * (1 - rate);
       this.round += dt * 1.35 * smooth(0.1, 1, this.waited);
@@ -655,7 +658,7 @@ export class GenreStage {
         goal.zoom = back.zoom;
       }
     }
-    const quick = 1 - Math.exp(-dt * (this.wanders ? 4.2 : this.fingers.size ? 30 : 11));
+    const quick = this.calm ? 1 : 1 - Math.exp(-dt * (this.wanders ? 4.2 : this.fingers.size ? 30 : 11));
     let far = 0;
     for (const k of ['lon', 'lat', 'zoom'] as const) {
       const step = goal[k] - gaze[k];
@@ -669,9 +672,9 @@ export class GenreStage {
     const { width: w, height: h } = this;
     const full = this.lens * gaze.zoom;
     let [f, cx, cy] = [full, w / 2, h / 2];
-    if (this.from && !this.done && this.how === 'first' && this.t < LONGEST) {
+    const { lay } = this;
+    if (lay && !this.done && this.how === 'first' && this.t < LONGEST) {
       const k = smooth(OPENS + 0.05, OPENS + 1.35, this.t);
-      const { lay } = this.from;
       [f, cx, cy] = [lay.f * (full / lay.f) ** k, mix(lay.cx, cx, k), mix(lay.cy, cy, k)];
     }
     const { camera } = this;
@@ -697,13 +700,15 @@ export class GenreStage {
   // --------------------------------------------------------------------------- a book to your hand
 
   /** Where a book in your hand is, and how much larger than it is: always as far from your eye, or it would look bent from close by. */
-  private handAt(high: number, wide: number): { far: number; up: number; grow: number } {
+  private handAt(high: number, wide: number): { at: Vector3; grow: number } {
     const f = this.lens * this.gaze.zoom;
-    const [top, bottom] = [66, 178];
+    // On a phone on its side the words stand beside it.
+    const low = isLow(this.width, this.height);
+    const [top, bottom] = low ? [8, 26] : [66, 178];
     const free = Math.max(180, this.height - top - bottom);
-    const tall = Math.min(free * 0.94, (this.width * 0.66 * high) / wide, 460);
+    const tall = Math.min(free * 0.94, (this.width * (low ? 0.3 : 0.66) * high) / wide, 460);
     const far = 0.6;
-    return { far, up: (((bottom - top) / 2) * far) / f, grow: (tall * far) / (high * f) };
+    return { at: new Vector3(low ? (-0.08 * this.width * far) / f : 0, (((bottom - top) / 2) * far) / f, -far), grow: (tall * far) / (high * f) };
   }
 
   bring(id: string) {
@@ -712,10 +717,10 @@ export class GenreStage {
     this.touched = performance.now();
     const half = this.hand ? ((1 - this.hand.half) as 0 | 1) : 0;
     if (this.hand) this.putBack(true);
-    for (const one of this.returning.filter((r) => r.half === half)) this.books.hold(one.n, 0);
+    for (const one of this.returning.filter((r) => r.half === half)) this.books.hold(one.n, 0), (one.has = false); // its half is for this one now
     const before = this.returning.find((r) => r.n === n);
     this.returning = this.returning.filter((r) => r.n !== n);
-    this.hand = { n, half, t: before?.t ?? 0, goes: false, sharp: 0, has: false };
+    this.hand = { n, half, t: before?.t ?? 0, goes: false, sharp: 0, has: false, since: performance.now() };
     this.turned = 0;
     this.point(undefined);
     this.books.home.handHas.value.setComponent(half, 0);
@@ -763,7 +768,7 @@ export class GenreStage {
     if (Math.abs(pull) > 0.0005) (this.turned += pull), (this.moving = true);
     for (const h of all) {
       const was = h.t;
-      h.t = clamp(h.t + (dt / COMES) * (h.goes ? -1.15 : 1), 0, 1);
+      h.t = clamp(h.t + (this.calm ? 1 : dt / COMES) * (h.goes ? -1.15 : 1), 0, 1);
       if (h.t !== was) this.moving = true;
       if (h.has && h.sharp < 1) {
         h.sharp = Math.min(1, h.sharp + dt * 5);
@@ -772,7 +777,7 @@ export class GenreStage {
       }
       const rest = this.rest[h.n]!;
       const { high, thick, deep } = rest;
-      const { far, up, grow } = this.handAt(high, deep);
+      const { at: before, grow } = this.handAt(high, deep);
       // First out of its row, then in an arc to your hand; it turns only when it is free.
       const s = h.t;
       const e = 1 - (1 - s) ** 3;
@@ -781,7 +786,7 @@ export class GenreStage {
       const out = new Vector3(shown ? 1 : 0, 0, shown ? 0 : 1).applyQuaternion(rest.q);
       const drawn = rest.p.clone().addScaledVector(out, Math.min(deep + 0.05, 0.24));
       drawn.y += 0.03;
-      const at = new Vector3(0, up, -far - (thick * grow) / 2).applyMatrix4(this.camera.matrixWorld);
+      const at = before.setZ(before.z - (thick * grow) / 2).applyMatrix4(this.camera.matrixWorld);
       const [a, b, c] = [(1 - come) ** 2, 2 * come * (1 - come), come * come];
       const p = rest.p.clone().multiplyScalar(a).addScaledVector(drawn, b).addScaledVector(at, c);
       const facing = turnOf(this.gaze).multiply(quatOf([-QUARTER + 0.24 + this.turned, 0.02, 0]));
@@ -834,10 +839,9 @@ export class GenreStage {
     this.hooks.holds(undefined);
     if (this.calm) return this.bring(id);
     const index = (one: string) => this.cast.findIndex((b) => b.id === one);
-    this.wanders = { t: 0, next: 0, stops: [...by.map((one, i) => ({ n: index(one), at: i * 0.42 })), { n: index(id), at: by.length * 0.42 + 0.06 }, { at: by.length * 0.42 + 0.85 }] };
+    const w = (this.wanders = { t: 0, next: 0, stops: [...by.map((one, i) => ({ n: index(one), at: i * 0.42 })), { n: index(id), at: by.length * 0.42 + 0.06 }, { at: by.length * 0.42 + 0.85 }] } as NonNullable<typeof this.wanders>);
     const run = () => {
-      const w = this.wanders;
-      if (!w || this.gone) return;
+      if (this.wanders !== w || this.gone) return;
       const stop = w.stops[w.next];
       const wait = w.stops[w.next + 1] ? (w.stops[w.next + 1].at - stop.at) * 1000 : 0;
       if (stop.n === undefined) {
@@ -861,6 +865,7 @@ export class GenreStage {
     on('pointerdown', (e) => {
       if (e.button) return;
       this.touch();
+      canvas.toggleAttribute('data-closer', !this.hand && this.goal.zoom > 1); // whose a pinch is: lib/pinch.ts
       canvas.setPointerCapture(e.pointerId);
       this.fingers.set(e.pointerId, { x: e.offsetX, y: e.offsetY, x0: e.offsetX, y0: e.offsetY, t0: e.timeStamp, moved: false });
       this.spin = { lon: 0, lat: 0 };
@@ -910,7 +915,7 @@ export class GenreStage {
       }
       if (!f || !taps) return;
       this.touch();
-      if (this.moves && e.timeStamp - this.moves > 70) this.spin = { lon: 0, lat: 0 };
+      if (this.calm || (this.moves && e.timeStamp - this.moves > 70)) this.spin = { lon: 0, lat: 0 };
       this.moves = undefined;
       if (this.flies) return this.hurry();
       if (this.hand && f.moved) {
@@ -977,6 +982,7 @@ export class GenreStage {
     clearTimeout(before?.timer);
     this.lastTap = undefined;
     if (this.hand) {
+      if (began - this.hand.since < COMES * 1000) return; // it is still on its way: somebody tapped once more
       const r = this.outlineOf(this.hand.n);
       return r && inside(x, y, r) ? this.hooks.open(this.cast[this.hand.n].id) : this.putBack();
     }
@@ -1006,6 +1012,7 @@ export class GenreStage {
 
   /** Away from what you stand close to. */
   back() {
+    this.wanders = undefined;
     this.point(undefined);
     // To where you stood before, unless you have looked round since.
     const { stood, goal } = this;
@@ -1022,9 +1029,9 @@ export class GenreStage {
     let { p, q } = rest;
     let size = 1;
     if (inHand) {
-      const { far, up, grow } = this.handAt(rest.high, rest.deep);
+      const { at, grow } = this.handAt(rest.high, rest.deep);
       size = grow;
-      p = new Vector3(0, up, -far).applyMatrix4(this.camera.matrixWorld);
+      p = at.applyMatrix4(this.camera.matrixWorld);
       q = turnOf(this.gaze).multiply(quatOf([-QUARTER, 0, 0]));
     }
     const [t, h, d] = [rest.thick / 2, rest.high / 2, rest.deep / 2];
@@ -1061,7 +1068,7 @@ export class GenreStage {
 
   /** What is on the screen now, to show at once when somebody comes back. */
   snapshot(): HTMLCanvasElement | undefined {
-    if (!this.done || this.gone || !this.pack) return undefined;
+    if (!this.done || this.gone || !this.pack || this.renderer.getContext().isContextLost()) return undefined;
     // Without the book in your hand: that is on its way to its own page.
     for (const { n } of [...this.returning, ...(this.hand ? [this.hand] : [])]) {
       const r = this.rest[n]!;

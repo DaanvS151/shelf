@@ -1,28 +1,26 @@
 /** The room of a genre: its books come flying out of the bookcase in the house, and stand there. How: src/genre. */
-import { ArrowLeft, BookOpen, Dices, LayoutGrid, X } from 'lucide-react';
+import { BookOpen, Dices, LayoutGrid, X } from 'lucide-react';
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { bytes, picture } from '../api';
 import type { Book, Library } from '../data/library';
 import type { Id } from '../data/types';
 import { sizeOf } from '../lib/geometry';
 import { tick, useSize } from '../lib/hooks';
-import { cameBack, go, goBack, reducedMotion, useCover } from '../lib/router';
+import { cameBack, go, reducedMotion, useCover } from '../lib/router';
 import { copyOf, draw, surprises } from '../lib/surprise';
 import { plural } from '../lib/text';
 import { nowIs } from '../lib/view';
+import { sayKinds, type Kind } from '../lib/kinds';
 import { chance } from '../twin/arrange';
 import { room } from '../twin/kept';
 import { bestFirst, MOST } from '../genre/choose';
 import type { Gaze } from '../genre/gaze';
 import { drawn, before, eyeFrom, homeOf, layOn, pictureOn, postsOf, standing, toldOf, type Home } from '../genre/home';
 import { askPack, packAt, type Pack } from '../genre/pack';
-import { GenreStage, type Cast, type From, type How } from '../genre/stage';
+import { whileSeen } from '../genre/rooms';
+import { GenreStage, isLow, type Cast, type From, type How } from '../genre/stage';
 import { Link, statusLine } from './Bits';
-import '../styles/genreroom.css';
-
-const PATIENCE = 6000; // ms; whoever waits longer gets the covers
-const TOP = 64; // px, what lies over the bookcase
-const FOOT = 74;
+import { RoomTop } from './RoomTop';
 
 /** How somebody left a room, for when they come back; and that they have seen the flight. */
 interface Left {
@@ -34,6 +32,7 @@ interface Left {
 const left = new Map<string, Left>();
 const seen = new Set<string>();
 const picked: string[] = [];
+let swiped = false; // from one book to the next: then they know that they can
 
 const COLOURS = ['#6d2f26', '#27415c', '#2f4a39', '#7a5a2c', '#4a2f4c', '#3a3530', '#8a7450', '#1f3f43'];
 
@@ -79,7 +78,19 @@ function castOf(library: Library, books: Book[], home: Home | undefined): Cast[]
 
 const pause = (ms: number) => new Promise<undefined>((done) => setTimeout(() => done(undefined), ms));
 
-export default function GenreRoom({ library, kind, name, books, onFail }: { library: Library; kind: string; name: string; books: Book[]; /** There will be no room: the covers. */ onFail: () => void }) {
+/** What a picture of a room can't say by itself. Only a computer has the keys. */
+const tells = (of: Kind) => `A room full of ${sayKinds([of], 'and')}. All of them are in the list below.${matchMedia('(hover: hover)').matches ? ' The arrow keys look round, plus and minus come nearer and go back.' : ''}`;
+
+interface Props {
+  library: Library;
+  of: Kind;
+  books: Book[];
+  /** There will be no room: the covers. `never`: this phone can't draw it, so it is no use to try again. */
+  onFail: (never?: boolean) => void;
+}
+
+export default function GenreRoom({ library, of, books, onFail }: Props) {
+  const { key: kind, name } = of;
   const [box, { width, height }] = useSize<HTMLElement>();
   const host = useRef<HTMLDivElement>(null);
   const stage = useRef<GenreStage>(undefined);
@@ -87,14 +98,19 @@ export default function GenreRoom({ library, kind, name, books, onFail }: { libr
   const calm = useMemo(reducedMotion, []);
   const was = useMemo(() => (cameBack() ? left.get(kind) : undefined), [kind]);
   const how: How = was || calm ? 'there' : seen.has(kind) ? 'again' : 'first';
-  const home = useMemo(() => homeOf(library, books.flatMap((b) => copyOf(b)?.item?.shelf ?? []), time), [library, books, time]);
-  const cast = useMemo(() => castOf(library, books, home), [library, books, home]);
+  // As it was when they came in. The library is a new one after every change, and nobody wants to see the room begin again for that.
+  const [{ home, cast }] = useState(() => {
+    const home = homeOf(library, books.flatMap((b) => copyOf(b)?.item?.shelf ?? []), time);
+    return { home, cast: castOf(library, books, home) };
+  });
   const [ready, setReady] = useState(Boolean(was)); // the stage draws the same as what is under it
   const [live, setLive] = useState(false);
   const [here, setHere] = useState(Boolean(was)); // the books have come
   const [placed, setPlaced] = useState(0);
   const [held, setHeld] = useState<string>();
   const [near, setNear] = useState(false);
+  const words = useRef<HTMLDivElement>(null);
+  const foot = useRef<HTMLDivElement>(null);
   const failed = useRef(onFail);
   failed.current = onFail;
   const size = useRef({ width, height });
@@ -116,45 +132,50 @@ export default function GenreRoom({ library, kind, name, books, onFail }: { libr
     const canvas = document.createElement('canvas');
     canvas.tabIndex = 0;
     canvas.setAttribute('role', 'img');
-    canvas.setAttribute('aria-label', `The room with your ${name.toLowerCase()} books. The arrow keys look round, plus and minus come nearer and go back.`);
+    canvas.setAttribute('aria-label', tells(of));
     host.current.append(canvas);
-    const fail = () => off.signal.aborted || failed.current();
+    const fail = (never = false) => off.signal.aborted || failed.current(never);
     let made: GenreStage | undefined;
+    let last: string | undefined;
     const run = async () => {
       let mine: GenreStage;
       try {
         mine = new GenreStage(canvas, cast, how, {
           arrived: () => setHere(true),
-          holds: setHeld,
+          holds: (id) => {
+            swiped ||= Boolean(id && last); // a finger covers a few thin ones, and the one they meant is beside it
+            setHeld((last = id));
+          },
           near: setNear,
           open: (id) => go(`/book/${id}`),
           broken: fail,
         });
       } catch {
-        return fail();
+        return fail(true);
       }
       made = stage.current = mine;
       mine.resize(size.current.width, size.current.height);
       if (was) mine.lookFrom(was.gaze);
-      const late = setTimeout(() => mine.waits && fail(), PATIENCE);
-      off.signal.addEventListener('abort', () => clearTimeout(late));
+      const came = whileSeen(fail);
+      off.signal.addEventListener('abort', came);
       const pack = askPack(packAt(kind)).then(
         (p: Pack) => p,
         () => undefined,
       );
       if (how === 'first') {
-        const from = home && (await leaving(home, time, size.current, off.signal).catch(() => undefined));
+        const from = home && (await leaving(home, time, off.signal).catch(() => undefined));
         if (off.signal.aborted) return;
         mine.leave(from);
         mine.advance(0);
         setLive(true);
         mine.wake();
       } else mine.leave(undefined);
-      const came = await pack;
+      const it = await pack;
+      came();
       if (off.signal.aborted) return;
-      if (!came) return fail();
+      if (!it) return fail();
       try {
-        await mine.enter(came);
+        await mine.enter(it);
       } catch {
         return fail();
       }
@@ -186,7 +207,7 @@ export default function GenreRoom({ library, kind, name, books, onFail }: { libr
       setLive(false);
     };
     // Its size changes without a new beginning, below.
-  }, [known, kind, cast]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [known]); // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {
     if (known) stage.current?.resize(width, height);
@@ -196,8 +217,21 @@ export default function GenreRoom({ library, kind, name, books, onFail }: { libr
   useCover(near, () => stage.current?.back());
   useCover(Boolean(held), () => stage.current?.putBack());
 
-  const lay = home?.still && known ? pictureOn(home.seen, layOn(home.seen, width, height, TOP, FOOT)) : undefined;
+  // Whoever goes along with the keys or listens isn't sent back to the top of the page when what they were on goes away.
+  const had = useRef(held);
+  useLayoutEffect(() => {
+    if (had.current === held) return;
+    had.current = held;
+    const on = document.activeElement;
+    if (on && on !== document.body && !foot.current?.contains(on)) return;
+    (held ? words.current?.querySelector('a') : (foot.current?.lastElementChild as HTMLElement | null))?.focus({ preventScroll: true });
+  }, [held]);
+
+  const lay = home?.still && known ? pictureOn(home.seen, layOn(home.seen, width, height)) : undefined;
   const book = held ? books.find((b) => b.work.id === held) : undefined;
+  useEffect(() => {
+    if (held && !book) stage.current?.putBack(); // it was taken out of the library meanwhile
+  }, [held, book]);
   const away = book && copyOf(book) ? statusLine(copyOf(book)!.copy) : undefined;
   const pick = () => {
     const mine = stage.current;
@@ -233,21 +267,13 @@ export default function GenreRoom({ library, kind, name, books, onFail }: { libr
   return (
     <main
       ref={box}
-      className={`genreroom${live ? ' is-live' : ''}${ready ? ' is-ready' : ''}${here ? ' is-here' : ''}${book ? ' has-book' : ''}${how === 'first' ? '' : ' is-soft'}`}
+      className={`genreroom${live ? ' is-live' : ''}${ready ? ' is-ready' : ''}${here ? ' is-here' : ''}${book ? ' has-book' : ''}${how === 'first' ? '' : ' is-soft'}${isLow(width, height) ? ' is-low' : ''}`}
       onKeyDown={(e) => e.key === 'Escape' && held && stage.current?.putBack()}
     >
       {lay && !was && how !== 'again' && <img className="genreroom__home" src={picture(home!.still!)} style={lay} alt="" decoding="sync" draggable={false} />}
       <div className="genreroom__stage" ref={host} />
-      <header className="genreroom__top">
-        <button type="button" aria-label="Back" onClick={() => goBack('/genres')}>
-          <ArrowLeft />
-        </button>
-        <div>
-          <h1>{name}</h1>
-          <p>{placed && placed < books.length ? `${placed} of ${plural(books.length, 'book')} are here` : plural(books.length, 'book')}</p>
-        </div>
-      </header>
-      <div className="genreroom__foot" inert={Boolean(book)}>
+      <RoomTop name={name} line={placed && placed < books.length ? `${placed} of ${plural(books.length, 'book')} are here` : plural(books.length, 'book')} />
+      <div className="genreroom__foot" ref={foot} inert={Boolean(book)}>
         <Link to={`/genre/${kind}?all`} still>
           <LayoutGrid aria-hidden /> {books.length > 1 ? 'All books' : 'The book'}
         </Link>
@@ -257,11 +283,12 @@ export default function GenreRoom({ library, kind, name, books, onFail }: { libr
           </button>
         )}
       </div>
-      <div className="genreroom__held" aria-live="polite">
+      <div className="genreroom__held" ref={words} aria-live="polite">
         {book && (
           <div key={book.work.id}>
             <h2 className={book.work.title.length > 42 ? 'is-long' : undefined}>{book.work.title}</h2>
             <p>{[book.byline, away].filter(Boolean).join(' · ')}</p>
+            {!swiped && cast.length > 1 && <small aria-hidden>Swipe for the book beside it</small>}
             <span>
               <Link to={`/book/${book.work.id}`}>
                 <BookOpen aria-hidden /> Open the book
@@ -279,10 +306,9 @@ export default function GenreRoom({ library, kind, name, books, onFail }: { libr
 }
 
 /** The bookcase they leave from: its picture, and from where it was seen. */
-async function leaving(home: Home, time: 'day' | 'evening', { width, height }: { width: number; height: number }, signal: AbortSignal): Promise<From> {
+async function leaving(home: Home, time: 'day' | 'evening', signal: AbortSignal): Promise<From> {
   const { unit, seen: look, still, outline } = home;
-  const lay = layOn(look, width, height, TOP, FOOT);
-  const base = { seen: look, lay, outline, posts: postsOf(unit), evening: time === 'evening' };
+  const base = { seen: look, outline, posts: postsOf(unit), evening: time === 'evening' };
   if (!still) return { ...base, picture: drawn(unit, look, home.stands), eye: before(unit) };
   const told = Promise.race([toldOf(unit.appearance?.scene, signal).catch(() => ({})), pause(350)]);
   const image = await createImageBitmap(await bytes(picture(still), signal));

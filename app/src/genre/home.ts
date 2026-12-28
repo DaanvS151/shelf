@@ -80,8 +80,11 @@ export interface Lay {
   cy: number;
 }
 
+const TOP = 64; // px, what lies over the bookcase
+const FOOT = 74;
+
 /** The bookcase as large as fits between what lies over it, and in the middle, but never an edge of the picture beside it. */
-export function layOn(seen: Seen, width: number, height: number, top: number, bottom: number): Lay {
+export function layOn(seen: Seen, width: number, height: number, top = TOP, bottom = FOOT): Lay {
   const side = 6;
   const f = Math.max(Math.min((width - 2 * side) / (seen.right - seen.left), (height - top - bottom) / (seen.high - seen.low)), (width / STILL.width) * fit(seen, STILL));
   const k = f / fit(seen, STILL);

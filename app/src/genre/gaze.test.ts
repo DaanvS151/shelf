@@ -36,6 +36,9 @@ describe('what you see of a room', () => {
     expect(closer(w, h, USUAL, 5)).toBeGreaterThan(near);
     expect(closer(w, h, USUAL, 50)).toBeLessThanOrEqual(NEAREST);
   });
+  it('lets a finger point at a book on the far side, from as near as you can get', () => {
+    for (const [w, h] of phones) expect((focal(w, h) * NEAREST * 0.025) / 4).toBeGreaterThan(9); // pixels, 4 metres away
+  });
   it('stays in the middle where all of it fits', () => {
     expect(edges({ lon: [-30, 30], lat: [-10, 20] }, 400, 400, 1, 0, 100)).toEqual({ lon: [0, 0], lat: [5, 5] });
   });

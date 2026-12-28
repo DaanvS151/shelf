@@ -12,7 +12,7 @@ export interface Gaze {
 export type Span = RoomFile['span'];
 /** What the rooms reach, for as long as this one isn't there yet. */
 export const USUAL: Span = { lon: [-62, 62], lat: [-42, 40] };
-export const NEAREST = 3.2;
+export const NEAREST = 4.5; // books on the far shelves are as wide as a finger can point at, more or less
 const DEG = 180 / Math.PI;
 const WIDE = 52; // degrees from left to right as you come in, on a phone held upright
 const CLOSE = 30; // and when you stand before a shelf
@@ -25,8 +25,8 @@ export const focal = (width: number, height: number, { lon, lat }: Span = USUAL)
 /** The zoom at which a shelf so far away can be read, more or less: further off a little closer. */
 export function closer(width: number, height: number, span: Span, far: number): number {
   const f = width / 2 / slope(CLOSE / 2);
-  const reads = (6 * far) / 0.025; // six pixels for a book of usual thickness
-  return clamp(Math.min(f * 1.4, Math.max(f, reads)) / focal(width, height, span), 1.65, NEAREST);
+  const reads = (8 * far) / 0.025; // eight pixels for a book of usual thickness
+  return clamp(Math.min(f * 1.7, Math.max(f, reads)) / focal(width, height, span), 1.65, NEAREST);
 }
 
 /** How far you can look from here: the corners of the screen reach further to the side when you look up or down. */

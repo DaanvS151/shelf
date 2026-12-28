@@ -28,7 +28,7 @@
   height: 100%;
   opacity: 0;
   outline: none;
-  touch-action: none;
+  touch-action: pinch-zoom; /* never for the room itself: see lib/pinch.ts */
   cursor: grab;
 }
 .genreroom__stage canvas:active {
@@ -111,12 +111,15 @@
   opacity: 0;
   transition-duration: 0.15s;
 }
-/* The bar of this look has a hill on it. */
-[data-look='karoo'] .genreroom {
-  --genre-foot: 30px;
-}
-@media (min-width: 900px) {
+/* The librarian looks over the edge of the bar, and in one look there is a hill on it. */
+@media (max-width: 899px) {
+  .genreroom {
+    --genre-foot: 26px;
+  }
   [data-look='karoo'] .genreroom {
+    --genre-foot: 30px;
+  }
+  [data-look='simple'] .genreroom {
     --genre-foot: 0px;
   }
 }
@@ -189,6 +192,10 @@
   text-overflow: ellipsis;
   white-space: nowrap;
 }
+.genreroom__held small {
+  color: #cdbfa8;
+  font-size: 13.5px;
+}
 .genreroom__held span {
   display: flex;
   gap: 10px;
@@ -227,22 +234,25 @@
   white-space: nowrap;
 }
 
-/* What is there while the code of it comes. */
-.genreroom--waits {
-  background: #0b0806;
-}
 @media (prefers-reduced-motion: reduce) {
   .genreroom__held > div {
     animation: none;
   }
 }
-/* A phone on its side: at the bottom they would stand before the best covers. */
-@media (max-height: 480px) {
-  .genreroom__foot {
-    top: 0;
-    bottom: auto;
-    justify-content: flex-end;
-    padding: calc(8px + env(safe-area-inset-top)) 14px 0;
-    background: none;
-  }
+/* A phone on its side: at the bottom they would stand before the best covers, and the words before the book in your hand. */
+.genreroom.is-low .genreroom__foot {
+  top: 0;
+  bottom: auto;
+  justify-content: flex-end;
+  padding: calc(8px + env(safe-area-inset-top)) 14px 0;
+  background: none;
+}
+.genreroom.is-low .genreroom__held {
+  inset: 0 0 0 58%;
+}
+.genreroom.is-low .genreroom__held > div {
+  align-content: center;
+  height: 100%;
+  padding: 14px 18px 14px 26px;
+  background: linear-gradient(to right, transparent, rgb(8 5 3 / 0.55) 40%);
 }

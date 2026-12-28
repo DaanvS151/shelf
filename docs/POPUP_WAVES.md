@@ -1,7 +1,7 @@
 # Pop-ups to make
 
-384 books had no pop-up on 27 December 2026. 288 get a new one in 13 waves, 10 take over the one of the same book under another name, and
-86 get none. The order goes by how well known and loved a book is; stories come before everything else. A wave begins when
+384 books had no pop-up on 27 December 2026. 287 get a new one in 13 waves, 10 take over the one of the same book under another name, and
+87 get none. The order goes by how well known and loved a book is; stories come before everything else. A wave begins when
 the descriptions of its books are there and all of the wave before has passed [the check](../tools/popups/RUBRIC.md).
 
 ## Wave 1: the best known and most loved of all, one or two of each kind, so that every sort of scene is tried
@@ -144,7 +144,7 @@ the descriptions of its books are there and all of the wave before has passed [t
 
 ## Wave 6: afrikaans and South African stories, best known first
 
-26 books.
+25 books.
 
 - [ ] Die swye van Mario Salviati
 - [ ] Magersfontein, o Magersfontein!
@@ -164,7 +164,6 @@ the descriptions of its books are there and all of the wave before has passed [t
 - [ ] Ek stamel, ek sterwe
 - [ ] Ons wag op die kaptein
 - [ ] 'n Pawpaw vir my darling
-- [ ] Thirteen Cents
 - [ ] Die Nag van Legio
 - [ ] 'n Seder val in Waterkloof
 - [ ] Faan se Stasie
@@ -362,7 +361,7 @@ the descriptions of its books are there and all of the wave before has passed [t
 
 **Dictionaries, textbooks and guides:** Collins English Dictionary, English-Zulu Dictionary, The Mini Oxford School Dictionary, The Reader's Digest Pocket Dictionary, Principles of Genetics, Engineering Materials, Cognitive Psychology, Beginning in Archaeology, Africa, Worldscapes, The Outline of Natural History, Globetrotter Travel Guide Thailand, Bonsai: Success in Southern Africa, The Constitution, Europe and the French Imperium 1799-1814, From King Orry to Queen Victoria, The German-Jewish Dialogue, Destination Wealth, Smartwoman, The Dateable Rules, Buddhas.
 
-**A subject that doesn't belong in a pop-up:** Smaartie is skeel (abuse in a family).
+**A subject that doesn't belong in a pop-up:** Smaartie is skeel (abuse in a family), Thirteen Cents (abuse of a street child).
 
 **Bibles and other holy books:** Die Bybel, Die Bybel: 1983-vertaling, Die Bybel: Nuwe Vertaling, Daily Devotional Bible, The Book of Mormon, Bhagavad-Gita As It Is, The Sauptikaparvan, Ruth.
 

@@ -1,12 +1,13 @@
 /** The genres in this house, each with a few of its covers; and all the books of one genre. */
 import { Dices } from 'lucide-react';
-import { lazy, Suspense, useEffect, useMemo, useState } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useState } from 'react';
 import { Empty, Link, TopBar } from '../components/Bits';
 import { BookCover } from '../components/Cover';
+import { RoomTop } from '../components/RoomTop';
 import { Spine } from '../components/Spine';
 import type { Book, Library } from '../data/library';
 import type { Item } from '../data/types';
-import { aheadOf, getReady, hasRoom, loadRoom, noRoom } from '../genre/rooms';
+import { aheadOf, getReady, hasRoom, loadRoom, noRoom, whileSeen } from '../genre/rooms';
 import { sizeOf } from '../lib/geometry';
 import { tick } from '../lib/hooks';
 import { KINDS, kindsOf, type Kind } from '../lib/kinds';
@@ -168,25 +169,45 @@ function Front({ book }: { book: Book }) {
   );
 }
 
-const Room = lazy(loadRoom);
+/** Genres that had no room the last time because something was slow or dropped: whoever comes back there finds the covers again. */
+const instead = new Set<string>();
 
 /** The books of a genre in a room of their own, or all of them in a wall of covers: that has its own address, so that back leads to the room. */
 function OneGenre({ library, kind }: { library: Library; kind: Kind }) {
   const wall = useRoute().query.has('all');
-  const [none, setNone] = useState(() => !hasRoom(kind.key));
+  const [none, setNone] = useState(() => !hasRoom(kind.key) || (cameBack() && instead.has(kind.key)));
+  const [Room, setRoom] = useState<Awaited<ReturnType<typeof loadRoom>>['default']>();
   const books = useMemo(() => {
     const all = library.owned.filter((b) => kindsOf(b).includes(kind.key));
     return [...all.filter((b) => b.front), ...all.filter((b) => !b.front)];
   }, [library, kind]);
-  if (wall || none || !books.length) return <Wall kind={kind} books={books} back={wall && !none ? `/genre/${kind.key}` : '/genres'} />;
-  const fail = () => {
-    noRoom(kind.key);
+  const covers = wall || none || !books.length;
+  const fail = (never = false) => {
+    if (never) noRoom(kind.key);
+    instead.add(kind.key);
     setNone(true);
   };
+  // Not `lazy`: without a connection that gives an error for the whole screen, and the covers need none of this.
+  useLayoutEffect(() => {
+    if (covers) return;
+    instead.delete(kind.key);
+    let gone = false;
+    const came = whileSeen(fail);
+    void loadRoom().then(
+      (it) => (came(), gone || setRoom(() => it.default)),
+      () => gone || fail(),
+    );
+    return () => ((gone = true), came());
+  }, [covers]); // eslint-disable-line react-hooks/exhaustive-deps
+  if (covers) return <Wall kind={kind} books={books} back={wall && !none ? `/genre/${kind.key}` : '/genres'} />;
+  if (Room) return <Room library={library} of={kind} books={books} onFail={fail} />;
   return (
-    <Suspense fallback={<main className="genreroom genreroom--waits" />}>
-      <Room library={library} kind={kind.key} name={kind.name} books={books} onFail={fail} />
-    </Suspense>
+    <main className="genreroom">
+      <RoomTop name={kind.name} line={plural(books.length, 'book')} />
+      <span className="unseen" role="status">
+        The room is opening.
+      </span>
+    </main>
   );
 }
 

@@ -2,7 +2,7 @@
  * What is printed on the books of a genre: their spines on one sheet and their covers on another, both put together here
  * from what the app has. They fill while the books are flying already, a few in every picture so that none takes longer.
  */
-import { DataTexture, LinearFilter, LinearMipmapLinearFilter, SRGBColorSpace, Texture, Vector2, type WebGLRenderer } from 'three';
+import { Box2, DataTexture, LinearFilter, LinearMipmapLinearFilter, SRGBColorSpace, Texture, Vector2, type WebGLRenderer } from 'three';
 import { api, bytes, picture } from '../api';
 import { inkOn } from '../components/Cover';
 import type { Id, Item } from '../data/types';
@@ -157,6 +157,20 @@ export function paintCover(draw: CanvasRenderingContext2D, x: number, y: number,
 /** It was seen from the front: what the sheet has of it is its cover. */
 const faces = (item: Item) => Boolean(item.front) && !item.flat;
 
+/**
+ * Where the spines of one row stand side by side: from where, and how wide with the gap round them. What lies between two
+ * runs belongs to a bookcase that was there before or is still coming, and must not be wiped.
+ */
+export function runs(at: Rect[]): [x: number, wide: number][] {
+  const all: [number, number][] = [];
+  for (const [x, , w] of [...at].sort((a, b) => a[0] - b[0])) {
+    const last = all.at(-1);
+    if (last && last[0] + last[1] === x - GAP) last[1] += w + 2 * GAP;
+    else all.push([x - GAP, w + 2 * GAP]);
+  }
+  return all;
+}
+
 export class Prints {
   readonly spines: DataTexture;
   readonly covers: DataTexture;
@@ -177,6 +191,8 @@ export class Prints {
   private stale = new Set<DataTexture>();
   private wait = 0;
   private readonly off = new AbortController();
+  /** Whose each half of the sheet for your hand is. */
+  private readonly halves: number[] = [];
 
   constructor(private readonly renderer: WebGLRenderer, private readonly prints: Print[], private readonly told: (n: number) => void) {
     this.looks = prints.map(() => ({ light: 1 }));
@@ -203,10 +219,10 @@ export class Prints {
 
   private dots = ({ thick, high }: Print, fine: number): [number, number] => [Math.max(8, Math.round(thick * fine)), Math.max(16, Math.round(high * fine))];
 
-  private put(on: DataTexture, from: ImageBitmap | HTMLCanvasElement, x: number, y: number) {
+  private put(on: DataTexture, from: ImageBitmap | HTMLCanvasElement, x: number, y: number, only: Box2 | null = null) {
     const image = new Texture(from as HTMLCanvasElement);
     image.flipY = false;
-    this.renderer.copyTextureToTexture(image, on, null, new Vector2(x, y));
+    this.renderer.copyTextureToTexture(image, on, only, new Vector2(x, y));
     image.dispose();
     this.stale.add(on);
   }
@@ -307,7 +323,7 @@ export class Prints {
       look.spine = this.part(this.spines, this.spineAt[n]);
     }
     for (const n of these) if (!this.looks[n].light) this.looks[n].light = lightFor([...shelves.get(this.prints[n].item!.shelf)!]) * 0.9;
-    this.put(this.spines, canvas, left - GAP, top - GAP);
+    for (const [x, wide] of runs(these.map((n) => this.spineAt[n]))) this.put(this.spines, canvas, x, top - GAP, new Box2(new Vector2(x - left + GAP, 0), new Vector2(x - left + GAP + wide, canvas.height)));
     these.forEach(this.told);
   }
 
@@ -418,8 +434,9 @@ export class Prints {
     }
   }
 
-  /** The cover of a book as sharp as there is one, on one half of the sheet for your hand. Resolves to where. */
+  /** The cover of a book as sharp as there is one, on one half of the sheet for your hand. Resolves to where, or to nothing when that half is for another book by then. */
   async toHand(n: number, half: 0 | 1): Promise<Rect | undefined> {
+    this.halves[half] = n;
     const { cover: front, colour, title, writer } = this.prints[n];
     const [w, h] = HAND;
     const at: Rect = [half * w, 0, w, h];
@@ -435,6 +452,7 @@ export class Prints {
     if (this.off.signal.aborted) return undefined;
     return new Promise((done) =>
       this.jobs.unshift(() => {
+        if (this.halves[half] !== n) return done(undefined);
         this.put(this.hand, from, at[0], at[1]);
         done(this.part(this.hand, at));
       }),
