@@ -1,0 +1,1375 @@
+{
+ "6cfefff7-66a9-4a1a-908c-219ce3a5b272": {
+  "title": "Science in Seconds",
+  "openings": [
+   {
+    "say": "Hazel Muir allows herself 200 words at most for an idea, so she has to be quick. The first satellite, in 1957, was the size of a beach ball. People sat up by their radios at night to hear it beep.",
+    "time": "night",
+    "place": "rooftops",
+    "people": [
+     {
+      "at": "left",
+      "who": "his daughter",
+      "does": "pointing",
+      "skin": "light",
+      "what": "girl",
+      "looks": [
+       "blond hair",
+       "ponytail",
+       "coat"
+      ],
+      "colour": "yellow",
+      "feels": "amazed"
+     },
+     {
+      "at": "right",
+      "who": "a man at his radio",
+      "does": "sitting on the ground",
+      "skin": "light",
+      "what": "man",
+      "looks": [
+       "brown hair",
+       "parted hair",
+       "glasses",
+       "jersey"
+      ],
+      "colour": "red",
+      "holds": "radio"
+     }
+    ],
+    "things": [
+     {
+      "at": "middle",
+      "what": "satellite",
+      "colour": "white"
+     }
+    ],
+    "weather": "clear"
+   },
+   {
+    "say": "The book goes from space flight to medicine, and that owes a lot to a cow. Milkmaids don't get smallpox, people say, so in 1796 Dr Edward Jenner scratches cowpox into the arm of a boy of eight.",
+    "time": "day",
+    "place": "english farm",
+    "people": [
+     {
+      "at": "left",
+      "who": "the boy of eight",
+      "does": "sitting",
+      "skin": "light",
+      "what": "boy",
+      "looks": [
+       "brown hair",
+       "curls",
+       "shirt"
+      ],
+      "colour": "green",
+      "feels": "afraid"
+     },
+     {
+      "at": "middle",
+      "who": "Dr Edward Jenner",
+      "does": "kneeling",
+      "skin": "light",
+      "what": "doctor",
+      "looks": [
+       "grey hair",
+       "short hair",
+       "stout",
+       "frock coat"
+      ],
+      "colour": "black",
+      "holds": "knife",
+      "faces": "left"
+     },
+     {
+      "at": "right",
+      "who": "the milkmaid",
+      "does": "waiting",
+      "skin": "light",
+      "what": "young woman",
+      "looks": [
+       "maid’s cap",
+       "blond hair",
+       "low bun",
+       "apron"
+      ],
+      "colour": "blue",
+      "holds": "bucket"
+     }
+    ],
+    "things": [
+     {
+      "at": "right",
+      "what": "cow",
+      "colour": "brown"
+     }
+    ],
+    "weather": "clear"
+   },
+   {
+    "say": "For biology you can stay in bed. Take one cell from your cheek, too small to see, and pull out the DNA that's folded up inside it. If you laid it straight, it would be about as long as the bed.",
+    "time": "night",
+    "place": "bedroom",
+    "people": [
+     {
+      "at": "middle",
+      "who": "somebody asleep",
+      "does": "in bed",
+      "skin": "light",
+      "what": "young woman",
+      "looks": [
+       "red hair",
+       "plaits",
+       "pyjamas"
+      ],
+      "colour": "orange",
+      "feels": "asleep"
+     }
+    ],
+    "things": [
+     {
+      "at": "left",
+      "what": "dna",
+      "large": true
+     }
+    ],
+    "weather": "clear"
+   }
+  ],
+  "changed": "The three now follow each other as space flight, medicine and biology within Muir's 200 words; satellite small in the sky, the radio in the man's arms, Jenner turned to the boy, the DNA as long as the bed.",
+  "facts": "'Far too small to see' was too strong for a cheek cell; now 'too small to see'. That these are three of her subjects and that she keeps to 200 words is on the library's page.",
+  "source": "https://stang.sc.mahidol.ac.th/newresources/?p=5303",
+  "wanted": [],
+  "stuck": ""
+ },
+ "db983445-cc26-4168-b93e-9df0445d60ad": {
+  "title": "The Complete Illustrated Works of Edgar Allan Poe",
+  "openings": [
+   {
+    "say": "Poe's only novel begins below deck. Arthur Gordon Pym is hiding in the hold of a whaling ship. A great weight on his chest wakes him, and he takes it for a wild beast, but it's only his own dog.",
+    "time": "night",
+    "place": "ship’s hold",
+    "people": [
+     {
+      "at": "middle",
+      "who": "Arthur Gordon Pym",
+      "does": "sitting on the ground",
+      "skin": "light",
+      "what": "teenage boy",
+      "looks": [
+       "tousled hair",
+       "brown hair",
+       "thin",
+       "shirt"
+      ],
+      "colour": "teal",
+      "feels": "amazed"
+     }
+    ],
+    "things": [
+     {
+      "at": "middle",
+      "what": "dog",
+      "large": true,
+      "colour": "black"
+     }
+    ],
+    "weather": "clear"
+   },
+   {
+    "say": "His stories need no more than a scrap of paper. William Legrand draws a gold beetle on it for a friend, and the friend, who's sitting close to the fire, looks at it and sees a skull.",
+    "time": "night",
+    "place": "old farmhouse",
+    "people": [
+     {
+      "at": "left",
+      "who": "William Legrand",
+      "does": "writing",
+      "skin": "light",
+      "what": "man",
+      "looks": [
+       "tousled hair",
+       "black hair",
+       "thin",
+       "waistcoat"
+      ],
+      "colour": "blue",
+      "feels": "glad",
+      "holds": "pen"
+     },
+     {
+      "at": "right",
+      "who": "his friend",
+      "does": "sitting",
+      "skin": "light",
+      "what": "gentleman",
+      "looks": [
+       "parted hair",
+       "brown hair",
+       "sideburns",
+       "stout",
+       "frock coat"
+      ],
+      "colour": "red",
+      "feels": "afraid",
+      "holds": "letter"
+     }
+    ],
+    "things": [],
+    "weather": "clear"
+   },
+   {
+    "say": "In another one a prince called Prospero shuts himself in with a thousand friends, away from the plague, and gives a ball. Every hour a clock strikes, the music stops, and nobody dares to move.",
+    "time": "night",
+    "place": "dark hall",
+    "people": [
+     {
+      "at": "left",
+      "who": "a musician",
+      "does": "waiting",
+      "skin": "light",
+      "what": "musician",
+      "looks": [
+       "long hair",
+       "black hair",
+       "frock coat"
+      ],
+      "colour": "green",
+      "holds": "violin"
+     },
+     {
+      "at": "right",
+      "who": "Prince Prospero",
+      "does": "standing",
+      "skin": "light",
+      "what": "prince",
+      "looks": [
+       "short hair",
+       "brown hair",
+       "pointed beard",
+       "crown",
+       "cloak"
+      ],
+      "colour": "red",
+      "feels": "afraid"
+     },
+     {
+      "at": "middle",
+      "who": "a masked dancer",
+      "does": "frightened",
+      "skin": "light",
+      "what": "young woman",
+      "looks": [
+       "pinned up hair",
+       "blond hair",
+       "mask",
+       "gown"
+      ],
+      "colour": "purple",
+      "feels": "afraid"
+     }
+    ],
+    "things": [],
+    "weather": "clear"
+   }
+  ],
+  "changed": "Pym sits up opposite his dog, instead of words about a chest that nobody could see; the Gold-Bug plays by an open hearth without the beetle; the ball is in a black hall instead of a clockwork; the words lead from one story to the next.",
+  "facts": "The beetle stood in the room in The Gold-Bug, though Legrand has lent it out that evening, which is why he draws it.",
+  "source": "https://etc.usf.edu/lit2go/47/the-narrative-of-arthur-gordon-pym/5388/chapter-2 ; https://en.wikipedia.org/wiki/The_Gold-Bug",
+  "wanted": [
+   {
+    "thing": "ebony grandfather clock",
+    "what": "a tall black pendulum clock that stands on the floor; 'clock' is a little alarm clock"
+   }
+  ],
+  "stuck": "The black clock of the ball is heard in the words but can't be seen."
+ },
+ "2584531d-78b0-44da-9454-116b49380ffe": {
+  "title": "The Marbury Lens",
+  "openings": [
+   {
+    "say": "Jack is sixteen, and he has got away from a man who kidnapped him. Now he's off to London for the summer with his best friend, Conner, and hopes that he can leave it behind.",
+    "time": "night",
+    "place": "airport",
+    "people": [
+     {
+      "at": "left",
+      "who": "Jack",
+      "does": "walking",
+      "skin": "light",
+      "what": "teenage boy",
+      "looks": [
+       "tousled hair",
+       "brown hair",
+       "thin",
+       "jersey"
+      ],
+      "colour": "green",
+      "feels": "sad",
+      "holds": "suitcase"
+     },
+     {
+      "at": "right",
+      "who": "Conner",
+      "does": "waving",
+      "skin": "light",
+      "what": "teenage boy",
+      "looks": [
+       "short hair",
+       "blond hair",
+       "jersey"
+      ],
+      "colour": "red",
+      "feels": "glad",
+      "holds": "bag"
+     }
+    ],
+    "things": [],
+    "weather": "clear"
+   },
+   {
+    "say": "In London a stranger comes up to him, and seems to know who he is. Then the man walks off, and leaves him with an odd pair of purple glasses.",
+    "time": "dusk",
+    "place": "london",
+    "people": [
+     {
+      "at": "left",
+      "who": "Jack",
+      "does": "reaching out",
+      "skin": "light",
+      "what": "teenage boy",
+      "looks": [
+       "tousled hair",
+       "brown hair",
+       "thin",
+       "jersey"
+      ],
+      "colour": "green",
+      "feels": "amazed"
+     },
+     {
+      "at": "right",
+      "who": "the stranger",
+      "does": "walking",
+      "skin": "light",
+      "what": "man",
+      "looks": [
+       "balding",
+       "grey hair",
+       "tall",
+       "coat",
+       "felt hat"
+      ],
+      "colour": "black",
+      "faces": "right"
+     }
+    ],
+    "things": [
+     {
+      "at": "middle",
+      "what": "spectacles",
+      "colour": "purple"
+     }
+    ],
+    "weather": "rain"
+   },
+   {
+    "say": "Jack puts them on, and he's in another world, a ruined one called Marbury, where people kill each other. Two younger boys are with him, and it's up to him to keep them alive.",
+    "time": "day",
+    "place": "burned village",
+    "people": [
+     {
+      "at": "middle",
+      "who": "Jack",
+      "does": "looking out",
+      "skin": "light",
+      "what": "teenage boy",
+      "looks": [
+       "tousled hair",
+       "brown hair",
+       "thin",
+       "glasses",
+       "rags"
+      ],
+      "colour": "green",
+      "holds": "knife"
+     },
+     {
+      "at": "left",
+      "who": "little Griffin",
+      "does": "frightened",
+      "skin": "light",
+      "what": "boy",
+      "looks": [
+       "short hair",
+       "blond hair",
+       "rags"
+      ],
+      "colour": "yellow"
+     },
+     {
+      "at": "right",
+      "who": "Ben",
+      "does": "crouching",
+      "skin": "light",
+      "what": "boy",
+      "looks": [
+       "curls",
+       "black hair",
+       "rags"
+      ],
+      "colour": "orange",
+      "feels": "afraid"
+     }
+    ],
+    "things": [],
+    "weather": "fog"
+   }
+  ],
+  "changed": "Jack's first sentences run on; the stray backpack is gone; the purple glasses lie between him and the stranger at their own size; Marbury is burned and smoking, and the two boys are plainly younger than Jack.",
+  "facts": "nothing",
+  "source": "https://margins.app/the-marbury-lens/w/55a97554c8a74a409e8c147e5f81b52c",
+  "wanted": [],
+  "stuck": ""
+ },
+ "7a0e507c-e77d-423f-a492-2d5a05cf64c3": {
+  "title": "An Introduction to Prehistoric Archeology",
+  "openings": [
+   {
+    "say": "Dig down and you go back in time, because what lies deepest has usually lain there longest. So archaeologists take away one thin layer at a time, and draw each thing before they lift it.",
+    "time": "day",
+    "place": "dry plain",
+    "people": [
+     {
+      "at": "left",
+      "who": "the archaeologist who draws",
+      "does": "sitting on the ground",
+      "skin": "light",
+      "what": "scientist",
+      "looks": [
+       "red hair",
+       "ponytail",
+       "glasses",
+       "blouse"
+      ],
+      "colour": "blue",
+      "holds": "pen"
+     },
+     {
+      "at": "right",
+      "who": "the archaeologist with the brush",
+      "does": "kneeling",
+      "skin": "light",
+      "what": "scientist",
+      "looks": [
+       "brown hair",
+       "short hair",
+       "beard",
+       "cap",
+       "shirt"
+      ],
+      "colour": "yellow",
+      "holds": "brush"
+     }
+    ],
+    "things": [
+     {
+      "at": "middle",
+      "what": "pit"
+     },
+     {
+      "at": "middle",
+      "what": "skull"
+     },
+     {
+      "at": "right",
+      "what": "tent",
+      "far": true
+     }
+    ],
+    "weather": "clear"
+   },
+   {
+    "say": "From one of those layers comes a lump of charcoal, and it goes to the laboratory. A kind of carbon in it runs down like a clock, so what's left tells how long ago the wood was alive.",
+    "time": "night",
+    "place": "laboratory",
+    "people": [
+     {
+      "at": "left",
+      "who": "the man from the laboratory",
+      "does": "studying",
+      "skin": "light",
+      "what": "scientist",
+      "looks": [
+       "grey hair",
+       "balding",
+       "glasses",
+       "white coat"
+      ],
+      "colour": "green",
+      "holds": "magnifying glass"
+     }
+    ],
+    "things": [
+     {
+      "at": "middle",
+      "what": "microscope"
+     },
+     {
+      "at": "middle",
+      "what": "clock"
+     }
+    ],
+    "weather": "clear"
+   },
+   {
+    "say": "A rubbish heap is a good find too. Thousands of years ago somebody threw bones and burnt seeds away here, and they still show what there was for dinner, and sometimes even that it was spring.",
+    "time": "dusk",
+    "place": "den",
+    "people": [
+     {
+      "at": "left",
+      "who": "a man with his dinner",
+      "does": "sitting on the ground",
+      "skin": "brown",
+      "what": "man",
+      "looks": [
+       "black hair",
+       "long hair",
+       "beard",
+       "bare",
+       "barefoot"
+      ],
+      "colour": "brown",
+      "holds": "fish"
+     },
+     {
+      "at": "right",
+      "who": "a woman by the fire",
+      "does": "kneeling",
+      "skin": "brown",
+      "what": "woman",
+      "looks": [
+       "black hair",
+       "loose hair",
+       "rags",
+       "barefoot"
+      ],
+      "colour": "brown",
+      "holds": "basket"
+     }
+    ],
+    "things": [
+     {
+      "at": "middle",
+      "what": "campfire"
+     },
+     {
+      "at": "right",
+      "what": "shell",
+      "colour": "white"
+     },
+     {
+      "at": "left",
+      "what": "shell",
+      "colour": "white"
+     },
+     {
+      "at": "middle",
+      "what": "shell",
+      "colour": "white"
+     }
+    ],
+    "weather": "clear"
+   }
+  ],
+  "changed": "One line runs through the three now, from the dig to the charcoal out of it to the rubbish; there's a hole to dig in, the cave is bare rock without crystals, and the people of the stone age wear no Robin Hood tunic.",
+  "facts": "'The best place to look' had no source; the rubbish heap is now 'a good find'.",
+  "source": "",
+  "wanted": [
+   {
+    "thing": "excavation trench",
+    "what": "a square trench with coloured layers of earth in its wall, strings and a small ladder ('pit' is a mine with a hoist, 'open grave' has a headstone)"
+   }
+  ],
+  "stuck": "No synopsis or chapter list of this book was found; the captions rest on what archaeology in general says. The rubbish heap itself can't be cut, so opening 3 shows shells lying about."
+ },
+ "36d1d4b7-e5e1-48b5-8f3b-a53f91690e5b": {
+  "title": "Hoe om te skrywe",
+  "openings": [
+   {
+    "say": "In 1932 Afrikaans has been an official language for just seven years, and people want to write it well. So a professor in Stellenbosch, E. C. Pienaar, has his name on a handbook for them.",
+    "time": "day",
+    "place": "library",
+    "people": [
+     {
+      "at": "left",
+      "who": "Professor Pienaar",
+      "does": "pointing",
+      "skin": "light",
+      "what": "man",
+      "looks": [
+       "suit",
+       "glasses",
+       "moustache",
+       "parted hair",
+       "brown hair"
+      ],
+      "colour": "black",
+      "holds": "book"
+     },
+     {
+      "at": "right",
+      "who": "his student",
+      "does": "writing",
+      "skin": "light",
+      "what": "young woman",
+      "looks": [
+       "bob",
+       "blond hair",
+       "blouse"
+      ],
+      "colour": "blue",
+      "holds": "pen"
+     }
+    ],
+    "things": [],
+    "weather": "clear"
+   },
+   {
+    "say": "The other name on the cover is C. J. Langenhoven, whose poem Die Stem will one day be sung as the national anthem. This is the last year of his life.",
+    "time": "dusk",
+    "place": "veranda",
+    "people": [
+     {
+      "at": "middle",
+      "who": "Langenhoven",
+      "does": "at a desk",
+      "skin": "light",
+      "what": "old man",
+      "looks": [
+       "balding",
+       "moustache",
+       "white hair",
+       "waistcoat",
+       "stout"
+      ],
+      "colour": "green"
+     }
+    ],
+    "things": [],
+    "weather": "clear"
+   },
+   {
+    "say": "Pienaar's student has a composition to hand in, and the sheet in front of her is still empty. Beside it lies Hoe om te skrywe, which is Afrikaans for how to write.",
+    "time": "night",
+    "place": "poor room",
+    "people": [
+     {
+      "at": "middle",
+      "who": "his student",
+      "does": "at a desk",
+      "skin": "light",
+      "what": "young woman",
+      "looks": [
+       "bob",
+       "blond hair",
+       "blouse"
+      ],
+      "colour": "blue",
+      "feels": "sad"
+     }
+    ],
+    "things": [
+     {
+      "at": "left",
+      "what": "book",
+      "colour": "green"
+     }
+    ],
+    "weather": "clear"
+   }
+  ],
+  "changed": "The infants' classroom is a library now; Langenhoven writes at one desk on a veranda; the student sits at her own desk in her room with the handbook beside her; 1 says what the professor does, and 3 names whose student she is.",
+  "facts": "nothing",
+  "source": "nothing new was read; the facts were checked already and stayed as they were",
+  "wanted": [],
+  "stuck": ""
+ },
+ "ae2ca31a-2ca6-456b-820e-89950570f575": {
+  "title": "The Amplified Bible",
+  "openings": [
+   {
+    "say": "In the beginning God makes the heavens and the earth. Wherever a Hebrew word holds more than one English word can, the rest of it follows in brackets.",
+    "time": "dawn",
+    "place": "space",
+    "things": [
+     {
+      "at": "middle",
+      "what": "sun",
+      "large": true
+     }
+    ],
+    "weather": "clear"
+   },
+   {
+    "say": "The king of Egypt wants every newborn Hebrew boy drowned. For three months a mother hides hers, and then she carries him down to the reeds by the river. It's the Nile, as the brackets add.",
+    "time": "dawn",
+    "place": "reed pools",
+    "people": [
+     {
+      "at": "left",
+      "who": "the mother",
+      "does": "walking",
+      "skin": "brown",
+      "what": "woman",
+      "looks": [
+       "headscarf",
+       "black hair",
+       "low bun",
+       "long dress"
+      ],
+      "colour": "blue",
+      "feels": "sad",
+      "holds": "baby"
+     }
+    ],
+    "things": [
+     {
+      "at": "middle",
+      "what": "reeds",
+      "large": true
+     }
+    ],
+    "weather": "clear"
+   },
+   {
+    "say": "Goliath is six cubits and a span tall, and the brackets work it out for you, almost ten feet. For forty days he shouts for a man to fight him. Then David turns up, with bread for his brothers.",
+    "time": "day",
+    "place": "olive grove",
+    "people": [
+     {
+      "at": "left",
+      "who": "David",
+      "does": "walking",
+      "skin": "brown",
+      "what": "boy",
+      "looks": [
+       "curls",
+       "black hair",
+       "tunic",
+       "barefoot"
+      ],
+      "colour": "orange",
+      "holds": "bread"
+     },
+     {
+      "at": "right",
+      "who": "Goliath",
+      "does": "shouting",
+      "skin": "brown",
+      "what": "giant",
+      "looks": [
+       "roman helmet",
+       "beard",
+       "black hair",
+       "roman armour",
+       "tall"
+      ],
+      "colour": "gold",
+      "holds": "spear"
+     }
+    ],
+    "things": [
+     {
+      "at": "left",
+      "what": "tent",
+      "far": true
+     }
+    ],
+    "weather": "clear"
+   }
+  ],
+  "changed": "The brackets of this translation come back in all three (the Nile, almost ten feet); the mother carries her son to papyrus on the Nile instead of a cradle on the grass; Goliath is far taller than David and wears bronze; the wedge of cheese is gone.",
+  "facts": "nothing",
+  "source": "https://www.biblegateway.com/passage/?search=Exodus+2%3A1-4%3B+1+Samuel+17%3A4-18&version=AMPC",
+  "wanted": [
+   {
+    "thing": "basket with a baby",
+    "what": "a tarred basket of papyrus with a baby in it, for among the reeds"
+   }
+  ],
+  "stuck": ""
+ },
+ "311a587d-91ba-57ad-ac1f-27c9ee37c6d4": {
+  "title": "Phaedrus",
+  "openings": [
+   {
+    "say": "Phaedrus has heard a splendid speech about love, and offers to give Socrates a rough idea of what was in it. Socrates asks him what he's holding in his left hand, under his cloak.",
+    "time": "day",
+    "place": "olive grove",
+    "people": [
+     {
+      "at": "left",
+      "who": "Socrates",
+      "does": "pointing",
+      "skin": "light",
+      "what": "old man",
+      "looks": [
+       "white hair",
+       "bald",
+       "beard",
+       "stout",
+       "toga",
+       "barefoot"
+      ],
+      "colour": "white",
+      "feels": "laughing"
+     },
+     {
+      "at": "right",
+      "who": "Phaedrus",
+      "does": "hands behind the back",
+      "skin": "light",
+      "what": "young man",
+      "looks": [
+       "brown hair",
+       "curls",
+       "tunic",
+       "cloak",
+       "barefoot"
+      ],
+      "colour": "orange"
+     }
+    ],
+    "things": [],
+    "weather": "clear"
+   },
+   {
+    "say": "So the speech will be read aloud. They wade along the stream to a tall plane tree with soft grass under it, and Phaedrus reads while the cicadas sing over their heads.",
+    "time": "day",
+    "place": "stream",
+    "people": [
+     {
+      "at": "middle",
+      "who": "Socrates",
+      "does": "lying",
+      "skin": "light",
+      "what": "old man",
+      "looks": [
+       "white hair",
+       "bald",
+       "beard",
+       "stout",
+       "toga",
+       "barefoot"
+      ],
+      "colour": "white",
+      "feels": "glad"
+     },
+     {
+      "at": "right",
+      "who": "Phaedrus",
+      "does": "sitting on the ground",
+      "skin": "light",
+      "what": "young man",
+      "looks": [
+       "brown hair",
+       "curls",
+       "tunic",
+       "cloak",
+       "barefoot"
+      ],
+      "colour": "orange",
+      "holds": "scroll"
+     }
+    ],
+    "things": [
+     {
+      "at": "left",
+      "what": "tree"
+     }
+    ],
+    "weather": "clear"
+   },
+   {
+    "say": "Then it's Socrates' turn, and he says that love starts in the soul, which is like a man driving two winged horses. The white one obeys. The black one sees somebody beautiful, and bolts.",
+    "time": "night",
+    "place": "open sky",
+    "people": [],
+    "things": [
+     {
+      "at": "middle",
+      "what": "winged chariot",
+      "large": true
+     }
+    ],
+    "weather": "clear"
+   }
+  ],
+  "changed": "Phaedrus hides the scroll behind his back, both go barefoot, the temple is gone, Socrates lies on the grass, and the chariot flies by night so that the white horse stands out; 3 says that the soul belongs to the talk about love.",
+  "facts": "'Up the stream' isn't in the text; now 'along the stream'.",
+  "source": "https://classics.mit.edu/Plato/phaedrus.1b.txt",
+  "wanted": [],
+  "stuck": ""
+ },
+ "8ff0a725-44aa-4baf-969a-b0235c307fc1": {
+  "title": "The Debutante",
+  "openings": [
+   {
+    "say": "Cate has come over from New York and doesn't care to say why. With a man called Jack she's sent to a grand old house by the sea, to list everything under the dust.",
+    "time": "day",
+    "place": "cliff top",
+    "people": [
+     {
+      "at": "left",
+      "who": "Cate",
+      "does": "walking",
+      "skin": "light",
+      "what": "young woman",
+      "looks": [
+       "long hair",
+       "blond hair",
+       "thin",
+       "coat"
+      ],
+      "colour": "purple",
+      "holds": "suitcase"
+     },
+     {
+      "at": "right",
+      "who": "Jack",
+      "does": "looking out",
+      "skin": "light",
+      "what": "man",
+      "looks": [
+       "short hair",
+       "black hair",
+       "tall",
+       "jersey"
+      ],
+      "colour": "blue"
+     }
+    ],
+    "things": [
+     {
+      "at": "middle",
+      "what": "house",
+      "large": true,
+      "colour": "grey"
+     }
+    ],
+    "weather": "cloudy"
+   },
+   {
+    "say": "While they're making their list, Cate opens a shoebox that somebody hid in one of the shut-up rooms. In it are dancing shoes from the 1930s, a bracelet from Tiffany and a photograph of a young sailor.",
+    "time": "dusk",
+    "place": "bedroom",
+    "people": [
+     {
+      "at": "left",
+      "who": "Cate",
+      "does": "kneeling",
+      "skin": "light",
+      "what": "young woman",
+      "looks": [
+       "long hair",
+       "blond hair",
+       "thin",
+       "jersey"
+      ],
+      "colour": "purple",
+      "feels": "amazed",
+      "holds": "photograph"
+     },
+     {
+      "at": "right",
+      "who": "Jack",
+      "does": "standing",
+      "skin": "light",
+      "what": "man",
+      "looks": [
+       "short hair",
+       "black hair",
+       "tall",
+       "jersey"
+      ],
+      "colour": "blue",
+      "holds": "open book"
+     }
+    ],
+    "things": [
+     {
+      "at": "middle",
+      "what": "shoe",
+      "colour": "red"
+     }
+    ],
+    "weather": "rain"
+   },
+   {
+    "say": "Back in London she wants to know who danced in those shoes. The trail leads to Irene and Diana Blythe, two sisters who were among the most famous debutantes of their generation.",
+    "time": "night",
+    "place": "mansion hall",
+    "people": [
+     {
+      "at": "left",
+      "who": "Diana Blythe",
+      "does": "dancing",
+      "skin": "light",
+      "what": "young woman",
+      "looks": [
+       "curls",
+       "blond hair",
+       "thin",
+       "long dress"
+      ],
+      "colour": "yellow",
+      "feels": "laughing"
+     },
+     {
+      "at": "right",
+      "who": "Irene Blythe",
+      "does": "standing",
+      "skin": "light",
+      "what": "young woman",
+      "looks": [
+       "bob",
+       "brown hair",
+       "tall",
+       "long dress"
+      ],
+      "colour": "red",
+      "feels": "glad",
+      "holds": "glass"
+     }
+    ],
+    "things": [],
+    "weather": "clear"
+   }
+  ],
+  "changed": "An English stone house by the sea instead of a French palace; Jack is there in 2 as well; the dancing shoe has its own size and the box with a bow is gone; the sisters wear long dresses of their time in a London hall instead of a throne room.",
+  "facts": "That the sisters were always in the papers isn't found anywhere, so that and the photographer went; they were among the most famous debutantes of their generation.",
+  "source": "https://www.rainy-daze.net/the-debutante-by-kathleen-tessaro/",
+  "wanted": [
+   {
+    "thing": "open shoebox",
+    "what": "a plain cardboard box with its lid beside it and a pair of silver dancing shoes in tissue paper"
+   }
+  ],
+  "stuck": "The shoebox itself can't be cut; the shoe and the photograph out of it are there."
+ },
+ "53755e27-6888-4b66-88de-b2cd823eafd7": {
+  "title": "Graham Greene",
+  "openings": [
+   {
+    "say": "The trouble starts small in The Heart of the Matter. Two Englishmen in a West African hotel hunt cockroaches in the evenings, and fall out over whether one was dead before it went down the drain.",
+    "time": "night",
+    "place": "poor room",
+    "people": [
+     {
+      "at": "left",
+      "who": "Harris",
+      "does": "crouching",
+      "skin": "light",
+      "what": "man",
+      "looks": [
+       "thin",
+       "black hair",
+       "parted hair",
+       "shirt"
+      ],
+      "colour": "white",
+      "holds": "newspaper"
+     },
+     {
+      "at": "right",
+      "who": "Wilson",
+      "does": "arguing",
+      "skin": "light",
+      "what": "man",
+      "looks": [
+       "moustache",
+       "blond hair",
+       "short hair",
+       "stout",
+       "braces"
+      ],
+      "colour": "green",
+      "feels": "angry"
+     }
+    ],
+    "things": [
+     {
+      "at": "middle",
+      "what": "beetle",
+      "colour": "brown"
+     }
+    ],
+    "weather": "rain"
+   },
+   {
+    "say": "A reporter in Stamboul Train goes looking for it. She's seeing off a friend when she spots a man who vanished five years ago. The train is about to leave, and she climbs in after him.",
+    "time": "dusk",
+    "place": "station",
+    "people": [
+     {
+      "at": "left",
+      "who": "her friend",
+      "does": "waiting",
+      "skin": "light",
+      "what": "young woman",
+      "looks": [
+       "bob",
+       "black hair",
+       "thin",
+       "coat"
+      ],
+      "colour": "teal",
+      "holds": "suitcase"
+     },
+     {
+      "at": "middle",
+      "who": "the reporter",
+      "does": "running",
+      "skin": "light",
+      "what": "woman",
+      "looks": [
+       "short hair",
+       "grey hair",
+       "stout",
+       "suit",
+       "felt hat"
+      ],
+      "colour": "red",
+      "feels": "amazed"
+     },
+     {
+      "at": "right",
+      "who": "the man who vanished",
+      "does": "walking",
+      "skin": "light",
+      "what": "man",
+      "looks": [
+       "glasses",
+       "moustache",
+       "grey hair",
+       "short hair",
+       "raincoat"
+      ],
+      "colour": "grey",
+      "faces": "right",
+      "holds": "briefcase"
+     }
+    ],
+    "things": [],
+    "weather": "rain"
+   },
+   {
+    "say": "By The Power and the Glory it's life or death. Priests are shot, and the last one is riding through the forest on a mule when a man with two yellow teeth falls in beside him, very friendly.",
+    "time": "dusk",
+    "place": "jungle",
+    "people": [
+     {
+      "at": "left",
+      "who": "the man with yellow teeth",
+      "does": "walking",
+      "skin": "brown",
+      "what": "man",
+      "looks": [
+       "black hair",
+       "tousled hair",
+       "shirt",
+       "moustache",
+       "barefoot"
+      ],
+      "colour": "brown",
+      "feels": "laughing"
+     },
+     {
+      "at": "right",
+      "who": "the priest",
+      "does": "on a donkey",
+      "skin": "brown",
+      "what": "man",
+      "looks": [
+       "thin",
+       "black hair",
+       "short hair",
+       "shirt",
+       "straw hat"
+      ],
+      "colour": "white",
+      "feels": "stern"
+     }
+    ],
+    "things": [],
+    "weather": "cloudy"
+   }
+  ],
+  "changed": "The three are tied together by trouble that grows; one cockroach instead of two giants; the friend has her suitcase and is the one who leaves; the parrot is gone and the road through the forest is darker.",
+  "facts": "The quarrel isn't whether one down the drain counts, but whether it was dead before.",
+  "source": "https://kochiread.blogspot.com/2018/11/graham-greene-heart-of-matter-nov-16.html",
+  "wanted": [],
+  "stuck": ""
+ },
+ "050d0c79-6d80-4e42-93a8-0b9cf69ad381": {
+  "title": "Man on Earth",
+  "openings": [
+   {
+    "say": "John Reader wants to see how people manage in places that have hardly a thing in common. So he packs his camera and goes to look, and in the Swiss mountains he calls on the farmers.",
+    "time": "day",
+    "place": "mountains",
+    "people": [
+     {
+      "at": "left",
+      "who": "the farmer",
+      "does": "standing",
+      "skin": "light",
+      "what": "farm wife",
+      "looks": [
+       "low bun",
+       "black hair",
+       "headscarf",
+       "long dress"
+      ],
+      "colour": "yellow",
+      "holds": "bucket"
+     },
+     {
+      "at": "right",
+      "who": "John Reader",
+      "does": "standing",
+      "skin": "light",
+      "what": "man",
+      "looks": [
+       "parted hair",
+       "brown hair",
+       "beard",
+       "glasses",
+       "waistcoat"
+      ],
+      "colour": "red",
+      "holds": "camera"
+     }
+    ],
+    "things": [
+     {
+      "at": "middle",
+      "what": "cow"
+     }
+    ],
+    "weather": "clear"
+   },
+   {
+    "say": "On Bali they live by rice. Here too he wants to know how the land has shaped the people who have to live on it, down to who owns what and whom they marry.",
+    "time": "day",
+    "place": "rice fields",
+    "people": [
+     {
+      "at": "left",
+      "who": "a man in the rice",
+      "does": "digging",
+      "skin": "brown",
+      "what": "farmer",
+      "looks": [
+       "straw hat",
+       "black hair",
+       "thin",
+       "shirt",
+       "barefoot"
+      ],
+      "colour": "green"
+     },
+     {
+      "at": "right",
+      "who": "John Reader",
+      "does": "standing",
+      "skin": "light",
+      "what": "man",
+      "looks": [
+       "parted hair",
+       "brown hair",
+       "beard",
+       "glasses",
+       "waistcoat"
+      ],
+      "colour": "red",
+      "holds": "open book"
+     }
+    ],
+    "things": [
+     {
+      "at": "middle",
+      "what": "water buffalo"
+     }
+    ],
+    "weather": "clear"
+   },
+   {
+    "say": "On Yap, an island in the Pacific, the land stops where the water begins. There's only so much of it, so the islanders had to find ways of not becoming too many.",
+    "time": "dawn",
+    "place": "island",
+    "people": [
+     {
+      "at": "left",
+      "who": "John Reader",
+      "does": "standing",
+      "skin": "light",
+      "what": "man",
+      "looks": [
+       "parted hair",
+       "brown hair",
+       "beard",
+       "glasses",
+       "waistcoat"
+      ],
+      "colour": "red",
+      "holds": "camera"
+     },
+     {
+      "at": "middle",
+      "who": "the fisherman’s wife",
+      "does": "walking",
+      "skin": "brown",
+      "what": "woman",
+      "looks": [
+       "loose hair",
+       "black hair",
+       "wrap dress",
+       "barefoot"
+      ],
+      "colour": "orange",
+      "holds": "basket"
+     },
+     {
+      "at": "right",
+      "who": "the fisherman",
+      "does": "hauling",
+      "skin": "brown",
+      "what": "man",
+      "looks": [
+       "short hair",
+       "black hair",
+       "loincloth",
+       "barefoot"
+      ],
+      "colour": "teal"
+     }
+    ],
+    "things": [
+     {
+      "at": "middle",
+      "what": "canoe"
+     }
+    ],
+    "weather": "clear"
+   }
+  ],
+  "changed": "No pirate's map any more: he goes to three places with a face, the Swiss mountains, the rice of Bali and Yap; the cow has her own size, the couple on Yap are barefoot in their own clothes, and the fish that got lost is out.",
+  "facts": "nothing",
+  "source": "https://www.paperbackswap.com/Man-Earth-Celebration-John-Reader/book/0060972769/",
+  "wanted": [],
+  "stuck": ""
+ }
+}

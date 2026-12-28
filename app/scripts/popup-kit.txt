@@ -1,7 +1,7 @@
 # a word | how high it is next to a grown-up | other words for it | what else
 #
 # The drawing is popup-things/<the word>.svg, with - for a space and without '.
-# What else: air, water or far for where it belongs; lit when it gives light at night;
+# What else: air, water or far for where it belongs; lit when it gives light at night (glow=#rrggbb: not the yellow light of a lamp, but this);
 # real 0.2 for how high it really is, in metres, or else the number in front counts (1 is a grown-up);
 # close when its sheets lie close together where it stands small;
 # dye #rrggbb for the colour of the drawing that takes the one a book asks for (or else it is the one that covers most).
@@ -234,7 +234,7 @@ sleeping hare | 0.34 | hare asleep, sleeping rabbit, sleeping bunny | close real
 white rabbit | 0.8 | rabbit in a waistcoat, rabbit with a watch, rabbit with a pocket watch | dye #b0463c close real 0.9
 mouse | 0.35 | mice | real 0.05
 big mouse | 0.62 | large mouse, big rat, large rat, talking mouse | close real 0.7
-hedgehog | 0.35 | porcupine, badger, mole | real 0.14
+hedgehog | 0.35 | porcupine, mole | real 0.14
 squirrel | 0.4 | chipmunk | real 0.25
 beaver | 0.45 | beavers, otter | real 0.35
 fox | 0.6 | vixen | real 0.5
@@ -665,3 +665,23 @@ clay animals | 0.3 | clay figures, clay toys, clay dolls | close real 0.3
 dead zebra | 0.8 | prey, carcass, dead antelope | close real 0.72
 great python | 0.8 | python, kaa, boa, anaconda, boa constrictor | close real 1.2
 crate of bottles | 0.5 | bottles, empty bottles, case of wine | close real 0.42
+
+# What the second wave asked for
+gentleman mole | 0.8 | mole that sits up, velvet mole, mr mole | close real 0.95
+water vole | 0.8 | vole, water rat, ratty, river rat | close real 0.95
+toad in the road | 0.7 | sitting toad, gentleman toad, stout toad, mr toad | close real 0.72
+badger | 0.9 | standing badger, old badger, mr badger | close real 1.2
+billy-bumbler | 0.5 | bumbler, oy, billy bumbler | close real 0.5
+caravan in the ditch | 1.4 | gipsy caravan, gypsy caravan, overturned caravan, caravan on its side, yellow caravan, wrecked caravan | close real 2.2
+wolf cub in a cage | 0.6 | caged wolf, caged wolf cub, wolf in a cage, caged animal, young wolf in a cage | close real 0.95
+polar bear in armour | 1 | armoured bear, bear in armour, armored bear, ice bear in armour | real 1.6
+house-elf | 0.6 | house elf, dobby, elf in a pillowcase, kreacher | close real 0.9
+silver lynx | 0.7 | lynx, lynx of light, patronus, bobcat | lit glow=#cfe2ff real 0.95
+statue of a family | 1.8 | war memorial, family of stone, monument of a family | lit glow=#ccd8ee close real 2.5
+car in a tree | 2.2 | flying car, crashed car, whomping willow, car in a willow | lit close real 7
+chest on little legs | 0.6 | chest with legs, walking chest, the luggage | close real 1
+clay golem | 1.35 | man of clay, clay man, golem with a slate | close real 2.6
+flash camera | 1.2 | old camera, camera on three legs, plate camera, box camera, camera with a flash | lit glow=#f2f7ff close real 2
+tiny fairy | 0.8 | fairy in a circle, glowing fairy, pixie, dewdrop fairy | lit glow=#cfe6ff close real 1.15
+living figurehead | 2.3 | figurehead, liveship, bow of a ship, ship's bow, figurehead of a ship, talking ship | water
+blind ship on the beach | 2.3 | beached ship, ship on the beach, ship on the sand, stranded ship, blind ship, chained ship | real 7

@@ -1,0 +1,220 @@
+{
+ "files": [
+  "app/src/popup/places/worlds.ts",
+  "app/src/popup/places/index.ts",
+  "app/src/popup/compose.ts",
+  "backend/src/shelf/ai/popup_words.json"
+ ],
+ "words": [
+  "starship bridge",
+  "ruined splendid city",
+  "laboratory of today"
+ ],
+ "openings": {
+  "477e5a52-a824-58ff-accd-c1c1438d31cb": {
+   "1": {
+    "place": "starship bridge",
+    "time": "night",
+    "weather": "clear",
+    "things": [],
+    "people": [
+     {
+      "who": "Arthur Dent",
+      "what": "man",
+      "colour": "red",
+      "skin": "light",
+      "looks": [
+       "short hair",
+       "brown hair",
+       "dressing gown",
+       "tall"
+      ],
+      "at": "left",
+      "does": "sitting",
+      "holds": "cup",
+      "feels": "sad"
+     }
+    ],
+    "say": "All that Arthur Dent wants is a real cup of tea. He explains it to the spaceship's drinks machine, which calls in the ship's computer to help. When the Vogons attack, it's still thinking about tea."
+   }
+  },
+  "646b31ff-1966-5e9b-8761-d097291c6357": {
+   "1": {
+    "place": "ruined splendid city",
+    "time": "dawn",
+    "weather": "cloudy",
+    "things": [],
+    "people": [
+     {
+      "who": "Raoden",
+      "what": "young man",
+      "skin": "light",
+      "at": "right",
+      "colour": "white",
+      "does": "running",
+      "feels": "afraid",
+      "holds": "basket",
+      "looks": [
+       "bald",
+       "grey skin",
+       "robe"
+      ]
+     },
+     {
+      "who": "a hungry man",
+      "what": "man",
+      "at": "left",
+      "colour": "brown",
+      "skin": "light",
+      "does": "running",
+      "looks": [
+       "bald",
+       "grey skin",
+       "rags",
+       "thin"
+      ]
+     }
+    ],
+    "say": "Prince Raoden wakes up grey and blotched, without a heartbeat. Whoever that happens to counts as dead, and is shut up in Elantris with a basket of food. The starving people inside come after it."
+   },
+   "3": {
+    "place": "ruined splendid city",
+    "time": "day",
+    "weather": "clear",
+    "things": [
+     {
+      "what": "covered wagon",
+      "at": "left",
+      "far": true
+     }
+    ],
+    "people": [
+     {
+      "who": "Sarene",
+      "what": "young woman",
+      "colour": "black",
+      "skin": "light",
+      "looks": [
+       "long hair",
+       "blond hair",
+       "tall",
+       "thin",
+       "gown"
+      ],
+      "at": "middle",
+      "does": "stumbling",
+      "feels": "amazed",
+      "faces": "right"
+     },
+     {
+      "who": "Raoden",
+      "what": "young man",
+      "skin": "light",
+      "at": "right",
+      "colour": "brown",
+      "does": "reaching out",
+      "looks": [
+       "bald",
+       "grey skin",
+       "rags"
+      ]
+     }
+    ],
+    "say": "Sarene takes a wagon of food into Elantris, where nobody dares to go. She slips in the slime, and Raoden catches her. He knows that she's his wife, and for the sake of his people he can't tell her."
+   }
+  },
+  "ea8daf84-9987-475d-bdde-b8df7777b666": {
+   "2": {
+    "say": "An hour in a very fast plane, and in Switzerland a man in a wheelchair is waiting for him. The dead man and his daughter had secretly made antimatter. A speck of it goes off like a huge bomb.",
+    "place": "laboratory of today",
+    "time": "day",
+    "weather": "clear",
+    "people": [
+     {
+      "who": "Robert Langdon",
+      "what": "man",
+      "at": "left",
+      "does": "walking",
+      "looks": [
+       "brown hair",
+       "parted hair",
+       "suit"
+      ],
+      "colour": "brown",
+      "skin": "light"
+     },
+     {
+      "who": "the man in the wheelchair",
+      "what": "old man",
+      "at": "right",
+      "does": "in a wheelchair",
+      "looks": [
+       "thin",
+       "bald",
+       "suit"
+      ],
+      "colour": "grey",
+      "skin": "light",
+      "feels": "stern"
+     }
+    ],
+    "things": []
+   }
+  },
+  "f85faab1-3e8b-4e68-8414-e420f5d1d9f3": {
+   "3": {
+    "say": "Some of the children there are at work in the museum's laboratories, to find out what the illness is. But they need medical supplies, and those are outside, with the grown-ups.",
+    "place": "laboratory of today",
+    "time": "day",
+    "weather": "rain",
+    "people": [
+     {
+      "who": "the boy who does the science",
+      "what": "teenage boy",
+      "at": "left",
+      "does": "at a table",
+      "colour": "white",
+      "skin": "light",
+      "looks": [
+       "white coat",
+       "glasses",
+       "tousled hair",
+       "brown hair"
+      ],
+      "holds": "magnifying glass"
+     },
+     {
+      "who": "Blue",
+      "at": "right",
+      "does": "arms crossed",
+      "skin": "dark",
+      "what": "teenage boy",
+      "colour": "blue",
+      "looks": [
+       "short hair",
+       "black hair",
+       "jersey"
+      ],
+      "feels": "stern"
+     },
+     {
+      "who": "Maxie",
+      "at": "middle",
+      "does": "standing",
+      "skin": "light",
+      "what": "teenage girl",
+      "colour": "green",
+      "looks": [
+       "black hair",
+       "ponytail",
+       "jersey"
+      ],
+      "faces": "left"
+     }
+    ],
+    "things": []
+   }
+  }
+ },
+ "notes": "Three places, no things, so no draw/worlds.py and no rows in popup-kit.txt. compose.ts: small things stand on a table in the laboratory and on the bridge; the laboratory has its microscope already. popup_words.json comes out of the 'server chooses' test with -u: make it again after merging. The city has two views (gate in the middle, or a palace with the gate at the side); the dice, which also depend on hour and weather, choose: in Elantris opening 1 at dawn gets the gate and opening 3 by day the palace, so look again if either changes. Dawn in Elantris 1 is a guess, chosen so that the two differ. Angels and Demons 2 was 'mountains' before; the mountains are now outside the laboratory window."
+}

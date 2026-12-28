@@ -38,6 +38,8 @@ export interface Held {
   hangs?: number;
   /** It lies otherwise in the hand of who does that. */
   as?: Record<string, { x?: number; y?: number; rot?: number }>;
+  /** The hands are open. */
+  palms?: boolean;
   /** The other hand is on it too, so many further along it (in its own measures). */
   also?: [number, number];
 }
@@ -54,6 +56,11 @@ const HIDE: Paper = '#8a4b32';
 const LEAF: Paper = '#3f6b43';
 const BONE: Paper = '#dccda6';
 const PALE: Paper = '#b98a55';
+const [EMBER, SPARK]: Paper[] = ['#f08a2e', '#ffdf8a'];
+const BLUE_FIRE: Paper[] = ['#2f63b8', '#569fe6', '#cdeefc'];
+/** Of these it is known that they shine in the dark, and whoever holds them gets their light: its colour, and how much. */
+export const SHINES = new Set<string>([EMBER, SPARK, ...BLUE_FIRE]);
+export const LIGHTS: Record<string, [colour: string, much: number]> = { 'blue fire': ['#6db2ff', 1.6], 'glowing skull': ['#ffa552', 0.7] };
 const draw = (...parts: [Paper, ...Shape[]][]) => (p: Pen) => parts.forEach(([of, ...shapes]) => p.add(of, ...shapes));
 const lines = (...parts: [Paper, ...string[]][]) => (p: Pen) => parts.forEach(([of, ...l]) => p.line(of, ...l));
 const round = (r: number): string => Array.from({ length: 12 }, (_, n) => `${(Math.cos((n * Math.PI) / 6) * r).toFixed(1)},${(Math.sin((n * Math.PI) / 6) * r).toFixed(1)}`).join(' ');
@@ -152,6 +159,15 @@ export const HELD: Record<string, Held> = {
   rope: { hand: 'far', far: [30, 80], seated: [30, 100], draw: (p) => void p.open('#9a6f3c', '-2,-10 26,4 38,46 26,92 0,102 -24,88 -32,44 -20,4', '2,4 18,16 26,46 18,80 0,88 -14,78 -20,44 -10,14').line('dark', '30,20,3 20,24,3', '35,46,3 24,48,3', '29,74,3 19,72,3', '-26,24,3 -14,28,3', '-30,50,3 -18,52,3', '-22,76,3 -12,70,3') },
   wand: { hand: 'far', far: [70, 118], turns: true, draw: both(lines(['dark', '0,-8,6 0,74,4']), draw([GLOW, '0,70! 5,84! 20,84! 9,93! 14,108! 0,99! -14,108! -9,93! -20,84! -5,84!'])) },
   skull: { hand: 'far', far: [44, 108], draw: (p) => void p.at({ x: 2, y: -2, size: 1.15 }, (q) => void q.add(BONE, '0,-62 30,-42 32,-16 22,-8! 22,8! -10,10! -12,-6 -28,-16 -28,-44').add('dark', '14,-38 23,-28 14,-18 5,-28', '26,-20! 31,-12! 24,-12!').line('dark', '-4,2,2.5 20,1,2.5')) },
+  /** With a spirit in it, whose eyes are two points of orange light. */
+  'glowing skull': { hand: 'far', far: [44, 108], draw: (p) => void p.at({ x: 4, y: -2, size: 1.42 }, (q) => void q.add(BONE, '-6,-68 20,-66 38,-50 41,-30! 36,-20! 39,-10! 33,-4 31,8! 26,17 4,17 -4,8! -5,-6! -20,-10 -32,-26 -31,-50').add('#b9a67c', '-31,-50! -32,-26 -20,-10 -5,-6! -4,8! 3,16! 3,-2 -6,-18 -18,-28 -21,-50 -14,-65!')
+    .add('#25232d', '-4,-38 6,-43 17,-37 17,-24 7,-18 -4,-24', '24,-37 31,-41 39,-36 38,-24 30,-20 24,-25', '19,-20! 25,-9! 14,-9!', '3,0! 32,-1! 30,8! 5,9!').line(BONE, '9,1,4 9,8,4', '15.6,1,4 15.6,8,4', '22,1,4 22,8,4', '28,1,3.6 27.6,8,3.6')
+    .add(EMBER, blob(7, -30, 8, 8.6), blob(31, -30, 5.6, 7.4)).add(SPARK, blob(7.4, -30, 4, 4.6), blob(31, -30, 2.8, 3.8))) },
+  /** It streams from both hands, towards whoever is there. The long side of the tongues is up. */
+  'blue fire': { hand: 'far', near: [52, 68], far: [64, 74], turns: true, palms: true, draw: (p) => void p.add(BLUE_FIRE[0], '-6,2! -26,40 -24,88 -44,120! -56,170 -40,206! -62,250! -28,246 -22,286! -34,334! 6,306 20,372! 44,322 38,284! 74,316! 78,262 60,228! 100,240! 88,184 62,160! 84,150! 60,104 34,72 16,26 10,2!')
+    .add(BLUE_FIRE[1], '-4,4! -16,44 -14,92 -28,132 -30,180! -14,206! -26,236! 0,238 8,300! 26,262 28,236! 52,260! 50,212 42,190! 68,200! 56,154 36,122 20,70 8,4!')
+    .add(BLUE_FIRE[2], '-2,8! -8,50 -6,100 -14,140! 0,164! -2,196! 14,206 18,244! 28,198 26,172! 42,178! 32,132 18,92 10,50 6,8!')
+    .add(BLUE_FIRE[1], '-70,196! -58,216 -70,240! -84,218', '96,284! 108,306 98,330! 84,308', '2,346! 12,368 2,392! -10,368') },
   scroll: { ...SMALL, draw: (p) => void p.at({ x: 32, y: 6, rot: 4 }, both(draw(['#ecd9ad', '-30,-72! 32,-74! 32,50! -30,52!'], ['#c9a86a', '-40,-84! -36,-90 38,-92 42,-86! 42,-74! -40,-72!', '-40,50! 42,48! 42,60! 38,66 -36,68 -40,62!']), lines(['dark', '-18,-54,3 20,-55,3', '-18,-39,3 20,-40,3', '-18,-24,3 12,-25,3', '-18,-9,3 20,-10,3', '-18,6,3 16,5,3']), (p) => void p.dots(RED, 8, [14, 30]))) },
   bread: { hand: 'far', far: [30, 94], as: { eating: { x: 10, y: 14, rot: -16 } }, draw: (p) => void p.at({ x: 10, y: -8, rot: -14 }, both(draw(['#b5783c', '-50,-14 -34,-28 0,-32 36,-26 54,-10 48,8 0,14 -42,10']), lines(['#e2b778', '-28,-20,4 -18,-4,4', '-6,-24,4 4,-6,4', '18,-22,4 28,-6,4']))) },
   apple: { hand: 'far', far: [40, 116], draw: (p) => void p.at({ x: 3, y: 0, size: 0.94 }, draw([RED, '0,-26 14,-32 22,-16 12,2 0,0 -12,2 -22,-16 -14,-32'], [dim(RED), '14,-32! 22,-16 12,2 0,0! 11,-10'], [LEAF, '0,-28! 10,-46 22,-42!'])) },

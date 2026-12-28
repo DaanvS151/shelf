@@ -1,0 +1,508 @@
+[
+ {
+  "key": "1ddd4466",
+  "P1": 4,
+  "P2": 4,
+  "P3": 4,
+  "P4": 4,
+  "P5": 5,
+  "W1": 4,
+  "W2": 5,
+  "W3": 4,
+  "W4": 4,
+  "W5": 4,
+  "faults": [
+   {
+    "opening": 1,
+    "line": "P1",
+    "what": "An ordinary classroom by day; only the empty chair hints that the teacher has gone"
+   },
+   {
+    "opening": 2,
+    "line": "P2",
+    "what": "The coat on its stand is half hidden behind the man on the right"
+   },
+   {
+    "opening": 2,
+    "line": "P3",
+    "what": "A coat on a tailor's stand in the middle of the street"
+   },
+   {
+    "opening": 2,
+    "line": "P4",
+    "what": "Looks like an old European town, not a South African one"
+   },
+   {
+    "opening": 2,
+    "line": "W1",
+    "what": "The blurb says lorries loaded with stolen clothes vanish from the town; the words turn it round a little"
+   },
+   {
+    "opening": 2,
+    "line": "W3",
+    "what": "'It's clothes, stolen by the lorry load, and that isn't something a few schoolboys get up to' is a bit forced"
+   },
+   {
+    "opening": 2,
+    "line": "W4",
+    "what": "The gang could be any gang"
+   },
+   {
+    "opening": 3,
+    "line": "W5",
+    "what": "'Then there's Hans Ras' starts a new thread beside the other two"
+   }
+  ],
+  "looked_up": true
+ },
+ {
+  "key": "cb9a1a7b",
+  "P1": 4,
+  "P2": 5,
+  "P3": 4,
+  "P4": 4,
+  "P5": 4,
+  "W1": 5,
+  "W2": 4,
+  "W3": 4,
+  "W4": 5,
+  "W5": 5,
+  "faults": [
+   {
+    "opening": 3,
+    "line": "P1",
+    "what": "The words say Deo Gratias has no toes or fingers, the picture gives him whole feet and a red wound at his waist; in 2 a framed photograph stands in for the magazine"
+   },
+   {
+    "opening": 3,
+    "line": "P3",
+    "what": "He lies as if at a picnic, not like a man who is stuck and hurt"
+   },
+   {
+    "opening": 1,
+    "line": "P4",
+    "what": "A Mississippi showboat, not a small mission boat on the Congo"
+   },
+   {
+    "opening": 2,
+    "line": "P5",
+    "what": "Rycker is tall and stooping in the book, stout here"
+   },
+   {
+    "opening": 3,
+    "line": "W2",
+    "what": "From about a third of the way into the book"
+   },
+   {
+    "opening": 2,
+    "line": "W3",
+    "what": "'which suits him, but it doesn't last' puts two turns in one sentence"
+   }
+  ],
+  "looked_up": true
+ },
+ {
+  "key": "c4562f0a",
+  "P1": 4,
+  "P2": 5,
+  "P3": 5,
+  "P4": 5,
+  "P5": 4,
+  "W1": 3,
+  "W2": 5,
+  "W3": 4,
+  "W4": 4,
+  "W5": 4,
+  "faults": [
+   {
+    "opening": 1,
+    "line": "P1",
+    "what": "Neither a game of charades nor a wedding to be seen, only a bow"
+   },
+   {
+    "opening": 3,
+    "line": "P5",
+    "what": "The woman is dressed for 1900 beside a computer"
+   },
+   {
+    "opening": 3,
+    "line": "W1",
+    "what": "He doesn't settle on twenty-four: the London Review of Books says he claims 72 stories for James and 12 more as probable, and the book holds a choice of them (24 in Kirkus, 25 in Publishers Weekly and the LRB)"
+   },
+   {
+    "opening": 3,
+    "line": "W3",
+    "what": "The last sentence sounds like a book review"
+   },
+   {
+    "opening": 3,
+    "line": "W4",
+    "what": "The closing sentence leaves little to wonder about"
+   },
+   {
+    "opening": 1,
+    "line": "W5",
+    "what": "From inside one story to the man who collected them: a jump, though the last sentence of 1 helps"
+   }
+  ],
+  "looked_up": true
+ },
+ {
+  "key": "9caa7fb9",
+  "P1": 4,
+  "P2": 5,
+  "P3": 5,
+  "P4": 4,
+  "P5": 5,
+  "W1": 5,
+  "W2": 5,
+  "W3": 4,
+  "W4": 4,
+  "W5": 4,
+  "faults": [
+   {
+    "opening": 3,
+    "line": "P1",
+    "what": "Three women in a kitchen, none of them telling anything; Jessie isn't there"
+   },
+   {
+    "opening": 1,
+    "line": "P4",
+    "what": "A dripping cave rather than the dry mountains of the Roggeveld"
+   },
+   {
+    "opening": 3,
+    "line": "W3",
+    "what": "'The rest comes from three women on the farms' is about how the book is made, not about what happens"
+   },
+   {
+    "opening": 3,
+    "line": "W4",
+    "what": "Tells who tells it, and no new thing to be curious about"
+   },
+   {
+    "opening": 3,
+    "line": "W5",
+    "what": "The story stops here and the third opening explains the book"
+   }
+  ],
+  "looked_up": true
+ },
+ {
+  "key": "7dca1350",
+  "P1": 4,
+  "P2": 5,
+  "P3": 4,
+  "P4": 5,
+  "P5": 4,
+  "W1": 4,
+  "W2": 5,
+  "W3": 4,
+  "W4": 4,
+  "W5": 4,
+  "faults": [
+   {
+    "opening": 2,
+    "line": "P1",
+    "what": "The two sit apart; nothing but the newspaper says there is a vote"
+   },
+   {
+    "opening": 1,
+    "line": "P3",
+    "what": "A small loose bed in front of the rows of iron ones"
+   },
+   {
+    "opening": 1,
+    "line": "P5",
+    "what": "The enemy is fully dressed among boys in pyjamas"
+   },
+   {
+    "opening": 3,
+    "line": "W1",
+    "what": "A Midsummer Night's Dream was found for the film of this book; for the book itself only that Spud wrestles with Shakespeare"
+   },
+   {
+    "opening": 2,
+    "line": "W3",
+    "what": "'Spud's diary gets it too' is odd English"
+   },
+   {
+    "opening": 3,
+    "line": "W4",
+    "what": "The first sentence is about the Guv in any of the books"
+   },
+   {
+    "opening": 3,
+    "line": "W5",
+    "what": "Three separate sides of a school year more than one story"
+   }
+  ],
+  "looked_up": true
+ },
+ {
+  "key": "42cfb727",
+  "P1": 4,
+  "P2": 4,
+  "P3": 5,
+  "P4": 4,
+  "P5": 5,
+  "W1": 5,
+  "W2": 5,
+  "W3": 3,
+  "W4": 4,
+  "W5": 4,
+  "faults": [
+   {
+    "opening": 1,
+    "line": "P1",
+    "what": "She reads a newspaper, not a magazine, and nothing shows recipes"
+   },
+   {
+    "opening": 2,
+    "line": "P2",
+    "what": "Book, bundle, desk and globe all ask for attention around a small writer"
+   },
+   {
+    "opening": 2,
+    "line": "P4",
+    "what": "A stately library, not a place where a cookery book is made"
+   },
+   {
+    "opening": 3,
+    "line": "W3",
+    "what": "'a loaf you whisk, and it's the same recipe again with cheese in it, and again with raisins' has to be read twice; you don't whisk a loaf"
+   },
+   {
+    "opening": 1,
+    "line": "W4",
+    "what": "The first sentence and a half fit any magazine"
+   },
+   {
+    "opening": 2,
+    "line": "W5",
+    "what": "The reader, then the maker, then the reader again"
+   }
+  ],
+  "looked_up": true
+ },
+ {
+  "key": "0f9b04e3",
+  "P1": 4,
+  "P2": 4,
+  "P3": 4,
+  "P4": 4,
+  "P5": 4,
+  "W1": 5,
+  "W2": 5,
+  "W3": 4,
+  "W4": 5,
+  "W5": 4,
+  "faults": [
+   {
+    "opening": 2,
+    "line": "P1",
+    "what": "The statue is a clean stone bust behind a camp fire; it doesn't burn, and the sword isn't in the fire"
+   },
+   {
+    "opening": 1,
+    "line": "P2",
+    "what": "Three people, a wagon and a signpost in one row; Arya is the smallest"
+   },
+   {
+    "opening": 3,
+    "line": "P3",
+    "what": "The two dragons on the ground look like garden ornaments"
+   },
+   {
+    "opening": 3,
+    "line": "P4",
+    "what": "The desert the words call red is pale; only the sky is red"
+   },
+   {
+    "opening": 3,
+    "line": "P5",
+    "what": "The dragon she holds is red, where the three should be black, green and cream"
+   },
+   {
+    "opening": 1,
+    "line": "W3",
+    "what": "'With her hair hacked off Arya Stark passes for a boy' wants a comma after 'off'"
+   },
+   {
+    "opening": 3,
+    "line": "W5",
+    "what": "Three people who never meet, held together by the comet"
+   }
+  ],
+  "looked_up": true
+ },
+ {
+  "key": "ea8daf84",
+  "P1": 4,
+  "P2": 5,
+  "P3": 4,
+  "P4": 4,
+  "P5": 4,
+  "W1": 5,
+  "W2": 5,
+  "W3": 4,
+  "W4": 5,
+  "W5": 5,
+  "faults": [
+   {
+    "opening": 3,
+    "line": "P1",
+    "what": "No clock, nothing stolen, only a man running past two cardinals; in 2 no sign of the antimatter"
+   },
+   {
+    "opening": 2,
+    "line": "P3",
+    "what": "A wheelchair in the middle of a meadow"
+   },
+   {
+    "opening": 2,
+    "line": "P4",
+    "what": "An alpine meadow with a hut; CERN is a place of laboratories"
+   },
+   {
+    "opening": 3,
+    "line": "P5",
+    "what": "Cardinals in red cassocks with black skullcaps; theirs are red"
+   },
+   {
+    "opening": 2,
+    "line": "W3",
+    "what": "'An hour in a very fast plane, and in Switzerland a man in a wheelchair is waiting' has no verb in its first half, and 'the speck' in 3 is one we haven't heard of yet"
+   }
+  ],
+  "looked_up": true
+ },
+ {
+  "key": "e60756a3",
+  "P1": 4,
+  "P2": 4,
+  "P3": 3,
+  "P4": 5,
+  "P5": 5,
+  "W1": 3,
+  "W2": 4,
+  "W3": 4,
+  "W4": 5,
+  "W5": 5,
+  "faults": [
+   {
+    "opening": 3,
+    "line": "P1",
+    "what": "Rico, who won't let go of the reins, is already well clear of the horse and falls in front of it instead of under it"
+   },
+   {
+    "opening": 2,
+    "line": "P2",
+    "what": "The window with the old lady is cut out so large that the funeral comes second"
+   },
+   {
+    "opening": 2,
+    "line": "P3",
+    "what": "The tall brick house is a booth no higher than the vicar, standing between the graves"
+   },
+   {
+    "opening": 3,
+    "line": "W1",
+    "what": "'On the way back' can't be confirmed: one article puts the fall on the ride there, a thesis at the rock, a review just after they have looked at the view"
+   },
+   {
+    "opening": 2,
+    "line": "W1",
+    "what": "'She calls that her park' was found only roughly: she jokes about having an old churchyard for a park"
+   },
+   {
+    "opening": 3,
+    "line": "W2",
+    "what": "The accident is what the first half builds up to, a little before the middle"
+   },
+   {
+    "opening": 1,
+    "line": "W3",
+    "what": "The first sentence packs Rico, Lou, his rich wife, a stallion and its name together"
+   }
+  ],
+  "looked_up": true
+ },
+ {
+  "key": "33965444",
+  "P1": 4,
+  "P2": 4,
+  "P3": 5,
+  "P4": 4,
+  "P5": 4,
+  "W1": 5,
+  "W2": 5,
+  "W3": 5,
+  "W4": 5,
+  "W5": 5,
+  "faults": [
+   {
+    "opening": 1,
+    "line": "P1",
+    "what": "The shell floats a little way from Ralph's mouth; in 2 there is a sailing ship on the sea while they are hoping for one"
+   },
+   {
+    "opening": 3,
+    "line": "P2",
+    "what": "Jack is hard to tell from the hunters, and Ralph is squeezed against the edge"
+   },
+   {
+    "opening": 2,
+    "line": "P4",
+    "what": "A mown green cliff top, not a mountain above a forest"
+   },
+   {
+    "opening": 2,
+    "line": "P5",
+    "what": "Ralph is in rags and barefoot on what is still the first day; Piggy is brown-haired and in long trousers"
+   }
+  ],
+  "looked_up": true
+ },
+ {
+  "key": "c392bc69",
+  "P1": 4,
+  "P2": 5,
+  "P3": 4,
+  "P4": 4,
+  "P5": 5,
+  "W1": 5,
+  "W2": 5,
+  "W3": 3,
+  "W4": 5,
+  "W5": 4,
+  "faults": [
+   {
+    "opening": 3,
+    "line": "P1",
+    "what": "The old man sits quietly with his oar; nothing shows that he refuses Dante"
+   },
+   {
+    "opening": 2,
+    "line": "P3",
+    "what": "The front door stands loose on the pavement, with no house round it"
+   },
+   {
+    "opening": 3,
+    "line": "P4",
+    "what": "A pleasant wood with a moon, not the edge of Hell"
+   },
+   {
+    "opening": 3,
+    "line": "W3",
+    "what": "'Dante's dead wait at a river' is heard as 'Dante is dead'; you have to start again"
+   },
+   {
+    "opening": 3,
+    "line": "W5",
+    "what": "1 and 2 say which of the four books we are in, 3 doesn't"
+   }
+  ],
+  "looked_up": true
+ }
+]

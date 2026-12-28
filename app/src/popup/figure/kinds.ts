@@ -104,6 +104,7 @@ export const KINDS: Record<string, Kind> = {
 /** Other words for the several people on one card. */
 export const TOGETHER_ALSO: Record<string, string[]> = {
   crowd: ['people', 'group', 'mob', 'villagers', 'townspeople', 'audience', 'crowd of people', 'workers', 'bystanders', 'citizens', 'guests', 'refugees', 'passengers'],
+  'crowd with three fingers up': ['crowd that salutes', 'people with three fingers up', 'silent salute', 'district eleven'],
   'crowd of men': ['men', 'miners', 'workmen', 'gang'],
   'crowd of long ago': ['peasants', 'pilgrims', 'medieval crowd', 'villagers of long ago'],
   courtiers: ['nobles', 'crowd in wigs', 'court'],

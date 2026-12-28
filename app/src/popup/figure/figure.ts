@@ -10,7 +10,7 @@ import { WARDROBE, type Worn } from './wardrobe';
 import { EXTRAS } from './extras';
 import { besideBed, furniture, seenLegs, standsOn, under as below } from './furniture';
 import { dress as dressHead, face, HATS, headPapers, ON_FACE, type Head } from './heads';
-import { HELD, TOOLS, type Held } from './held';
+import { HELD, LIGHTS, SHINES, TOOLS, type Held } from './held';
 import { KINDS, kindOf } from './kinds';
 import { POSES, type Pose, type Spot } from './pose';
 import { INK } from './stands';
@@ -19,7 +19,7 @@ import { HORSES } from './rides';
 import { JOINED, type Cut } from './joined';
 import { PROPS } from './props';
 
-export { HELD, KINDS, POSES };
+export { HELD, KINDS, LIGHTS, POSES };
 /** Whom somebody can have in their arms, by the feet or by the wrist: words for what they hold. */
 export const BORNE = ['man', 'woman', 'boy', 'girl'];
 
@@ -159,6 +159,7 @@ function person(kind: string, told: Told, d: Dice, now: Dice, carried?: Carried)
     if (pose.holding) for (const [n, side] of (['near', 'far'] as const).entries()) if (thing[side] || (thing.hand ?? 'far') === side) { set[side] = pose.holding[n]; if (set.turn) set.turn = [n ? set.turn[0] : undefined, n ? undefined : set.turn[1]]; }
     if (pose.touch) set.touch = [thing.near || thing.hand === 'near' ? undefined : pose.touch[0], thing.far || (thing.hand ?? 'far') === 'far' ? undefined : pose.touch[1]];
     set.hands = [thing.near || thing.hand === 'near' ? 'fist' : (pose.hands?.[0] ?? 'open'), thing.far || thing.hand === 'far' ? 'fist' : (pose.hands?.[1] ?? 'open')];
+    if (thing.palms) set.hands = ['open', 'open'];
   }
   if (thing?.bows && !busy && !(pose.head && pose.head > 4)) set.head = (pose.head ?? 0) + thing.bows;
   // Under the brim of a hat one wouldn't see the eyes of somebody small who bows, so they look up a little and have it further back.
@@ -365,7 +366,7 @@ const toned = (c: string, sign: string): string => {
 };
 /** Under a hat, long hair or an arm a face would lie in the dark: skin shines a little of itself, by day as much as at night. */
 const FLESH = new Set(Object.values(SKIN).flatMap((c) => { const { blush, lip, shade } = headPapers(c, DARK); return [c, blush, lip, shade].flatMap((of) => [of, toned(of, '-'), toned(of, '+')]); }));
-export const shineOf = (colour: string, dark: number): number => (FLESH.has(colour) ? 0.34 / (0.12 + 0.88 * dark) : 0);
+export const shineOf = (colour: string, dark: number): number => (FLESH.has(colour) ? 0.34 / (0.12 + 0.88 * dark) : SHINES.has(colour) ? 0.15 + 0.75 * dark : 0);
 /** Every colour becomes a shade of the same stone. */
 const STONE = '#aaa79b';
 const hewn = (c: string, of: string) => blend(shift(of, -0.17, 0.9), shift(of, 0.13, 0.8), Math.max(0, Math.min(1, (lightOf(c) - 0.2) / 0.75)));
@@ -432,6 +433,11 @@ const GROUPS: Record<string, { kind: string; x: number; y?: number; flip?: boole
     { kind: 'man', x: -136, y: 26, told: { looks: ['dashiki', 'short hair'], colour: 'blue', skin: 'dark' } }, { kind: 'woman', x: -22, y: 30, flip: true, told: { looks: ['wrap dress', 'headwrap'], colour: 'gold', skin: 'dark' } }, { kind: 'man', x: 112, y: 26, flip: true, told: { looks: ['dashiki', 'skullcap', 'beard'], colour: 'green', skin: 'dark' } },
     { kind: 'old man', x: -236, y: 0, told: { looks: ['toga', 'white hair', 'balding', 'beard'], colour: 'orange', skin: 'dark', holds: 'staff' } }, { kind: 'boy', x: -84, y: -4, told: { looks: ['dashiki', 'short hair'], colour: 'red', skin: 'dark' } }, { kind: 'woman', x: 42, y: 0, told: { looks: ['wrap dress', 'headwrap'], colour: 'red', skin: 'dark', holds: 'basket', does: 'standing' } }, { kind: 'girl', x: 170, y: -4, flip: true, told: { looks: ['wrap dress', 'plaits'], colour: 'teal', skin: 'dark', does: 'waving' } },
   ],
+  // Poor people of the fields, who all hold up the same three fingers to the same person.
+  'crowd with three fingers up': ([
+    ['man', -224, 34, [156, 174], ['straw hat', 'shirt', 'braces', 'black hair', 'short hair'], 'brown'], ['woman', -52, 40, [150, 172], ['headscarf', 'long dress', 'black hair', 'bun'], 'orange'], ['man', 118, 30, [152, 173], ['waistcoat', 'afro', 'black hair'], 'red'], ['young woman', 282, 40, [152, 175], ['headwrap', 'dress', 'thin'], 'teal'],
+    ['old woman', -318, 0, [148, 166], ['headscarf', 'long dress', 'shawl', 'grey hair'], 'purple'], ['girl', -132, -4, [154, 172], ['dress', 'plaits', 'black hair'], 'gold'], ['boy', 36, -4, [154, 174], ['shirt', 'braces', 'short hair', 'black hair', 'barefoot'], 'green'], ['old man', 212, 0, [148, 168], ['waistcoat', 'cap', 'white hair', 'beard', 'small'], 'gold'],
+  ] as const).map(([kind, x, y, far, looks, colour]) => ({ kind, x, y, told: { pose: { ...POSES['three fingers up'], far: [...far] }, looks: [...looks], colour, skin: 'dark' } satisfies Told })),
   // Their spears upright beside them, where they hide no face.
   'men at arms': [[-196, 28, 'short hair'], [-60, 28, 'moustache'], [76, 28, 'beard'], [-128, -2, 'beard'], [8, -2, 'short hair'], [144, -2, 'moustache']].map(([x, y, l]) => ({ kind: 'soldier', x: +x, y: +y, told: { pose: ON_GUARD, holds: 'spear', looks: ['armour', 'helmet', `${l}`] } satisfies Told })),
   redcoats: [

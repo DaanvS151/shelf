@@ -1,0 +1,165 @@
+{
+ "files": [
+  "app/src/popup/places/cellars.ts",
+  "app/src/popup/places/index.ts",
+  "backend/src/shelf/ai/popup_words.json"
+ ],
+ "words": [
+  "fairy police station",
+  "glass cellar",
+  "printing shed"
+ ],
+ "openings": {
+  "33d480a2-3270-5aa2-8470-6753f91fe854": {
+   "3": {
+    "say": "The fairies have a machine that reads in your eyes all you've ever seen, and it clears him. So he and Commander Root make a bargain. He'll hunt for the smuggler if they help him fetch his father.",
+    "place": "fairy police station",
+    "time": "night",
+    "weather": "clear",
+    "things": [],
+    "people": [
+     {
+      "who": "Artemis",
+      "what": "teenage boy",
+      "colour": "grey",
+      "skin": "light",
+      "looks": [
+       "parted hair",
+       "black hair",
+       "thin",
+       "suit"
+      ],
+      "at": "left",
+      "does": "reaching out"
+     },
+     {
+      "who": "Commander Root",
+      "what": "elf",
+      "at": "right",
+      "far": true,
+      "colour": "green",
+      "skin": "light",
+      "does": "reaching out",
+      "holds": "pipe",
+      "feels": "stern",
+      "looks": [
+       "short hair",
+       "grey hair",
+       "small",
+       "stout",
+       "uniform"
+      ]
+     }
+    ]
+   }
+  },
+  "65303d36-fc12-575a-9d18-36a5243c0e32": {
+   "2": {
+    "place": "glass cellar",
+    "time": "night",
+    "weather": "clear",
+    "things": [],
+    "people": [
+     {
+      "who": "Locke",
+      "what": "boy",
+      "at": "left",
+      "colour": "grey",
+      "skin": "light",
+      "does": "sitting",
+      "feels": "amazed",
+      "holds": "cup",
+      "looks": [
+       "tousled hair",
+       "brown hair",
+       "thin",
+       "rags",
+       "barefoot"
+      ]
+     },
+     {
+      "who": "Father Chains",
+      "what": "priest",
+      "at": "right",
+      "colour": "white",
+      "skin": "light",
+      "does": "sitting",
+      "holds": "goblet",
+      "looks": [
+       "stout",
+       "beard",
+       "brown hair",
+       "robe"
+      ]
+     }
+    ],
+    "say": "Locke steals so much that he's sold on to a blind priest who begs on the temple steps. The priest sees perfectly well. In the cellar he dines like a duke, and he teaches his boys to rob the rich."
+   }
+  },
+  "bc9961c8-befd-50aa-ae7b-b1cc40f40226": {
+   "2": {
+    "place": "printing shed",
+    "time": "day",
+    "weather": "snow",
+    "things": [
+     {
+      "what": "printing press",
+      "at": "middle",
+      "large": true
+     }
+    ],
+    "people": [
+     {
+      "who": "William",
+      "what": "young man",
+      "at": "left",
+      "colour": "brown",
+      "skin": "light",
+      "does": "standing",
+      "looks": [
+       "parted hair",
+       "brown hair",
+       "thin",
+       "coat"
+      ],
+      "feels": "afraid"
+     },
+     {
+      "who": "Goodmountain",
+      "what": "dwarf",
+      "at": "middle",
+      "colour": "teal",
+      "skin": "light",
+      "does": "standing",
+      "looks": [
+       "viking helmet",
+       "long beard",
+       "red hair",
+       "apron"
+      ],
+      "far": true
+     },
+     {
+      "who": "Lord Vetinari",
+      "what": "man",
+      "at": "right",
+      "colour": "black",
+      "skin": "light",
+      "does": "studying",
+      "looks": [
+       "pointed beard",
+       "black hair",
+       "short hair",
+       "thin",
+       "tall",
+       "robe"
+      ],
+      "holds": "walking stick"
+     }
+    ],
+    "say": "The dwarfs print his letter for him in a shed behind a pub. Lord Vetinari, who rules the city, drops in to ask if there's anything occult about the press. If there is, he'll blame William."
+   }
+  }
+ },
+ "notes": "Places only, so there is no cellars.py and no row in popup-kit.txt. The pictures show each scene at its own hour on the left and with the light changed on the right. Not from a source: the rack with helmet and wings, the carrots and the toadstools in the police station; the food, candles and loot in the glass cellar. The slab of stone, the rack of small boxes, the capitals above the small letters and the ink pad in the shed come from the publisher's extract of The Truth."
+}

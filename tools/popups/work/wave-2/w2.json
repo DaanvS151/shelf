@@ -1,0 +1,3282 @@
+{
+ "79af1b70-7f22-5873-8bad-e87d0cde551e": {
+  "openings": [
+   {
+    "say": "One hot evening it suddenly turns ice cold in the suburb, and a hooded Dementor glides towards Harry and his cousin Dudley. Harry has to use magic, and out of his wand leaps a silver stag.",
+    "place": "suburb",
+    "time": "night",
+    "weather": "clear",
+    "things": [
+     {
+      "what": "deer",
+      "at": "middle",
+      "colour": "white",
+      "large": true
+     }
+    ],
+    "people": [
+     {
+      "who": "Harry",
+      "what": "teenage boy",
+      "colour": "red",
+      "skin": "light",
+      "looks": [
+       "tousled hair",
+       "black hair",
+       "glasses",
+       "jersey"
+      ],
+      "at": "left",
+      "does": "pointing",
+      "holds": "wand",
+      "feels": "stern"
+     },
+     {
+      "who": "a Dementor",
+      "what": "man",
+      "colour": "black",
+      "skin": "light",
+      "looks": [
+       "hood",
+       "face in shadow",
+       "robe",
+       "tall"
+      ],
+      "at": "right",
+      "does": "floating"
+     },
+     {
+      "who": "Dudley",
+      "what": "teenage boy",
+      "colour": "blue",
+      "skin": "light",
+      "looks": [
+       "short hair",
+       "blond hair",
+       "stout",
+       "shirt"
+      ],
+      "at": "right",
+      "does": "lying",
+      "feels": "afraid"
+     }
+    ]
+   },
+   {
+    "say": "Magic is forbidden outside school, so Mr Weasley has to take him to a hearing at the Ministry, deep under London. If he isn't expelled, Harry promises himself, he'll put money in the golden fountain.",
+    "place": "unlit hall",
+    "time": "day",
+    "weather": "clear",
+    "things": [
+     {
+      "what": "fountain",
+      "at": "middle",
+      "colour": "gold",
+      "large": true
+     }
+    ],
+    "people": [
+     {
+      "who": "Harry",
+      "what": "teenage boy",
+      "colour": "red",
+      "skin": "light",
+      "looks": [
+       "tousled hair",
+       "black hair",
+       "glasses",
+       "jersey"
+      ],
+      "at": "left",
+      "does": "standing",
+      "feels": "afraid"
+     },
+     {
+      "who": "Mr Weasley",
+      "what": "man",
+      "colour": "green",
+      "skin": "light",
+      "looks": [
+       "balding",
+       "red hair",
+       "glasses",
+       "robe",
+       "thin"
+      ],
+      "at": "right",
+      "does": "waiting"
+     }
+    ]
+   },
+   {
+    "say": "Professor Umbridge comes from the Ministry to teach at his school. When Harry says that Voldemort is back, she has him write lines about not telling lies, with a quill that needs no ink.",
+    "place": "parlour",
+    "time": "night",
+    "weather": "clear",
+    "things": [],
+    "people": [
+     {
+      "who": "Harry",
+      "what": "teenage boy",
+      "colour": "red",
+      "skin": "light",
+      "looks": [
+       "tousled hair",
+       "black hair",
+       "glasses",
+       "robe"
+      ],
+      "at": "left",
+      "does": "writing"
+     },
+     {
+      "who": "Professor Umbridge",
+      "what": "woman",
+      "colour": "pink",
+      "skin": "light",
+      "looks": [
+       "curls",
+       "brown hair",
+       "stout",
+       "hair ribbon",
+       "small",
+       "robe"
+      ],
+      "at": "right",
+      "does": "hands behind the back",
+      "feels": "glad"
+     }
+    ]
+   }
+  ]
+ },
+ "86c26e40-e390-509a-b15e-d5aaadb08e76": {
+  "openings": [
+   {
+    "say": "Late one night Dumbledore takes Harry into a stranger's house, and pokes a fat armchair with his wand. The chair squeals, and there sits old Slughorn in his pyjamas, who's been hiding from Voldemort.",
+    "place": "old farmhouse",
+    "time": "night",
+    "weather": "clear",
+    "things": [
+     {
+      "what": "smashed cups",
+      "at": "left"
+     }
+    ],
+    "people": [
+     {
+      "who": "Dumbledore",
+      "what": "old man",
+      "colour": "purple",
+      "skin": "light",
+      "looks": [
+       "long hair",
+       "white hair",
+       "long beard",
+       "glasses",
+       "robe"
+      ],
+      "at": "left",
+      "does": "pointing",
+      "holds": "wand"
+     },
+     {
+      "who": "Slughorn",
+      "what": "old man",
+      "colour": "teal",
+      "skin": "light",
+      "looks": [
+       "bald",
+       "moustache",
+       "white hair",
+       "very stout",
+       "pyjamas"
+      ],
+      "at": "right",
+      "does": "in an armchair",
+      "feels": "afraid"
+     },
+     {
+      "who": "Harry",
+      "what": "teenage boy",
+      "colour": "red",
+      "skin": "light",
+      "looks": [
+       "tousled hair",
+       "black hair",
+       "glasses",
+       "jersey"
+      ],
+      "at": "middle",
+      "does": "standing",
+      "feels": "amazed"
+     }
+    ]
+   },
+   {
+    "say": "Slughorn teaches potions at school now, and lends Harry a tattered old book. A Half-Blood Prince has scribbled tips in it, and with those Harry beats even Hermione, who sticks to the rules.",
+    "place": "potions classroom",
+    "time": "day",
+    "weather": "clear",
+    "things": [],
+    "people": [
+     {
+      "who": "Harry",
+      "what": "teenage boy",
+      "colour": "red",
+      "skin": "light",
+      "looks": [
+       "tousled hair",
+       "black hair",
+       "glasses",
+       "robe"
+      ],
+      "at": "left",
+      "does": "studying",
+      "holds": "open book"
+     },
+     {
+      "who": "Hermione",
+      "what": "teenage girl",
+      "colour": "blue",
+      "skin": "light",
+      "looks": [
+       "loose hair",
+       "brown hair",
+       "curls",
+       "robe"
+      ],
+      "at": "middle",
+      "does": "hands on hips",
+      "feels": "angry",
+      "faces": "left"
+     },
+     {
+      "who": "Slughorn",
+      "what": "old man",
+      "colour": "teal",
+      "skin": "light",
+      "looks": [
+       "bald",
+       "moustache",
+       "white hair",
+       "very stout",
+       "waistcoat"
+      ],
+      "at": "right",
+      "does": "hands behind the back",
+      "feels": "glad"
+     }
+    ]
+   },
+   {
+    "say": "Every girl hopes that Harry will take her to Slughorn's Christmas party, so he asks his odd friend Luna. There's a lamp with real fairies in it there, and one of the guests is a very bored vampire.",
+    "place": "tent",
+    "time": "night",
+    "weather": "snow",
+    "things": [
+     {
+      "what": "paper lantern",
+      "at": "middle",
+      "colour": "gold",
+      "large": true
+     }
+    ],
+    "people": [
+     {
+      "who": "Harry",
+      "what": "teenage boy",
+      "colour": "red",
+      "skin": "light",
+      "looks": [
+       "tousled hair",
+       "black hair",
+       "glasses",
+       "robe"
+      ],
+      "at": "left",
+      "does": "standing",
+      "feels": "amazed"
+     },
+     {
+      "who": "Luna",
+      "what": "teenage girl",
+      "colour": "white",
+      "skin": "light",
+      "looks": [
+       "long hair",
+       "blond hair",
+       "long dress"
+      ],
+      "at": "left",
+      "does": "waving",
+      "feels": "glad"
+     },
+     {
+      "who": "a vampire",
+      "what": "man",
+      "colour": "black",
+      "skin": "light",
+      "looks": [
+       "thin",
+       "tall",
+       "cloak",
+       "black hair",
+       "parted hair"
+      ],
+      "at": "right",
+      "does": "arms crossed",
+      "feels": "stern"
+     }
+    ]
+   }
+  ]
+ },
+ "f54d6fa3-d164-5c81-8aa3-113762a3a347": {
+  "openings": [
+   {
+    "say": "Voldemort's people lie in wait for Harry. So in his aunt's kitchen six friends drink a potion that turns them into him, and the twins Fred and George shout with joy that they're identical.",
+    "place": "kitchen",
+    "time": "dusk",
+    "weather": "clear",
+    "things": [],
+    "people": [
+     {
+      "who": "Fred",
+      "what": "teenage boy",
+      "colour": "green",
+      "skin": "light",
+      "looks": [
+       "tousled hair",
+       "black hair",
+       "glasses",
+       "shirt"
+      ],
+      "at": "left",
+      "does": "pointing",
+      "feels": "laughing"
+     },
+     {
+      "who": "George",
+      "what": "teenage boy",
+      "colour": "yellow",
+      "skin": "light",
+      "looks": [
+       "tousled hair",
+       "black hair",
+       "glasses",
+       "waistcoat"
+      ],
+      "at": "right",
+      "does": "pointing",
+      "feels": "laughing"
+     },
+     {
+      "who": "Harry",
+      "what": "teenage boy",
+      "colour": "red",
+      "skin": "light",
+      "looks": [
+       "tousled hair",
+       "black hair",
+       "glasses",
+       "jersey"
+      ],
+      "at": "middle",
+      "does": "standing",
+      "feels": "amazed"
+     }
+    ]
+   },
+   {
+    "say": "Ron's brother gets married in the garden. Ron and Hermione are still in their best clothes when a lynx made of silver light lands there, and says in a friend's voice that the Ministry has fallen.",
+    "place": "garden",
+    "time": "night",
+    "weather": "clear",
+    "things": [
+     {
+      "what": "silver lynx",
+      "at": "middle",
+      "large": true
+     },
+     {
+      "what": "circus tent",
+      "at": "left",
+      "colour": "white",
+      "far": true
+     }
+    ],
+    "people": [
+     {
+      "who": "Hermione",
+      "what": "teenage girl",
+      "colour": "purple",
+      "skin": "light",
+      "looks": [
+       "bun",
+       "brown hair",
+       "long dress"
+      ],
+      "at": "right",
+      "does": "standing",
+      "feels": "amazed"
+     },
+     {
+      "who": "Ron",
+      "what": "teenage boy",
+      "colour": "brown",
+      "skin": "light",
+      "looks": [
+       "short hair",
+       "red hair",
+       "tall",
+       "suit"
+      ],
+      "at": "left",
+      "does": "standing",
+      "feels": "amazed"
+     },
+     {
+      "who": "the bride",
+      "what": "bride",
+      "colour": "white",
+      "skin": "light",
+      "looks": [
+       "long hair",
+       "blond hair",
+       "wedding dress"
+      ],
+      "at": "right",
+      "does": "frightened",
+      "far": true
+     }
+    ]
+   },
+   {
+    "say": "On Christmas Eve, disguised as an older couple, Harry and Hermione come to the village where he was born. On the square the war memorial turns into a statue of his parents, with him as a baby.",
+    "place": "village",
+    "time": "night",
+    "weather": "snow",
+    "things": [
+     {
+      "what": "statue of a family",
+      "at": "right"
+     }
+    ],
+    "people": [
+     {
+      "who": "Harry and Hermione",
+      "what": "two walking arm in arm",
+      "at": "left",
+      "colour": "brown",
+      "skin": "light",
+      "looks": [
+       "grey hair",
+       "coat"
+      ]
+     }
+    ]
+   }
+  ]
+ },
+ "a8be6fd0-5e4c-55d1-88e4-3d1f624af140": {
+  "openings": [
+   {
+    "say": "Somebody is waiting in Harry's room on his twelfth birthday. It's Dobby, a house-elf, who bursts into tears because Harry offers him a seat, and begs him not to go back to his school for wizards.",
+    "place": "poor room",
+    "time": "night",
+    "weather": "clear",
+    "things": [
+     {
+      "what": "house-elf",
+      "at": "right"
+     },
+     {
+      "what": "owl",
+      "at": "left",
+      "colour": "white"
+     }
+    ],
+    "people": [
+     {
+      "who": "Harry",
+      "what": "boy",
+      "colour": "red",
+      "skin": "light",
+      "looks": [
+       "tousled hair",
+       "black hair",
+       "glasses",
+       "jersey"
+      ],
+      "at": "left",
+      "does": "standing",
+      "feels": "amazed"
+     }
+    ]
+   },
+   {
+    "say": "In the bookshop vain Gilderoy Lockhart signs the story of his own life. He pulls Harry over for a photo, since the two of them are sure to make the front page, and says he'll be his new teacher.",
+    "place": "bookshop",
+    "time": "day",
+    "weather": "clear",
+    "things": [],
+    "people": [
+     {
+      "who": "Harry",
+      "what": "boy",
+      "colour": "red",
+      "skin": "light",
+      "looks": [
+       "tousled hair",
+       "black hair",
+       "glasses",
+       "jersey"
+      ],
+      "at": "middle",
+      "does": "standing",
+      "feels": "sad"
+     },
+     {
+      "who": "Lockhart",
+      "what": "man",
+      "colour": "blue",
+      "skin": "light",
+      "looks": [
+       "curls",
+       "blond hair",
+       "pointed hat",
+       "robe"
+      ],
+      "at": "left",
+      "does": "reaching out",
+      "feels": "laughing"
+     },
+     {
+      "who": "the photographer",
+      "what": "man",
+      "colour": "brown",
+      "skin": "light",
+      "looks": [
+       "small",
+       "balding",
+       "coat"
+      ],
+      "at": "right",
+      "does": "standing",
+      "holds": "camera"
+     }
+    ]
+   },
+   {
+    "say": "Harry and Ron miss the school train, so they fly after it in the car of Ron's father. It comes down in a tree that hits back, throws the two of them out, and drives off into the dark.",
+    "place": "castle",
+    "time": "night",
+    "weather": "clear",
+    "things": [
+     {
+      "what": "car in a tree",
+      "at": "right"
+     }
+    ],
+    "people": [
+     {
+      "who": "Harry",
+      "what": "boy",
+      "colour": "red",
+      "skin": "light",
+      "looks": [
+       "tousled hair",
+       "black hair",
+       "glasses",
+       "jersey"
+      ],
+      "at": "left",
+      "does": "frightened"
+     },
+     {
+      "who": "Ron",
+      "what": "boy",
+      "colour": "brown",
+      "skin": "light",
+      "looks": [
+       "short hair",
+       "red hair",
+       "jersey"
+      ],
+      "at": "middle",
+      "does": "on their stomach"
+     }
+    ]
+   }
+  ]
+ },
+ "f263f950-6828-5d03-82b1-e25e67ea58c8": {
+  "openings": [
+   {
+    "place": "harbour",
+    "time": "dawn",
+    "weather": "clear",
+    "things": [
+     {
+      "what": "chest on little legs",
+      "at": "middle"
+     }
+    ],
+    "people": [
+     {
+      "who": "Twoflower",
+      "what": "man",
+      "at": "right",
+      "colour": "orange",
+      "skin": "light",
+      "does": "studying",
+      "looks": [
+       "bald",
+       "glasses",
+       "small",
+       "thin",
+       "shirt"
+      ],
+      "holds": "book"
+     },
+     {
+      "who": "the beggar",
+      "what": "old man",
+      "at": "left",
+      "colour": "brown",
+      "skin": "light",
+      "does": "bowing",
+      "looks": [
+       "rags",
+       "grey hair",
+       "beard"
+      ],
+      "holds": "cup"
+     }
+    ],
+    "say": "Twoflower is the first tourist ever to come to Ankh-Morpork. He reads his question to a beggar from a little book, while the beggar bends down to see how a chest can walk by itself."
+   },
+   {
+    "place": "road",
+    "time": "night",
+    "weather": "clear",
+    "things": [
+     {
+      "what": "burning house",
+      "at": "middle",
+      "far": true
+     },
+     {
+      "what": "burning house",
+      "at": "left",
+      "far": true
+     },
+     {
+      "what": "burning house",
+      "at": "right",
+      "far": true
+     },
+     {
+      "what": "chest on little legs",
+      "at": "middle"
+     }
+    ],
+    "people": [
+     {
+      "who": "Rincewind",
+      "what": "wizard",
+      "at": "right",
+      "colour": "red",
+      "skin": "light",
+      "does": "riding",
+      "looks": [
+       "brown hair",
+       "pointed beard",
+       "thin",
+       "tall",
+       "robe",
+       "pointed hat"
+      ],
+      "feels": "afraid",
+      "faces": "right"
+     },
+     {
+      "who": "Twoflower",
+      "what": "man",
+      "at": "left",
+      "colour": "orange",
+      "skin": "light",
+      "does": "riding",
+      "looks": [
+       "bald",
+       "glasses",
+       "small",
+       "thin",
+       "shirt"
+      ],
+      "feels": "glad",
+      "faces": "right"
+     }
+    ],
+    "say": "Rincewind, who failed as a wizard, gets paid to be his guide. Then Twoflower explains fire insurance to an innkeeper, and before long the two of them ride out of a burning city."
+   },
+   {
+    "place": "wood",
+    "time": "day",
+    "weather": "clear",
+    "things": [
+     {
+      "what": "snake",
+      "at": "left"
+     },
+     {
+      "what": "wolf",
+      "at": "left"
+     },
+     {
+      "what": "wolf",
+      "at": "middle"
+     }
+    ],
+    "people": [
+     {
+      "who": "Rincewind",
+      "what": "wizard",
+      "at": "left",
+      "colour": "red",
+      "skin": "light",
+      "does": "in a tree",
+      "looks": [
+       "brown hair",
+       "pointed beard",
+       "thin",
+       "tall",
+       "robe",
+       "pointed hat"
+      ],
+      "feels": "afraid"
+     },
+     {
+      "who": "Death",
+      "what": "death",
+      "at": "right",
+      "colour": "black",
+      "skin": "light",
+      "does": "waiting",
+      "looks": [
+       "skull",
+       "hood",
+       "robe"
+      ],
+      "holds": "scythe"
+     }
+    ],
+    "say": "On the road a troll scares their horses apart. Rincewind ends up in a tree, with wolves below and a snake close by, and Death asks him politely to let go, as he has other appointments."
+   }
+  ]
+ },
+ "9d24a557-1149-5477-8734-799f14a7524f": {
+  "openings": [
+   {
+    "place": "moor",
+    "time": "night",
+    "weather": "storm",
+    "things": [
+     {
+      "what": "cauldron",
+      "at": "right"
+     }
+    ],
+    "people": [
+     {
+      "who": "Granny Weatherwax",
+      "what": "old woman",
+      "at": "left",
+      "colour": "black",
+      "skin": "light",
+      "does": "standing",
+      "looks": [
+       "pointed hat",
+       "bun",
+       "grey hair",
+       "tall",
+       "thin",
+       "long dress"
+      ],
+      "feels": "amazed",
+      "holds": "baby"
+     },
+     {
+      "who": "Magrat",
+      "what": "young woman",
+      "at": "middle",
+      "colour": "green",
+      "skin": "light",
+      "does": "standing",
+      "looks": [
+       "tousled hair",
+       "brown hair",
+       "thin",
+       "long dress"
+      ],
+      "feels": "amazed"
+     },
+     {
+      "who": "Nanny Ogg",
+      "what": "old woman",
+      "at": "right",
+      "colour": "purple",
+      "skin": "light",
+      "does": "hands on hips",
+      "looks": [
+       "pointed hat",
+       "curls",
+       "white hair",
+       "stout",
+       "small",
+       "long dress"
+      ]
+     }
+    ],
+    "say": "Young Magrat thinks witches ought to meet, so the three of them are out on a moor in a storm. A coachman puts a small boy in Granny Weatherwax's arms. His father, the king, has just been murdered."
+   },
+   {
+    "place": "village",
+    "time": "day",
+    "weather": "clear",
+    "things": [
+     {
+      "what": "covered wagon",
+      "at": "middle",
+      "far": true
+     },
+     {
+      "what": "treasure chest",
+      "at": "middle"
+     },
+     {
+      "what": "crown",
+      "at": "right"
+     }
+    ],
+    "people": [
+     {
+      "who": "Granny Weatherwax",
+      "what": "old woman",
+      "at": "left",
+      "colour": "black",
+      "skin": "light",
+      "does": "standing",
+      "looks": [
+       "pointed hat",
+       "bun",
+       "grey hair",
+       "tall",
+       "thin",
+       "long dress"
+      ],
+      "holds": "baby"
+     },
+     {
+      "who": "the actor",
+      "what": "man",
+      "at": "right",
+      "colour": "red",
+      "skin": "light",
+      "does": "standing",
+      "looks": [
+       "stout",
+       "beard",
+       "brown hair",
+       "cloak",
+       "feathered cap"
+      ]
+     },
+     {
+      "who": "his wife",
+      "what": "woman",
+      "at": "right",
+      "colour": "blue",
+      "skin": "light",
+      "does": "reaching out",
+      "looks": [
+       "bun",
+       "brown hair",
+       "long dress",
+       "shawl"
+      ]
+     }
+    ],
+    "say": "Duke Felmet did it, and he mustn't find the boy. So a couple of travelling actors will bring him up, and the real crown is hidden in their trunk, among all the crowns made for the stage."
+   },
+   {
+    "place": "wood",
+    "time": "night",
+    "weather": "clear",
+    "things": [
+     {
+      "what": "wood cabin",
+      "at": "right",
+      "far": true
+     },
+     {
+      "what": "deer",
+      "at": "left"
+     },
+     {
+      "what": "fox",
+      "at": "middle"
+     },
+     {
+      "what": "rabbit",
+      "at": "middle"
+     }
+    ],
+    "people": [
+     {
+      "who": "Granny Weatherwax",
+      "what": "old woman",
+      "at": "right",
+      "colour": "black",
+      "skin": "light",
+      "does": "standing",
+      "looks": [
+       "pointed hat",
+       "bun",
+       "grey hair",
+       "tall",
+       "thin",
+       "long dress"
+      ],
+      "feels": "stern",
+      "holds": "lantern"
+     }
+    ],
+    "say": "Now the duke rules, and he can't stand all those trees. The land wants a king who cares for it. One night Granny finds her yard full of animals. They stare at her, for they want her to do something."
+   }
+  ]
+ },
+ "55975b79-910b-5368-a598-a65b09052266": {
+  "openings": [
+   {
+    "place": "bathroom",
+    "time": "day",
+    "weather": "clear",
+    "things": [],
+    "people": [
+     {
+      "who": "Sam Vimes",
+      "what": "man",
+      "at": "left",
+      "colour": "brown",
+      "skin": "light",
+      "does": "standing",
+      "looks": [
+       "short hair",
+       "black hair",
+       "thin",
+       "shirt",
+       "braces"
+      ],
+      "holds": "hand mirror"
+     },
+     {
+      "who": "the assassin",
+      "what": "man",
+      "at": "right",
+      "colour": "black",
+      "skin": "light",
+      "does": "sneaking",
+      "looks": [
+       "hood",
+       "black hair",
+       "thin"
+      ],
+      "holds": "knife"
+     }
+    ],
+    "say": "Sam Vimes runs the City Watch, and there's always somebody who wants him dead. This morning an assassin turns up while he's shaving. Vimes takes the man's fee off him and gives him a head start."
+   },
+   {
+    "place": "studio",
+    "time": "day",
+    "weather": "clear",
+    "things": [
+     {
+      "what": "hippo",
+      "at": "middle"
+     },
+     {
+      "what": "owl",
+      "at": "left"
+     },
+     {
+      "what": "shield",
+      "at": "right"
+     }
+    ],
+    "people": [
+     {
+      "who": "Sam Vimes",
+      "what": "man",
+      "at": "left",
+      "colour": "brown",
+      "skin": "light",
+      "does": "arms crossed",
+      "looks": [
+       "short hair",
+       "black hair",
+       "thin",
+       "shirt",
+       "braces"
+      ],
+      "feels": "stern"
+     },
+     {
+      "who": "the herald",
+      "what": "old man",
+      "at": "right",
+      "colour": "red",
+      "skin": "light",
+      "does": "talking",
+      "looks": [
+       "robe",
+       "white hair",
+       "balding"
+      ],
+      "holds": "scroll"
+     }
+    ],
+    "say": "A man of his rank needs a coat of arms. The College of Heralds paints them from live models, even the hippo, but Vimes can't have one. An ancestor of his put the last king to death."
+   },
+   {
+    "place": "cellar",
+    "time": "dusk",
+    "weather": "clear",
+    "things": [
+     {
+      "what": "clay golem",
+      "at": "left"
+     }
+    ],
+    "people": [
+     {
+      "who": "Angua",
+      "what": "young woman",
+      "at": "right",
+      "colour": "grey",
+      "skin": "light",
+      "does": "talking",
+      "looks": [
+       "long hair",
+       "blond hair",
+       "armour",
+       "tall"
+      ]
+     },
+     {
+      "who": "Cheery",
+      "what": "dwarf",
+      "at": "middle",
+      "colour": "brown",
+      "skin": "light",
+      "does": "standing",
+      "looks": [
+       "long beard",
+       "brown hair",
+       "armour",
+       "round iron helmet"
+      ],
+      "holds": "lantern"
+     }
+    ],
+    "say": "Two old men are murdered, and the Watch finds clay on a floor. So Angua and her new colleague Cheery go to a slaughterhouse to see Dorfl. He's a golem, made of clay, and answers on a slate."
+   }
+  ]
+ },
+ "bc9961c8-befd-50aa-ae7b-b1cc40f40226": {
+  "openings": [
+   {
+    "place": "old street",
+    "time": "night",
+    "weather": "snow",
+    "things": [
+     {
+      "what": "printing press",
+      "at": "middle",
+      "large": true
+     }
+    ],
+    "people": [
+     {
+      "who": "William",
+      "what": "young man",
+      "at": "left",
+      "colour": "brown",
+      "skin": "light",
+      "does": "falling",
+      "looks": [
+       "parted hair",
+       "brown hair",
+       "thin",
+       "coat"
+      ],
+      "feels": "amazed"
+     },
+     {
+      "who": "Goodmountain",
+      "what": "dwarf",
+      "at": "right",
+      "colour": "teal",
+      "skin": "light",
+      "does": "pushing",
+      "looks": [
+       "round iron helmet",
+       "long beard",
+       "red hair",
+       "apron"
+      ]
+     },
+     {
+      "who": "another dwarf",
+      "what": "dwarf",
+      "at": "middle",
+      "colour": "purple",
+      "skin": "light",
+      "does": "pushing",
+      "looks": [
+       "round iron helmet",
+       "long beard",
+       "grey hair",
+       "tunic"
+      ],
+      "far": true,
+      "faces": "left"
+     }
+    ],
+    "say": "William de Worde writes news letters for rich people far away. One night in the snow some dwarfs push a printing press through the city, and it hits him so hard that he has an R on his forehead."
+   },
+   {
+    "place": "printing shed",
+    "time": "day",
+    "weather": "snow",
+    "things": [
+     {
+      "what": "printing press",
+      "at": "middle",
+      "large": true
+     }
+    ],
+    "people": [
+     {
+      "who": "William",
+      "what": "young man",
+      "at": "left",
+      "colour": "brown",
+      "skin": "light",
+      "does": "standing",
+      "looks": [
+       "parted hair",
+       "brown hair",
+       "thin",
+       "coat"
+      ],
+      "feels": "afraid"
+     },
+     {
+      "who": "Goodmountain",
+      "what": "dwarf",
+      "at": "middle",
+      "colour": "teal",
+      "skin": "light",
+      "does": "standing",
+      "looks": [
+       "long beard",
+       "red hair",
+       "apron",
+       "round iron helmet"
+      ],
+      "far": true
+     },
+     {
+      "who": "Lord Vetinari",
+      "what": "man",
+      "at": "right",
+      "colour": "black",
+      "skin": "light",
+      "does": "studying",
+      "looks": [
+       "pointed beard",
+       "black hair",
+       "short hair",
+       "thin",
+       "tall",
+       "robe"
+      ],
+      "holds": "walking stick"
+     }
+    ],
+    "say": "The dwarfs print his letter for him in a shed behind a pub. Lord Vetinari, who rules the city, drops in to ask if there's anything occult about the press. If there is, he'll blame William."
+   },
+   {
+    "place": "counting-house",
+    "time": "night",
+    "weather": "snow",
+    "things": [
+     {
+      "what": "flash camera",
+      "at": "left"
+     }
+    ],
+    "people": [
+     {
+      "who": "Otto",
+      "what": "man",
+      "at": "middle",
+      "colour": "black",
+      "skin": "light",
+      "does": "arms up",
+      "looks": [
+       "parted hair",
+       "black hair",
+       "glasses",
+       "thin",
+       "cloak",
+       "waistcoat"
+      ],
+      "feels": "shouting",
+      "faces": "left"
+     },
+     {
+      "who": "Sacharissa",
+      "what": "young woman",
+      "at": "right",
+      "colour": "blue",
+      "skin": "light",
+      "does": "frightened",
+      "looks": [
+       "pinned up hair",
+       "blond hair",
+       "long dress"
+      ]
+     }
+    ],
+    "say": "Out of it comes a newspaper, with Sacharissa to find the stories and Otto to take the pictures. Otto is a vampire. Every flash makes him shriek with pain, but he won't give up."
+   }
+  ]
+ },
+ "477e5a52-a824-58ff-accd-c1c1438d31cb": {
+  "openings": [
+   {
+    "place": "starship bridge",
+    "time": "night",
+    "weather": "clear",
+    "things": [],
+    "people": [
+     {
+      "who": "Arthur Dent",
+      "what": "man",
+      "colour": "red",
+      "skin": "light",
+      "looks": [
+       "short hair",
+       "brown hair",
+       "dressing gown",
+       "tall"
+      ],
+      "at": "left",
+      "does": "sitting",
+      "holds": "cup",
+      "feels": "sad"
+     }
+    ],
+    "say": "All that Arthur Dent wants is a real cup of tea. He explains it to the spaceship's drinks machine, which calls in the ship's computer to help. When the Vogons attack, it's still thinking about tea."
+   },
+   {
+    "place": "corridor",
+    "time": "day",
+    "weather": "clear",
+    "things": [
+     {
+      "what": "tank",
+      "at": "right",
+      "colour": "black",
+      "large": true
+     }
+    ],
+    "people": [
+     {
+      "who": "Marvin",
+      "what": "robot",
+      "at": "left",
+      "colour": "white",
+      "does": "standing",
+      "feels": "sad"
+     }
+    ],
+    "say": "Zaphod, who used to be President of the Galaxy, leaves Marvin the robot behind to stop a tank. When it hears that Marvin was given no weapon, it's so angry for him that it shoots at the walls."
+   },
+   {
+    "place": "night club",
+    "time": "night",
+    "weather": "clear",
+    "things": [
+     {
+      "what": "cow",
+      "at": "right",
+      "colour": "brown",
+      "large": true
+     }
+    ],
+    "people": [
+     {
+      "who": "Arthur Dent",
+      "what": "man",
+      "colour": "red",
+      "skin": "light",
+      "looks": [
+       "short hair",
+       "brown hair",
+       "dressing gown",
+       "tall"
+      ],
+      "at": "middle",
+      "does": "at a table",
+      "feels": "afraid"
+     }
+    ],
+    "say": "They ask for the nearest place to eat, and land in the restaurant at the end of time. The dish of the day walks up to the table and offers them its shoulder. Arthur asks for a green salad."
+   }
+  ]
+ },
+ "4b4d1f58-8a09-50b8-ab2c-95391a132070": {
+  "openings": [
+   {
+    "place": "tent",
+    "time": "day",
+    "weather": "clear",
+    "things": [],
+    "people": [
+     {
+      "who": "Kaladin",
+      "what": "man",
+      "colour": "blue",
+      "skin": "brown",
+      "looks": [
+       "long hair",
+       "black hair",
+       "uniform",
+       "tall"
+      ],
+      "at": "left",
+      "does": "sitting",
+      "feels": "sad"
+     },
+     {
+      "who": "the tattooist",
+      "what": "woman",
+      "at": "right",
+      "colour": "green",
+      "skin": "brown",
+      "does": "reaching out",
+      "holds": "pen",
+      "looks": [
+       "bun",
+       "black hair",
+       "long dress",
+       "stout"
+      ]
+     }
+    ],
+    "say": "Kaladin was a slave, and now he's captain of the prince's guard. His men have tattoos put over their slave marks, and they say freedom. But the ink runs off Kaladin's skin, and his marks are back."
+   },
+   {
+    "place": "arena",
+    "time": "day",
+    "weather": "clear",
+    "things": [],
+    "people": [
+     {
+      "who": "Adolin",
+      "what": "knight",
+      "at": "left",
+      "colour": "blue",
+      "skin": "light",
+      "does": "fighting",
+      "holds": "sword",
+      "looks": [
+       "armour",
+       "blond hair",
+       "tousled hair",
+       "bare head"
+      ]
+     },
+     {
+      "who": "his opponent",
+      "what": "knight",
+      "at": "right",
+      "colour": "grey",
+      "skin": "light",
+      "does": "collapsing",
+      "looks": [
+       "knight’s helmet",
+       "armour"
+      ]
+     }
+    ],
+    "say": "Adolin, the prince's son, fights a duel to win a magic sword. He could do it beautifully. He hammers away like a smith instead, so that the others will call it luck and take him on as well."
+   },
+   {
+    "place": "broken plain",
+    "time": "day",
+    "weather": "clear",
+    "things": [
+     {
+      "what": "covered wagon",
+      "at": "left"
+     }
+    ],
+    "people": [
+     {
+      "who": "Shallan",
+      "what": "young woman",
+      "colour": "blue",
+      "skin": "light",
+      "looks": [
+       "long hair",
+       "red hair",
+       "long dress",
+       "barefoot"
+      ],
+      "at": "left",
+      "does": "pointing",
+      "feels": "stern"
+     },
+     {
+      "who": "Kaladin",
+      "what": "man",
+      "colour": "blue",
+      "skin": "brown",
+      "looks": [
+       "long hair",
+       "black hair",
+       "uniform",
+       "tall",
+       "barefoot"
+      ],
+      "at": "right",
+      "does": "standing",
+      "holds": "pair of boots",
+      "feels": "angry"
+     }
+    ],
+    "say": "Shallan is to marry Adolin, whom she's never met. On the way there she plays a foreign princess, for practice, and orders a captain to give her his boots. It's Kaladin, and he hands them over."
+   }
+  ]
+ },
+ "646b31ff-1966-5e9b-8761-d097291c6357": {
+  "openings": [
+   {
+    "place": "ruined splendid city",
+    "time": "dawn",
+    "weather": "cloudy",
+    "things": [],
+    "people": [
+     {
+      "who": "Raoden",
+      "what": "young man",
+      "skin": "light",
+      "at": "right",
+      "colour": "white",
+      "does": "running",
+      "feels": "afraid",
+      "holds": "basket",
+      "looks": [
+       "bald",
+       "grey skin",
+       "robe"
+      ]
+     },
+     {
+      "who": "a hungry man",
+      "what": "man",
+      "at": "left",
+      "colour": "brown",
+      "skin": "light",
+      "does": "running",
+      "looks": [
+       "bald",
+       "grey skin",
+       "rags",
+       "thin"
+      ]
+     }
+    ],
+    "say": "Prince Raoden wakes up grey and blotched, without a heartbeat. Whoever that happens to counts as dead, and is shut up in Elantris with a basket of food. The starving people inside come after it."
+   },
+   {
+    "place": "ballroom",
+    "time": "day",
+    "weather": "clear",
+    "things": [],
+    "people": [
+     {
+      "who": "Sarene",
+      "what": "young woman",
+      "colour": "black",
+      "skin": "light",
+      "looks": [
+       "long hair",
+       "blond hair",
+       "tall",
+       "thin",
+       "gown"
+      ],
+      "at": "left",
+      "does": "painting at an easel"
+     },
+     {
+      "who": "the king",
+      "what": "king",
+      "at": "right",
+      "colour": "purple",
+      "skin": "light",
+      "does": "pointing",
+      "feels": "angry",
+      "looks": [
+       "short hair",
+       "grey hair",
+       "crown",
+       "royal robe"
+      ]
+     }
+    ],
+    "say": "His bride Sarene arrives to find that she's a widow. At court she plays the silly girl, so that nobody minds her listening. She paints a very bad picture right in front of the king, and won't move."
+   },
+   {
+    "place": "ruined splendid city",
+    "time": "day",
+    "weather": "clear",
+    "things": [
+     {
+      "what": "covered wagon",
+      "at": "left",
+      "far": true
+     }
+    ],
+    "people": [
+     {
+      "who": "Sarene",
+      "what": "young woman",
+      "colour": "black",
+      "skin": "light",
+      "looks": [
+       "long hair",
+       "blond hair",
+       "tall",
+       "thin",
+       "gown"
+      ],
+      "at": "middle",
+      "does": "stumbling",
+      "feels": "amazed",
+      "faces": "right"
+     },
+     {
+      "who": "Raoden",
+      "what": "young man",
+      "skin": "light",
+      "at": "right",
+      "colour": "brown",
+      "does": "reaching out",
+      "looks": [
+       "bald",
+       "grey skin",
+       "rags"
+      ]
+     }
+    ],
+    "say": "Sarene takes a wagon of food into Elantris, where nobody dares to go. She slips in the slime, and Raoden catches her. He knows that she's his wife, and for the sake of his people he can't tell her."
+   }
+  ]
+ },
+ "2aa18608-2f12-5ddb-8d37-e995f94635f6": {
+  "openings": [
+   {
+    "place": "stream",
+    "time": "day",
+    "weather": "clear",
+    "things": [
+     {
+      "what": "gentleman mole",
+      "at": "left",
+      "large": true
+     },
+     {
+      "what": "rowing boat",
+      "at": "middle",
+      "colour": "blue"
+     },
+     {
+      "what": "water vole",
+      "at": "right",
+      "large": true
+     }
+    ],
+    "people": [],
+    "say": "One fine morning the Mole gives up his spring-cleaning and digs his way out into the sun. He comes to a river, the first he's ever seen. The Water Rat lives there, and takes him out in his boat."
+   },
+   {
+    "place": "road",
+    "time": "day",
+    "weather": "clear",
+    "things": [
+     {
+      "what": "caravan in the ditch",
+      "at": "left"
+     },
+     {
+      "what": "toad in the road",
+      "at": "right",
+      "large": true
+     }
+    ],
+    "people": [],
+    "say": "Toad takes the two of them travelling in his yellow caravan. A motor-car roars past, and the caravan lands in the ditch. Toad just sits in the road and gazes after the car, as happy as can be."
+   },
+   {
+    "place": "forest",
+    "time": "night",
+    "weather": "snow",
+    "things": [
+     {
+      "what": "badger",
+      "at": "left"
+     },
+     {
+      "what": "house door",
+      "at": "left",
+      "colour": "green"
+     },
+     {
+      "what": "gentleman mole",
+      "at": "middle"
+     },
+     {
+      "what": "water vole",
+      "at": "right"
+     }
+    ],
+    "people": [],
+    "say": "Lost in the snow in the Wild Wood, the Mole cuts his leg on a door-scraper. The Rat is delighted: a scraper means a door. He digs like mad and finds it, and gruff old Mr Badger lets them in."
+   }
+  ]
+ },
+ "253659c3-6507-543b-a3cc-4469e63f50fe": {
+  "openings": [
+   {
+    "place": "castle hall",
+    "time": "night",
+    "weather": "clear",
+    "things": [],
+    "people": [
+     {
+      "who": "King Shrewd",
+      "what": "old man",
+      "at": "left",
+      "colour": "white",
+      "skin": "light",
+      "does": "reaching out",
+      "looks": [
+       "grey hair",
+       "beard",
+       "nightshirt"
+      ],
+      "faces": "left"
+     },
+     {
+      "who": "the Fool",
+      "what": "jester",
+      "at": "middle",
+      "colour": "green",
+      "skin": "light",
+      "does": "pushing",
+      "looks": [
+       "white hair",
+       "motley",
+       "jester’s hat",
+       "thin"
+      ],
+      "feels": "afraid",
+      "faces": "left"
+     }
+    ],
+    "say": "Fitz is King Shrewd's secret assassin, and lies ill far away in the mountains. In a dream he is inside the old king's head. The king puts his hand in the fire, and the Fool has to pull it out."
+   },
+   {
+    "place": "market",
+    "time": "day",
+    "weather": "cloudy",
+    "things": [
+     {
+      "what": "wolf cub in a cage",
+      "at": "middle"
+     }
+    ],
+    "people": [
+     {
+      "who": "Fitz",
+      "what": "teenage boy",
+      "at": "left",
+      "colour": "blue",
+      "skin": "light",
+      "does": "reaching out",
+      "looks": [
+       "tousled hair",
+       "black hair",
+       "tunic"
+      ],
+      "feels": "sad",
+      "holds": "coins"
+     },
+     {
+      "who": "the trader",
+      "what": "man",
+      "at": "right",
+      "colour": "orange",
+      "skin": "light",
+      "does": "arguing",
+      "looks": [
+       "moustache",
+       "brown hair",
+       "hood",
+       "tunic",
+       "stout"
+      ]
+     }
+    ],
+    "say": "Once he's back at the castle, Fitz buys a starved young wolf out of a cage at the market. He means to feed him up and let him go, for nobody may know that he can talk with animals."
+   },
+   {
+    "place": "forest",
+    "time": "dusk",
+    "weather": "snow",
+    "things": [
+     {
+      "what": "wolf",
+      "at": "left"
+     }
+    ],
+    "people": [
+     {
+      "who": "Fitz",
+      "what": "teenage boy",
+      "at": "middle",
+      "colour": "blue",
+      "skin": "light",
+      "does": "sitting on the ground",
+      "looks": [
+       "tousled hair",
+       "black hair",
+       "tunic"
+      ],
+      "feels": "amazed"
+     }
+    ],
+    "say": "Leaving the wolf behind doesn't work. When Fitz is attacked in the snowy woods, the animal bursts in and saves him, then puts a cold nose to his cheek and says that his name is Nighteyes."
+   }
+  ]
+ },
+ "ae62fddb-dbd3-5725-9876-7eeb250522ec": {
+  "openings": [
+   {
+    "place": "southern harbour",
+    "time": "day",
+    "weather": "clear",
+    "things": [
+     {
+      "what": "living figurehead",
+      "at": "left",
+      "large": true
+     }
+    ],
+    "people": [
+     {
+      "who": "Brashen",
+      "what": "young man",
+      "at": "right",
+      "colour": "red",
+      "skin": "light",
+      "does": "standing",
+      "looks": [
+       "short hair",
+       "black hair",
+       "moustache",
+       "shirt"
+      ],
+      "feels": "amazed"
+     },
+     {
+      "who": "Althea",
+      "what": "young woman",
+      "at": "right",
+      "colour": "teal",
+      "skin": "light",
+      "does": "reaching out",
+      "looks": [
+       "black hair",
+       "shirt",
+       "long hair"
+      ],
+      "feels": "amazed",
+      "faces": "left"
+     }
+    ],
+    "say": "Althea's family has a ship of a wood that can come to life. Today it does: the carved woman on the bow opens her green eyes and speaks to her. But the ship goes to her sister, and not to her."
+   },
+   {
+    "place": "coast",
+    "time": "night",
+    "weather": "clear",
+    "things": [
+     {
+      "what": "blind ship on the beach",
+      "at": "right",
+      "large": true
+     }
+    ],
+    "people": [
+     {
+      "who": "Brashen",
+      "what": "young man",
+      "at": "left",
+      "colour": "red",
+      "skin": "light",
+      "does": "waving",
+      "looks": [
+       "short hair",
+       "black hair",
+       "moustache",
+       "shirt"
+      ],
+      "holds": "sack"
+     }
+    ],
+    "say": "Brashen is thrown off as well, and has nowhere to sleep. At night he calls to an old ship that lies chained up on the beach. That one can talk too. It's blind, but it knows his voice and lets him in."
+   },
+   {
+    "place": "ship’s deck",
+    "time": "day",
+    "weather": "cloudy",
+    "things": [
+     {
+      "what": "barrel",
+      "at": "right"
+     }
+    ],
+    "people": [
+     {
+      "who": "Althea",
+      "what": "young woman",
+      "at": "left",
+      "colour": "teal",
+      "skin": "light",
+      "does": "hauling",
+      "looks": [
+       "black hair",
+       "shirt",
+       "ponytail",
+       "cap"
+      ]
+     },
+     {
+      "who": "Brashen",
+      "what": "young man",
+      "at": "middle",
+      "colour": "red",
+      "skin": "light",
+      "does": "arms crossed",
+      "looks": [
+       "short hair",
+       "black hair",
+       "moustache",
+       "shirt"
+      ],
+      "feels": "stern"
+     }
+    ],
+    "say": "To prove she's a sailor, Althea dresses as a boy, calls herself Athel and signs on with a hunting ship to the cold north. Brashen turns out to be the mate there, and warns her not to get noticed."
+   }
+  ]
+ },
+ "e24545d6-c3e4-5058-a6fd-82a8db73a4a0": {
+  "openings": [
+   {
+    "place": "cave",
+    "time": "dusk",
+    "weather": "clear",
+    "things": [
+     {
+      "what": "baboon",
+      "at": "middle",
+      "colour": "gold"
+     }
+    ],
+    "people": [
+     {
+      "who": "Ama",
+      "what": "girl",
+      "at": "left",
+      "colour": "red",
+      "skin": "brown",
+      "does": "standing",
+      "looks": [
+       "plaits",
+       "black hair",
+       "dress"
+      ],
+      "holds": "flowers"
+     },
+     {
+      "who": "Mrs Coulter",
+      "what": "woman",
+      "at": "middle",
+      "colour": "blue",
+      "skin": "light",
+      "does": "crouching",
+      "looks": [
+       "pinned up hair",
+       "black hair",
+       "coat"
+      ]
+     },
+     {
+      "who": "Lyra",
+      "what": "girl",
+      "at": "right",
+      "colour": "teal",
+      "skin": "light",
+      "does": "lying on straw asleep",
+      "looks": [
+       "long hair",
+       "brown hair"
+      ],
+      "feels": "asleep"
+     }
+    ],
+    "say": "In a cave in the Himalayas Mrs Coulter, with her golden monkey, keeps her daughter Lyra asleep. It's a spell, she tells Ama, a girl who brings them food and flowers. So Ama decides to find a cure."
+   },
+   {
+    "place": "island",
+    "time": "night",
+    "weather": "clear",
+    "things": [],
+    "people": [
+     {
+      "who": "Baruch",
+      "what": "angel",
+      "at": "left",
+      "colour": "white",
+      "skin": "light",
+      "does": "reaching out",
+      "looks": [
+       "wings",
+       "short hair",
+       "blond hair"
+      ]
+     },
+     {
+      "who": "Will",
+      "what": "boy",
+      "at": "middle",
+      "colour": "brown",
+      "skin": "light",
+      "does": "standing",
+      "looks": [
+       "short hair",
+       "black hair",
+       "cloak"
+      ]
+     },
+     {
+      "who": "Balthamos",
+      "what": "angel",
+      "at": "right",
+      "colour": "grey",
+      "skin": "light",
+      "does": "arms crossed",
+      "looks": [
+       "wings",
+       "short hair",
+       "brown hair"
+      ],
+      "feels": "stern"
+     }
+    ],
+    "say": "Will is looking for Lyra, with two angels who love each other. By moonlight Baruch kisses the boy goodbye and flies off with news for Lyra's father. Balthamos, who has a sharp tongue, stays on guard."
+   },
+   {
+    "place": "harbour",
+    "time": "day",
+    "weather": "cloudy",
+    "things": [
+     {
+      "what": "polar bear in armour",
+      "at": "left",
+      "large": true
+     }
+    ],
+    "people": [
+     {
+      "who": "Will",
+      "what": "boy",
+      "at": "right",
+      "colour": "brown",
+      "skin": "light",
+      "does": "standing",
+      "looks": [
+       "short hair",
+       "black hair",
+       "cloak"
+      ],
+      "holds": "knife"
+     }
+    ],
+    "say": "On the way he comes to a river town where bears and people are ready to fight over fuel. Will challenges Iorek, the king of the bears, who tells him he's as soft as an oyster without its shell."
+   }
+  ]
+ },
+ "95096f83-70b6-5bd3-acb5-f0ffeeae15ae": {
+  "openings": [
+   {
+    "place": "library",
+    "time": "day",
+    "weather": "snow",
+    "things": [],
+    "people": [
+     {
+      "who": "President Snow",
+      "what": "old man",
+      "at": "right",
+      "colour": "black",
+      "skin": "light",
+      "does": "in an armchair",
+      "looks": [
+       "short hair",
+       "white hair",
+       "suit",
+       "small"
+      ],
+      "holds": "book"
+     },
+     {
+      "who": "Katniss",
+      "what": "teenage girl",
+      "at": "left",
+      "colour": "brown",
+      "skin": "brown",
+      "does": "standing",
+      "looks": [
+       "plaits",
+       "black hair",
+       "coat"
+      ],
+      "feels": "afraid"
+     }
+    ],
+    "say": "Katniss got out of the Hunger Games with a trick, and some took it for rebellion. Now President Snow sits in her study with a book. On tour she has to look madly in love, or her family will pay."
+   },
+   {
+    "place": "small town",
+    "time": "day",
+    "weather": "clear",
+    "things": [],
+    "people": [
+     {
+      "who": "Katniss",
+      "what": "teenage girl",
+      "at": "left",
+      "colour": "orange",
+      "skin": "brown",
+      "does": "standing on a platform",
+      "looks": [
+       "plaits",
+       "black hair",
+       "dress"
+      ],
+      "feels": "sad"
+     },
+     {
+      "who": "an old man",
+      "what": "old man",
+      "at": "right",
+      "colour": "blue",
+      "skin": "dark",
+      "does": "three fingers up",
+      "looks": [
+       "short hair",
+       "white hair",
+       "dungarees"
+      ]
+     },
+     {
+      "who": "the people of District 11",
+      "what": "crowd with three fingers up",
+      "at": "middle",
+      "colour": "brown",
+      "skin": "dark",
+      "looks": [],
+      "far": true,
+      "faces": "left"
+     }
+    ],
+    "say": "The tour comes to the home of Rue, who died in the Games, and Katniss thanks the people for her. An old man whistles Rue's tune, and they all hold up three fingers, the farewell of Katniss's home."
+   },
+   {
+    "place": "forest",
+    "time": "day",
+    "weather": "snow",
+    "things": [],
+    "people": [
+     {
+      "who": "Katniss",
+      "what": "teenage girl",
+      "at": "left",
+      "colour": "brown",
+      "skin": "brown",
+      "does": "standing",
+      "looks": [
+       "plaits",
+       "black hair",
+       "coat"
+      ],
+      "holds": "bow"
+     },
+     {
+      "who": "Bonnie",
+      "what": "teenage girl",
+      "at": "right",
+      "colour": "white",
+      "skin": "light",
+      "does": "standing",
+      "looks": [
+       "uniform",
+       "blond hair",
+       "plaits"
+      ],
+      "holds": "crutch",
+      "far": true
+     },
+     {
+      "who": "Twill",
+      "what": "woman",
+      "at": "right",
+      "colour": "white",
+      "skin": "light",
+      "does": "reaching out",
+      "looks": [
+       "uniform",
+       "brown hair",
+       "bun"
+      ],
+      "holds": "compass",
+      "faces": "left"
+     }
+    ],
+    "say": "Back home, in the snowy woods, Katniss aims at two strangers in uniform. One of them holds out a cracker, and stamped on it is the mockingjay, the bird on the pin that she wore in the Games."
+   }
+  ]
+ },
+ "65303d36-fc12-575a-9d18-36a5243c0e32": {
+  "openings": [
+   {
+    "place": "graveyard",
+    "time": "night",
+    "weather": "fog",
+    "things": [],
+    "people": [
+     {
+      "who": "the Thiefmaker",
+      "what": "old man",
+      "at": "left",
+      "colour": "brown",
+      "skin": "light",
+      "does": "leading",
+      "holds": "candle",
+      "faces": "left",
+      "looks": [
+       "grey hair",
+       "long hair",
+       "thin",
+       "tunic"
+      ]
+     },
+     {
+      "who": "the orphans",
+      "what": "children",
+      "at": "right",
+      "colour": "blue",
+      "skin": "light",
+      "does": "walking",
+      "far": true,
+      "looks": [
+       "rags"
+      ]
+     },
+     {
+      "who": "Locke",
+      "what": "boy",
+      "at": "middle",
+      "colour": "grey",
+      "skin": "light",
+      "does": "walking",
+      "holds": "candle",
+      "looks": [
+       "tousled hair",
+       "brown hair",
+       "thin",
+       "rags",
+       "barefoot"
+      ]
+     }
+    ],
+    "say": "The Thiefmaker buys orphans, and teaches them to pick pockets. He leads thirty new ones up his graveyard hill by candlelight, and finds he has one more than he paid for. That's Locke."
+   },
+   {
+    "place": "glass cellar",
+    "time": "night",
+    "weather": "clear",
+    "things": [],
+    "people": [
+     {
+      "who": "Locke",
+      "what": "boy",
+      "at": "left",
+      "colour": "grey",
+      "skin": "light",
+      "does": "sitting",
+      "feels": "amazed",
+      "holds": "cup",
+      "looks": [
+       "tousled hair",
+       "brown hair",
+       "thin",
+       "rags",
+       "barefoot"
+      ]
+     },
+     {
+      "who": "Father Chains",
+      "what": "priest",
+      "at": "right",
+      "colour": "white",
+      "skin": "light",
+      "does": "sitting",
+      "holds": "goblet",
+      "looks": [
+       "stout",
+       "beard",
+       "brown hair",
+       "robe"
+      ]
+     }
+    ],
+    "say": "Locke steals so much that he's sold on to a blind priest who begs on the temple steps. The priest sees perfectly well. In the cellar he dines like a duke, and he teaches his boys to rob the rich."
+   },
+   {
+    "place": "venice",
+    "time": "day",
+    "weather": "clear",
+    "things": [],
+    "people": [
+     {
+      "who": "Locke",
+      "what": "young man",
+      "at": "middle",
+      "colour": "grey",
+      "skin": "light",
+      "does": "kneeling",
+      "feels": "afraid",
+      "looks": [
+       "short hair",
+       "brown hair",
+       "thin",
+       "coat"
+      ]
+     },
+     {
+      "who": "Calo",
+      "what": "young man",
+      "at": "left",
+      "colour": "brown",
+      "skin": "brown",
+      "does": "pushing",
+      "holds": "rope",
+      "faces": "right",
+      "looks": [
+       "black hair",
+       "short hair",
+       "hooked nose",
+       "shirt"
+      ]
+     },
+     {
+      "who": "the nobleman",
+      "what": "gentleman",
+      "at": "right",
+      "colour": "purple",
+      "skin": "brown",
+      "does": "running",
+      "holds": "sword",
+      "feels": "shouting",
+      "looks": [
+       "parted hair",
+       "black hair",
+       "cloak",
+       "tunic"
+      ],
+      "far": true
+     }
+    ],
+    "say": "Some years later Locke is being strangled in an alley, by his friend Calo. A rich nobleman is about to come by. Whoever saves a foreign merchant's life, Locke reckons, will trust him with money."
+   }
+  ]
+ },
+ "f2df794f-9aa7-532c-aa19-3b62a49604c6": {
+  "openings": [
+   {
+    "place": "stream",
+    "time": "night",
+    "weather": "clear",
+    "things": [
+     {
+      "what": "moon",
+      "at": "left",
+      "colour": "blue"
+     },
+     {
+      "what": "crescent moon",
+      "at": "right",
+      "colour": "white",
+      "far": true
+     }
+    ],
+    "people": [
+     {
+      "who": "Saevar",
+      "what": "man",
+      "at": "left",
+      "colour": "brown",
+      "skin": "light",
+      "does": "sitting on the ground",
+      "looks": [
+       "short hair",
+       "brown hair",
+       "beard",
+       "tunic"
+      ]
+     },
+     {
+      "who": "Prince Valentin",
+      "what": "man",
+      "at": "right",
+      "colour": "blue",
+      "skin": "light",
+      "does": "standing",
+      "looks": [
+       "long hair",
+       "black hair",
+       "cloak",
+       "tunic",
+       "tall"
+      ]
+     }
+    ],
+    "say": "Saevar is a sculptor, and tomorrow he has to fight a sorcerer's army. He sits up by the river with his prince. They won't live, they think, but at least the name of their country will."
+   },
+   {
+    "place": "ballroom",
+    "time": "day",
+    "weather": "clear",
+    "things": [],
+    "people": [
+     {
+      "who": "Devin",
+      "what": "young man",
+      "at": "left",
+      "colour": "green",
+      "skin": "light",
+      "does": "reaching out",
+      "feels": "shouting",
+      "looks": [
+       "curls",
+       "brown hair",
+       "small",
+       "tunic"
+      ]
+     },
+     {
+      "who": "the duke's son",
+      "what": "gentleman",
+      "at": "right",
+      "colour": "purple",
+      "skin": "light",
+      "does": "crying",
+      "looks": [
+       "parted hair",
+       "black hair",
+       "painted face",
+       "robe"
+      ]
+     }
+    ],
+    "say": "Long after that battle Devin sings for a living, with a travelling company. A duke needs music for his funeral, and when Devin sings, one of the sons, all scent and painted eyes, starts to cry."
+   },
+   {
+    "place": "forest",
+    "time": "night",
+    "weather": "clear",
+    "things": [
+     {
+      "what": "moon",
+      "at": "left",
+      "colour": "blue"
+     },
+     {
+      "what": "crescent moon",
+      "at": "middle",
+      "colour": "white",
+      "far": true
+     }
+    ],
+    "people": [
+     {
+      "who": "Devin",
+      "what": "young man",
+      "at": "left",
+      "colour": "green",
+      "skin": "light",
+      "does": "sitting on the ground",
+      "feels": "amazed",
+      "looks": [
+       "curls",
+       "brown hair",
+       "small",
+       "tunic"
+      ]
+     },
+     {
+      "who": "Baerd",
+      "what": "man",
+      "at": "right",
+      "colour": "brown",
+      "skin": "light",
+      "does": "talking",
+      "looks": [
+       "short hair",
+       "blond hair",
+       "tunic",
+       "cloak"
+      ]
+     }
+    ],
+    "say": "It's an old tune of his father's that gives Devin away. He was born in Tigana, Baerd tells him, and the sorcerer took that name out of the world. Only people from there can still hear it."
+   }
+  ]
+ },
+ "b8b1f169-933e-51ae-b23a-7e434e38a7d8": {
+  "openings": [
+   {
+    "place": "office",
+    "time": "day",
+    "weather": "cloudy",
+    "things": [],
+    "people": [
+     {
+      "who": "Harry",
+      "what": "man",
+      "at": "middle",
+      "colour": "black",
+      "skin": "light",
+      "does": "sitting",
+      "holds": "telephone",
+      "looks": [
+       "short hair",
+       "black hair",
+       "tall",
+       "thin",
+       "coat"
+      ]
+     }
+    ],
+    "say": "Harry Dresden is the only wizard in the Chicago phone book, and he's behind with the rent. Then two people ring. A wife has lost her husband, and the police have a murder nobody can explain."
+   },
+   {
+    "place": "stream",
+    "time": "night",
+    "weather": "clear",
+    "things": [
+     {
+      "what": "tiny fairy",
+      "at": "middle"
+     }
+    ],
+    "people": [
+     {
+      "who": "Harry",
+      "what": "man",
+      "at": "left",
+      "colour": "black",
+      "skin": "light",
+      "does": "crouching",
+      "feels": "amazed",
+      "looks": [
+       "short hair",
+       "black hair",
+       "tall",
+       "thin",
+       "coat"
+      ]
+     },
+     {
+      "who": "Morgan",
+      "what": "man",
+      "at": "right",
+      "colour": "grey",
+      "skin": "light",
+      "does": "standing",
+      "holds": "sword",
+      "feels": "angry",
+      "looks": [
+       "ponytail",
+       "brown hair",
+       "tall",
+       "coat"
+      ],
+      "faces": "left"
+     }
+    ],
+    "say": "Harry goes looking for the husband by a lake at midnight, and puts out bread, milk and honey for a fairy who may know more. But Morgan comes, with a sword. He's sure that Harry is the murderer."
+   },
+   {
+    "place": "cellar",
+    "time": "night",
+    "weather": "clear",
+    "things": [
+     {
+      "what": "cauldron",
+      "at": "middle"
+     },
+     {
+      "what": "candle",
+      "at": "right"
+     }
+    ],
+    "people": [
+     {
+      "who": "Harry",
+      "what": "man",
+      "at": "left",
+      "colour": "black",
+      "skin": "light",
+      "does": "talking",
+      "holds": "glowing skull",
+      "looks": [
+       "short hair",
+       "black hair",
+       "tall",
+       "thin",
+       "coat"
+      ]
+     }
+    ],
+    "say": "Under his flat Harry brews himself a potion to escape with. Bob, a spirit who lives in a skull, knows the recipe, but he won't help unless Harry makes a love potion as well."
+   }
+  ]
+ },
+ "2cc8849c-bb57-5a75-86e2-89e82432709d": {
+  "openings": [
+   {
+    "place": "barn inside",
+    "time": "night",
+    "weather": "clear",
+    "things": [],
+    "people": [
+     {
+      "who": "Perrin",
+      "what": "young man",
+      "at": "right",
+      "colour": "gold",
+      "skin": "light",
+      "does": "reaching out",
+      "feels": "sad",
+      "looks": [
+       "tousled hair",
+       "brown hair",
+       "beard",
+       "stout",
+       "tunic"
+      ]
+     },
+     {
+      "who": "Noam",
+      "what": "man",
+      "at": "left",
+      "colour": "grey",
+      "skin": "light",
+      "does": "crawling",
+      "faces": "left",
+      "looks": [
+       "tousled hair",
+       "long hair",
+       "brown hair",
+       "rags",
+       "barefoot"
+      ]
+     }
+    ],
+    "say": "Perrin's friend Rand, the Dragon Reborn, has run off alone, and Perrin goes after him. Behind an inn a man is locked up who thinks he's a wolf. Perrin hears wolves too, and he opens the cage."
+   },
+   {
+    "place": "unlit hall",
+    "time": "night",
+    "weather": "clear",
+    "things": [],
+    "people": [
+     {
+      "who": "Mat",
+      "what": "young man",
+      "at": "left",
+      "colour": "green",
+      "skin": "light",
+      "does": "in bed",
+      "feels": "shouting",
+      "holds": "knife",
+      "looks": [
+       "tousled hair",
+       "brown hair",
+       "thin",
+       "coat"
+      ]
+     },
+     {
+      "who": "Siuan",
+      "what": "young woman",
+      "at": "middle",
+      "colour": "blue",
+      "skin": "light",
+      "does": "reaching out",
+      "feels": "stern",
+      "holds": "wand",
+      "looks": [
+       "bob",
+       "black hair",
+       "long dress"
+      ]
+     },
+     {
+      "who": "one of the women",
+      "what": "woman",
+      "at": "right",
+      "colour": "green",
+      "skin": "light",
+      "does": "reaching out",
+      "looks": [
+       "loose hair",
+       "brown hair",
+       "long dress"
+      ]
+     }
+    ],
+    "say": "Far away their friend Mat can't let go of a cursed dagger, and it's killing him. In the White Tower the women who do magic break its hold, while he yells in a language that died out ages ago."
+   },
+   {
+    "place": "castle",
+    "time": "day",
+    "weather": "clear",
+    "things": [],
+    "people": [
+     {
+      "who": "Mat",
+      "what": "young man",
+      "at": "middle",
+      "colour": "green",
+      "skin": "light",
+      "does": "hitting",
+      "holds": "staff",
+      "looks": [
+       "tousled hair",
+       "brown hair",
+       "thin",
+       "coat"
+      ]
+     },
+     {
+      "who": "Galad",
+      "what": "young man",
+      "at": "left",
+      "colour": "white",
+      "skin": "light",
+      "does": "fighting",
+      "holds": "sword",
+      "looks": [
+       "short hair",
+       "black hair",
+       "tall",
+       "shirt"
+      ]
+     },
+     {
+      "who": "Gawyn",
+      "what": "young man",
+      "at": "right",
+      "colour": "red",
+      "skin": "light",
+      "does": "fighting",
+      "holds": "sword",
+      "looks": [
+       "short hair",
+       "blond hair",
+       "shirt"
+      ]
+     }
+    ],
+    "say": "Mat can hardly stand yet, and he needs money. So he bets two young swordsmen that he'll beat them both with a stick. The best swordsman ever, says their teacher, lost only once, to a farmer with one."
+   }
+  ]
+ },
+ "4c2927ee-5d31-5957-a603-21a5f257fe3d": {
+  "openings": [
+   {
+    "say": "In the city of the Elves stands a tree with blood-red leaves. While it lives, the Demons stay shut away. One morning it speaks inside the head of young Lauren, who looks after it, and says it's dying.",
+    "place": "forest",
+    "time": "dawn",
+    "weather": "clear",
+    "things": [
+     {
+      "what": "tree",
+      "at": "middle",
+      "colour": "red",
+      "large": true
+     }
+    ],
+    "people": [
+     {
+      "who": "Lauren",
+      "what": "young man",
+      "at": "left",
+      "colour": "white",
+      "skin": "light",
+      "does": "reaching out",
+      "feels": "amazed",
+      "looks": [
+       "short hair",
+       "red hair",
+       "robe"
+      ]
+     }
+    ]
+   },
+   {
+    "say": "The tree needs Amberle, who ran away from it. Allanon the Druid finds her, and so do Demon wolves. He throws blue fire at them while Wil, a healer's pupil, gets her onto a horse and away to the river.",
+    "place": "river",
+    "time": "night",
+    "weather": "clear",
+    "things": [
+     {
+      "what": "wolf",
+      "at": "middle",
+      "colour": "black"
+     }
+    ],
+    "people": [
+     {
+      "who": "Wil and Amberle",
+      "what": "two on horseback",
+      "at": "left",
+      "colour": "green, purple",
+      "skin": "light",
+      "looks": [
+       "blond hair",
+       "tunic",
+       "headscarf",
+       "dress"
+      ],
+      "faces": "left"
+     },
+     {
+      "who": "Allanon",
+      "what": "man",
+      "colour": "black",
+      "skin": "light",
+      "looks": [
+       "long hair",
+       "black hair",
+       "pointed beard",
+       "robe",
+       "tall"
+      ],
+      "at": "right",
+      "does": "standing",
+      "holds": "blue fire",
+      "feels": "stern"
+     }
+    ]
+   },
+   {
+    "say": "Now it's just the two of them, and they hardly know each other. Wil soon has fish for supper. His three blue stones are said to be magic, but he's never tried them and Amberle doesn't believe in them.",
+    "place": "stream",
+    "time": "dusk",
+    "weather": "clear",
+    "things": [
+     {
+      "what": "campfire",
+      "at": "middle"
+     },
+     {
+      "what": "fishing rod",
+      "at": "left"
+     }
+    ],
+    "people": [
+     {
+      "who": "Wil",
+      "what": "young man",
+      "colour": "green",
+      "skin": "light",
+      "looks": [
+       "short hair",
+       "blond hair",
+       "tunic"
+      ],
+      "at": "left",
+      "does": "reaching out",
+      "holds": "jewel"
+     },
+     {
+      "who": "Amberle",
+      "what": "young woman",
+      "colour": "purple",
+      "skin": "light",
+      "looks": [
+       "long hair",
+       "brown hair",
+       "small",
+       "thin",
+       "long dress"
+      ],
+      "at": "right",
+      "does": "arms crossed",
+      "feels": "stern"
+     }
+    ]
+   }
+  ]
+ },
+ "f5a82b77-bb86-538d-b0a3-f8e6ef37aea9": {
+  "openings": [
+   {
+    "say": "On a square in Seville, in the blazing sun, Ensei Tankado sinks to the ground with a pain in his chest. He holds his gold ring up to the strangers who bend over him, and nobody understands why.",
+    "place": "square in seville",
+    "time": "day",
+    "weather": "clear",
+    "things": [],
+    "people": [
+     {
+      "who": "Ensei Tankado",
+      "what": "man",
+      "at": "middle",
+      "colour": "white",
+      "skin": "brown",
+      "does": "sitting on the ground",
+      "holds": "ring",
+      "looks": [
+       "short hair",
+       "black hair",
+       "shirt",
+       "thin"
+      ]
+     },
+     {
+      "who": "a stranger",
+      "what": "old man",
+      "at": "right",
+      "colour": "blue",
+      "skin": "light",
+      "does": "crouching",
+      "feels": "amazed",
+      "looks": [
+       "balding",
+       "grey hair",
+       "shirt"
+      ]
+     },
+     {
+      "who": "another stranger",
+      "what": "woman",
+      "at": "left",
+      "colour": "red",
+      "skin": "light",
+      "does": "frightened",
+      "looks": [
+       "pinned up hair",
+       "black hair",
+       "dress"
+      ]
+     }
+    ]
+   },
+   {
+    "say": "Susan Fletcher breaks codes for the NSA in America. One Saturday her commander calls her in. Their secret computer opens any message in minutes, but one of Tankado's has held it up for fifteen hours.",
+    "place": "computer hall",
+    "time": "day",
+    "weather": "clear",
+    "things": [],
+    "people": [
+     {
+      "who": "Susan Fletcher",
+      "what": "woman",
+      "at": "left",
+      "colour": "teal",
+      "skin": "light",
+      "does": "standing",
+      "feels": "amazed",
+      "looks": [
+       "long hair",
+       "brown hair",
+       "blouse"
+      ]
+     },
+     {
+      "who": "Commander Strathmore",
+      "what": "man",
+      "at": "right",
+      "colour": "grey",
+      "skin": "light",
+      "does": "pointing",
+      "feels": "stern",
+      "looks": [
+       "balding",
+       "grey hair",
+       "suit"
+      ]
+     }
+    ]
+   },
+   {
+    "say": "The ring may hold the key. So Susan's fiancé David Becker, a language professor, is sent to the morgue in Seville for the dead man's things. On the sunburnt finger he finds only a pale line.",
+    "place": "mortuary",
+    "time": "day",
+    "weather": "clear",
+    "things": [],
+    "people": [
+     {
+      "who": "David Becker",
+      "what": "man",
+      "colour": "brown",
+      "skin": "light",
+      "looks": [
+       "short hair",
+       "brown hair",
+       "suit"
+      ],
+      "at": "left",
+      "does": "thinking",
+      "feels": "amazed"
+     },
+     {
+      "who": "the policeman",
+      "what": "policeman",
+      "at": "right",
+      "colour": "blue",
+      "skin": "light",
+      "does": "hands on hips",
+      "feels": "stern",
+      "looks": [
+       "short hair",
+       "black hair",
+       "moustache",
+       "peaked cap"
+      ]
+     }
+    ]
+   }
+  ]
+ },
+ "33d480a2-3270-5aa2-8470-6753f91fe854": {
+  "openings": [
+   {
+    "say": "Artemis Fowl is thirteen, a genius and a crook. The school counsellor is trying to find out what he feels when his phone rings. There's news of his father, whose ship was sunk two years ago.",
+    "place": "library",
+    "time": "day",
+    "weather": "clear",
+    "things": [],
+    "people": [
+     {
+      "who": "Artemis",
+      "what": "teenage boy",
+      "colour": "grey",
+      "skin": "light",
+      "looks": [
+       "parted hair",
+       "black hair",
+       "thin",
+       "suit"
+      ],
+      "at": "left",
+      "does": "in an armchair",
+      "holds": "phone",
+      "feels": "amazed"
+     },
+     {
+      "who": "the counsellor",
+      "what": "man",
+      "at": "right",
+      "colour": "green",
+      "skin": "light",
+      "does": "sitting",
+      "holds": "pen",
+      "looks": [
+       "short hair",
+       "brown hair",
+       "glasses",
+       "jersey"
+      ]
+     }
+    ]
+   },
+   {
+    "say": "Under the earth goblins are getting guns that run on human batteries. Holly Short of the fairy police suspects Artemis. His bodyguard is twice her size, but by magic she has him lay down his weapons.",
+    "place": "mansion hall",
+    "time": "night",
+    "weather": "clear",
+    "things": [
+     {
+      "what": "revolver",
+      "at": "middle"
+     }
+    ],
+    "people": [
+     {
+      "who": "Artemis",
+      "what": "teenage boy",
+      "colour": "grey",
+      "skin": "light",
+      "looks": [
+       "parted hair",
+       "black hair",
+       "thin",
+       "suit"
+      ],
+      "at": "left",
+      "does": "arms crossed"
+     },
+     {
+      "who": "Holly Short",
+      "what": "elf",
+      "at": "middle",
+      "far": true,
+      "colour": "green",
+      "skin": "brown",
+      "does": "pointing",
+      "faces": "right",
+      "feels": "stern",
+      "looks": [
+       "short hair",
+       "red hair",
+       "uniform"
+      ]
+     },
+     {
+      "who": "Butler",
+      "what": "man",
+      "at": "right",
+      "colour": "black",
+      "skin": "light",
+      "does": "arms up",
+      "looks": [
+       "bald",
+       "tall",
+       "stout",
+       "suit"
+      ]
+     }
+    ]
+   },
+   {
+    "say": "The fairies have a machine that reads in your eyes all you've ever seen, and it clears him. So he and Commander Root make a bargain. He'll hunt for the smuggler if they help him fetch his father.",
+    "place": "fairy police station",
+    "time": "night",
+    "weather": "clear",
+    "things": [],
+    "people": [
+     {
+      "who": "Artemis",
+      "what": "teenage boy",
+      "colour": "grey",
+      "skin": "light",
+      "looks": [
+       "parted hair",
+       "black hair",
+       "thin",
+       "suit"
+      ],
+      "at": "left",
+      "does": "reaching out"
+     },
+     {
+      "who": "Commander Root",
+      "what": "elf",
+      "at": "right",
+      "far": true,
+      "colour": "green",
+      "skin": "light",
+      "does": "reaching out",
+      "holds": "pipe",
+      "feels": "stern",
+      "looks": [
+       "short hair",
+       "grey hair",
+       "small",
+       "stout",
+       "uniform"
+      ]
+     }
+    ]
+   }
+  ]
+ },
+ "d86a3357-858e-5fa7-94e4-5d39c12e30ec": {
+  "openings": [
+   {
+    "say": "Jake and Father Callahan walk into a New York restaurant full of monsters, looking for their friend Susannah. Callahan holds up a little carved turtle, and the guests sink back into their chairs.",
+    "place": "night club",
+    "time": "night",
+    "weather": "clear",
+    "things": [],
+    "people": [
+     {
+      "who": "a guest",
+      "what": "man",
+      "at": "left",
+      "colour": "white",
+      "does": "sitting",
+      "looks": [
+       "bird’s head",
+       "shirt"
+      ],
+      "skin": "light"
+     },
+     {
+      "who": "Father Callahan",
+      "what": "priest",
+      "at": "middle",
+      "colour": "black",
+      "skin": "light",
+      "does": "standing on a chair",
+      "holds": "turtle",
+      "feels": "stern",
+      "looks": [
+       "short hair",
+       "grey hair"
+      ]
+     },
+     {
+      "who": "Jake",
+      "what": "boy",
+      "colour": "blue",
+      "skin": "light",
+      "looks": [
+       "tousled hair",
+       "blond hair",
+       "shirt"
+      ],
+      "at": "right",
+      "does": "standing",
+      "holds": "sack",
+      "feels": "afraid"
+     }
+    ]
+   },
+   {
+    "say": "Two more of their friends are in Maine, in 1977. Eddie needs an honest man, and rings one up. Roland, the last gunslinger, comes out of the shop with a sandwich that seems to be mostly mayonnaise.",
+    "place": "small town",
+    "time": "day",
+    "weather": "clear",
+    "things": [
+     {
+      "what": "telephone box",
+      "at": "left",
+      "colour": "grey"
+     }
+    ],
+    "people": [
+     {
+      "who": "Eddie",
+      "what": "young man",
+      "at": "left",
+      "colour": "brown",
+      "skin": "light",
+      "does": "listening",
+      "holds": "telephone",
+      "looks": [
+       "tousled hair",
+       "brown hair",
+       "flying jacket"
+      ]
+     },
+     {
+      "who": "Roland",
+      "what": "man",
+      "at": "right",
+      "colour": "blue",
+      "skin": "light",
+      "does": "walking",
+      "holds": "hamburger",
+      "looks": [
+       "long hair",
+       "grey hair",
+       "tall",
+       "thin",
+       "shirt",
+       "cowboy hat"
+      ]
+     }
+    ]
+   },
+   {
+    "say": "Now Jake has only his animal Oy with him, in a tunnel that makes your worst fear out of your own mind. He stands in a jungle, in front of a dinosaur from an old film. Oy sees an empty tunnel.",
+    "place": "jungle",
+    "time": "day",
+    "weather": "cloudy",
+    "things": [
+     {
+      "what": "tyrannosaurus",
+      "at": "left",
+      "large": true
+     },
+     {
+      "what": "billy-bumbler",
+      "at": "right"
+     }
+    ],
+    "people": [
+     {
+      "who": "Jake",
+      "what": "boy",
+      "colour": "blue",
+      "skin": "light",
+      "looks": [
+       "tousled hair",
+       "blond hair",
+       "shirt"
+      ],
+      "at": "right",
+      "does": "frightened"
+     }
+    ]
+   }
+  ]
+ }
+}

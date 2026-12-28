@@ -1,0 +1,221 @@
+{
+ "files": [
+  "app/src/popup/places/squares.ts",
+  "app/src/popup/places/index.ts",
+  "backend/src/shelf/ai/popup_words.json"
+ ],
+ "words": [
+  "square in seville",
+  "computer hall",
+  "potions classroom",
+  "battlements"
+ ],
+ "openings": {
+  "f5a82b77-bb86-538d-b0a3-f8e6ef37aea9": {
+   "1": {
+    "say": "On a square in Seville, in the blazing sun, Ensei Tankado sinks to the ground with a pain in his chest. He holds his gold ring up to the strangers who bend over him, and nobody understands why.",
+    "place": "square in seville",
+    "time": "day",
+    "weather": "clear",
+    "things": [],
+    "people": [
+     {
+      "who": "Ensei Tankado",
+      "what": "man",
+      "at": "middle",
+      "colour": "white",
+      "skin": "brown",
+      "does": "sitting on the ground",
+      "holds": "ring",
+      "looks": [
+       "short hair",
+       "black hair",
+       "shirt",
+       "thin"
+      ]
+     },
+     {
+      "who": "a stranger",
+      "what": "old man",
+      "at": "right",
+      "colour": "blue",
+      "skin": "light",
+      "does": "crouching",
+      "feels": "amazed",
+      "looks": [
+       "balding",
+       "grey hair",
+       "shirt"
+      ]
+     },
+     {
+      "who": "another stranger",
+      "what": "woman",
+      "at": "left",
+      "colour": "red",
+      "skin": "light",
+      "does": "frightened",
+      "looks": [
+       "pinned up hair",
+       "black hair",
+       "dress"
+      ]
+     }
+    ]
+   },
+   "2": {
+    "say": "Susan Fletcher breaks codes for the NSA in America. One Saturday her commander calls her in. Their secret computer opens any message in minutes, but one of Tankado's has held it up for fifteen hours.",
+    "place": "computer hall",
+    "time": "day",
+    "weather": "clear",
+    "things": [],
+    "people": [
+     {
+      "who": "Susan Fletcher",
+      "what": "woman",
+      "at": "left",
+      "colour": "teal",
+      "skin": "light",
+      "does": "standing",
+      "feels": "amazed",
+      "looks": [
+       "long hair",
+       "brown hair",
+       "blouse"
+      ]
+     },
+     {
+      "who": "Commander Strathmore",
+      "what": "man",
+      "at": "right",
+      "colour": "grey",
+      "skin": "light",
+      "does": "pointing",
+      "feels": "stern",
+      "looks": [
+       "balding",
+       "grey hair",
+       "suit"
+      ]
+     }
+    ]
+   }
+  },
+  "86c26e40-e390-509a-b15e-d5aaadb08e76": {
+   "2": {
+    "say": "Slughorn teaches potions at school now, and lends Harry a tattered old book. A Half-Blood Prince has scribbled tips in it, and with those Harry beats even Hermione, who sticks to the rules.",
+    "place": "potions classroom",
+    "time": "day",
+    "weather": "clear",
+    "things": [],
+    "people": [
+     {
+      "who": "Harry",
+      "what": "teenage boy",
+      "colour": "red",
+      "skin": "light",
+      "looks": [
+       "tousled hair",
+       "black hair",
+       "glasses",
+       "robe"
+      ],
+      "at": "left",
+      "does": "studying",
+      "holds": "open book"
+     },
+     {
+      "who": "Hermione",
+      "what": "teenage girl",
+      "colour": "blue",
+      "skin": "light",
+      "looks": [
+       "loose hair",
+       "brown hair",
+       "curls",
+       "robe"
+      ],
+      "at": "middle",
+      "does": "hands on hips",
+      "feels": "angry",
+      "faces": "left"
+     },
+     {
+      "who": "Slughorn",
+      "what": "old man",
+      "colour": "teal",
+      "skin": "light",
+      "looks": [
+       "bald",
+       "moustache",
+       "white hair",
+       "very stout",
+       "waistcoat"
+      ],
+      "at": "right",
+      "does": "hands behind the back",
+      "feels": "glad"
+     }
+    ]
+   }
+  },
+  "bc3324a5-5e34-464f-9741-390326a61b22": {
+   "1": {
+    "say": "Two nights running the dead king has walked past the guards in his armour. They've imagined it, says Horatio, who's been to university. Tonight he's out there with them, in the cold.",
+    "place": "battlements",
+    "time": "night",
+    "weather": "clear",
+    "people": [
+     {
+      "who": "the guard",
+      "what": "soldier",
+      "at": "left",
+      "does": "pointing",
+      "colour": "blue",
+      "skin": "light",
+      "looks": [
+       "short hair",
+       "brown hair",
+       "beard",
+       "helmet",
+       "tunic"
+      ],
+      "feels": "afraid",
+      "holds": "spear"
+     },
+     {
+      "who": "Horatio",
+      "what": "young man",
+      "at": "middle",
+      "does": "frightened",
+      "colour": "green",
+      "skin": "light",
+      "looks": [
+       "curls",
+       "brown hair",
+       "tunic",
+       "cloak"
+      ]
+     },
+     {
+      "who": "the dead king",
+      "what": "ghost",
+      "at": "right",
+      "does": "walking",
+      "colour": "white",
+      "skin": "light",
+      "looks": [
+       "long hair",
+       "white hair",
+       "beard",
+       "crown",
+       "armour"
+      ]
+     }
+    ],
+    "things": []
+   }
+  }
+ },
+ "notes": "Four places, no new things, so there is no squares.py and no row in popup-kit.txt. Left out of the openings because the place shows them now: the computer (Digital Fortress 2) and the two cauldrons (Half-Blood Prince 2). Hamlet 1 went from fog to clear, or the mist hides half of the wall. The dome of the computer hall is of glass from memory of the book, not from the research. popup_words.json is a snapshot: write it again (-u) after merging with the other worktrees."
+}

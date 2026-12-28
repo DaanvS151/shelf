@@ -1,0 +1,210 @@
+{
+ "files": [
+  "tools/popups/draw/animals.py",
+  "app/scripts/popup-kit.txt",
+  "app/src/popup/kit.json",
+  "backend/src/shelf/ai/popup_words.json",
+  "app/scripts/popup-things/gentleman-mole.svg",
+  "app/scripts/popup-things/water-vole.svg",
+  "app/scripts/popup-things/toad-in-the-road.svg",
+  "app/scripts/popup-things/badger.svg",
+  "app/scripts/popup-things/billy-bumbler.svg",
+  "app/scripts/popup-things/caravan-in-the-ditch.svg",
+  "app/scripts/popup-things/wolf-cub-in-a-cage.svg",
+  "app/scripts/popup-things/polar-bear-in-armour.svg"
+ ],
+ "words": [
+  "gentleman mole",
+  "water vole",
+  "toad in the road",
+  "badger",
+  "billy-bumbler",
+  "caravan in the ditch",
+  "wolf cub in a cage",
+  "polar bear in armour"
+ ],
+ "openings": {
+  "2aa18608-2f12-5ddb-8d37-e995f94635f6": {
+   "1": {
+    "place": "stream",
+    "time": "day",
+    "weather": "clear",
+    "things": [
+     {
+      "what": "gentleman mole",
+      "at": "left",
+      "large": true
+     },
+     {
+      "what": "rowing boat",
+      "at": "middle",
+      "colour": "blue"
+     },
+     {
+      "what": "water vole",
+      "at": "right",
+      "large": true
+     }
+    ],
+    "people": [],
+    "say": "One fine morning the Mole gives up his spring-cleaning and digs his way out into the sun. He comes to a river, the first he's ever seen. The Water Rat lives there, and takes him out in his boat."
+   },
+   "2": {
+    "place": "road",
+    "time": "day",
+    "weather": "clear",
+    "things": [
+     {
+      "what": "caravan in the ditch",
+      "at": "left"
+     },
+     {
+      "what": "toad in the road",
+      "at": "right",
+      "large": true
+     }
+    ],
+    "people": [],
+    "say": "Toad takes the two of them travelling in his yellow caravan. A motor-car roars past, and the caravan lands in the ditch. Toad just sits in the road and gazes after the car, as happy as can be."
+   },
+   "3": {
+    "place": "forest",
+    "time": "night",
+    "weather": "snow",
+    "things": [
+     {
+      "what": "badger",
+      "at": "left"
+     },
+     {
+      "what": "house door",
+      "at": "left",
+      "colour": "green"
+     },
+     {
+      "what": "gentleman mole",
+      "at": "middle"
+     },
+     {
+      "what": "water vole",
+      "at": "right"
+     }
+    ],
+    "people": [],
+    "say": "Lost in the snow in the Wild Wood, the Mole cuts his leg on a door-scraper. The Rat is delighted: a scraper means a door. He digs like mad and finds it, and gruff old Mr Badger lets them in."
+   }
+  },
+  "253659c3-6507-543b-a3cc-4469e63f50fe": {
+   "2": {
+    "place": "market",
+    "time": "day",
+    "weather": "cloudy",
+    "things": [
+     {
+      "what": "wolf cub in a cage",
+      "at": "middle"
+     }
+    ],
+    "people": [
+     {
+      "who": "Fitz",
+      "what": "teenage boy",
+      "at": "left",
+      "colour": "blue",
+      "skin": "light",
+      "does": "reaching out",
+      "looks": [
+       "tousled hair",
+       "black hair",
+       "tunic"
+      ],
+      "feels": "sad",
+      "holds": "coins"
+     },
+     {
+      "who": "the trader",
+      "what": "man",
+      "at": "right",
+      "colour": "orange",
+      "skin": "light",
+      "does": "arguing",
+      "looks": [
+       "moustache",
+       "brown hair",
+       "hood",
+       "tunic",
+       "stout"
+      ]
+     }
+    ],
+    "say": "Once he's back at the castle, Fitz buys a starved young wolf out of a cage at the market. He means to feed him up and let him go, for nobody may know that he can talk with animals."
+   }
+  },
+  "e24545d6-c3e4-5058-a6fd-82a8db73a4a0": {
+   "3": {
+    "place": "harbour",
+    "time": "day",
+    "weather": "cloudy",
+    "things": [
+     {
+      "what": "polar bear in armour",
+      "at": "left",
+      "large": true
+     }
+    ],
+    "people": [
+     {
+      "who": "Will",
+      "what": "boy",
+      "at": "right",
+      "colour": "brown",
+      "skin": "light",
+      "does": "standing",
+      "looks": [
+       "short hair",
+       "black hair",
+       "cloak"
+      ],
+      "holds": "knife"
+     }
+    ],
+    "say": "On the way he comes to a river town where bears and people are ready to fight over fuel. Will challenges Iorek, the king of the bears, who tells him he's as soft as an oyster without its shell."
+   }
+  },
+  "d86a3357-858e-5fa7-94e4-5d39c12e30ec": {
+   "3": {
+    "say": "Now Jake has only his animal Oy with him, in a tunnel that makes your worst fear out of your own mind. He stands in a jungle, in front of a dinosaur from an old film. Oy sees an empty tunnel.",
+    "place": "jungle",
+    "time": "day",
+    "weather": "cloudy",
+    "things": [
+     {
+      "what": "tyrannosaurus",
+      "at": "left",
+      "large": true
+     },
+     {
+      "what": "billy-bumbler",
+      "at": "right"
+     }
+    ],
+    "people": [
+     {
+      "who": "Jake",
+      "what": "boy",
+      "colour": "blue",
+      "skin": "light",
+      "looks": [
+       "tousled hair",
+       "blond hair",
+       "shirt"
+      ],
+      "at": "right",
+      "does": "frightened"
+     }
+    ]
+   }
+  }
+ },
+ "notes": "\"badger\" is taken off the hedgehog's other words. Mole, vole, toad and badger are cut as large as children, so that they can carry a scene; plain \"mole\" and \"toad\" are still the hedgehog and the frog. The Wind in the Willows: opening 2 has no car, since it always stood across the caravan's lost wheel; opening 3 has new words, for Mr Badger to be there. The check asks to look at \"Wild\" as a misspelt \"Wind\", as it did before; it is right. draw/ (pen.py, kit.sh, README.md, wave1.py) is not in git in this worktree."
+}

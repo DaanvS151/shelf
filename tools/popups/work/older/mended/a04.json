@@ -1,0 +1,1333 @@
+{
+ "66a3ba86-339f-40e5-8a26-57e3db1ff652": {
+  "title": "The Age of Innocence",
+  "openings": [
+   {
+    "say": "The whole ballroom has just heard that Newland Archer is marrying May Welland. Among the tree ferns in the conservatory she asks if he's told her cousin Ellen, who has stayed at home.",
+    "place": "glasshouse",
+    "time": "night",
+    "weather": "clear",
+    "people": [
+     {
+      "who": "Newland Archer",
+      "what": "gentleman",
+      "at": "left",
+      "does": "standing",
+      "looks": [
+       "parted hair",
+       "black hair",
+       "moustache",
+       "suit"
+      ],
+      "colour": "black",
+      "skin": "light",
+      "feels": "glad"
+     },
+     {
+      "who": "May Welland",
+      "what": "young woman",
+      "at": "right",
+      "does": "talking",
+      "looks": [
+       "pinned up hair",
+       "blond hair",
+       "gown"
+      ],
+      "colour": "white",
+      "skin": "light",
+      "holds": "flowers",
+      "feels": "glad"
+     }
+    ],
+    "things": []
+   },
+   {
+    "say": "The cousin, Ellen Olenska, has left her husband in Europe, and that isn't done. When the family gives a dinner for her, nearly everyone is so very sorry not to be able to come.",
+    "place": "parlour",
+    "time": "day",
+    "weather": "snow",
+    "people": [
+     {
+      "who": "old Mrs Mingott",
+      "what": "old woman",
+      "at": "left",
+      "does": "in an armchair",
+      "looks": [
+       "bun",
+       "white hair",
+       "very stout",
+       "bonnet",
+       "long dress"
+      ],
+      "colour": "purple",
+      "skin": "light",
+      "holds": "letter",
+      "feels": "stern"
+     },
+     {
+      "who": "Ellen Olenska",
+      "what": "lady",
+      "at": "middle",
+      "does": "thinking",
+      "looks": [
+       "curls",
+       "brown hair",
+       "thin",
+       "long dress"
+      ],
+      "colour": "blue",
+      "skin": "light",
+      "feels": "sad"
+     }
+    ],
+    "things": [
+     {
+      "what": "stack of letters",
+      "at": "right"
+     }
+    ]
+   },
+   {
+    "say": "Archer sends May her lilies of the valley every day. This time he sees some yellow roses, and has them sent to Ellen. He puts in his card, and takes it out again.",
+    "place": "shop",
+    "time": "dusk",
+    "weather": "clear",
+    "people": [
+     {
+      "who": "Newland Archer",
+      "what": "gentleman",
+      "at": "left",
+      "does": "thinking",
+      "looks": [
+       "parted hair",
+       "black hair",
+       "moustache",
+       "top hat",
+       "coat"
+      ],
+      "colour": "black",
+      "skin": "light",
+      "holds": "letter"
+     },
+     {
+      "who": "the florist",
+      "what": "woman",
+      "at": "right",
+      "does": "standing",
+      "looks": [
+       "bun",
+       "red hair",
+       "stout",
+       "apron"
+      ],
+      "colour": "teal",
+      "skin": "light",
+      "holds": "rose",
+      "feels": "glad"
+     }
+    ],
+    "things": [
+     {
+      "what": "flowers",
+      "at": "middle",
+      "large": true,
+      "colour": "yellow"
+     },
+     {
+      "what": "flowers",
+      "at": "right",
+      "colour": "white"
+     },
+     {
+      "what": "flowers",
+      "at": "left",
+      "colour": "pink"
+     }
+    ]
+   }
+  ],
+  "changed": "1: from the opera, where the boxes stood on the stage, to the conservatory at the Beauforts' ball, so that May leads on to Ellen; 2: letters at their real size; 3: more flowers, yellow ones in front, fewer groceries to notice",
+  "facts": "old 1 said that he sent May's flowers and that Ellen sat beside her: not in the book there; that scene is gone",
+  "source": "https://www.sparknotes.com/lit/ageofinnocence/full-text/chapter-iii/",
+  "wanted": [
+   "florist's shop: buckets and vases of cut flowers, roses, ribbon and paper on a counter, a street window (also Mrs Dalloway)"
+  ],
+  "stuck": ""
+ },
+ "563fceff-9977-4103-883b-999d94c6cc17": {
+  "title": "Eat Right 4 Your Type",
+  "openings": [
+   {
+    "say": "If your blood is type O, says Peter D'Adamo, you come from a long line of hunters and should eat as they did. That means plenty of meat, and please leave the bread alone.",
+    "place": "savanna",
+    "time": "dusk",
+    "weather": "clear",
+    "people": [
+     {
+      "who": "the hunter",
+      "what": "man",
+      "at": "left",
+      "does": "throwing",
+      "looks": [
+       "black hair",
+       "short hair",
+       "beard",
+       "loincloth",
+       "barefoot"
+      ],
+      "colour": "brown",
+      "skin": "dark",
+      "holds": "spear"
+     }
+    ],
+    "things": [
+     {
+      "what": "water buffalo",
+      "at": "right"
+     }
+    ]
+   },
+   {
+    "say": "Type A came along with the first farmers, as he tells it, and gets vegetables and tofu. He's an A himself and his wife is an O, so there may be tofu in his pan and chicken in hers.",
+    "place": "kitchen",
+    "time": "day",
+    "weather": "clear",
+    "people": [
+     {
+      "who": "Peter D'Adamo",
+      "what": "man",
+      "at": "left",
+      "does": "cooking",
+      "looks": [
+       "brown hair",
+       "short hair",
+       "apron",
+       "shirt"
+      ],
+      "colour": "green",
+      "skin": "light"
+     },
+     {
+      "who": "his wife",
+      "what": "woman",
+      "at": "right",
+      "does": "cooking",
+      "looks": [
+       "red hair",
+       "ponytail",
+       "dress"
+      ],
+      "colour": "blue",
+      "skin": "light"
+     }
+    ],
+    "things": []
+   },
+   {
+    "say": "For type B he looks to the herders of the Himalayas, who may have the cheese. Scientists have since tested whether your blood minds what you eat, and found no sign of it.",
+    "place": "mountain village",
+    "time": "dawn",
+    "weather": "clear",
+    "people": [
+     {
+      "who": "the herder",
+      "what": "man",
+      "at": "right",
+      "does": "sitting on the ground",
+      "looks": [
+       "black hair",
+       "short hair",
+       "moustache",
+       "fur hat",
+       "robe"
+      ],
+      "colour": "red",
+      "skin": "brown",
+      "holds": "cheese",
+      "feels": "glad"
+     }
+    ],
+    "things": [
+     {
+      "what": "goat",
+      "at": "left"
+     }
+    ]
+   }
+  ],
+  "changed": "1: dark-skinned early hunter with his spear in the air, an African-looking buffalo; 2: the author and his wife each at a pan; 3: a mountain village with goats in place of a camping tent",
+  "facts": "hunter was light-skinned on a savanna; the couple's types were the wrong way round (he is A, she is O)",
+  "source": "https://download.e-bookshelf.de/download/0008/4103/25/L-X-0008410325-0017322563.XHTML/index.xhtml",
+  "wanted": [],
+  "stuck": ""
+ },
+ "49eac9ec-528c-431d-bb6a-bfd1d9f0f9ab": {
+  "title": "Memories of Ice",
+  "openings": [
+   {
+    "say": "Gruntle guards merchants' wagons and keeps out of other people's wars. The man who has hired him now wants to go to Capustan, and there's an army on its way there as well.",
+    "place": "river",
+    "time": "dusk",
+    "weather": "wind",
+    "people": [
+     {
+      "who": "Gruntle",
+      "what": "man",
+      "at": "middle",
+      "does": "arms crossed",
+      "looks": [
+       "armour",
+       "tall",
+       "beard",
+       "blond hair",
+       "tousled hair"
+      ],
+      "colour": "orange",
+      "skin": "light",
+      "feels": "stern"
+     },
+     {
+      "who": "Keruli",
+      "what": "man",
+      "at": "right",
+      "does": "talking",
+      "looks": [
+       "robe",
+       "bald"
+      ],
+      "colour": "grey",
+      "skin": "light"
+     }
+    ],
+    "things": [
+     {
+      "what": "open carriage",
+      "at": "left"
+     }
+    ]
+   },
+   {
+    "say": "Dujek Onearm and Caladan Brood have fought each other for years. Now they stand bent over one map, because the army that's on its way gets no food and eats its enemies.",
+    "place": "tent",
+    "time": "day",
+    "weather": "clear",
+    "people": [
+     {
+      "who": "Dujek Onearm",
+      "what": "old man",
+      "at": "left",
+      "does": "at a table",
+      "looks": [
+       "armour",
+       "balding",
+       "grey hair",
+       "sideburns"
+      ],
+      "colour": "grey",
+      "skin": "light",
+      "feels": "stern",
+      "holds": "map"
+     },
+     {
+      "who": "Caladan Brood",
+      "what": "giant",
+      "at": "middle",
+      "does": "bowing",
+      "looks": [
+       "armour",
+       "plaits",
+       "black hair",
+       "cloak"
+      ],
+      "colour": "green",
+      "skin": "brown",
+      "feels": "stern",
+      "holds": "hammer"
+     }
+    ],
+    "things": [
+     {
+      "what": "flag",
+      "at": "right"
+     }
+    ]
+   },
+   {
+    "say": "Far to the south a man called Toc, who has one eye, wakes up on a strange plain. The first person he meets has been dead for three hundred thousand years, and offers him arrows for the road.",
+    "place": "dry plain",
+    "time": "night",
+    "weather": "clear",
+    "people": [
+     {
+      "who": "Toc",
+      "what": "man",
+      "at": "left",
+      "does": "sitting on the ground",
+      "looks": [
+       "eyepatch",
+       "cloak",
+       "tunic",
+       "short hair",
+       "black hair"
+      ],
+      "colour": "green",
+      "skin": "light",
+      "feels": "amazed",
+      "holds": "bow"
+     },
+     {
+      "who": "Tool",
+      "what": "skeleton",
+      "at": "right",
+      "does": "reaching out",
+      "looks": [
+       "rags"
+      ],
+      "colour": "brown",
+      "skin": "light",
+      "holds": "arrow"
+     }
+    ],
+    "things": [
+     {
+      "what": "campfire",
+      "at": "middle"
+     }
+    ]
+   }
+  ],
+  "changed": "1: no merchant, at the river ford with the carriage, Gruntle in the middle; 2: Brood bends over the map; 3: Tool offers arrows in place of a steel sword, and the words tie it to the army; Toc wakes there instead of being lost",
+  "facts": "Keruli is no merchant; it is the unfed peasant army that eats its enemies; Toc didn't lose his way, he woke there",
+  "source": "https://reactormag.com/malazan-re-read-of-the-fallen-memories-of-ice-prologue-and-chapter-1/",
+  "wanted": [],
+  "stuck": ""
+ },
+ "7323a01c-d24c-48bb-a643-329566719fce": {
+  "title": "Apocalypse Now Now",
+  "openings": [
+   {
+    "say": "At sixteen Baxter Zevcenko thinks of himself as a businessman. His gang, the Spider, sells dirty films at a school in Cape Town, and trade is good unless two other gangs go to war.",
+    "place": "school yard",
+    "time": "day",
+    "weather": "clear",
+    "people": [
+     {
+      "who": "Baxter",
+      "what": "teenage boy",
+      "at": "left",
+      "does": "reaching out",
+      "looks": [
+       "parted hair",
+       "black hair",
+       "glasses",
+       "jersey"
+      ],
+      "colour": "black",
+      "skin": "light",
+      "feels": "glad",
+      "holds": "photograph"
+     },
+     {
+      "who": "a customer",
+      "what": "teenage boy",
+      "at": "right",
+      "does": "reaching out",
+      "looks": [
+       "tousled hair",
+       "blond hair",
+       "stout",
+       "jersey"
+      ],
+      "colour": "green",
+      "skin": "light",
+      "holds": "money"
+     }
+    ],
+    "things": []
+   },
+   {
+    "say": "When his girlfriend Esme is kidnapped, the best help to be had is Jackie Ronin, a gruff man who used to be a soldier, and who says he hunts monsters for a living.",
+    "place": "street of today",
+    "time": "dusk",
+    "weather": "rain",
+    "people": [
+     {
+      "who": "Baxter",
+      "what": "teenage boy",
+      "at": "left",
+      "does": "arguing",
+      "looks": [
+       "parted hair",
+       "black hair",
+       "glasses",
+       "jersey"
+      ],
+      "colour": "black",
+      "skin": "light"
+     },
+     {
+      "who": "Jackie Ronin",
+      "what": "man",
+      "at": "right",
+      "does": "standing",
+      "looks": [
+       "long hair",
+       "red hair",
+       "long beard",
+       "coat"
+      ],
+      "colour": "brown",
+      "skin": "light",
+      "feels": "stern",
+      "holds": "gun"
+     }
+    ],
+    "things": [
+     {
+      "what": "traffic light",
+      "at": "middle",
+      "far": true
+     }
+    ]
+   },
+   {
+    "say": "Ronin says the creatures from the old stories have been living in Cape Town all along, and takes Baxter round to meet a few. One of them is half man and half springbok.",
+    "place": "cape town",
+    "time": "night",
+    "weather": "fog",
+    "people": [
+     {
+      "who": "Jackie Ronin",
+      "what": "man",
+      "at": "left",
+      "does": "pointing",
+      "looks": [
+       "long hair",
+       "red hair",
+       "long beard",
+       "coat"
+      ],
+      "colour": "brown",
+      "skin": "light",
+      "feels": "stern"
+     },
+     {
+      "who": "Baxter",
+      "what": "teenage boy",
+      "at": "middle",
+      "does": "frightened",
+      "looks": [
+       "parted hair",
+       "black hair",
+       "glasses",
+       "jersey"
+      ],
+      "colour": "black",
+      "skin": "light"
+     },
+     {
+      "who": "one of the creatures",
+      "what": "faun",
+      "at": "right",
+      "does": "standing",
+      "looks": [
+       "horns",
+       "brown hair",
+       "goat legs"
+      ],
+      "colour": "brown",
+      "skin": "light",
+      "feels": "laughing"
+     }
+    ],
+    "things": []
+   }
+  ],
+  "changed": "1: a film instead of a gift parcel, a jersey instead of a banker's suit, and the gang's name; 3: Baxter stands with Ronin before a springbok faun instead of outside the car with a spider, and it is Ronin who says that the creatures are real",
+  "facts": "nothing wrong; the gang (the Spider) and the two rival gangs are confirmed now, the faun too (dailynews.co.za, 10 December 2014)",
+  "source": "https://reactormag.com/book-review-apocalypse-now-now-charlie-human/",
+  "wanted": [],
+  "stuck": ""
+ },
+ "626f4d51-1734-423a-ac37-a2eb77cb7f1b": {
+  "title": "The Labyrinth of Dreaming Books",
+  "openings": [
+   {
+    "say": "Optimus Yarnspinner is a dinosaur, and the most famous writer in Zamonia. Over a dozen croissants he goes through his fan mail for the nice bits. Most of it ends up in the fire.",
+    "place": "kitchen",
+    "time": "day",
+    "weather": "clear",
+    "people": [],
+    "things": [
+     {
+      "what": "tyrannosaurus",
+      "at": "left",
+      "colour": "green"
+     },
+     {
+      "what": "heap of letters",
+      "at": "right"
+     }
+    ]
+   },
+   {
+    "say": "Then he gets a letter that makes fun of his style and is signed with his own name. Below it says that the Shadow King has come back. At dawn he sneaks off across the stony plain.",
+    "place": "dry plain",
+    "time": "dawn",
+    "weather": "fog",
+    "people": [],
+    "things": [
+     {
+      "what": "tyrannosaurus",
+      "at": "middle",
+      "colour": "green"
+     },
+     {
+      "what": "castle",
+      "at": "left",
+      "far": true
+     },
+     {
+      "what": "backpack",
+      "at": "right",
+      "colour": "brown"
+     }
+    ]
+   },
+   {
+    "say": "So he's back in Bookholm, the city of bookshops, which he saw burn down two hundred years ago. It's all there again, and now they're mad about puppets too.",
+    "place": "bookshop",
+    "time": "dusk",
+    "weather": "clear",
+    "people": [
+     {
+      "who": "the puppet player",
+      "what": "dwarf",
+      "at": "right",
+      "does": "reaching out",
+      "looks": [
+       "feathered cap",
+       "long beard",
+       "white hair",
+       "coat"
+      ],
+      "colour": "purple",
+      "skin": "light",
+      "holds": "puppet"
+     }
+    ],
+    "things": [
+     {
+      "what": "tyrannosaurus",
+      "at": "left",
+      "colour": "green"
+     }
+    ]
+   }
+  ],
+  "changed": "all three: an upright dinosaur instead of one on four legs; 1: his own kitchen with croissants and fan mail; 2: the stony plain at dawn, with Lindworm Castle behind him; 3: a real bookshop",
+  "facts": "the castle isn't his; he reads the letter by day in the kitchen, not at night in a library; that he leaves in secret at dawn is new and from the same extract",
+  "source": "https://www.lehmanns.ch/media/87231092",
+  "wanted": [
+   "lindworm: a stout dinosaur who walks upright as a person does, green scales, short snout, travelling cloak with a hood; as a head and skin for people (\"dinosaur's head\"), so that he can sit, read and hold a letter"
+  ],
+  "stuck": "P5: Yarnspinner is upright now, but a plain tyrannosaurus without cloak or letter; a 3 to 4 until there is a lindworm"
+ },
+ "4f39a1c6-6d91-4328-a4e2-1696748290f6": {
+  "title": "King Lear",
+  "openings": [
+   {
+    "say": "King Lear will give the best of his kingdom to the daughter who loves him most. Goneril, the eldest, makes a lovely speech. Then it's Cordelia's turn, and she says \"Nothing\".",
+    "place": "castle hall",
+    "time": "day",
+    "weather": "clear",
+    "people": [
+     {
+      "who": "Cordelia",
+      "what": "young woman",
+      "at": "left",
+      "does": "standing",
+      "looks": [
+       "loose hair",
+       "blond hair",
+       "thin",
+       "gown"
+      ],
+      "colour": "white",
+      "skin": "light",
+      "feels": "sad"
+     },
+     {
+      "who": "Goneril",
+      "what": "woman",
+      "at": "middle",
+      "does": "kneeling",
+      "looks": [
+       "pinned up hair",
+       "black hair",
+       "gown"
+      ],
+      "colour": "green",
+      "skin": "light",
+      "feels": "glad"
+     },
+     {
+      "who": "King Lear",
+      "what": "king",
+      "at": "right",
+      "does": "on a throne",
+      "looks": [
+       "long hair",
+       "white hair",
+       "long beard",
+       "robe",
+       "crown"
+      ],
+      "colour": "purple",
+      "skin": "light",
+      "holds": "map",
+      "feels": "glad"
+     }
+    ],
+    "things": []
+   },
+   {
+    "say": "The Earl of Gloucester is no wiser. He catches his son Edmund hiding a letter, insists on reading it, and believes his other boy wants him dead. Edmund wrote it himself.",
+    "place": "castle",
+    "time": "day",
+    "weather": "clear",
+    "people": [
+     {
+      "who": "Edmund",
+      "what": "young man",
+      "at": "left",
+      "does": "hands behind the back",
+      "looks": [
+       "curls",
+       "black hair",
+       "thin",
+       "tunic"
+      ],
+      "colour": "red",
+      "skin": "light"
+     },
+     {
+      "who": "the Earl of Gloucester",
+      "what": "old man",
+      "at": "right",
+      "does": "standing",
+      "looks": [
+       "balding",
+       "grey hair",
+       "beard",
+       "stout",
+       "robe"
+      ],
+      "colour": "blue",
+      "skin": "light",
+      "feels": "angry",
+      "holds": "letter"
+     }
+    ],
+    "things": []
+   },
+   {
+    "say": "Cordelia's two sisters have the land now, and they shut the doors of Gloucester's castle on their father. He shouts at the thunder, and his fool begs him to go back and give in.",
+    "place": "moor",
+    "time": "night",
+    "weather": "storm",
+    "people": [
+     {
+      "who": "the fool",
+      "what": "jester",
+      "at": "left",
+      "does": "reaching out",
+      "looks": [
+       "short hair",
+       "red hair",
+       "small",
+       "jester’s hat",
+       "motley"
+      ],
+      "colour": "yellow",
+      "skin": "light",
+      "feels": "afraid"
+     },
+     {
+      "who": "King Lear",
+      "what": "king",
+      "at": "right",
+      "does": "arms up",
+      "looks": [
+       "long hair",
+       "white hair",
+       "long beard",
+       "robe",
+       "bare head"
+      ],
+      "colour": "purple",
+      "skin": "light",
+      "feels": "shouting"
+     }
+    ],
+    "things": [
+     {
+      "what": "castle",
+      "at": "middle",
+      "far": true
+     }
+    ]
+   }
+  ],
+  "changed": "1: only Goneril makes the speech, as in the picture, and no tiara; 2: by day before Gloucester's castle, the earl with the letter; 3: Gloucester's castle in the distance instead of an African hut, which ties 2 and 3",
+  "facts": "the letter speaks of no killing, Gloucester believes it; it was night and must be day",
+  "source": "https://shakespeare.mit.edu/lear/lear.3.2.html",
+  "wanted": [],
+  "stuck": ""
+ },
+ "387ee797-fe86-49d8-9fff-d85b85161f20": {
+  "title": "George Orwell: Novels",
+  "openings": [
+   {
+    "say": "In Animal Farm the farmer is gone and the animals bring in the hay themselves. The pigs give the orders. Boxer the carthorse has a cockerel wake him half an hour early, to do more.",
+    "place": "farm",
+    "time": "dawn",
+    "weather": "clear",
+    "people": [],
+    "things": [
+     {
+      "what": "horse and cart",
+      "at": "middle",
+      "large": true
+     },
+     {
+      "what": "chicken",
+      "at": "left"
+     },
+     {
+      "what": "haystack",
+      "at": "right",
+      "far": true
+     }
+    ]
+   },
+   {
+    "say": "Burmese Days has the English giving the orders. A huge water buffalo has backed Elizabeth into a bush, and Mr Flory smacks it on the nose. For the moment he's almost a hero to her.",
+    "place": "jungle",
+    "time": "day",
+    "weather": "clear",
+    "people": [
+     {
+      "who": "Elizabeth",
+      "what": "young woman",
+      "at": "left",
+      "does": "frightened",
+      "looks": [
+       "bob",
+       "blond hair",
+       "dress",
+       "straw hat"
+      ],
+      "colour": "pink",
+      "skin": "light"
+     },
+     {
+      "who": "Mr Flory",
+      "what": "man",
+      "at": "right",
+      "does": "hitting",
+      "looks": [
+       "suit",
+       "short hair",
+       "black hair",
+       "moustache",
+       "thin"
+      ],
+      "colour": "white",
+      "skin": "light",
+      "holds": "walking stick"
+     }
+    ],
+    "things": [
+     {
+      "what": "water buffalo",
+      "at": "middle"
+     }
+    ]
+   },
+   {
+    "say": "By Nineteen Eighty-Four the orders come from a screen, and it can see you. Winston does his morning exercises for it, and if he doesn't bend far enough a voice calls out his name.",
+    "place": "poor room",
+    "time": "dawn",
+    "weather": "cloudy",
+    "people": [
+     {
+      "who": "Winston",
+      "what": "man",
+      "at": "left",
+      "does": "arms up",
+      "looks": [
+       "thin",
+       "blond hair",
+       "short hair",
+       "running kit"
+      ],
+      "colour": "white",
+      "skin": "light",
+      "feels": "sad"
+     }
+    ],
+    "things": [
+     {
+      "what": "wall screen",
+      "at": "right",
+      "far": true
+     }
+    ]
+   }
+  ],
+  "changed": "1: a horse before a full hay cart; 3: Winston in singlet and shorts, arms up, a smaller screen that isn't said to be on the wall; the words of all three now turn on who gives the orders, so that three novels hang together",
+  "facts": "the buffalo's horns and her calling him brave went further than the book",
+  "source": "http://www.telelib.com/words/authors/O/OrwellGeorge/prose/BurmeseDays/chapter6.html",
+  "wanted": [],
+  "stuck": ""
+ },
+ "893b670f-7696-47d6-afaf-4fa10bdd27d5": {
+  "title": "Eldest",
+  "openings": [
+   {
+    "say": "The last battle left Eragon with a scar from his shoulder to his hip. Now he goes down a long river on a raft, with his dragon Saphira, to find the elves and learn to fight better.",
+    "time": "day",
+    "place": "stream",
+    "people": [
+     {
+      "at": "left",
+      "who": "Eragon",
+      "does": "on a raft",
+      "skin": "light",
+      "what": "teenage boy",
+      "looks": [
+       "brown hair",
+       "tousled hair",
+       "tunic",
+       "cloak"
+      ],
+      "colour": "red"
+     }
+    ],
+    "things": [
+     {
+      "at": "right",
+      "what": "flying dragon",
+      "large": true,
+      "colour": "blue"
+     }
+    ],
+    "weather": "clear"
+   },
+   {
+    "say": "The king's soldiers have come to his old village for his cousin Roran. The neighbours barricade the road, and Roran, who's a farmer, finds himself a hammer.",
+    "place": "village",
+    "time": "night",
+    "weather": "wind",
+    "people": [
+     {
+      "who": "Roran",
+      "what": "young man",
+      "at": "left",
+      "does": "standing",
+      "looks": [
+       "beard",
+       "brown hair",
+       "short hair",
+       "waistcoat",
+       "stout"
+      ],
+      "colour": "green",
+      "skin": "light",
+      "feels": "angry",
+      "holds": "hammer"
+     },
+     {
+      "who": "the king's soldiers",
+      "what": "men at arms",
+      "at": "right",
+      "does": "",
+      "looks": [],
+      "colour": "red",
+      "skin": "light",
+      "far": true
+     }
+    ],
+    "things": [
+     {
+      "what": "red cart",
+      "at": "middle",
+      "colour": "brown"
+     }
+    ]
+   },
+   {
+    "say": "Eragon knows nothing of this. His new teacher, an elf, sits him down in the forest and has him listen to the minds of everything alive there. All he can hear is the ants.",
+    "place": "forest",
+    "time": "dawn",
+    "weather": "clear",
+    "people": [
+     {
+      "who": "Eragon",
+      "what": "teenage boy",
+      "at": "left",
+      "does": "sitting on the ground",
+      "looks": [
+       "brown hair",
+       "tousled hair",
+       "tunic"
+      ],
+      "colour": "red",
+      "skin": "light",
+      "feels": "amazed"
+     },
+     {
+      "who": "his teacher",
+      "what": "elf",
+      "at": "right",
+      "does": "pointing",
+      "looks": [
+       "white hair",
+       "long hair",
+       "robe",
+       "tall"
+      ],
+      "colour": "white",
+      "skin": "light"
+     }
+    ],
+    "things": [
+     {
+      "what": "squirrel",
+      "at": "middle"
+     },
+     {
+      "what": "deer",
+      "at": "middle",
+      "far": true
+     }
+    ]
+   }
+  ],
+  "changed": "1: the words no longer put the dragon overhead; 2: words say barricade, cart and soldiers no longer crowd; 3: no garden treehouse and no giant ant, a lesson in the forest",
+  "facts": "dragon overhead, carts and the stump weren't to be found, so they are out of the words",
+  "source": "https://inheritance.fandom.com/wiki/The_Secret_Lives_of_Ants ; https://www.supersummary.com/eldest-christopher-paolini/chapters-11-23-summary",
+  "wanted": [],
+  "stuck": ""
+ },
+ "34828dd6-f440-42f9-9f2c-056de6a732dd": {
+  "title": "Little Women",
+  "openings": [
+   {
+    "say": "It's Christmas morning, and there are muffins and cream. Then the four March sisters hear of a poor woman with six hungry children, and carry their whole breakfast over to her.",
+    "place": "village",
+    "time": "dawn",
+    "weather": "snow",
+    "people": [
+     {
+      "who": "Jo",
+      "what": "teenage girl",
+      "at": "right",
+      "does": "leading",
+      "looks": [
+       "long hair",
+       "brown hair",
+       "tall",
+       "bonnet",
+       "long dress"
+      ],
+      "colour": "red",
+      "skin": "light",
+      "holds": "basket",
+      "faces": "right"
+     },
+     {
+      "who": "Amy",
+      "what": "girl",
+      "at": "middle",
+      "does": "walking",
+      "looks": [
+       "curls",
+       "blond hair",
+       "bonnet",
+       "dress"
+      ],
+      "colour": "blue",
+      "skin": "light",
+      "holds": "bread",
+      "faces": "right"
+     },
+     {
+      "who": "Meg and Beth",
+      "what": "woman and girl",
+      "at": "left",
+      "does": "walking",
+      "looks": [
+       "brown hair",
+       "bonnet"
+      ],
+      "colour": "green, pink",
+      "skin": "light"
+     }
+    ],
+    "things": []
+   },
+   {
+    "say": "Jo has burned the back of her party dress, and has been told to keep it out of sight. She slips behind a curtain, and the shy boy from next door is there already.",
+    "place": "parlour",
+    "time": "night",
+    "weather": "clear",
+    "people": [
+     {
+      "who": "Jo",
+      "what": "teenage girl",
+      "at": "right",
+      "does": "sneaking",
+      "looks": [
+       "long hair",
+       "brown hair",
+       "tall",
+       "gown"
+      ],
+      "colour": "red",
+      "skin": "light",
+      "feels": "amazed"
+     },
+     {
+      "who": "the boy from next door",
+      "what": "teenage boy",
+      "at": "left",
+      "does": "standing",
+      "looks": [
+       "curls",
+       "black hair",
+       "suit"
+      ],
+      "colour": "green",
+      "skin": "light",
+      "far": true
+     }
+    ],
+    "things": [
+     {
+      "what": "stage curtain",
+      "at": "left",
+      "large": true,
+      "colour": "blue"
+     }
+    ]
+   },
+   {
+    "say": "\"You'll be sorry,\" Amy shouts when her sisters go to the theatre without her. Jo has spent years on a little book of stories. Now she looks for it, and Amy has burned it.",
+    "time": "dusk",
+    "place": "parlour",
+    "people": [
+     {
+      "at": "left",
+      "who": "Jo",
+      "does": "arguing",
+      "skin": "light",
+      "what": "teenage girl",
+      "feels": "angry",
+      "looks": [
+       "long hair",
+       "brown hair",
+       "tall",
+       "long dress"
+      ],
+      "colour": "red"
+     },
+     {
+      "at": "right",
+      "who": "Amy",
+      "does": "hands behind the back",
+      "skin": "light",
+      "what": "girl",
+      "feels": "stern",
+      "looks": [
+       "curls",
+       "blond hair",
+       "dress"
+      ],
+      "colour": "blue"
+     }
+    ],
+    "things": [
+     {
+      "at": "middle",
+      "what": "quill"
+     }
+    ],
+    "weather": "cloudy"
+   }
+  ],
+  "changed": "1: all four sisters on their way through the snow, instead of two and a well-fed poor woman; 2: the boy stands between the curtains, in a sitting room and not a throne room; 3 left alone",
+  "facts": "Jo was told to keep her back out of sight, not to the wall",
+  "source": "https://www.sparknotes.com/lit/littlewomen/full-text/chapter-3/",
+  "wanted": [],
+  "stuck": ""
+ },
+ "3451a890-c719-40e9-816a-8723f88ceee1": {
+  "title": "Moctezuma: Aztec Ruler",
+  "openings": [
+   {
+    "say": "Where Mexico City is now there was a lake, and in the lake another great city. People paddled to market between the houses, under the temples of Moctezuma.",
+    "place": "sea of long ago",
+    "time": "dawn",
+    "weather": "clear",
+    "people": [
+     {
+      "who": "a market woman",
+      "what": "woman",
+      "at": "left",
+      "does": "rowing",
+      "looks": [
+       "plaits",
+       "black hair",
+       "dress"
+      ],
+      "colour": "red",
+      "skin": "brown",
+      "holds": "oar"
+     }
+    ],
+    "things": [
+     {
+      "what": "aztec temple",
+      "at": "middle",
+      "large": true
+     },
+     {
+      "what": "hut",
+      "at": "left",
+      "far": true
+     },
+     {
+      "what": "canoe",
+      "at": "right"
+     }
+    ]
+   },
+   {
+    "say": "Nobody was allowed to look Moctezuma in the face. The proudest lords in the empire left their sandals at the door when they went in to him, and put on a plain cloak.",
+    "place": "unlit hall",
+    "time": "day",
+    "weather": "clear",
+    "people": [
+     {
+      "who": "a lord",
+      "what": "man",
+      "at": "left",
+      "does": "bowing",
+      "looks": [
+       "bob",
+       "black hair",
+       "cloak",
+       "tunic",
+       "barefoot"
+      ],
+      "colour": "white",
+      "skin": "brown"
+     },
+     {
+      "who": "Moctezuma",
+      "what": "king",
+      "at": "right",
+      "does": "standing",
+      "looks": [
+       "long hair",
+       "black hair",
+       "robe",
+       "cloak",
+       "feather headdress"
+      ],
+      "colour": "teal",
+      "skin": "brown",
+      "feels": "stern"
+     }
+    ],
+    "things": [
+     {
+      "what": "sandals",
+      "at": "left"
+     }
+    ]
+   },
+   {
+    "say": "In November 1519 Hernán Cortés came riding over the causeway. He got off his horse to embrace Moctezuma, and the lords who walked beside him stepped in and held Cortés back.",
+    "place": "hill above the town",
+    "time": "day",
+    "weather": "clear",
+    "people": [
+     {
+      "who": "a lord",
+      "what": "man",
+      "at": "middle",
+      "does": "pushing",
+      "looks": [
+       "bob",
+       "black hair",
+       "cloak",
+       "tunic"
+      ],
+      "colour": "white",
+      "skin": "brown",
+      "feels": "angry"
+     },
+     {
+      "who": "Moctezuma",
+      "what": "king",
+      "at": "left",
+      "does": "standing",
+      "looks": [
+       "long hair",
+       "black hair",
+       "robe",
+       "cloak",
+       "feather headdress"
+      ],
+      "colour": "teal",
+      "skin": "brown",
+      "feels": "stern"
+     },
+     {
+      "who": "Cortés",
+      "what": "officer",
+      "at": "right",
+      "does": "reaching out",
+      "looks": [
+       "armour",
+       "helmet",
+       "beard",
+       "black hair",
+       "short hair"
+      ],
+      "colour": "grey",
+      "skin": "light",
+      "feels": "glad"
+     }
+    ],
+    "things": [
+     {
+      "what": "horse",
+      "at": "right",
+      "far": true
+     }
+    ]
+   }
+  ],
+  "changed": "1: a temple, a house and boats in open water instead of a northern brook; 2: a hall by day without the Gothic throne; 3: before a town of flat roofs with snow peaks behind, the lord between the two, a horse of the right size, and no number of lords in the words",
+  "facts": "the meeting was on the road into the city, not at a temple",
+  "source": "https://historians.org/resource/cortes-on-meeting-moctezuma",
+  "wanted": [
+   "Tenochtitlan: a white city in a lake, flat roofs, canals with canoes, a causeway, twin temples on a pyramid, snow peaks behind"
+  ],
+  "stuck": ""
+ }
+}

@@ -1,0 +1,506 @@
+{
+ "files": [
+  "app/scripts/popup-things/car-in-a-tree.svg",
+  "app/scripts/popup-things/chest-on-little-legs.svg",
+  "app/scripts/popup-things/clay-golem.svg",
+  "app/scripts/popup-things/flash-camera.svg",
+  "app/scripts/popup-things/house-elf.svg",
+  "app/scripts/popup-things/silver-lynx.svg",
+  "app/scripts/popup-things/statue-of-a-family.svg",
+  "app/scripts/popup-things/tiny-fairy.svg",
+  "app/scripts/popup-kit.py",
+  "app/scripts/popup-kit.txt",
+  "app/src/popup/compose.ts",
+  "app/src/popup/kit.json",
+  "app/src/popup/figure/body.ts",
+  "app/src/popup/figure/figure.ts",
+  "app/src/popup/figure/kinds.ts",
+  "app/src/popup/figure/pose.ts",
+  "backend/src/shelf/ai/popup_words.json",
+  "tools/popups/entry.ts",
+  "tools/popups/draw/magic.py",
+  "tools/popups/draw/people.mjs",
+  "tools/popups/draw/README.md"
+ ],
+ "words": [
+  "car in a tree",
+  "chest on little legs",
+  "clay golem",
+  "flash camera",
+  "house-elf",
+  "silver lynx",
+  "statue of a family",
+  "tiny fairy",
+  "crowd with three fingers up",
+  "three fingers up"
+ ],
+ "openings": {
+  "f54d6fa3-d164-5c81-8aa3-113762a3a347": {
+   "2": {
+    "say": "Ron's brother gets married in the garden. Ron and Hermione are still in their best clothes when a lynx made of silver light lands there, and says in a friend's voice that the Ministry has fallen.",
+    "place": "garden",
+    "time": "night",
+    "weather": "clear",
+    "things": [
+     {
+      "what": "silver lynx",
+      "at": "middle",
+      "large": true
+     },
+     {
+      "what": "circus tent",
+      "at": "left",
+      "colour": "white",
+      "far": true
+     }
+    ],
+    "people": [
+     {
+      "who": "Hermione",
+      "what": "teenage girl",
+      "colour": "purple",
+      "skin": "light",
+      "looks": [
+       "bun",
+       "brown hair",
+       "long dress"
+      ],
+      "at": "right",
+      "does": "standing",
+      "feels": "amazed"
+     },
+     {
+      "who": "Ron",
+      "what": "teenage boy",
+      "colour": "brown",
+      "skin": "light",
+      "looks": [
+       "short hair",
+       "red hair",
+       "tall",
+       "suit"
+      ],
+      "at": "left",
+      "does": "standing",
+      "feels": "amazed"
+     },
+     {
+      "who": "the bride",
+      "what": "bride",
+      "colour": "white",
+      "skin": "light",
+      "looks": [
+       "long hair",
+       "blond hair",
+       "wedding dress"
+      ],
+      "at": "right",
+      "does": "frightened",
+      "far": true
+     }
+    ]
+   },
+   "3": {
+    "say": "On Christmas Eve, disguised as an older couple, Harry and Hermione come to the village where he was born. On the square the war memorial turns into a statue of his parents, with him as a baby.",
+    "place": "village",
+    "time": "night",
+    "weather": "snow",
+    "things": [
+     {
+      "what": "statue of a family",
+      "at": "right"
+     }
+    ],
+    "people": [
+     {
+      "who": "Harry and Hermione",
+      "what": "two walking arm in arm",
+      "at": "left",
+      "colour": "brown",
+      "skin": "light",
+      "looks": [
+       "grey hair",
+       "coat"
+      ]
+     }
+    ]
+   }
+  },
+  "a8be6fd0-5e4c-55d1-88e4-3d1f624af140": {
+   "1": {
+    "say": "Somebody is waiting in Harry's room on his twelfth birthday. It's Dobby, a house-elf, who bursts into tears because Harry offers him a seat, and begs him not to go back to his school for wizards.",
+    "place": "poor room",
+    "time": "night",
+    "weather": "clear",
+    "things": [
+     {
+      "what": "house-elf",
+      "at": "right"
+     },
+     {
+      "what": "owl",
+      "at": "left",
+      "colour": "white"
+     }
+    ],
+    "people": [
+     {
+      "who": "Harry",
+      "what": "boy",
+      "colour": "red",
+      "skin": "light",
+      "looks": [
+       "tousled hair",
+       "black hair",
+       "glasses",
+       "jersey"
+      ],
+      "at": "left",
+      "does": "standing",
+      "feels": "amazed"
+     }
+    ]
+   },
+   "3": {
+    "say": "Harry and Ron miss the school train, so they fly after it in the car of Ron's father. It comes down in a tree that hits back, throws the two of them out, and drives off into the dark.",
+    "place": "castle",
+    "time": "night",
+    "weather": "clear",
+    "things": [
+     {
+      "what": "car in a tree",
+      "at": "right"
+     }
+    ],
+    "people": [
+     {
+      "who": "Harry",
+      "what": "boy",
+      "colour": "red",
+      "skin": "light",
+      "looks": [
+       "tousled hair",
+       "black hair",
+       "glasses",
+       "jersey"
+      ],
+      "at": "left",
+      "does": "frightened"
+     },
+     {
+      "who": "Ron",
+      "what": "boy",
+      "colour": "brown",
+      "skin": "light",
+      "looks": [
+       "short hair",
+       "red hair",
+       "jersey"
+      ],
+      "at": "middle",
+      "does": "on their stomach"
+     }
+    ]
+   }
+  },
+  "f263f950-6828-5d03-82b1-e25e67ea58c8": {
+   "1": {
+    "place": "harbour",
+    "time": "dawn",
+    "weather": "clear",
+    "things": [
+     {
+      "what": "chest on little legs",
+      "at": "middle"
+     }
+    ],
+    "people": [
+     {
+      "who": "Twoflower",
+      "what": "man",
+      "at": "right",
+      "colour": "orange",
+      "skin": "light",
+      "does": "studying",
+      "looks": [
+       "bald",
+       "glasses",
+       "small",
+       "thin",
+       "shirt"
+      ],
+      "holds": "book"
+     },
+     {
+      "who": "the beggar",
+      "what": "old man",
+      "at": "left",
+      "colour": "brown",
+      "skin": "light",
+      "does": "bowing",
+      "looks": [
+       "rags",
+       "grey hair",
+       "beard"
+      ],
+      "holds": "cup"
+     }
+    ],
+    "say": "Twoflower is the first tourist ever to come to Ankh-Morpork. He reads his question to a beggar from a little book, while the beggar bends down to see how a chest can walk by itself."
+   },
+   "2": {
+    "place": "road",
+    "time": "night",
+    "weather": "clear",
+    "things": [
+     {
+      "what": "burning house",
+      "at": "middle",
+      "far": true
+     },
+     {
+      "what": "burning house",
+      "at": "left",
+      "far": true
+     },
+     {
+      "what": "burning house",
+      "at": "right",
+      "far": true
+     },
+     {
+      "what": "chest on little legs",
+      "at": "middle"
+     }
+    ],
+    "people": [
+     {
+      "who": "Rincewind",
+      "what": "wizard",
+      "at": "right",
+      "colour": "red",
+      "skin": "light",
+      "does": "riding",
+      "looks": [
+       "brown hair",
+       "pointed beard",
+       "thin",
+       "tall",
+       "robe",
+       "pointed hat"
+      ],
+      "feels": "afraid",
+      "faces": "right"
+     },
+     {
+      "who": "Twoflower",
+      "what": "man",
+      "at": "left",
+      "colour": "orange",
+      "skin": "light",
+      "does": "riding",
+      "looks": [
+       "bald",
+       "glasses",
+       "small",
+       "thin",
+       "shirt"
+      ],
+      "feels": "glad",
+      "faces": "right"
+     }
+    ],
+    "say": "Rincewind, who failed as a wizard, gets paid to be his guide. Then Twoflower explains fire insurance to an innkeeper, and before long the two of them ride out of a burning city."
+   }
+  },
+  "55975b79-910b-5368-a598-a65b09052266": {
+   "3": {
+    "place": "cellar",
+    "time": "dusk",
+    "weather": "clear",
+    "things": [
+     {
+      "what": "clay golem",
+      "at": "left"
+     }
+    ],
+    "people": [
+     {
+      "who": "Angua",
+      "what": "young woman",
+      "at": "right",
+      "colour": "grey",
+      "skin": "light",
+      "does": "talking",
+      "looks": [
+       "long hair",
+       "blond hair",
+       "armour",
+       "tall"
+      ]
+     },
+     {
+      "who": "Cheery",
+      "what": "dwarf",
+      "at": "middle",
+      "colour": "brown",
+      "skin": "light",
+      "does": "standing",
+      "looks": [
+       "long beard",
+       "brown hair",
+       "armour"
+      ],
+      "holds": "lantern"
+     }
+    ],
+    "say": "Two old men are murdered, and the Watch finds clay on a floor. So Angua and her new colleague Cheery go to a slaughterhouse to see Dorfl. He's a golem, made of clay, and answers on a slate."
+   }
+  },
+  "bc9961c8-befd-50aa-ae7b-b1cc40f40226": {
+   "3": {
+    "place": "counting-house",
+    "time": "night",
+    "weather": "snow",
+    "things": [
+     {
+      "what": "flash camera",
+      "at": "left"
+     }
+    ],
+    "people": [
+     {
+      "who": "Otto",
+      "what": "man",
+      "at": "middle",
+      "colour": "black",
+      "skin": "light",
+      "does": "arms up",
+      "looks": [
+       "parted hair",
+       "black hair",
+       "glasses",
+       "thin",
+       "cloak",
+       "waistcoat"
+      ],
+      "feels": "shouting",
+      "faces": "left"
+     },
+     {
+      "who": "Sacharissa",
+      "what": "young woman",
+      "at": "right",
+      "colour": "blue",
+      "skin": "light",
+      "does": "frightened",
+      "looks": [
+       "pinned up hair",
+       "blond hair",
+       "long dress"
+      ]
+     }
+    ],
+    "say": "Out of it comes a newspaper, with Sacharissa to find the stories and Otto to take the pictures. Otto is a vampire. Every flash makes him shriek with pain, but he won't give up."
+   }
+  },
+  "b8b1f169-933e-51ae-b23a-7e434e38a7d8": {
+   "2": {
+    "place": "stream",
+    "time": "night",
+    "weather": "clear",
+    "things": [
+     {
+      "what": "tiny fairy",
+      "at": "middle"
+     }
+    ],
+    "people": [
+     {
+      "who": "Harry",
+      "what": "man",
+      "at": "left",
+      "colour": "black",
+      "skin": "light",
+      "does": "crouching",
+      "feels": "amazed",
+      "looks": [
+       "short hair",
+       "black hair",
+       "tall",
+       "thin",
+       "coat"
+      ]
+     },
+     {
+      "who": "Morgan",
+      "what": "man",
+      "at": "right",
+      "colour": "grey",
+      "skin": "light",
+      "does": "standing",
+      "holds": "sword",
+      "feels": "angry",
+      "looks": [
+       "ponytail",
+       "brown hair",
+       "tall",
+       "coat"
+      ],
+      "faces": "left"
+     }
+    ],
+    "say": "Harry goes looking for the husband by a lake at midnight, and puts out bread, milk and honey for a fairy who may know more. But Morgan comes, with a sword. He's sure that Harry is the murderer."
+   }
+  },
+  "95096f83-70b6-5bd3-acb5-f0ffeeae15ae": {
+   "2": {
+    "place": "small town",
+    "time": "day",
+    "weather": "clear",
+    "things": [],
+    "people": [
+     {
+      "who": "Katniss",
+      "what": "teenage girl",
+      "at": "left",
+      "colour": "orange",
+      "skin": "brown",
+      "does": "standing on a platform",
+      "looks": [
+       "plaits",
+       "black hair",
+       "dress"
+      ],
+      "feels": "sad"
+     },
+     {
+      "who": "an old man",
+      "what": "old man",
+      "at": "right",
+      "colour": "blue",
+      "skin": "dark",
+      "does": "three fingers up",
+      "looks": [
+       "short hair",
+       "white hair",
+       "dungarees"
+      ]
+     },
+     {
+      "who": "the people of District 11",
+      "what": "crowd with three fingers up",
+      "at": "middle",
+      "colour": "brown",
+      "skin": "dark",
+      "looks": [],
+      "far": true,
+      "faces": "left"
+     }
+    ],
+    "say": "The tour comes to the home of Rue, who died in the Games, and Katniss thanks the people for her. An old man whistles Rue's tune, and they all hold up three fingers, the farewell of Katniss's home."
+   }
+  }
+ },
+ "notes": "'crowd with three fingers up' is a word for people (what), not a thing: made of the app's own figures. 'three fingers up' is a new pose (does), which the old man has as well. kit.json and popup_words.json are generated: merge popup-kit.txt and the .ts files, then run kit.sh for the eight words and the 'server chooses' test with -u. compose.ts and popup-kit.py: 'glow=#rrggbb', the colour of the light of a lit thing. No new places."
+}

@@ -1,7 +1,7 @@
 import type { Someone } from '../recipe';
 /** How somebody stands, sits or runs. Angles in degrees: 0 hangs straight down, 90 points to the front (the right), 180 straight up. */
 export type Bend = [upper: number, lower: number];
-export type HandKind = 'open' | 'fist' | 'point' | 'flat';
+export type HandKind = 'open' | 'fist' | 'point' | 'flat' | 'three';
 export type Spot = 'mouth' | 'lips' | 'chin' | 'eyes' | 'brow' | 'ear' | 'behind the ear' | 'cheek';
 /** What one sees on the face. */
 export type Feels = NonNullable<Someone['feels']>;
@@ -147,6 +147,8 @@ export const POSES: Record<string, Pose> = {
   pushing: { feels: 'stern', lean: 31, head: -18, near: [60, 82], far: [70, 86], legs: [[-32, -48], [36, -14]], hands: ['flat', 'flat'], busy: true },
   pointing: { lean: -3, head: 3, near: [-38, 46], far: [86, 91], legs: STAND, hands: ['fist', 'point'], busy: true, hand: 'near' },
   waving: { feels: 'glad', lean: -3, head: 2, near: [-13, 5], far: [110, 150], legs: STAND, hands: ['open', 'open'], own: true, hand: 'near' },
+  /** The three middle fingers of one hand together, held up to somebody: a salute. */
+  'three fingers up': { lean: -2, head: -5, near: [-13, 5], far: [148, 172], legs: STAND, hands: ['open', 'three'], own: true, hand: 'near' },
   'arms up': { lean: -3, head: -12, near: [-142, -170], far: [146, 170], legs: WIDE, own: true },
   'reaching out': { lean: 10, head: -3, near: [-18, 2], far: [70, 86], legs: STRIDE, hands: ['open', 'flat'], own: true, hand: 'far' },
   'reaching up': { lean: 6, head: -10, near: [-18, 2], far: [112, 124], legs: STRIDE, hands: ['open', 'flat'], own: true, hand: 'far' },

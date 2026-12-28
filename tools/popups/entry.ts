@@ -6,4 +6,5 @@ export { WORDS } from './popup/words';
 export { recipeIn } from './popup/recipe';
 export { MeshBasicMaterial, DoubleSide, CustomBlending, MaxEquation, OneFactor, Color } from 'three';
 export { moodOf } from './popup/mood';
+export { figureOf } from './popup/figure/figure';
 export { dice } from './popup/draw';

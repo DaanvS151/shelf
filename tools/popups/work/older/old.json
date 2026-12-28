@@ -1,0 +1,6860 @@
+{
+ "1ddd4466-55e8-4986-ba3c-266a7275d830": {
+  "openings": [
+   {
+    "say": "One night Mr Scholtz, the teacher the boys like best, disappears without a trace. That's work for the Owls, five friends at the school in Kranskop who can't leave a puzzle alone.",
+    "place": "classroom",
+    "time": "day",
+    "weather": "clear",
+    "people": [
+     {
+      "who": "Philip",
+      "what": "teenage boy",
+      "at": "left",
+      "does": "pointing",
+      "looks": [
+       "tousled hair",
+       "blond hair",
+       "jersey"
+      ],
+      "colour": "red",
+      "skin": "light",
+      "feels": "amazed"
+     },
+     {
+      "who": "one of the Owls",
+      "what": "teenage boy",
+      "at": "right",
+      "does": "thinking",
+      "looks": [
+       "parted hair",
+       "black hair",
+       "glasses",
+       "jersey"
+      ],
+      "colour": "yellow",
+      "skin": "light"
+     }
+    ],
+    "things": [
+     {
+      "what": "wooden chair",
+      "at": "middle",
+      "far": true
+     }
+    ]
+   },
+   {
+    "say": "Things are vanishing from the town as well. It's clothes, stolen by the lorry load, and that isn't something a few schoolboys get up to. It's the work of a gang.",
+    "place": "dark street",
+    "time": "night",
+    "weather": "clear",
+    "people": [
+     {
+      "who": "a gangster",
+      "what": "man",
+      "at": "left",
+      "does": "sneaking",
+      "looks": [
+       "short hair",
+       "black hair",
+       "moustache",
+       "felt hat",
+       "coat"
+      ],
+      "colour": "grey",
+      "skin": "light",
+      "holds": "suitcase"
+     },
+     {
+      "who": "his partner",
+      "what": "man",
+      "at": "right",
+      "does": "waiting",
+      "looks": [
+       "bald",
+       "stout",
+       "cap",
+       "jersey"
+      ],
+      "colour": "purple",
+      "skin": "light",
+      "holds": "sack"
+     }
+    ],
+    "things": [
+     {
+      "what": "truck",
+      "at": "middle",
+      "colour": "green",
+      "large": true
+     },
+     {
+      "what": "coat",
+      "at": "right",
+      "colour": "brown"
+     }
+    ]
+   },
+   {
+    "say": "Then there's Hans Ras, who is new at the school. He starts a quarrel with Philip, the leader of the Owls, just when the five of them have a teacher to find.",
+    "place": "school yard",
+    "time": "day",
+    "weather": "cloudy",
+    "people": [
+     {
+      "who": "Philip",
+      "what": "teenage boy",
+      "at": "left",
+      "does": "arguing",
+      "looks": [
+       "tousled hair",
+       "blond hair",
+       "jersey"
+      ],
+      "colour": "red",
+      "skin": "light",
+      "feels": "angry"
+     },
+     {
+      "who": "Hans Ras",
+      "what": "teenage boy",
+      "at": "right",
+      "does": "hands on hips",
+      "looks": [
+       "short hair",
+       "brown hair",
+       "tall",
+       "stout",
+       "jersey"
+      ],
+      "colour": "blue",
+      "skin": "light",
+      "feels": "stern"
+     },
+     {
+      "who": "one of the Owls",
+      "what": "teenage boy",
+      "at": "middle",
+      "does": "arms up",
+      "looks": [
+       "parted hair",
+       "black hair",
+       "glasses",
+       "jersey"
+      ],
+      "colour": "yellow",
+      "skin": "light",
+      "far": true
+     }
+    ],
+    "things": []
+   }
+  ]
+ },
+ "cb9a1a7b-4fc4-5ee5-a872-25aadcd7f375": {
+  "openings": [
+   {
+    "say": "Querry means to stay on the river boat for as long as it keeps going up the Congo. It goes no further than a village for people with leprosy, so that's where he gets off.",
+    "place": "river steamer",
+    "time": "dusk",
+    "weather": "clear",
+    "people": [
+     {
+      "who": "Querry",
+      "what": "man",
+      "at": "left",
+      "does": "walking",
+      "looks": [
+       "suit",
+       "short hair",
+       "grey hair",
+       "tall"
+      ],
+      "colour": "grey",
+      "skin": "light",
+      "holds": "suitcase"
+     },
+     {
+      "who": "the priest who is captain",
+      "what": "priest",
+      "at": "right",
+      "does": "pointing",
+      "looks": [
+       "short hair",
+       "brown hair",
+       "beard",
+       "cassock"
+      ],
+      "colour": "white",
+      "skin": "light"
+     }
+    ],
+    "things": []
+   },
+   {
+    "say": "Nobody here knows who Querry is, which suits him, but it doesn't last. A man called Rycker has an old magazine in his house, and Querry's face is on the cover.",
+    "place": "veranda",
+    "time": "night",
+    "weather": "clear",
+    "people": [
+     {
+      "who": "Querry",
+      "what": "man",
+      "at": "left",
+      "does": "arms crossed",
+      "looks": [
+       "suit",
+       "short hair",
+       "grey hair",
+       "tall"
+      ],
+      "colour": "grey",
+      "skin": "light",
+      "feels": "stern"
+     },
+     {
+      "who": "Rycker",
+      "what": "man",
+      "at": "right",
+      "does": "reaching out",
+      "looks": [
+       "suit",
+       "stout",
+       "moustache",
+       "black hair",
+       "parted hair"
+      ],
+      "colour": "yellow",
+      "skin": "light",
+      "feels": "glad",
+      "holds": "photograph"
+     }
+    ],
+    "things": [
+     {
+      "what": "wine",
+      "at": "middle"
+     }
+    ]
+   },
+   {
+    "say": "Querry's servant, Deo Gratias, has lost his fingers and toes to leprosy. One night he doesn't come home. Querry finds him in the forest, and sits beside him there until it's light.",
+    "place": "jungle",
+    "time": "night",
+    "weather": "clear",
+    "people": [
+     {
+      "who": "Deo Gratias",
+      "what": "man",
+      "at": "middle",
+      "does": "lying hurt",
+      "looks": [
+       "rags",
+       "short hair",
+       "black hair",
+       "thin"
+      ],
+      "colour": "orange",
+      "skin": "dark",
+      "feels": "afraid"
+     },
+     {
+      "who": "Querry",
+      "what": "man",
+      "at": "left",
+      "does": "sitting on the ground",
+      "looks": [
+       "suit",
+       "short hair",
+       "grey hair",
+       "tall"
+      ],
+      "colour": "grey",
+      "skin": "light"
+     }
+    ],
+    "things": [
+     {
+      "what": "lantern",
+      "at": "right"
+     }
+    ]
+   }
+  ]
+ },
+ "c4562f0a-c876-4d77-9eca-32b59338993a": {
+  "openings": [
+   {
+    "say": "At a house party, in the middle of a game of charades, a girl without a penny marries a rich and ugly stranger. A magazine printed that story long ago, and didn't say who had really written it.",
+    "place": "mansion hall",
+    "time": "night",
+    "weather": "clear",
+    "people": [
+     {
+      "who": "the girl without a penny",
+      "what": "young woman",
+      "at": "left",
+      "does": "reaching out",
+      "looks": [
+       "pinned up hair",
+       "brown hair",
+       "long dress"
+      ],
+      "colour": "white",
+      "skin": "light",
+      "feels": "laughing"
+     },
+     {
+      "who": "the rich stranger",
+      "what": "gentleman",
+      "at": "right",
+      "does": "bowing",
+      "looks": [
+       "tousled hair",
+       "black hair",
+       "hooked nose",
+       "stout",
+       "sideburns",
+       "frock coat"
+      ],
+      "colour": "black",
+      "skin": "light"
+     }
+    ],
+    "things": []
+   },
+   {
+    "say": "Floyd Horowitz spends more than twenty years looking through magazines of that time. Now and then a turn of phrase makes him sit up. He'd swear it was the young Henry James.",
+    "place": "domed library",
+    "time": "night",
+    "weather": "clear",
+    "people": [
+     {
+      "who": "Floyd Horowitz",
+      "what": "man",
+      "at": "left",
+      "does": "at a table",
+      "looks": [
+       "parted hair",
+       "grey hair",
+       "glasses",
+       "jersey"
+      ],
+      "colour": "green",
+      "skin": "light",
+      "feels": "amazed",
+      "holds": "magnifying glass"
+     }
+    ],
+    "things": [
+     {
+      "what": "newspapers",
+      "at": "middle"
+     }
+    ]
+   },
+   {
+    "say": "He has a computer count the words and phrases that keep coming back, and settles on twenty-four stories. Not everyone is convinced, and it will probably never be proved.",
+    "place": "library",
+    "time": "day",
+    "weather": "clear",
+    "people": [
+     {
+      "who": "Floyd Horowitz",
+      "what": "man",
+      "at": "middle",
+      "does": "pointing",
+      "looks": [
+       "parted hair",
+       "grey hair",
+       "glasses",
+       "jersey"
+      ],
+      "colour": "green",
+      "skin": "light",
+      "faces": "left"
+     },
+     {
+      "who": "somebody who knows her Henry James",
+      "what": "woman",
+      "at": "right",
+      "does": "arms crossed",
+      "looks": [
+       "bun",
+       "black hair",
+       "tall",
+       "blouse"
+      ],
+      "colour": "purple",
+      "skin": "light",
+      "feels": "stern"
+     }
+    ],
+    "things": [
+     {
+      "what": "computer",
+      "at": "left"
+     }
+    ]
+   }
+  ]
+ },
+ "9caa7fb9-faa3-4b4a-956b-d86a99f8ad0f": {
+  "openings": [
+   {
+    "say": "Jessie de Waardt changed her baby and fed her, and then she drowned her in a pool. Now the detectives are looking for her, and she's hiding from them among a troop of baboons.",
+    "place": "den",
+    "time": "dawn",
+    "weather": "clear",
+    "people": [
+     {
+      "who": "Jessie",
+      "what": "young woman",
+      "at": "middle",
+      "does": "crouching",
+      "looks": [
+       "loose hair",
+       "black hair",
+       "dress",
+       "thin"
+      ],
+      "colour": "red",
+      "skin": "light",
+      "feels": "afraid"
+     }
+    ],
+    "things": [
+     {
+      "what": "baboon",
+      "at": "left"
+     },
+     {
+      "what": "baboon",
+      "at": "right"
+     },
+     {
+      "what": "baboon",
+      "at": "left",
+      "far": true
+     }
+    ]
+   },
+   {
+    "say": "On the farms the women can't stop counting the months. When Jessie's little girl was born, her husband Ses had been in his grave for eleven of them.",
+    "place": "graveyard",
+    "time": "day",
+    "weather": "wind",
+    "people": [
+     {
+      "who": "Louise",
+      "what": "woman",
+      "at": "left",
+      "does": "talking",
+      "looks": [
+       "bob",
+       "blond hair",
+       "skirt suit"
+      ],
+      "colour": "blue",
+      "skin": "light",
+      "feels": "stern"
+     },
+     {
+      "who": "Cecelia",
+      "what": "woman",
+      "at": "middle",
+      "does": "pointing",
+      "looks": [
+       "low bun",
+       "brown hair",
+       "thin",
+       "jersey"
+      ],
+      "colour": "brown",
+      "skin": "light"
+     },
+     {
+      "who": "Jessie",
+      "what": "young woman",
+      "at": "right",
+      "does": "standing",
+      "looks": [
+       "loose hair",
+       "black hair",
+       "dress",
+       "thin"
+      ],
+      "colour": "red",
+      "skin": "light",
+      "feels": "sad",
+      "holds": "baby"
+     }
+    ],
+    "things": []
+   },
+   {
+    "say": "Jessie tells part of the story herself. The rest comes from three women on the farms. One of them is Sofia, who cleans their houses and helped to bring up Jessie's husband.",
+    "place": "kitchen",
+    "time": "night",
+    "weather": "clear",
+    "people": [
+     {
+      "who": "Sofia",
+      "what": "old woman",
+      "at": "left",
+      "does": "standing",
+      "looks": [
+       "headscarf",
+       "grey hair",
+       "stout",
+       "apron",
+       "dress"
+      ],
+      "colour": "orange",
+      "skin": "brown",
+      "holds": "broom"
+     },
+     {
+      "who": "Cecelia",
+      "what": "woman",
+      "at": "middle",
+      "does": "arms crossed",
+      "looks": [
+       "low bun",
+       "brown hair",
+       "thin",
+       "jersey"
+      ],
+      "colour": "brown",
+      "skin": "light"
+     },
+     {
+      "who": "Louise",
+      "what": "woman",
+      "at": "right",
+      "does": "at a table",
+      "looks": [
+       "bob",
+       "blond hair",
+       "skirt suit"
+      ],
+      "colour": "blue",
+      "skin": "light"
+     }
+    ],
+    "things": []
+   }
+  ]
+ },
+ "7dca1350-9ba7-4520-aeb2-04d3e5e4eb72": {
+  "openings": [
+   {
+    "say": "Spud is sixteen now, and back at boarding school with his diary. So is an old enemy of his. In the dormitory there's also a new boy from Malawi, who never stops talking.",
+    "place": "dormitory",
+    "time": "night",
+    "weather": "clear",
+    "people": [
+     {
+      "who": "Spud",
+      "what": "teenage boy",
+      "at": "left",
+      "does": "sitting on a bed",
+      "looks": [
+       "thin",
+       "curls",
+       "blond hair",
+       "pyjamas"
+      ],
+      "colour": "green",
+      "skin": "light",
+      "feels": "amazed",
+      "holds": "open book"
+     },
+     {
+      "who": "the new boy from Malawi",
+      "what": "teenage boy",
+      "at": "middle",
+      "does": "standing on a chair",
+      "looks": [
+       "parted hair",
+       "brown hair",
+       "small",
+       "pyjamas"
+      ],
+      "colour": "yellow",
+      "skin": "light",
+      "faces": "left",
+      "feels": "laughing"
+     },
+     {
+      "who": "the old enemy",
+      "what": "teenage boy",
+      "at": "right",
+      "does": "arms crossed",
+      "looks": [
+       "tall",
+       "short hair",
+       "black hair",
+       "jersey"
+      ],
+      "colour": "red",
+      "skin": "light",
+      "feels": "stern"
+     }
+    ],
+    "things": []
+   },
+   {
+    "say": "In March 1992 the white voters of South Africa may say yes or no to the end of apartheid. The papers are full of it, and Spud's diary gets it too, in between the punishments and the girls.",
+    "place": "school yard",
+    "time": "day",
+    "weather": "clear",
+    "people": [
+     {
+      "who": "Spud",
+      "what": "teenage boy",
+      "at": "left",
+      "does": "sitting on the ground",
+      "looks": [
+       "thin",
+       "curls",
+       "blond hair",
+       "jersey"
+      ],
+      "colour": "green",
+      "skin": "light",
+      "holds": "open book"
+     },
+     {
+      "who": "the Guv",
+      "what": "teacher",
+      "at": "right",
+      "does": "standing",
+      "looks": [
+       "tall",
+       "moustache",
+       "grey hair",
+       "tousled hair",
+       "waistcoat",
+       "scarf"
+      ],
+      "colour": "brown",
+      "skin": "light",
+      "feels": "amazed",
+      "holds": "newspaper"
+     }
+    ],
+    "things": []
+   },
+   {
+    "say": "The Guv, who teaches English, swears a great deal and loves books. This year the school puts on A Midsummer Night's Dream, and Spud would like to be an actor.",
+    "place": "stage",
+    "time": "dusk",
+    "weather": "clear",
+    "people": [
+     {
+      "who": "Spud",
+      "what": "teenage boy",
+      "at": "left",
+      "does": "arms up",
+      "looks": [
+       "thin",
+       "curls",
+       "blond hair",
+       "tunic"
+      ],
+      "colour": "green",
+      "skin": "light",
+      "feels": "glad"
+     },
+     {
+      "who": "a boy who plays the lion",
+      "what": "young man",
+      "at": "middle",
+      "does": "dancing",
+      "looks": [
+       "beast’s head",
+       "tunic"
+      ],
+      "colour": "purple",
+      "skin": "light",
+      "far": false
+     },
+     {
+      "who": "the Guv",
+      "what": "teacher",
+      "at": "right",
+      "does": "shouting",
+      "looks": [
+       "tall",
+       "moustache",
+       "grey hair",
+       "tousled hair",
+       "waistcoat",
+       "scarf"
+      ],
+      "colour": "brown",
+      "skin": "light",
+      "holds": "open book"
+     }
+    ],
+    "things": []
+   }
+  ]
+ },
+ "42cfb727-f188-4e62-9b65-b8a9bf084b97": {
+  "openings": [
+   {
+    "say": "Huisgenoot has been lying about in Afrikaans living rooms since 1916. You pick it up for the stories, get as far as the recipes, and go to see what's in the cupboard.",
+    "time": "dusk",
+    "place": "parlour",
+    "people": [
+     {
+      "at": "left",
+      "who": "the reader",
+      "does": "in an armchair",
+      "skin": "light",
+      "what": "woman",
+      "holds": "newspaper",
+      "looks": [
+       "bob",
+       "brown hair",
+       "glasses",
+       "blouse"
+      ],
+      "colour": "teal"
+     }
+    ],
+    "things": [
+     {
+      "what": "newspapers",
+      "at": "middle"
+     }
+    ],
+    "weather": "clear"
+   },
+   {
+    "say": "Annette Human has already filled one book with winning recipes from the magazine, and now she's at work on another. This time 285 of them have to fit between the covers.",
+    "place": "library",
+    "time": "day",
+    "weather": "clear",
+    "people": [
+     {
+      "who": "Annette Human",
+      "what": "woman",
+      "at": "left",
+      "does": "writing",
+      "looks": [
+       "pinned up hair",
+       "blond hair",
+       "blouse"
+      ],
+      "colour": "blue",
+      "skin": "light",
+      "feels": "glad",
+      "holds": "pen"
+     }
+    ],
+    "things": [
+     {
+      "what": "newspapers",
+      "at": "right"
+     },
+     {
+      "what": "book",
+      "at": "middle"
+     }
+    ]
+   },
+   {
+    "say": "On page 10 there's a loaf called Bets's bread. Two pages on comes a loaf you whisk, and it's the same recipe again with cheese in it, and again with raisins.",
+    "place": "table",
+    "time": "night",
+    "weather": "clear",
+    "people": [
+     {
+      "who": "the reader",
+      "what": "woman",
+      "at": "middle",
+      "does": "standing",
+      "looks": [
+       "bob",
+       "brown hair",
+       "glasses",
+       "blouse"
+      ],
+      "colour": "teal",
+      "skin": "light",
+      "feels": "glad",
+      "holds": "bread"
+     }
+    ],
+    "things": [
+     {
+      "what": "open book",
+      "at": "right"
+     },
+     {
+      "what": "bread",
+      "at": "left"
+     }
+    ]
+   }
+  ]
+ },
+ "0f9b04e3-c1c1-4b22-99a4-88dfa62168d2": {
+  "openings": [
+   {
+    "say": "With her hair hacked off Arya Stark passes for a boy. The new king has had her father's head cut off, so she goes north with men on their way to the Night's Watch, under a red comet.",
+    "time": "dawn",
+    "place": "road",
+    "people": [
+     {
+      "at": "middle",
+      "who": "Arya Stark",
+      "does": "walking",
+      "skin": "light",
+      "what": "girl",
+      "feels": "stern",
+      "holds": "sword",
+      "looks": [
+       "tousled hair",
+       "brown hair",
+       "tunic"
+      ],
+      "colour": "blue"
+     },
+     {
+      "at": "left",
+      "who": "a thief from the dungeons",
+      "does": "walking",
+      "skin": "light",
+      "what": "prisoner",
+      "looks": [
+       "bald",
+       "stout",
+       "beard",
+       "rags",
+       "chains"
+      ],
+      "colour": "grey"
+     },
+     {
+      "at": "right",
+      "who": "the man in black",
+      "does": "pointing",
+      "skin": "light",
+      "what": "man",
+      "looks": [
+       "long hair",
+       "black hair",
+       "long beard",
+       "cloak",
+       "tunic"
+      ],
+      "colour": "black"
+     }
+    ],
+    "things": [
+     {
+      "at": "middle",
+      "what": "comet",
+      "colour": "red"
+     },
+     {
+      "at": "right",
+      "what": "covered wagon",
+      "far": true
+     }
+    ],
+    "weather": "clear"
+   },
+   {
+    "say": "The same comet hangs over Dragonstone, where statues of the gods are burning. Stannis, who calls himself king, pulls a sword from the fire. It's meant to be magic, but it ends up burnt and black.",
+    "place": "coast",
+    "time": "dawn",
+    "weather": "cloudy",
+    "people": [
+     {
+      "who": "Stannis",
+      "what": "king",
+      "at": "left",
+      "does": "reaching out",
+      "looks": [
+       "balding",
+       "black hair",
+       "beard",
+       "crown",
+       "armour"
+      ],
+      "colour": "gold",
+      "skin": "light",
+      "feels": "stern",
+      "holds": "sword"
+     },
+     {
+      "who": "the priestess",
+      "what": "woman",
+      "at": "right",
+      "does": "arms up",
+      "looks": [
+       "long hair",
+       "red hair",
+       "tall",
+       "gown"
+      ],
+      "colour": "red",
+      "skin": "light"
+     }
+    ],
+    "things": [
+     {
+      "what": "statue",
+      "at": "middle",
+      "large": true
+     },
+     {
+      "what": "campfire",
+      "at": "middle",
+      "large": true
+     },
+     {
+      "what": "comet",
+      "at": "right",
+      "colour": "red"
+     },
+     {
+      "what": "castle",
+      "at": "right",
+      "far": true,
+      "large": true,
+      "colour": "black"
+     }
+    ]
+   },
+   {
+    "say": "Far to the east Daenerys, who has three newly hatched dragons and very few people, follows the comet into a desert as red as it is.",
+    "place": "dry plain",
+    "time": "dusk",
+    "weather": "clear",
+    "people": [
+     {
+      "who": "Daenerys",
+      "what": "young woman",
+      "at": "middle",
+      "does": "riding",
+      "looks": [
+       "long hair",
+       "white hair",
+       "tunic",
+       "cloak",
+       "white horse"
+      ],
+      "colour": "purple",
+      "skin": "light",
+      "faces": "right",
+      "holds": "dragon"
+     },
+     {
+      "who": "her knight",
+      "what": "knight",
+      "at": "left",
+      "does": "walking",
+      "looks": [
+       "balding",
+       "grey hair",
+       "beard",
+       "bare head",
+       "armour"
+      ],
+      "colour": "green",
+      "skin": "light",
+      "far": true
+     }
+    ],
+    "things": [
+     {
+      "what": "comet",
+      "at": "left",
+      "colour": "red"
+     },
+     {
+      "what": "baby dragon",
+      "at": "left",
+      "colour": "black"
+     },
+     {
+      "what": "baby dragon",
+      "at": "right",
+      "colour": "gold"
+     }
+    ]
+   }
+  ]
+ },
+ "ea8daf84-9987-475d-bdde-b8df7777b666": {
+  "openings": [
+   {
+    "say": "Before it's light Robert Langdon is sent a picture of a dead man with a word burnt into his chest. The word is Illuminati. Langdon once wrote a whole book about it.",
+    "place": "study at night",
+    "time": "night",
+    "weather": "clear",
+    "people": [
+     {
+      "who": "Robert Langdon",
+      "what": "man",
+      "at": "left",
+      "does": "standing",
+      "looks": [
+       "brown hair",
+       "parted hair",
+       "dressing gown"
+      ],
+      "colour": "brown",
+      "skin": "light",
+      "feels": "amazed",
+      "holds": "photograph"
+     }
+    ],
+    "things": [
+     {
+      "what": "telephone",
+      "at": "right"
+     }
+    ]
+   },
+   {
+    "say": "An hour in a very fast plane, and in Switzerland a man in a wheelchair is waiting for him. The dead man and his daughter had secretly made antimatter. A speck of it goes off like a huge bomb.",
+    "place": "laboratory of today",
+    "time": "day",
+    "weather": "clear",
+    "people": [
+     {
+      "who": "Robert Langdon",
+      "what": "man",
+      "at": "left",
+      "does": "walking",
+      "looks": [
+       "brown hair",
+       "parted hair",
+       "suit"
+      ],
+      "colour": "brown",
+      "skin": "light"
+     },
+     {
+      "who": "the man in the wheelchair",
+      "what": "old man",
+      "at": "right",
+      "does": "in a wheelchair",
+      "looks": [
+       "thin",
+       "bald",
+       "suit"
+      ],
+      "colour": "grey",
+      "skin": "light",
+      "feels": "stern"
+     }
+    ],
+    "things": []
+   },
+   {
+    "say": "The speck has been stolen. It's somewhere in the Vatican, with a clock counting down to midnight, and the cardinals are just being locked in to choose a new pope.",
+    "place": "rome",
+    "time": "dusk",
+    "weather": "clear",
+    "people": [
+     {
+      "who": "Robert Langdon",
+      "what": "man",
+      "at": "left",
+      "does": "running",
+      "looks": [
+       "brown hair",
+       "parted hair",
+       "suit"
+      ],
+      "colour": "brown",
+      "skin": "light",
+      "feels": "afraid"
+     },
+     {
+      "who": "a cardinal",
+      "what": "priest",
+      "at": "middle",
+      "does": "walking",
+      "looks": [
+       "skullcap",
+       "white hair",
+       "cassock",
+       "stout"
+      ],
+      "colour": "red",
+      "skin": "light",
+      "faces": "right"
+     },
+     {
+      "who": "another cardinal",
+      "what": "priest",
+      "at": "right",
+      "does": "walking",
+      "looks": [
+       "skullcap",
+       "grey hair",
+       "cassock",
+       "thin",
+       "glasses"
+      ],
+      "colour": "red",
+      "skin": "light",
+      "faces": "right"
+     }
+    ],
+    "things": []
+   }
+  ]
+ },
+ "e60756a3-edfe-4202-9aed-fa17249033be": {
+  "openings": [
+   {
+    "say": "Rico would look well on a horse, so Lou, his rich wife, means to buy him a splendid red stallion, St Mawr. When she asks, the man at the stables admits that the horse has killed a groom.",
+    "place": "barn inside",
+    "time": "day",
+    "weather": "clear",
+    "people": [
+     {
+      "who": "Lou",
+      "what": "lady",
+      "at": "left",
+      "does": "reaching out",
+      "looks": [
+       "bob",
+       "brown hair",
+       "thin",
+       "dress"
+      ],
+      "colour": "white",
+      "skin": "light",
+      "feels": "amazed"
+     },
+     {
+      "who": "the man at the stables",
+      "what": "man",
+      "at": "right",
+      "does": "talking",
+      "looks": [
+       "short hair",
+       "grey hair",
+       "stout",
+       "cap",
+       "waistcoat"
+      ],
+      "colour": "green",
+      "skin": "light"
+     }
+    ],
+    "things": [
+     {
+      "what": "horse",
+      "at": "middle",
+      "large": true,
+      "colour": "red"
+     }
+    ]
+   },
+   {
+    "say": "St Mawr goes with them to Shropshire, where Lou's mother has a tall brick house right against the churchyard. She calls that her park, and when somebody is buried she watches from the window.",
+    "place": "graveyard",
+    "time": "day",
+    "weather": "cloudy",
+    "people": [
+     {
+      "who": "Lou's mother",
+      "what": "woman",
+      "at": "left",
+      "does": "at a window",
+      "looks": [
+       "pinned up hair",
+       "grey hair",
+       "thin",
+       "long dress"
+      ],
+      "colour": "purple",
+      "skin": "light"
+     },
+     {
+      "who": "the vicar",
+      "what": "priest",
+      "at": "right",
+      "does": "walking",
+      "looks": [
+       "balding",
+       "white hair",
+       "stout",
+       "cassock"
+      ],
+      "colour": "black",
+      "skin": "light",
+      "feels": "sad",
+      "holds": "open book"
+     }
+    ],
+    "things": [
+     {
+      "what": "coffin on trestles",
+      "at": "right",
+      "far": true
+     }
+    ]
+   },
+   {
+    "say": "One day they ride out to a rock called the Devil's Chair. On the way back St Mawr goes up on his hind legs, and Rico, who won't let go of the reins, pulls him over backwards.",
+    "time": "day",
+    "place": "moor",
+    "people": [
+     {
+      "at": "left",
+      "who": "Lou",
+      "does": "riding",
+      "skin": "light",
+      "what": "lady",
+      "feels": "afraid",
+      "looks": [
+       "bob",
+       "brown hair",
+       "thin",
+       "felt hat",
+       "blouse"
+      ],
+      "colour": "white"
+     },
+     {
+      "at": "right",
+      "who": "Rico",
+      "does": "falling",
+      "skin": "light",
+      "what": "gentleman",
+      "feels": "afraid",
+      "looks": [
+       "parted hair",
+       "black hair",
+       "tall",
+       "suit"
+      ],
+      "colour": "blue"
+     }
+    ],
+    "things": [
+     {
+      "what": "rearing horse",
+      "at": "middle",
+      "large": true,
+      "colour": "red"
+     }
+    ],
+    "weather": "cloudy"
+   }
+  ]
+ },
+ "33965444-ead9-42cc-a290-d8007c0e16bb": {
+  "openings": [
+   {
+    "say": "A plane has crashed on an island, and there are no grown-ups. Piggy knows how you're supposed to blow a big shell. Ralph does it, and boys come out from under the trees.",
+    "time": "day",
+    "place": "island",
+    "people": [
+     {
+      "at": "left",
+      "who": "Ralph",
+      "does": "drinking",
+      "skin": "light",
+      "what": "boy",
+      "holds": "shell",
+      "looks": [
+       "short hair",
+       "blond hair",
+       "shirt"
+      ],
+      "colour": "blue"
+     },
+     {
+      "at": "middle",
+      "who": "Piggy",
+      "does": "pointing",
+      "skin": "light",
+      "what": "boy",
+      "feels": "glad",
+      "looks": [
+       "parted hair",
+       "brown hair",
+       "stout",
+       "glasses",
+       "jersey"
+      ],
+      "colour": "yellow"
+     },
+     {
+      "at": "right",
+      "who": "the small boys",
+      "what": "schoolboys",
+      "colour": "grey"
+     }
+    ],
+    "things": [
+     {
+      "what": "rock",
+      "at": "left",
+      "colour": "pink",
+      "far": true
+     },
+     {
+      "what": "palm tree",
+      "at": "right",
+      "far": true
+     }
+    ],
+    "weather": "clear"
+   },
+   {
+    "say": "They want a ship to see their smoke, so on the mountain they light a fire with Piggy's spectacles. It gets away from them into the forest. Afterwards one of the little boys isn't there.",
+    "time": "dusk",
+    "place": "cliff top",
+    "people": [
+     {
+      "at": "left",
+      "who": "Ralph",
+      "does": "kneeling",
+      "skin": "light",
+      "what": "boy",
+      "feels": "afraid",
+      "holds": "spectacles",
+      "looks": [
+       "short hair",
+       "blond hair",
+       "rags",
+       "barefoot"
+      ],
+      "colour": "blue"
+     },
+     {
+      "at": "right",
+      "who": "Piggy",
+      "does": "arms up",
+      "skin": "light",
+      "what": "boy",
+      "feels": "shouting",
+      "looks": [
+       "parted hair",
+       "brown hair",
+       "stout",
+       "jersey"
+      ],
+      "colour": "yellow"
+     }
+    ],
+    "things": [
+     {
+      "at": "middle",
+      "what": "campfire"
+     },
+     {
+      "at": "right",
+      "far": true,
+      "what": "campfire"
+     },
+     {
+      "at": "left",
+      "what": "palm tree",
+      "far": true
+     }
+    ],
+    "weather": "wind"
+   },
+   {
+    "say": "Jack paints his face to go hunting, and takes along the boys who were minding the fire. They come back singing, with a pig on a pole. Ralph has just watched a ship go by.",
+    "time": "day",
+    "place": "council rock",
+    "people": [
+     {
+      "at": "left",
+      "who": "Jack",
+      "does": "marching",
+      "skin": "light",
+      "what": "boy",
+      "feels": "shouting",
+      "holds": "spear",
+      "looks": [
+       "tousled hair",
+       "red hair",
+       "thin",
+       "painted face",
+       "bare"
+      ],
+      "colour": "red"
+     },
+     {
+      "at": "middle",
+      "who": "the hunters",
+      "does": "standing",
+      "skin": "light",
+      "what": "boys with a pig on a pole",
+      "looks": [
+       "painted face"
+      ],
+      "colour": "green"
+     },
+     {
+      "at": "right",
+      "who": "Ralph",
+      "does": "arguing",
+      "skin": "light",
+      "what": "boy",
+      "feels": "angry",
+      "looks": [
+       "short hair",
+       "blond hair",
+       "rags",
+       "barefoot"
+      ],
+      "colour": "blue"
+     }
+    ],
+    "things": [],
+    "weather": "clear"
+   }
+  ]
+ },
+ "c392bc69-bb9d-4f1d-8150-2aa2693588f8": {
+  "openings": [
+   {
+    "say": "Four great books are packed into this one. In the first a loaf of bread has cost Jean Valjean nineteen years, and no inn will have him. A bishop asks him in, and gets out the silver candlesticks.",
+    "time": "night",
+    "place": "parlour",
+    "people": [
+     {
+      "at": "left",
+      "who": "Jean Valjean",
+      "does": "at a table",
+      "skin": "light",
+      "what": "man",
+      "holds": "bread",
+      "looks": [
+       "stout",
+       "beard",
+       "grey hair",
+       "short hair",
+       "rags"
+      ],
+      "colour": "blue"
+     },
+     {
+      "at": "right",
+      "who": "the bishop",
+      "does": "reaching out",
+      "skin": "light",
+      "what": "priest",
+      "looks": [
+       "white hair",
+       "balding",
+       "thin",
+       "skullcap",
+       "cassock"
+      ],
+      "colour": "purple"
+     }
+    ],
+    "things": [
+     {
+      "at": "middle",
+      "what": "candlestick"
+     }
+    ],
+    "weather": "clear"
+   },
+   {
+    "say": "In another, Benjamin Franklin is seventeen and walks hungry into Philadelphia, eating a great big bread roll in the street. A girl at a front door thinks he looks a fool. One day she'll marry him.",
+    "time": "day",
+    "place": "old street",
+    "people": [
+     {
+      "at": "left",
+      "who": "Benjamin Franklin",
+      "does": "walking",
+      "skin": "light",
+      "what": "teenage boy",
+      "holds": "bread",
+      "looks": [
+       "brown hair",
+       "long hair",
+       "tricorne",
+       "stout",
+       "coat"
+      ],
+      "colour": "blue"
+     },
+     {
+      "at": "right",
+      "who": "the girl at the door",
+      "does": "laughing",
+      "skin": "light",
+      "what": "teenage girl",
+      "looks": [
+       "blond hair",
+       "bun",
+       "bonnet",
+       "long dress"
+      ],
+      "colour": "yellow"
+     }
+    ],
+    "things": [
+     {
+      "at": "right",
+      "what": "house door",
+      "colour": "brown"
+     }
+    ],
+    "weather": "clear"
+   },
+   {
+    "say": "Dante's dead wait at a river for an old man with burning eyes to row them to Hell. He hits the slow ones with his oar. But Dante is still breathing, so the old man won't have him in the boat.",
+    "place": "stream",
+    "time": "night",
+    "weather": "fog",
+    "people": [
+     {
+      "who": "Dante",
+      "what": "man",
+      "at": "left",
+      "does": "frightened",
+      "looks": [
+       "hooked nose",
+       "brown hair",
+       "short hair",
+       "hood",
+       "robe"
+      ],
+      "colour": "red",
+      "skin": "light"
+     },
+     {
+      "who": "the old man who rows",
+      "what": "old man",
+      "at": "middle",
+      "does": "in a boat",
+      "looks": [
+       "long beard",
+       "white hair",
+       "tousled hair",
+       "rags"
+      ],
+      "colour": "grey",
+      "skin": "light",
+      "feels": "angry",
+      "holds": "oar"
+     },
+     {
+      "who": "the dead",
+      "what": "crowd of long ago",
+      "at": "right",
+      "far": true,
+      "colour": "white"
+     }
+    ],
+    "things": []
+   }
+  ]
+ },
+ "bfbd9a88-a06f-4ae0-b2a0-8e9effaa0e3a": {
+  "openings": [
+   {
+    "say": "Lynn Bedford Hall's pages are in three parts, with a starter, a main course and a pudding. You turn each part by itself, backwards or forwards, until there's a dinner in front of you that you'd like.",
+    "time": "day",
+    "place": "table",
+    "people": [
+     {
+      "at": "left",
+      "who": "Lynn Bedford Hall",
+      "does": "standing",
+      "skin": "light",
+      "what": "woman",
+      "feels": "glad",
+      "holds": "open book",
+      "looks": [
+       "brown hair",
+       "bob",
+       "glasses",
+       "blouse"
+      ],
+      "colour": "red"
+     }
+    ],
+    "things": [
+     {
+      "at": "left",
+      "what": "cooking pot"
+     },
+     {
+      "at": "middle",
+      "what": "roast goose"
+     },
+     {
+      "at": "right",
+      "what": "cake"
+     }
+    ]
+   },
+   {
+    "say": "Because the parts turn separately, a cook can give his guest the same main course two Sundays running. With something new before it and after it, it's a different menu.",
+    "time": "day",
+    "place": "parlour",
+    "people": [
+     {
+      "at": "left",
+      "who": "the cook",
+      "does": "walking",
+      "skin": "light",
+      "what": "man",
+      "feels": "glad",
+      "holds": "cooking pot",
+      "looks": [
+       "black hair",
+       "curls",
+       "moustache",
+       "apron"
+      ],
+      "colour": "green"
+     },
+     {
+      "at": "right",
+      "who": "the guest",
+      "does": "at a table",
+      "skin": "brown",
+      "what": "woman",
+      "feels": "glad",
+      "holds": "glass",
+      "looks": [
+       "black hair",
+       "bun",
+       "dress"
+      ],
+      "colour": "blue"
+     }
+    ],
+    "things": [
+     {
+      "at": "left",
+      "what": "flowers"
+     }
+    ]
+   },
+   {
+    "say": "There are some 300 recipes in the book, and out of them come more than a million menus. If he made a new one every evening, the cook would be busy for over 2,700 years.",
+    "time": "night",
+    "place": "kitchen",
+    "people": [
+     {
+      "at": "middle",
+      "who": "the cook",
+      "does": "cooking",
+      "skin": "light",
+      "what": "man",
+      "looks": [
+       "black hair",
+       "curls",
+       "moustache",
+       "apron"
+      ],
+      "colour": "green"
+     }
+    ],
+    "things": [
+     {
+      "at": "right",
+      "what": "open book"
+     },
+     {
+      "at": "middle",
+      "what": "cat"
+     }
+    ]
+   }
+  ]
+ },
+ "f85faab1-3e8b-4e68-8414-e420f5d1d9f3": {
+  "openings": [
+   {
+    "say": "Everybody in London over fourteen is sick, and out hunting for children to eat. Maxie has a whole band of friends to get across the city on foot.",
+    "place": "london",
+    "time": "dusk",
+    "weather": "fog",
+    "people": [
+     {
+      "who": "Maxie",
+      "at": "middle",
+      "does": "fighting",
+      "skin": "light",
+      "what": "teenage girl",
+      "colour": "green",
+      "looks": [
+       "black hair",
+       "ponytail",
+       "jersey"
+      ],
+      "feels": "angry",
+      "holds": "spear",
+      "faces": "right"
+     },
+     {
+      "who": "her friends",
+      "what": "children",
+      "at": "left",
+      "colour": "orange",
+      "skin": "light"
+     },
+     {
+      "who": "a sick grown-up",
+      "what": "man",
+      "at": "right",
+      "does": "reaching out",
+      "colour": "grey",
+      "skin": "light",
+      "looks": [
+       "rags",
+       "balding",
+       "brown hair",
+       "thin"
+      ],
+      "feels": "angry"
+     }
+    ],
+    "things": []
+   },
+   {
+    "say": "She and Blue, who leads the band with her, make for the Natural History Museum. Other children have been living there all this time, behind locked doors, among the dinosaurs.",
+    "place": "museum",
+    "time": "night",
+    "weather": "clear",
+    "people": [
+     {
+      "who": "Maxie",
+      "at": "middle",
+      "does": "walking",
+      "skin": "light",
+      "what": "teenage girl",
+      "colour": "green",
+      "looks": [
+       "black hair",
+       "ponytail",
+       "jersey"
+      ],
+      "feels": "amazed",
+      "holds": "torch",
+      "faces": "right"
+     },
+     {
+      "who": "Blue",
+      "at": "left",
+      "does": "waving",
+      "skin": "dark",
+      "what": "teenage boy",
+      "colour": "blue",
+      "looks": [
+       "short hair",
+       "black hair",
+       "jersey"
+      ],
+      "feels": "glad",
+      "faces": "right"
+     },
+     {
+      "who": "the children who live there",
+      "what": "children",
+      "at": "right",
+      "colour": "orange",
+      "skin": "light"
+     }
+    ],
+    "things": []
+   },
+   {
+    "say": "Some of the children there are at work in the museum's laboratories, to find out what the illness is. But they need medical supplies, and those are outside, with the grown-ups.",
+    "place": "laboratory of today",
+    "time": "day",
+    "weather": "rain",
+    "people": [
+     {
+      "who": "the boy who does the science",
+      "what": "teenage boy",
+      "at": "left",
+      "does": "at a table",
+      "colour": "white",
+      "skin": "light",
+      "looks": [
+       "white coat",
+       "glasses",
+       "tousled hair",
+       "brown hair"
+      ],
+      "holds": "magnifying glass"
+     },
+     {
+      "who": "Blue",
+      "at": "right",
+      "does": "arms crossed",
+      "skin": "dark",
+      "what": "teenage boy",
+      "colour": "blue",
+      "looks": [
+       "short hair",
+       "black hair",
+       "jersey"
+      ],
+      "feels": "stern"
+     },
+     {
+      "who": "Maxie",
+      "at": "middle",
+      "does": "standing",
+      "skin": "light",
+      "what": "teenage girl",
+      "colour": "green",
+      "looks": [
+       "black hair",
+       "ponytail",
+       "jersey"
+      ],
+      "faces": "left"
+     }
+    ],
+    "things": []
+   }
+  ]
+ },
+ "bc3324a5-5e34-464f-9741-390326a61b22": {
+  "openings": [
+   {
+    "say": "Two nights running the dead king has walked past the guards in his armour. They've imagined it, says Horatio, who's been to university. Tonight he's out there with them, in the cold.",
+    "place": "battlements",
+    "time": "night",
+    "weather": "clear",
+    "people": [
+     {
+      "who": "the guard",
+      "what": "soldier",
+      "at": "left",
+      "does": "pointing",
+      "colour": "blue",
+      "skin": "light",
+      "looks": [
+       "short hair",
+       "brown hair",
+       "beard",
+       "helmet",
+       "tunic"
+      ],
+      "feels": "afraid",
+      "holds": "spear"
+     },
+     {
+      "who": "Horatio",
+      "what": "young man",
+      "at": "middle",
+      "does": "frightened",
+      "colour": "green",
+      "skin": "light",
+      "looks": [
+       "curls",
+       "brown hair",
+       "tunic",
+       "cloak"
+      ]
+     },
+     {
+      "who": "the dead king",
+      "what": "ghost",
+      "at": "right",
+      "does": "walking",
+      "colour": "white",
+      "skin": "light",
+      "looks": [
+       "long hair",
+       "white hair",
+       "beard",
+       "crown",
+       "armour"
+      ]
+     }
+    ],
+    "things": []
+   },
+   {
+    "say": "The dead king's brother has the crown now, and the widow as well. It all went so quickly, says her son Hamlet, that the pies from the funeral could be served cold at the wedding.",
+    "place": "castle hall",
+    "time": "day",
+    "weather": "clear",
+    "people": [
+     {
+      "who": "King Claudius",
+      "what": "king",
+      "at": "left",
+      "does": "standing",
+      "colour": "red",
+      "skin": "light",
+      "looks": [
+       "short hair",
+       "black hair",
+       "beard",
+       "crown",
+       "royal robe"
+      ],
+      "feels": "laughing",
+      "holds": "goblet"
+     },
+     {
+      "who": "Queen Gertrude",
+      "what": "queen",
+      "at": "middle",
+      "does": "standing",
+      "colour": "teal",
+      "skin": "light",
+      "looks": [
+       "pinned up hair",
+       "brown hair",
+       "crown",
+       "gown"
+      ],
+      "faces": "left",
+      "feels": "glad"
+     },
+     {
+      "who": "Hamlet",
+      "at": "right",
+      "does": "arms crossed",
+      "skin": "light",
+      "what": "young man",
+      "colour": "black",
+      "looks": [
+       "short hair",
+       "blond hair",
+       "thin",
+       "tunic"
+      ],
+      "feels": "sad"
+     }
+    ],
+    "things": []
+   },
+   {
+    "say": "It was murder, says his father's ghost. But ghosts can lie. So when a company of actors turns up, Hamlet has them get ready a play for his uncle, in which a king is poisoned.",
+    "place": "stage",
+    "time": "dusk",
+    "weather": "clear",
+    "people": [
+     {
+      "who": "Hamlet",
+      "at": "left",
+      "does": "pointing",
+      "skin": "light",
+      "what": "young man",
+      "colour": "black",
+      "looks": [
+       "short hair",
+       "blond hair",
+       "thin",
+       "tunic"
+      ],
+      "feels": "stern"
+     },
+     {
+      "who": "the actor who plays the king",
+      "what": "man",
+      "at": "right",
+      "does": "lying",
+      "colour": "yellow",
+      "skin": "light",
+      "looks": [
+       "long hair",
+       "grey hair",
+       "crown",
+       "robe"
+      ],
+      "feels": "asleep"
+     },
+     {
+      "who": "the actor who plays the murderer",
+      "what": "man",
+      "at": "middle",
+      "does": "sneaking",
+      "colour": "purple",
+      "skin": "light",
+      "looks": [
+       "short hair",
+       "red hair",
+       "moustache",
+       "cloak",
+       "tunic"
+      ],
+      "holds": "bottle",
+      "faces": "right"
+     }
+    ],
+    "things": []
+   }
+  ]
+ },
+ "e2a75d4d-a4d3-41b0-8e25-5877bef760ba": {
+  "openings": [
+   {
+    "say": "In the first poem the Greeks are losing at Troy, and their best man sits in his tent playing the lyre. The king insulted him. Odysseus brings a long list of presents, and Achilles says no.",
+    "time": "night",
+    "place": "tent",
+    "people": [
+     {
+      "at": "left",
+      "who": "Achilles",
+      "does": "sitting",
+      "skin": "light",
+      "what": "young man",
+      "feels": "stern",
+      "holds": "lyre",
+      "looks": [
+       "long hair",
+       "blond hair",
+       "tunic"
+      ],
+      "colour": "white"
+     },
+     {
+      "at": "right",
+      "who": "Odysseus",
+      "does": "reaching out",
+      "skin": "brown",
+      "what": "man",
+      "holds": "scroll",
+      "looks": [
+       "curls",
+       "brown hair",
+       "beard",
+       "tunic",
+       "cloak"
+      ],
+      "colour": "blue"
+     }
+    ],
+    "things": [
+     {
+      "at": "middle",
+      "what": "treasure chest"
+     }
+    ],
+    "weather": "clear"
+   },
+   {
+    "say": "In the second Odysseus still isn't home from the war, and his house is full of men who want his wife. When her weaving is done she'll choose, says Penelope, and at night she unpicks it.",
+    "time": "night",
+    "place": "greek house",
+    "people": [
+     {
+      "at": "middle",
+      "who": "Penelope",
+      "does": "reaching out",
+      "skin": "light",
+      "what": "queen",
+      "looks": [
+       "pinned up hair",
+       "black hair",
+       "veil",
+       "long dress"
+      ],
+      "colour": "purple"
+     },
+     {
+      "at": "left",
+      "who": "a suitor",
+      "does": "sitting on the ground",
+      "skin": "light",
+      "what": "man",
+      "feels": "asleep",
+      "holds": "goblet",
+      "looks": [
+       "short hair",
+       "brown hair",
+       "stout",
+       "laurel wreath",
+       "toga"
+      ],
+      "colour": "orange"
+     }
+    ],
+    "things": [
+     {
+      "at": "right",
+      "what": "loom"
+     }
+    ],
+    "weather": "clear"
+   },
+   {
+    "say": "Years before that, sailing home, Odysseus lands on the island of Circe. She asks his men in for a drink, taps them with a stick, shuts them in the sty and throws them some acorns.",
+    "place": "olive grove",
+    "time": "day",
+    "weather": "clear",
+    "people": [
+     {
+      "who": "one of his men",
+      "what": "man",
+      "at": "left",
+      "does": "frightened",
+      "colour": "orange",
+      "skin": "brown",
+      "looks": [
+       "short hair",
+       "black hair",
+       "tunic"
+      ]
+     },
+     {
+      "who": "Circe",
+      "what": "woman",
+      "at": "right",
+      "does": "reaching out",
+      "colour": "green",
+      "skin": "light",
+      "looks": [
+       "loose hair",
+       "red hair",
+       "tiara",
+       "gown"
+      ],
+      "feels": "glad",
+      "holds": "wand"
+     }
+    ],
+    "things": [
+     {
+      "what": "pig",
+      "at": "middle",
+      "far": true
+     },
+     {
+      "what": "pig",
+      "at": "right",
+      "far": true
+     },
+     {
+      "what": "pig",
+      "at": "left",
+      "far": true
+     }
+    ]
+   }
+  ]
+ },
+ "e8489277-823a-4475-ae42-eed93240947e": {
+  "openings": [
+   {
+    "say": "In Iran Behrani was a colonel. In California he picks up litter along the motorway, and changes into a clean shirt and a tie before he goes home, so the neighbours won't know.",
+    "place": "road",
+    "time": "day",
+    "weather": "clear",
+    "people": [
+     {
+      "who": "Behrani",
+      "at": "left",
+      "does": "walking",
+      "skin": "brown",
+      "what": "man",
+      "colour": "orange",
+      "looks": [
+       "balding",
+       "grey hair",
+       "moustache",
+       "dungarees"
+      ],
+      "feels": "sad",
+      "holds": "sack"
+     }
+    ],
+    "things": [
+     {
+      "what": "truck",
+      "at": "right",
+      "colour": "yellow"
+     }
+    ]
+   },
+   {
+    "say": "Early one morning the police put Kathy Nicolo out of her father's house, over a tax bill that isn't hers. By the time that comes out, the house has been sold.",
+    "time": "dawn",
+    "place": "suburb",
+    "people": [
+     {
+      "at": "left",
+      "who": "Kathy Nicolo",
+      "does": "crying",
+      "skin": "light",
+      "what": "woman",
+      "looks": [
+       "loose hair",
+       "brown hair",
+       "thin",
+       "dressing gown"
+      ],
+      "colour": "blue"
+     },
+     {
+      "at": "right",
+      "who": "the deputy",
+      "does": "pointing",
+      "skin": "light",
+      "what": "policeman",
+      "feels": "stern",
+      "holds": "letter",
+      "looks": [
+       "short hair",
+       "black hair",
+       "moustache",
+       "uniform",
+       "peaked cap"
+      ],
+      "colour": "brown"
+     }
+    ],
+    "things": [
+     {
+      "at": "right",
+      "far": true,
+      "what": "police car"
+     }
+    ],
+    "weather": "fog"
+   },
+   {
+    "say": "Behrani has bought it at an auction, with nearly all his savings. When Kathy comes by to look, there's a carpenter up a ladder at her father's house, already at work on the roof.",
+    "place": "suburb",
+    "time": "day",
+    "weather": "clear",
+    "people": [
+     {
+      "who": "Kathy Nicolo",
+      "what": "woman",
+      "at": "right",
+      "does": "standing",
+      "colour": "blue",
+      "skin": "light",
+      "looks": [
+       "loose hair",
+       "brown hair",
+       "thin",
+       "blouse"
+      ],
+      "feels": "amazed"
+     },
+     {
+      "who": "a carpenter",
+      "what": "worker",
+      "at": "left",
+      "does": "on a ladder",
+      "colour": "orange",
+      "skin": "light",
+      "looks": [
+       "black hair",
+       "short hair",
+       "cap",
+       "braces"
+      ],
+      "holds": "hammer"
+     }
+    ],
+    "things": [
+     {
+      "what": "white villa",
+      "at": "left"
+     }
+    ]
+   }
+  ]
+ },
+ "3a168952-6f1e-40c5-81d2-3cc3fcb1b0f9": {
+  "openings": [
+   {
+    "say": "Three women with beards are waiting on the heath for Macbeth, who has just won a battle. He's on his way to the king, and they're going to tell him that he'll be king himself.",
+    "place": "moor",
+    "time": "dusk",
+    "weather": "fog",
+    "people": [
+     {
+      "who": "the first witch",
+      "what": "old woman",
+      "at": "left",
+      "does": "crouching",
+      "colour": "purple",
+      "skin": "light",
+      "looks": [
+       "grey hair",
+       "loose hair",
+       "long beard",
+       "cloak",
+       "rags"
+      ]
+     },
+     {
+      "who": "the second witch",
+      "what": "old woman",
+      "at": "middle",
+      "does": "pointing",
+      "colour": "black",
+      "skin": "light",
+      "looks": [
+       "white hair",
+       "long hair",
+       "beard",
+       "hood",
+       "robe"
+      ],
+      "faces": "right"
+     },
+     {
+      "who": "the third witch",
+      "what": "old woman",
+      "at": "right",
+      "does": "arms up",
+      "colour": "brown",
+      "skin": "light",
+      "looks": [
+       "grey hair",
+       "tousled hair",
+       "pointed beard",
+       "shawl",
+       "long dress"
+      ]
+     }
+    ],
+    "things": [
+     {
+      "what": "bare tree",
+      "at": "right",
+      "colour": "black",
+      "far": true
+     }
+    ]
+   },
+   {
+    "say": "He writes to his wife about it. She's still holding the letter when a servant comes in to say that the king is on his way, and will be sleeping in their house tonight.",
+    "place": "castle hall",
+    "time": "day",
+    "weather": "clear",
+    "people": [
+     {
+      "at": "left",
+      "who": "Lady Macbeth",
+      "does": "standing",
+      "skin": "light",
+      "what": "young woman",
+      "feels": "amazed",
+      "holds": "letter",
+      "looks": [
+       "black hair",
+       "long hair",
+       "tall",
+       "gown"
+      ],
+      "colour": "red"
+     },
+     {
+      "at": "right",
+      "who": "a servant",
+      "does": "bowing",
+      "skin": "light",
+      "what": "young man",
+      "looks": [
+       "brown hair",
+       "short hair",
+       "tunic"
+      ],
+      "colour": "brown"
+     }
+    ],
+    "things": []
+   },
+   {
+    "say": "The king is asleep, and his guards have been drugged. Macbeth is waiting in the dark for his wife to ring a bell, when he sees a dagger hanging in the air in front of him.",
+    "place": "dark tower stair",
+    "time": "night",
+    "weather": "clear",
+    "people": [
+     {
+      "who": "Macbeth",
+      "at": "left",
+      "does": "reaching out",
+      "skin": "light",
+      "what": "man",
+      "colour": "green",
+      "looks": [
+       "brown hair",
+       "long hair",
+       "beard",
+       "armour",
+       "cloak"
+      ],
+      "feels": "afraid"
+     },
+     {
+      "who": "Lady Macbeth",
+      "at": "right",
+      "does": "waiting",
+      "skin": "light",
+      "what": "young woman",
+      "colour": "red",
+      "looks": [
+       "black hair",
+       "long hair",
+       "tall",
+       "gown"
+      ],
+      "holds": "small bell",
+      "far": true
+     }
+    ],
+    "things": [
+     {
+      "what": "floating dagger",
+      "at": "middle"
+     }
+    ]
+   }
+  ]
+ },
+ "a397aad8-7309-47f1-9654-a90afb2d7cbd": {
+  "openings": [
+   {
+    "say": "Aunt Josephine, who takes in the three Baudelaire orphans, lives in a house at the very edge of a cliff, high above a lake. What frightens her is the telephone.",
+    "time": "day",
+    "place": "cliff top",
+    "people": [
+     {
+      "at": "left",
+      "who": "Violet",
+      "does": "standing",
+      "skin": "light",
+      "what": "teenage girl",
+      "holds": "telephone",
+      "looks": [
+       "black hair",
+       "ponytail",
+       "hair ribbon",
+       "dress"
+      ],
+      "colour": "purple"
+     },
+     {
+      "at": "middle",
+      "who": "Klaus",
+      "does": "waiting",
+      "skin": "light",
+      "what": "boy",
+      "holds": "baby",
+      "looks": [
+       "glasses",
+       "brown hair",
+       "parted hair",
+       "waistcoat"
+      ],
+      "colour": "blue"
+     },
+     {
+      "at": "right",
+      "who": "Aunt Josephine",
+      "does": "frightened",
+      "skin": "light",
+      "what": "old woman",
+      "looks": [
+       "white hair",
+       "bun",
+       "thin",
+       "long dress",
+       "shawl"
+      ],
+      "colour": "orange"
+     }
+    ],
+    "things": [
+     {
+      "at": "middle",
+      "what": "haunted house",
+      "large": true
+     }
+    ],
+    "weather": "cloudy"
+   },
+   {
+    "say": "She won't light the stove, in case it bursts into flames, so supper was cold cucumber soup. Now she's showing them her library, all of it about grammar, the great joy of her life.",
+    "place": "library",
+    "time": "night",
+    "weather": "rain",
+    "people": [
+     {
+      "who": "Aunt Josephine",
+      "at": "left",
+      "does": "pointing",
+      "skin": "light",
+      "what": "old woman",
+      "colour": "orange",
+      "looks": [
+       "white hair",
+       "bun",
+       "thin",
+       "long dress",
+       "shawl"
+      ],
+      "holds": "open book",
+      "feels": "glad"
+     },
+     {
+      "who": "Klaus",
+      "at": "middle",
+      "does": "standing",
+      "skin": "light",
+      "what": "boy",
+      "colour": "blue",
+      "looks": [
+       "glasses",
+       "brown hair",
+       "parted hair",
+       "waistcoat"
+      ],
+      "holds": "baby",
+      "faces": "left"
+     },
+     {
+      "who": "Violet",
+      "at": "right",
+      "does": "arms crossed",
+      "skin": "light",
+      "what": "teenage girl",
+      "colour": "purple",
+      "looks": [
+       "black hair",
+       "ponytail",
+       "hair ribbon",
+       "dress"
+      ],
+      "feels": "sad"
+     }
+    ],
+    "things": []
+   },
+   {
+    "say": "Down by the lake she's charmed by a sailor with a wooden leg. Violet would swear he's Count Olaf. But the count has a tattoo on his ankle, and this ankle is made of wood.",
+    "time": "day",
+    "place": "pier",
+    "people": [
+     {
+      "at": "left",
+      "who": "the sailor",
+      "does": "bowing",
+      "skin": "light",
+      "what": "sailor",
+      "looks": [
+       "eyepatch",
+       "wooden leg",
+       "sailor’s cap",
+       "grey hair",
+       "coat"
+      ],
+      "colour": "teal"
+     },
+     {
+      "at": "middle",
+      "who": "Aunt Josephine",
+      "does": "standing",
+      "skin": "light",
+      "what": "old woman",
+      "faces": "left",
+      "feels": "glad",
+      "holds": "umbrella",
+      "looks": [
+       "white hair",
+       "bun",
+       "thin",
+       "long dress",
+       "shawl"
+      ],
+      "colour": "orange"
+     },
+     {
+      "at": "right",
+      "who": "Violet",
+      "does": "pointing",
+      "skin": "light",
+      "what": "teenage girl",
+      "feels": "angry",
+      "looks": [
+       "black hair",
+       "ponytail",
+       "hair ribbon",
+       "raincoat"
+      ],
+      "colour": "purple"
+     }
+    ],
+    "things": [],
+    "weather": "fog"
+   }
+  ]
+ },
+ "653a5f1a-01b6-4b1f-970a-4c6e47e7a54d": {
+  "openings": [
+   {
+    "say": "On the road in America, so the story goes, hobos leave each other signs in chalk. A cat on the fence means that a kind woman lives here, and a hungry man can go and knock.",
+    "place": "farm",
+    "time": "day",
+    "weather": "clear",
+    "people": [
+     {
+      "who": "a hobo",
+      "what": "man",
+      "at": "left",
+      "does": "walking",
+      "colour": "brown",
+      "skin": "light",
+      "looks": [
+       "felt hat",
+       "black hair",
+       "beard",
+       "rags"
+      ],
+      "holds": "bundle",
+      "feels": "glad"
+     },
+     {
+      "who": "a kind woman",
+      "what": "farm wife",
+      "at": "right",
+      "does": "waving",
+      "colour": "blue",
+      "skin": "light",
+      "looks": [
+       "bun",
+       "grey hair",
+       "apron"
+      ],
+      "holds": "bread"
+     }
+    ],
+    "things": [
+     {
+      "what": "board fence",
+      "at": "middle"
+     },
+     {
+      "what": "cat",
+      "at": "middle"
+     }
+    ]
+   },
+   {
+    "say": "For a march against the atom bomb in 1958, Gerald Holtom lays two flag signals on top of each other, N and D for nuclear disarmament, and draws a circle round them.",
+    "time": "day",
+    "place": "london",
+    "people": [
+     {
+      "at": "middle",
+      "who": "Gerald Holtom",
+      "does": "marching",
+      "skin": "light",
+      "what": "man",
+      "holds": "peace sign",
+      "looks": [
+       "grey hair",
+       "tousled hair",
+       "glasses",
+       "coat",
+       "scarf"
+      ],
+      "colour": "brown"
+     },
+     {
+      "at": "left",
+      "who": "the marchers",
+      "what": "crowd",
+      "colour": "blue"
+     }
+    ],
+    "things": [],
+    "weather": "cloudy"
+   },
+   {
+    "say": "Five years later an insurance company in Massachusetts wants its staff to be more cheerful. In ten minutes Harvey Ball has drawn a yellow face with a smile, and they pay him 45 dollars.",
+    "time": "day",
+    "place": "office",
+    "people": [
+     {
+      "at": "left",
+      "who": "the man from the insurance company",
+      "does": "reaching out",
+      "skin": "light",
+      "what": "man",
+      "holds": "money",
+      "looks": [
+       "grey hair",
+       "balding",
+       "moustache",
+       "stout",
+       "suit"
+      ],
+      "colour": "grey"
+     },
+     {
+      "at": "right",
+      "who": "Harvey Ball",
+      "does": "standing",
+      "skin": "light",
+      "what": "man",
+      "feels": "glad",
+      "holds": "smiley face",
+      "looks": [
+       "black hair",
+       "parted hair",
+       "glasses",
+       "thin",
+       "jersey"
+      ],
+      "colour": "teal"
+     }
+    ],
+    "things": [],
+    "weather": "clear"
+   }
+  ]
+ },
+ "1fbca6a3-f192-49a1-b121-2afcc91a126c": {
+  "openings": [
+   {
+    "say": "A lioness came straight at George Adamson, and he had to shoot her. Now he sees why she did it. In a crack in the rocks are three cubs, a few days old.",
+    "time": "day",
+    "place": "savanna",
+    "people": [
+     {
+      "at": "left",
+      "who": "George Adamson the game warden",
+      "does": "kneeling",
+      "skin": "light",
+      "what": "man",
+      "feels": "sad",
+      "looks": [
+       "short hair",
+       "white hair",
+       "pointed beard",
+       "thin",
+       "braces"
+      ],
+      "colour": "green"
+     }
+    ],
+    "things": [
+     {
+      "what": "cave",
+      "at": "right"
+     },
+     {
+      "what": "lion cub",
+      "at": "middle"
+     },
+     {
+      "what": "lion cub",
+      "at": "right"
+     },
+     {
+      "what": "lion cub",
+      "at": "left"
+     }
+    ],
+    "weather": "clear"
+   },
+   {
+    "say": "The two big cubs go to a zoo, but George and his wife Joy keep Elsa, the smallest. Elsa rides on the roof of their car, and when they travel to the coast she plays in the sea.",
+    "time": "day",
+    "place": "island",
+    "people": [
+     {
+      "at": "left",
+      "who": "Joy Adamson",
+      "does": "running",
+      "skin": "light",
+      "what": "woman",
+      "feels": "laughing",
+      "looks": [
+       "pinned up hair",
+       "blond hair",
+       "swimming costume",
+       "thin",
+       "barefoot"
+      ],
+      "colour": "blue"
+     }
+    ],
+    "things": [
+     {
+      "at": "middle",
+      "far": true,
+      "what": "lioness"
+     }
+    ],
+    "weather": "clear"
+   },
+   {
+    "say": "Elsa was meant to follow her sisters to the zoo. But she's nearly full-grown now, and George and Joy have changed their minds. Out in the bush they're teaching a lion to hunt.",
+    "time": "night",
+    "place": "old veld",
+    "people": [
+     {
+      "at": "left",
+      "who": "George Adamson the game warden",
+      "does": "pointing",
+      "skin": "light",
+      "what": "man",
+      "looks": [
+       "short hair",
+       "white hair",
+       "pointed beard",
+       "thin",
+       "braces"
+      ],
+      "colour": "green"
+     },
+     {
+      "at": "right",
+      "who": "Joy Adamson",
+      "does": "kneeling",
+      "skin": "light",
+      "what": "woman",
+      "looks": [
+       "pinned up hair",
+       "blond hair",
+       "thin",
+       "blouse"
+      ],
+      "colour": "blue"
+     }
+    ],
+    "things": [
+     {
+      "what": "lioness",
+      "at": "middle"
+     },
+     {
+      "what": "tent",
+      "at": "right",
+      "far": true
+     }
+    ],
+    "weather": "clear"
+   }
+  ]
+ },
+ "a4b8510e-e8f4-4c92-9394-dd23912c5ace": {
+  "openings": [
+   {
+    "say": "The first story starts on a train in Geneva. A Swiss banker tells a New York architect that the father he never knew was one of Hitler's men, and has left him a fortune to give away.",
+    "place": "train carriage",
+    "time": "day",
+    "weather": "clear",
+    "people": [
+     {
+      "who": "the architect",
+      "what": "man",
+      "at": "left",
+      "does": "standing",
+      "colour": "blue",
+      "skin": "light",
+      "looks": [
+       "short hair",
+       "black hair",
+       "tall",
+       "coat"
+      ],
+      "feels": "amazed",
+      "holds": "letter"
+     },
+     {
+      "who": "the banker",
+      "what": "man",
+      "at": "right",
+      "does": "sitting",
+      "colour": "grey",
+      "skin": "light",
+      "looks": [
+       "balding",
+       "grey hair",
+       "glasses",
+       "stout",
+       "suit"
+      ],
+      "holds": "briefcase"
+     }
+    ],
+    "things": []
+   },
+   {
+    "say": "In the second an American spy and a Russian one each want the other dead. But they're after the same killers, and the trail takes them both to Corsica.",
+    "time": "dusk",
+    "place": "mountains",
+    "people": [
+     {
+      "at": "left",
+      "who": "the American spy",
+      "does": "sneaking",
+      "skin": "light",
+      "what": "spy",
+      "holds": "pistol",
+      "looks": [
+       "parted hair",
+       "brown hair",
+       "thin",
+       "raincoat"
+      ],
+      "colour": "blue"
+     },
+     {
+      "at": "right",
+      "who": "the Russian spy",
+      "does": "crouching",
+      "skin": "light",
+      "what": "spy",
+      "holds": "pistol",
+      "looks": [
+       "short hair",
+       "grey hair",
+       "stout",
+       "fur hat",
+       "coat"
+      ],
+      "colour": "red"
+     }
+    ],
+    "things": [
+     {
+      "at": "middle",
+      "what": "goat"
+     },
+     {
+      "at": "right",
+      "far": true,
+      "what": "hut"
+     }
+    ],
+    "weather": "clear"
+   },
+   {
+    "say": "The third begins with a man who's pulled out of the sea, full of bullets. He can't say who he is, but when somebody hands him a gun, his fingers take it apart by themselves.",
+    "time": "day",
+    "place": "coast",
+    "people": [
+     {
+      "at": "left",
+      "who": "the doctor",
+      "does": "standing",
+      "skin": "light",
+      "what": "doctor",
+      "holds": "bottle",
+      "looks": [
+       "tousled hair",
+       "grey hair",
+       "stout",
+       "stethoscope",
+       "waistcoat"
+      ],
+      "colour": "teal"
+     },
+     {
+      "at": "middle",
+      "who": "the man without a name",
+      "does": "studying",
+      "skin": "light",
+      "what": "man",
+      "feels": "amazed",
+      "holds": "pistol",
+      "looks": [
+       "short hair",
+       "brown hair",
+       "bandaged head",
+       "jersey"
+      ],
+      "colour": "black"
+     }
+    ],
+    "things": [
+     {
+      "at": "right",
+      "what": "sailing boat"
+     }
+    ],
+    "weather": "wind"
+   }
+  ]
+ },
+ "6cfefff7-66a9-4a1a-908c-219ce3a5b272": {
+  "openings": [
+   {
+    "say": "Hazel Muir allows herself 200 words at most for an idea, so she has to be quick. The first satellite, in 1957, was the size of a beach ball. People sat up by their radios at night to hear it beep.",
+    "time": "night",
+    "place": "rooftops",
+    "people": [
+     {
+      "at": "left",
+      "who": "his daughter",
+      "does": "pointing",
+      "skin": "light",
+      "what": "girl",
+      "looks": [
+       "blond hair",
+       "ponytail",
+       "coat"
+      ],
+      "colour": "yellow",
+      "feels": "amazed"
+     },
+     {
+      "at": "right",
+      "who": "a man at his radio",
+      "does": "sitting on the ground",
+      "skin": "light",
+      "what": "man",
+      "looks": [
+       "brown hair",
+       "parted hair",
+       "glasses",
+       "jersey"
+      ],
+      "colour": "red",
+      "holds": "radio"
+     }
+    ],
+    "things": [
+     {
+      "at": "middle",
+      "what": "satellite",
+      "colour": "white"
+     }
+    ],
+    "weather": "clear"
+   },
+   {
+    "say": "The book goes from space flight to medicine, and that owes a lot to a cow. Milkmaids don't get smallpox, people say, so in 1796 Dr Edward Jenner scratches cowpox into the arm of a boy of eight.",
+    "time": "day",
+    "place": "english farm",
+    "people": [
+     {
+      "at": "left",
+      "who": "the boy of eight",
+      "does": "sitting",
+      "skin": "light",
+      "what": "boy",
+      "looks": [
+       "brown hair",
+       "curls",
+       "shirt"
+      ],
+      "colour": "green",
+      "feels": "afraid"
+     },
+     {
+      "at": "middle",
+      "who": "Dr Edward Jenner",
+      "does": "kneeling",
+      "skin": "light",
+      "what": "doctor",
+      "looks": [
+       "grey hair",
+       "short hair",
+       "stout",
+       "frock coat"
+      ],
+      "colour": "black",
+      "holds": "knife",
+      "faces": "left"
+     },
+     {
+      "at": "right",
+      "who": "the milkmaid",
+      "does": "waiting",
+      "skin": "light",
+      "what": "young woman",
+      "looks": [
+       "maid’s cap",
+       "blond hair",
+       "low bun",
+       "apron"
+      ],
+      "colour": "blue",
+      "holds": "bucket"
+     }
+    ],
+    "things": [
+     {
+      "at": "right",
+      "what": "cow",
+      "colour": "brown"
+     }
+    ],
+    "weather": "clear"
+   },
+   {
+    "say": "For biology you can stay in bed. Take one cell from your cheek, too small to see, and pull out the DNA that's folded up inside it. If you laid it straight, it would be about as long as the bed.",
+    "time": "night",
+    "place": "bedroom",
+    "people": [
+     {
+      "at": "middle",
+      "who": "somebody asleep",
+      "does": "in bed",
+      "skin": "light",
+      "what": "young woman",
+      "looks": [
+       "red hair",
+       "plaits",
+       "pyjamas"
+      ],
+      "colour": "orange",
+      "feels": "asleep"
+     }
+    ],
+    "things": [
+     {
+      "at": "left",
+      "what": "dna",
+      "large": true
+     }
+    ],
+    "weather": "clear"
+   }
+  ]
+ },
+ "db983445-cc26-4168-b93e-9df0445d60ad": {
+  "openings": [
+   {
+    "say": "Poe's only novel begins below deck. Arthur Gordon Pym is hiding in the hold of a whaling ship. A great weight on his chest wakes him, and he takes it for a wild beast, but it's only his own dog.",
+    "time": "night",
+    "place": "ship’s hold",
+    "people": [
+     {
+      "at": "middle",
+      "who": "Arthur Gordon Pym",
+      "does": "sitting on the ground",
+      "skin": "light",
+      "what": "teenage boy",
+      "looks": [
+       "tousled hair",
+       "brown hair",
+       "thin",
+       "shirt"
+      ],
+      "colour": "teal",
+      "feels": "amazed"
+     }
+    ],
+    "things": [
+     {
+      "at": "middle",
+      "what": "dog",
+      "large": true,
+      "colour": "black"
+     }
+    ],
+    "weather": "clear"
+   },
+   {
+    "say": "His stories need no more than a scrap of paper. William Legrand draws a gold beetle on it for a friend, and the friend, who's sitting close to the fire, looks at it and sees a skull.",
+    "time": "night",
+    "place": "old farmhouse",
+    "people": [
+     {
+      "at": "left",
+      "who": "William Legrand",
+      "does": "writing",
+      "skin": "light",
+      "what": "man",
+      "looks": [
+       "tousled hair",
+       "black hair",
+       "thin",
+       "waistcoat"
+      ],
+      "colour": "blue",
+      "feels": "glad",
+      "holds": "pen"
+     },
+     {
+      "at": "right",
+      "who": "his friend",
+      "does": "sitting",
+      "skin": "light",
+      "what": "gentleman",
+      "looks": [
+       "parted hair",
+       "brown hair",
+       "sideburns",
+       "stout",
+       "frock coat"
+      ],
+      "colour": "red",
+      "feels": "afraid",
+      "holds": "letter"
+     }
+    ],
+    "things": [],
+    "weather": "clear"
+   },
+   {
+    "say": "In another one a prince called Prospero shuts himself in with a thousand friends, away from the plague, and gives a ball. Every hour a clock strikes, the music stops, and nobody dares to move.",
+    "time": "night",
+    "place": "dark hall",
+    "people": [
+     {
+      "at": "left",
+      "who": "a musician",
+      "does": "waiting",
+      "skin": "light",
+      "what": "musician",
+      "looks": [
+       "long hair",
+       "black hair",
+       "frock coat"
+      ],
+      "colour": "green",
+      "holds": "violin"
+     },
+     {
+      "at": "right",
+      "who": "Prince Prospero",
+      "does": "standing",
+      "skin": "light",
+      "what": "prince",
+      "looks": [
+       "short hair",
+       "brown hair",
+       "pointed beard",
+       "crown",
+       "cloak"
+      ],
+      "colour": "red",
+      "feels": "afraid"
+     },
+     {
+      "at": "middle",
+      "who": "a masked dancer",
+      "does": "frightened",
+      "skin": "light",
+      "what": "young woman",
+      "looks": [
+       "pinned up hair",
+       "blond hair",
+       "mask",
+       "gown"
+      ],
+      "colour": "purple",
+      "feels": "afraid"
+     }
+    ],
+    "things": [],
+    "weather": "clear"
+   }
+  ]
+ },
+ "2584531d-78b0-44da-9454-116b49380ffe": {
+  "openings": [
+   {
+    "say": "Jack is sixteen, and he has got away from a man who kidnapped him. Now he's off to London for the summer with his best friend, Conner, and hopes that he can leave it behind.",
+    "time": "night",
+    "place": "airport",
+    "people": [
+     {
+      "at": "left",
+      "who": "Jack",
+      "does": "walking",
+      "skin": "light",
+      "what": "teenage boy",
+      "looks": [
+       "tousled hair",
+       "brown hair",
+       "thin",
+       "jersey"
+      ],
+      "colour": "green",
+      "feels": "sad",
+      "holds": "suitcase"
+     },
+     {
+      "at": "right",
+      "who": "Conner",
+      "does": "waving",
+      "skin": "light",
+      "what": "teenage boy",
+      "looks": [
+       "short hair",
+       "blond hair",
+       "jersey"
+      ],
+      "colour": "red",
+      "feels": "glad",
+      "holds": "bag"
+     }
+    ],
+    "things": [],
+    "weather": "clear"
+   },
+   {
+    "say": "In London a stranger comes up to him, and seems to know who he is. Then the man walks off, and leaves him with an odd pair of purple glasses.",
+    "time": "dusk",
+    "place": "london",
+    "people": [
+     {
+      "at": "left",
+      "who": "Jack",
+      "does": "reaching out",
+      "skin": "light",
+      "what": "teenage boy",
+      "looks": [
+       "tousled hair",
+       "brown hair",
+       "thin",
+       "jersey"
+      ],
+      "colour": "green",
+      "feels": "amazed"
+     },
+     {
+      "at": "right",
+      "who": "the stranger",
+      "does": "walking",
+      "skin": "light",
+      "what": "man",
+      "looks": [
+       "balding",
+       "grey hair",
+       "tall",
+       "coat",
+       "felt hat"
+      ],
+      "colour": "black",
+      "faces": "right"
+     }
+    ],
+    "things": [
+     {
+      "at": "middle",
+      "what": "spectacles",
+      "colour": "purple"
+     }
+    ],
+    "weather": "rain"
+   },
+   {
+    "say": "Jack puts them on, and he's in another world, a ruined one called Marbury, where people kill each other. Two younger boys are with him, and it's up to him to keep them alive.",
+    "time": "day",
+    "place": "burned village",
+    "people": [
+     {
+      "at": "middle",
+      "who": "Jack",
+      "does": "looking out",
+      "skin": "light",
+      "what": "teenage boy",
+      "looks": [
+       "tousled hair",
+       "brown hair",
+       "thin",
+       "glasses",
+       "rags"
+      ],
+      "colour": "green",
+      "holds": "knife"
+     },
+     {
+      "at": "left",
+      "who": "little Griffin",
+      "does": "frightened",
+      "skin": "light",
+      "what": "boy",
+      "looks": [
+       "short hair",
+       "blond hair",
+       "rags"
+      ],
+      "colour": "yellow"
+     },
+     {
+      "at": "right",
+      "who": "Ben",
+      "does": "crouching",
+      "skin": "light",
+      "what": "boy",
+      "looks": [
+       "curls",
+       "black hair",
+       "rags"
+      ],
+      "colour": "orange",
+      "feels": "afraid"
+     }
+    ],
+    "things": [],
+    "weather": "fog"
+   }
+  ]
+ },
+ "7a0e507c-e77d-423f-a492-2d5a05cf64c3": {
+  "openings": [
+   {
+    "say": "Dig down and you go back in time, because what lies deepest has usually lain there longest. So archaeologists take away one thin layer at a time, and draw each thing before they lift it.",
+    "time": "day",
+    "place": "dry plain",
+    "people": [
+     {
+      "at": "left",
+      "who": "the archaeologist who draws",
+      "does": "sitting on the ground",
+      "skin": "light",
+      "what": "scientist",
+      "looks": [
+       "red hair",
+       "ponytail",
+       "glasses",
+       "blouse"
+      ],
+      "colour": "blue",
+      "holds": "pen"
+     },
+     {
+      "at": "right",
+      "who": "the archaeologist with the brush",
+      "does": "kneeling",
+      "skin": "light",
+      "what": "scientist",
+      "looks": [
+       "brown hair",
+       "short hair",
+       "beard",
+       "cap",
+       "shirt"
+      ],
+      "colour": "yellow",
+      "holds": "brush"
+     }
+    ],
+    "things": [
+     {
+      "at": "middle",
+      "what": "pit"
+     },
+     {
+      "at": "middle",
+      "what": "skull"
+     },
+     {
+      "at": "right",
+      "what": "tent",
+      "far": true
+     }
+    ],
+    "weather": "clear"
+   },
+   {
+    "say": "From one of those layers comes a lump of charcoal, and it goes to the laboratory. A kind of carbon in it runs down like a clock, so what's left tells how long ago the wood was alive.",
+    "time": "night",
+    "place": "laboratory",
+    "people": [
+     {
+      "at": "left",
+      "who": "the man from the laboratory",
+      "does": "studying",
+      "skin": "light",
+      "what": "scientist",
+      "looks": [
+       "grey hair",
+       "balding",
+       "glasses",
+       "white coat"
+      ],
+      "colour": "green",
+      "holds": "magnifying glass"
+     }
+    ],
+    "things": [
+     {
+      "at": "middle",
+      "what": "microscope"
+     },
+     {
+      "at": "middle",
+      "what": "clock"
+     }
+    ],
+    "weather": "clear"
+   },
+   {
+    "say": "A rubbish heap is a good find too. Thousands of years ago somebody threw bones and burnt seeds away here, and they still show what there was for dinner, and sometimes even that it was spring.",
+    "time": "dusk",
+    "place": "den",
+    "people": [
+     {
+      "at": "left",
+      "who": "a man with his dinner",
+      "does": "sitting on the ground",
+      "skin": "brown",
+      "what": "man",
+      "looks": [
+       "black hair",
+       "long hair",
+       "beard",
+       "bare",
+       "barefoot"
+      ],
+      "colour": "brown",
+      "holds": "fish"
+     },
+     {
+      "at": "right",
+      "who": "a woman by the fire",
+      "does": "kneeling",
+      "skin": "brown",
+      "what": "woman",
+      "looks": [
+       "black hair",
+       "loose hair",
+       "rags",
+       "barefoot"
+      ],
+      "colour": "brown",
+      "holds": "basket"
+     }
+    ],
+    "things": [
+     {
+      "at": "middle",
+      "what": "campfire"
+     },
+     {
+      "at": "right",
+      "what": "shell",
+      "colour": "white"
+     },
+     {
+      "at": "left",
+      "what": "shell",
+      "colour": "white"
+     },
+     {
+      "at": "middle",
+      "what": "shell",
+      "colour": "white"
+     }
+    ],
+    "weather": "clear"
+   }
+  ]
+ },
+ "36d1d4b7-e5e1-48b5-8f3b-a53f91690e5b": {
+  "openings": [
+   {
+    "say": "In 1932 Afrikaans has been an official language for just seven years, and people want to write it well. So a professor in Stellenbosch, E. C. Pienaar, has his name on a handbook for them.",
+    "time": "day",
+    "place": "library",
+    "people": [
+     {
+      "at": "left",
+      "who": "Professor Pienaar",
+      "does": "pointing",
+      "skin": "light",
+      "what": "man",
+      "looks": [
+       "suit",
+       "glasses",
+       "moustache",
+       "parted hair",
+       "brown hair"
+      ],
+      "colour": "black",
+      "holds": "book"
+     },
+     {
+      "at": "right",
+      "who": "his student",
+      "does": "writing",
+      "skin": "light",
+      "what": "young woman",
+      "looks": [
+       "bob",
+       "blond hair",
+       "blouse"
+      ],
+      "colour": "blue",
+      "holds": "pen"
+     }
+    ],
+    "things": [],
+    "weather": "clear"
+   },
+   {
+    "say": "The other name on the cover is C. J. Langenhoven, whose poem Die Stem will one day be sung as the national anthem. This is the last year of his life.",
+    "time": "dusk",
+    "place": "veranda",
+    "people": [
+     {
+      "at": "middle",
+      "who": "Langenhoven",
+      "does": "at a desk",
+      "skin": "light",
+      "what": "old man",
+      "looks": [
+       "balding",
+       "moustache",
+       "white hair",
+       "waistcoat",
+       "stout"
+      ],
+      "colour": "green"
+     }
+    ],
+    "things": [],
+    "weather": "clear"
+   },
+   {
+    "say": "Pienaar's student has a composition to hand in, and the sheet in front of her is still empty. Beside it lies Hoe om te skrywe, which is Afrikaans for how to write.",
+    "time": "night",
+    "place": "poor room",
+    "people": [
+     {
+      "at": "middle",
+      "who": "his student",
+      "does": "at a desk",
+      "skin": "light",
+      "what": "young woman",
+      "looks": [
+       "bob",
+       "blond hair",
+       "blouse"
+      ],
+      "colour": "blue",
+      "feels": "sad"
+     }
+    ],
+    "things": [
+     {
+      "at": "left",
+      "what": "book",
+      "colour": "green"
+     }
+    ],
+    "weather": "clear"
+   }
+  ]
+ },
+ "ae2ca31a-2ca6-456b-820e-89950570f575": {
+  "openings": [
+   {
+    "say": "In the beginning God makes the heavens and the earth. Wherever a Hebrew word holds more than one English word can, the rest of it follows in brackets.",
+    "time": "dawn",
+    "place": "space",
+    "things": [
+     {
+      "at": "middle",
+      "what": "sun",
+      "large": true
+     }
+    ],
+    "weather": "clear"
+   },
+   {
+    "say": "The king of Egypt wants every newborn Hebrew boy drowned. For three months a mother hides hers, and then she carries him down to the reeds by the river. It's the Nile, as the brackets add.",
+    "time": "dawn",
+    "place": "reed pools",
+    "people": [
+     {
+      "at": "left",
+      "who": "the mother",
+      "does": "walking",
+      "skin": "brown",
+      "what": "woman",
+      "looks": [
+       "headscarf",
+       "black hair",
+       "low bun",
+       "long dress"
+      ],
+      "colour": "blue",
+      "feels": "sad",
+      "holds": "baby"
+     }
+    ],
+    "things": [
+     {
+      "at": "middle",
+      "what": "reeds",
+      "large": true
+     }
+    ],
+    "weather": "clear"
+   },
+   {
+    "say": "Goliath is six cubits and a span tall, and the brackets work it out for you, almost ten feet. For forty days he shouts for a man to fight him. Then David turns up, with bread for his brothers.",
+    "time": "day",
+    "place": "olive grove",
+    "people": [
+     {
+      "at": "left",
+      "who": "David",
+      "does": "walking",
+      "skin": "brown",
+      "what": "boy",
+      "looks": [
+       "curls",
+       "black hair",
+       "tunic",
+       "barefoot"
+      ],
+      "colour": "orange",
+      "holds": "bread"
+     },
+     {
+      "at": "right",
+      "who": "Goliath",
+      "does": "shouting",
+      "skin": "brown",
+      "what": "giant",
+      "looks": [
+       "roman helmet",
+       "beard",
+       "black hair",
+       "roman armour",
+       "tall"
+      ],
+      "colour": "gold",
+      "holds": "spear"
+     }
+    ],
+    "things": [
+     {
+      "at": "left",
+      "what": "tent",
+      "far": true
+     }
+    ],
+    "weather": "clear"
+   }
+  ]
+ },
+ "311a587d-91ba-57ad-ac1f-27c9ee37c6d4": {
+  "openings": [
+   {
+    "say": "Phaedrus has heard a splendid speech about love, and offers to give Socrates a rough idea of what was in it. Socrates asks him what he's holding in his left hand, under his cloak.",
+    "time": "day",
+    "place": "olive grove",
+    "people": [
+     {
+      "at": "left",
+      "who": "Socrates",
+      "does": "pointing",
+      "skin": "light",
+      "what": "old man",
+      "looks": [
+       "white hair",
+       "bald",
+       "beard",
+       "stout",
+       "toga",
+       "barefoot"
+      ],
+      "colour": "white",
+      "feels": "laughing"
+     },
+     {
+      "at": "right",
+      "who": "Phaedrus",
+      "does": "hands behind the back",
+      "skin": "light",
+      "what": "young man",
+      "looks": [
+       "brown hair",
+       "curls",
+       "tunic",
+       "cloak",
+       "barefoot"
+      ],
+      "colour": "orange"
+     }
+    ],
+    "things": [],
+    "weather": "clear"
+   },
+   {
+    "say": "So the speech will be read aloud. They wade along the stream to a tall plane tree with soft grass under it, and Phaedrus reads while the cicadas sing over their heads.",
+    "time": "day",
+    "place": "stream",
+    "people": [
+     {
+      "at": "middle",
+      "who": "Socrates",
+      "does": "lying",
+      "skin": "light",
+      "what": "old man",
+      "looks": [
+       "white hair",
+       "bald",
+       "beard",
+       "stout",
+       "toga",
+       "barefoot"
+      ],
+      "colour": "white",
+      "feels": "glad"
+     },
+     {
+      "at": "right",
+      "who": "Phaedrus",
+      "does": "sitting on the ground",
+      "skin": "light",
+      "what": "young man",
+      "looks": [
+       "brown hair",
+       "curls",
+       "tunic",
+       "cloak",
+       "barefoot"
+      ],
+      "colour": "orange",
+      "holds": "scroll"
+     }
+    ],
+    "things": [
+     {
+      "at": "left",
+      "what": "tree"
+     }
+    ],
+    "weather": "clear"
+   },
+   {
+    "say": "Then it's Socrates' turn, and he says that love starts in the soul, which is like a man driving two winged horses. The white one obeys. The black one sees somebody beautiful, and bolts.",
+    "time": "night",
+    "place": "open sky",
+    "people": [],
+    "things": [
+     {
+      "at": "middle",
+      "what": "winged chariot",
+      "large": true
+     }
+    ],
+    "weather": "clear"
+   }
+  ]
+ },
+ "8ff0a725-44aa-4baf-969a-b0235c307fc1": {
+  "openings": [
+   {
+    "say": "Cate has come over from New York and doesn't care to say why. With a man called Jack she's sent to a grand old house by the sea, to list everything under the dust.",
+    "time": "day",
+    "place": "cliff top",
+    "people": [
+     {
+      "at": "left",
+      "who": "Cate",
+      "does": "walking",
+      "skin": "light",
+      "what": "young woman",
+      "looks": [
+       "long hair",
+       "blond hair",
+       "thin",
+       "coat"
+      ],
+      "colour": "purple",
+      "holds": "suitcase"
+     },
+     {
+      "at": "right",
+      "who": "Jack",
+      "does": "looking out",
+      "skin": "light",
+      "what": "man",
+      "looks": [
+       "short hair",
+       "black hair",
+       "tall",
+       "jersey"
+      ],
+      "colour": "blue"
+     }
+    ],
+    "things": [
+     {
+      "at": "middle",
+      "what": "house",
+      "large": true,
+      "colour": "grey"
+     }
+    ],
+    "weather": "cloudy"
+   },
+   {
+    "say": "While they're making their list, Cate opens a shoebox that somebody hid in one of the shut-up rooms. In it are dancing shoes from the 1930s, a bracelet from Tiffany and a photograph of a young sailor.",
+    "time": "dusk",
+    "place": "bedroom",
+    "people": [
+     {
+      "at": "left",
+      "who": "Cate",
+      "does": "kneeling",
+      "skin": "light",
+      "what": "young woman",
+      "looks": [
+       "long hair",
+       "blond hair",
+       "thin",
+       "jersey"
+      ],
+      "colour": "purple",
+      "feels": "amazed",
+      "holds": "photograph"
+     },
+     {
+      "at": "right",
+      "who": "Jack",
+      "does": "standing",
+      "skin": "light",
+      "what": "man",
+      "looks": [
+       "short hair",
+       "black hair",
+       "tall",
+       "jersey"
+      ],
+      "colour": "blue",
+      "holds": "open book"
+     }
+    ],
+    "things": [
+     {
+      "at": "middle",
+      "what": "shoe",
+      "colour": "red"
+     }
+    ],
+    "weather": "rain"
+   },
+   {
+    "say": "Back in London she wants to know who danced in those shoes. The trail leads to Irene and Diana Blythe, two sisters who were among the most famous debutantes of their generation.",
+    "time": "night",
+    "place": "mansion hall",
+    "people": [
+     {
+      "at": "left",
+      "who": "Diana Blythe",
+      "does": "dancing",
+      "skin": "light",
+      "what": "young woman",
+      "looks": [
+       "curls",
+       "blond hair",
+       "thin",
+       "long dress"
+      ],
+      "colour": "yellow",
+      "feels": "laughing"
+     },
+     {
+      "at": "right",
+      "who": "Irene Blythe",
+      "does": "standing",
+      "skin": "light",
+      "what": "young woman",
+      "looks": [
+       "bob",
+       "brown hair",
+       "tall",
+       "long dress"
+      ],
+      "colour": "red",
+      "feels": "glad",
+      "holds": "glass"
+     }
+    ],
+    "things": [],
+    "weather": "clear"
+   }
+  ]
+ },
+ "53755e27-6888-4b66-88de-b2cd823eafd7": {
+  "openings": [
+   {
+    "say": "The trouble starts small in The Heart of the Matter. Two Englishmen in a West African hotel hunt cockroaches in the evenings, and fall out over whether one was dead before it went down the drain.",
+    "time": "night",
+    "place": "poor room",
+    "people": [
+     {
+      "at": "left",
+      "who": "Harris",
+      "does": "crouching",
+      "skin": "light",
+      "what": "man",
+      "looks": [
+       "thin",
+       "black hair",
+       "parted hair",
+       "shirt"
+      ],
+      "colour": "white",
+      "holds": "newspaper"
+     },
+     {
+      "at": "right",
+      "who": "Wilson",
+      "does": "arguing",
+      "skin": "light",
+      "what": "man",
+      "looks": [
+       "moustache",
+       "blond hair",
+       "short hair",
+       "stout",
+       "braces"
+      ],
+      "colour": "green",
+      "feels": "angry"
+     }
+    ],
+    "things": [
+     {
+      "at": "middle",
+      "what": "beetle",
+      "colour": "brown"
+     }
+    ],
+    "weather": "rain"
+   },
+   {
+    "say": "A reporter in Stamboul Train goes looking for it. She's seeing off a friend when she spots a man who vanished five years ago. The train is about to leave, and she climbs in after him.",
+    "time": "dusk",
+    "place": "station",
+    "people": [
+     {
+      "at": "left",
+      "who": "her friend",
+      "does": "waiting",
+      "skin": "light",
+      "what": "young woman",
+      "looks": [
+       "bob",
+       "black hair",
+       "thin",
+       "coat"
+      ],
+      "colour": "teal",
+      "holds": "suitcase"
+     },
+     {
+      "at": "middle",
+      "who": "the reporter",
+      "does": "running",
+      "skin": "light",
+      "what": "woman",
+      "looks": [
+       "short hair",
+       "grey hair",
+       "stout",
+       "suit",
+       "felt hat"
+      ],
+      "colour": "red",
+      "feels": "amazed"
+     },
+     {
+      "at": "right",
+      "who": "the man who vanished",
+      "does": "walking",
+      "skin": "light",
+      "what": "man",
+      "looks": [
+       "glasses",
+       "moustache",
+       "grey hair",
+       "short hair",
+       "raincoat"
+      ],
+      "colour": "grey",
+      "faces": "right",
+      "holds": "briefcase"
+     }
+    ],
+    "things": [],
+    "weather": "rain"
+   },
+   {
+    "say": "By The Power and the Glory it's life or death. Priests are shot, and the last one is riding through the forest on a mule when a man with two yellow teeth falls in beside him, very friendly.",
+    "time": "dusk",
+    "place": "jungle",
+    "people": [
+     {
+      "at": "left",
+      "who": "the man with yellow teeth",
+      "does": "walking",
+      "skin": "brown",
+      "what": "man",
+      "looks": [
+       "black hair",
+       "tousled hair",
+       "shirt",
+       "moustache",
+       "barefoot"
+      ],
+      "colour": "brown",
+      "feels": "laughing"
+     },
+     {
+      "at": "right",
+      "who": "the priest",
+      "does": "on a donkey",
+      "skin": "brown",
+      "what": "man",
+      "looks": [
+       "thin",
+       "black hair",
+       "short hair",
+       "shirt",
+       "straw hat"
+      ],
+      "colour": "white",
+      "feels": "stern"
+     }
+    ],
+    "things": [],
+    "weather": "cloudy"
+   }
+  ]
+ },
+ "050d0c79-6d80-4e42-93a8-0b9cf69ad381": {
+  "openings": [
+   {
+    "say": "John Reader wants to see how people manage in places that have hardly a thing in common. So he packs his camera and goes to look, and in the Swiss mountains he calls on the farmers.",
+    "time": "day",
+    "place": "mountains",
+    "people": [
+     {
+      "at": "left",
+      "who": "the farmer",
+      "does": "standing",
+      "skin": "light",
+      "what": "farm wife",
+      "looks": [
+       "low bun",
+       "black hair",
+       "headscarf",
+       "long dress"
+      ],
+      "colour": "yellow",
+      "holds": "bucket"
+     },
+     {
+      "at": "right",
+      "who": "John Reader",
+      "does": "standing",
+      "skin": "light",
+      "what": "man",
+      "looks": [
+       "parted hair",
+       "brown hair",
+       "beard",
+       "glasses",
+       "waistcoat"
+      ],
+      "colour": "red",
+      "holds": "camera"
+     }
+    ],
+    "things": [
+     {
+      "at": "middle",
+      "what": "cow"
+     }
+    ],
+    "weather": "clear"
+   },
+   {
+    "say": "On Bali they live by rice. Here too he wants to know how the land has shaped the people who have to live on it, down to who owns what and whom they marry.",
+    "time": "day",
+    "place": "rice fields",
+    "people": [
+     {
+      "at": "left",
+      "who": "a man in the rice",
+      "does": "digging",
+      "skin": "brown",
+      "what": "farmer",
+      "looks": [
+       "straw hat",
+       "black hair",
+       "thin",
+       "shirt",
+       "barefoot"
+      ],
+      "colour": "green"
+     },
+     {
+      "at": "right",
+      "who": "John Reader",
+      "does": "standing",
+      "skin": "light",
+      "what": "man",
+      "looks": [
+       "parted hair",
+       "brown hair",
+       "beard",
+       "glasses",
+       "waistcoat"
+      ],
+      "colour": "red",
+      "holds": "open book"
+     }
+    ],
+    "things": [
+     {
+      "at": "middle",
+      "what": "water buffalo"
+     }
+    ],
+    "weather": "clear"
+   },
+   {
+    "say": "On Yap, an island in the Pacific, the land stops where the water begins. There's only so much of it, so the islanders had to find ways of not becoming too many.",
+    "time": "dawn",
+    "place": "island",
+    "people": [
+     {
+      "at": "left",
+      "who": "John Reader",
+      "does": "standing",
+      "skin": "light",
+      "what": "man",
+      "looks": [
+       "parted hair",
+       "brown hair",
+       "beard",
+       "glasses",
+       "waistcoat"
+      ],
+      "colour": "red",
+      "holds": "camera"
+     },
+     {
+      "at": "middle",
+      "who": "the fisherman’s wife",
+      "does": "walking",
+      "skin": "brown",
+      "what": "woman",
+      "looks": [
+       "loose hair",
+       "black hair",
+       "wrap dress",
+       "barefoot"
+      ],
+      "colour": "orange",
+      "holds": "basket"
+     },
+     {
+      "at": "right",
+      "who": "the fisherman",
+      "does": "hauling",
+      "skin": "brown",
+      "what": "man",
+      "looks": [
+       "short hair",
+       "black hair",
+       "loincloth",
+       "barefoot"
+      ],
+      "colour": "teal"
+     }
+    ],
+    "things": [
+     {
+      "at": "middle",
+      "what": "canoe"
+     }
+    ],
+    "weather": "clear"
+   }
+  ]
+ },
+ "66a3ba86-339f-40e5-8a26-57e3db1ff652": {
+  "openings": [
+   {
+    "say": "The whole ballroom has just heard that Newland Archer is marrying May Welland. Among the tree ferns in the conservatory she asks if he's told her cousin Ellen, who has stayed at home.",
+    "place": "glasshouse",
+    "time": "night",
+    "weather": "clear",
+    "people": [
+     {
+      "who": "Newland Archer",
+      "what": "gentleman",
+      "at": "left",
+      "does": "standing",
+      "looks": [
+       "parted hair",
+       "black hair",
+       "moustache",
+       "suit"
+      ],
+      "colour": "black",
+      "skin": "light",
+      "feels": "glad"
+     },
+     {
+      "who": "May Welland",
+      "what": "young woman",
+      "at": "right",
+      "does": "talking",
+      "looks": [
+       "pinned up hair",
+       "blond hair",
+       "gown"
+      ],
+      "colour": "white",
+      "skin": "light",
+      "holds": "flowers",
+      "feels": "glad"
+     }
+    ],
+    "things": []
+   },
+   {
+    "say": "The cousin, Ellen Olenska, has left her husband in Europe, and that isn't done. When the family gives a dinner for her, nearly everyone is so very sorry not to be able to come.",
+    "place": "parlour",
+    "time": "day",
+    "weather": "snow",
+    "people": [
+     {
+      "who": "old Mrs Mingott",
+      "what": "old woman",
+      "at": "left",
+      "does": "in an armchair",
+      "looks": [
+       "bun",
+       "white hair",
+       "very stout",
+       "bonnet",
+       "long dress"
+      ],
+      "colour": "purple",
+      "skin": "light",
+      "holds": "letter",
+      "feels": "stern"
+     },
+     {
+      "who": "Ellen Olenska",
+      "what": "lady",
+      "at": "middle",
+      "does": "thinking",
+      "looks": [
+       "curls",
+       "brown hair",
+       "thin",
+       "long dress"
+      ],
+      "colour": "blue",
+      "skin": "light",
+      "feels": "sad"
+     }
+    ],
+    "things": [
+     {
+      "what": "stack of letters",
+      "at": "right"
+     }
+    ]
+   },
+   {
+    "say": "Archer sends May her lilies of the valley every day. This time he sees some yellow roses, and has them sent to Ellen. He puts in his card, and takes it out again.",
+    "place": "shop",
+    "time": "dusk",
+    "weather": "clear",
+    "people": [
+     {
+      "who": "Newland Archer",
+      "what": "gentleman",
+      "at": "left",
+      "does": "thinking",
+      "looks": [
+       "parted hair",
+       "black hair",
+       "moustache",
+       "top hat",
+       "coat"
+      ],
+      "colour": "black",
+      "skin": "light",
+      "holds": "letter"
+     },
+     {
+      "who": "the florist",
+      "what": "woman",
+      "at": "right",
+      "does": "standing",
+      "looks": [
+       "bun",
+       "red hair",
+       "stout",
+       "apron"
+      ],
+      "colour": "teal",
+      "skin": "light",
+      "holds": "rose",
+      "feels": "glad"
+     }
+    ],
+    "things": [
+     {
+      "what": "flowers",
+      "at": "middle",
+      "large": true,
+      "colour": "yellow"
+     },
+     {
+      "what": "flowers",
+      "at": "right",
+      "colour": "white"
+     },
+     {
+      "what": "flowers",
+      "at": "left",
+      "colour": "pink"
+     }
+    ]
+   }
+  ]
+ },
+ "563fceff-9977-4103-883b-999d94c6cc17": {
+  "openings": [
+   {
+    "say": "If your blood is type O, says Peter D'Adamo, you come from a long line of hunters and should eat as they did. That means plenty of meat, and please leave the bread alone.",
+    "place": "savanna",
+    "time": "dusk",
+    "weather": "clear",
+    "people": [
+     {
+      "who": "the hunter",
+      "what": "man",
+      "at": "left",
+      "does": "throwing",
+      "looks": [
+       "black hair",
+       "short hair",
+       "beard",
+       "loincloth",
+       "barefoot"
+      ],
+      "colour": "brown",
+      "skin": "dark",
+      "holds": "spear"
+     }
+    ],
+    "things": [
+     {
+      "what": "water buffalo",
+      "at": "right"
+     }
+    ]
+   },
+   {
+    "say": "Type A came along with the first farmers, as he tells it, and gets vegetables and tofu. He's an A himself and his wife is an O, so there may be tofu in his pan and chicken in hers.",
+    "place": "kitchen",
+    "time": "day",
+    "weather": "clear",
+    "people": [
+     {
+      "who": "Peter D'Adamo",
+      "what": "man",
+      "at": "left",
+      "does": "cooking",
+      "looks": [
+       "brown hair",
+       "short hair",
+       "apron",
+       "shirt"
+      ],
+      "colour": "green",
+      "skin": "light"
+     },
+     {
+      "who": "his wife",
+      "what": "woman",
+      "at": "right",
+      "does": "cooking",
+      "looks": [
+       "red hair",
+       "ponytail",
+       "dress"
+      ],
+      "colour": "blue",
+      "skin": "light"
+     }
+    ],
+    "things": []
+   },
+   {
+    "say": "For type B he looks to the herders of the Himalayas, who may have the cheese. Scientists have since tested whether your blood minds what you eat, and found no sign of it.",
+    "place": "mountain village",
+    "time": "dawn",
+    "weather": "clear",
+    "people": [
+     {
+      "who": "the herder",
+      "what": "man",
+      "at": "right",
+      "does": "sitting on the ground",
+      "looks": [
+       "black hair",
+       "short hair",
+       "moustache",
+       "fur hat",
+       "robe"
+      ],
+      "colour": "red",
+      "skin": "brown",
+      "holds": "cheese",
+      "feels": "glad"
+     }
+    ],
+    "things": [
+     {
+      "what": "goat",
+      "at": "left"
+     }
+    ]
+   }
+  ]
+ },
+ "49eac9ec-528c-431d-bb6a-bfd1d9f0f9ab": {
+  "openings": [
+   {
+    "say": "Gruntle guards merchants' wagons and keeps out of other people's wars. The man who has hired him now wants to go to Capustan, and there's an army on its way there as well.",
+    "place": "river",
+    "time": "dusk",
+    "weather": "wind",
+    "people": [
+     {
+      "who": "Gruntle",
+      "what": "man",
+      "at": "middle",
+      "does": "arms crossed",
+      "looks": [
+       "armour",
+       "tall",
+       "beard",
+       "blond hair",
+       "tousled hair"
+      ],
+      "colour": "orange",
+      "skin": "light",
+      "feels": "stern"
+     },
+     {
+      "who": "Keruli",
+      "what": "man",
+      "at": "right",
+      "does": "talking",
+      "looks": [
+       "robe",
+       "bald"
+      ],
+      "colour": "grey",
+      "skin": "light"
+     }
+    ],
+    "things": [
+     {
+      "what": "open carriage",
+      "at": "left"
+     }
+    ]
+   },
+   {
+    "say": "Dujek Onearm and Caladan Brood have fought each other for years. Now they stand bent over one map, because the army that's on its way gets no food and eats its enemies.",
+    "place": "tent",
+    "time": "day",
+    "weather": "clear",
+    "people": [
+     {
+      "who": "Dujek Onearm",
+      "what": "old man",
+      "at": "left",
+      "does": "at a table",
+      "looks": [
+       "armour",
+       "balding",
+       "grey hair",
+       "sideburns"
+      ],
+      "colour": "grey",
+      "skin": "light",
+      "feels": "stern",
+      "holds": "map"
+     },
+     {
+      "who": "Caladan Brood",
+      "what": "giant",
+      "at": "middle",
+      "does": "bowing",
+      "looks": [
+       "armour",
+       "plaits",
+       "black hair",
+       "cloak"
+      ],
+      "colour": "green",
+      "skin": "brown",
+      "feels": "stern",
+      "holds": "hammer"
+     }
+    ],
+    "things": [
+     {
+      "what": "flag",
+      "at": "right"
+     }
+    ]
+   },
+   {
+    "say": "Far to the south a man called Toc, who has one eye, wakes up on a strange plain. The first person he meets has been dead for three hundred thousand years, and offers him arrows for the road.",
+    "place": "dry plain",
+    "time": "night",
+    "weather": "clear",
+    "people": [
+     {
+      "who": "Toc",
+      "what": "man",
+      "at": "left",
+      "does": "sitting on the ground",
+      "looks": [
+       "eyepatch",
+       "cloak",
+       "tunic",
+       "short hair",
+       "black hair"
+      ],
+      "colour": "green",
+      "skin": "light",
+      "feels": "amazed",
+      "holds": "bow"
+     },
+     {
+      "who": "Tool",
+      "what": "skeleton",
+      "at": "right",
+      "does": "reaching out",
+      "looks": [
+       "rags"
+      ],
+      "colour": "brown",
+      "skin": "light",
+      "holds": "arrow"
+     }
+    ],
+    "things": [
+     {
+      "what": "campfire",
+      "at": "middle"
+     }
+    ]
+   }
+  ]
+ },
+ "7323a01c-d24c-48bb-a643-329566719fce": {
+  "openings": [
+   {
+    "say": "At sixteen Baxter Zevcenko thinks of himself as a businessman. His gang, the Spider, sells dirty films at a school in Cape Town, and trade is good unless two other gangs go to war.",
+    "place": "school yard",
+    "time": "day",
+    "weather": "clear",
+    "people": [
+     {
+      "who": "Baxter",
+      "what": "teenage boy",
+      "at": "left",
+      "does": "reaching out",
+      "looks": [
+       "parted hair",
+       "black hair",
+       "glasses",
+       "jersey"
+      ],
+      "colour": "black",
+      "skin": "light",
+      "feels": "glad",
+      "holds": "photograph"
+     },
+     {
+      "who": "a customer",
+      "what": "teenage boy",
+      "at": "right",
+      "does": "reaching out",
+      "looks": [
+       "tousled hair",
+       "blond hair",
+       "stout",
+       "jersey"
+      ],
+      "colour": "green",
+      "skin": "light",
+      "holds": "money"
+     }
+    ],
+    "things": []
+   },
+   {
+    "say": "When his girlfriend Esme is kidnapped, the best help to be had is Jackie Ronin, a gruff man who used to be a soldier, and who says he hunts monsters for a living.",
+    "place": "street of today",
+    "time": "dusk",
+    "weather": "rain",
+    "people": [
+     {
+      "who": "Baxter",
+      "what": "teenage boy",
+      "at": "left",
+      "does": "arguing",
+      "looks": [
+       "parted hair",
+       "black hair",
+       "glasses",
+       "jersey"
+      ],
+      "colour": "black",
+      "skin": "light"
+     },
+     {
+      "who": "Jackie Ronin",
+      "what": "man",
+      "at": "right",
+      "does": "standing",
+      "looks": [
+       "long hair",
+       "red hair",
+       "long beard",
+       "coat"
+      ],
+      "colour": "brown",
+      "skin": "light",
+      "feels": "stern",
+      "holds": "gun"
+     }
+    ],
+    "things": [
+     {
+      "what": "traffic light",
+      "at": "middle",
+      "far": true
+     }
+    ]
+   },
+   {
+    "say": "Ronin says the creatures from the old stories have been living in Cape Town all along, and takes Baxter round to meet a few. One of them is half man and half springbok.",
+    "place": "cape town",
+    "time": "night",
+    "weather": "fog",
+    "people": [
+     {
+      "who": "Jackie Ronin",
+      "what": "man",
+      "at": "left",
+      "does": "pointing",
+      "looks": [
+       "long hair",
+       "red hair",
+       "long beard",
+       "coat"
+      ],
+      "colour": "brown",
+      "skin": "light",
+      "feels": "stern"
+     },
+     {
+      "who": "Baxter",
+      "what": "teenage boy",
+      "at": "middle",
+      "does": "frightened",
+      "looks": [
+       "parted hair",
+       "black hair",
+       "glasses",
+       "jersey"
+      ],
+      "colour": "black",
+      "skin": "light"
+     },
+     {
+      "who": "one of the creatures",
+      "what": "faun",
+      "at": "right",
+      "does": "standing",
+      "looks": [
+       "horns",
+       "brown hair",
+       "goat legs"
+      ],
+      "colour": "brown",
+      "skin": "light",
+      "feels": "laughing"
+     }
+    ],
+    "things": []
+   }
+  ]
+ },
+ "626f4d51-1734-423a-ac37-a2eb77cb7f1b": {
+  "openings": [
+   {
+    "say": "Optimus Yarnspinner is a dinosaur, and the most famous writer in Zamonia. Over a dozen croissants he goes through his fan mail for the nice bits. Most of it ends up in the fire.",
+    "place": "kitchen",
+    "time": "day",
+    "weather": "clear",
+    "people": [],
+    "things": [
+     {
+      "what": "tyrannosaurus",
+      "at": "left",
+      "colour": "green"
+     },
+     {
+      "what": "heap of letters",
+      "at": "right"
+     }
+    ]
+   },
+   {
+    "say": "Then he gets a letter that makes fun of his style and is signed with his own name. Below it says that the Shadow King has come back. At dawn he sneaks off across the stony plain.",
+    "place": "dry plain",
+    "time": "dawn",
+    "weather": "fog",
+    "people": [],
+    "things": [
+     {
+      "what": "tyrannosaurus",
+      "at": "middle",
+      "colour": "green"
+     },
+     {
+      "what": "castle",
+      "at": "left",
+      "far": true
+     },
+     {
+      "what": "backpack",
+      "at": "right",
+      "colour": "brown"
+     }
+    ]
+   },
+   {
+    "say": "So he's back in Bookholm, the city of bookshops, which he saw burn down two hundred years ago. It's all there again, and now they're mad about puppets too.",
+    "place": "bookshop",
+    "time": "dusk",
+    "weather": "clear",
+    "people": [
+     {
+      "who": "the puppet player",
+      "what": "dwarf",
+      "at": "right",
+      "does": "reaching out",
+      "looks": [
+       "feathered cap",
+       "long beard",
+       "white hair",
+       "coat"
+      ],
+      "colour": "purple",
+      "skin": "light",
+      "holds": "puppet"
+     }
+    ],
+    "things": [
+     {
+      "what": "tyrannosaurus",
+      "at": "left",
+      "colour": "green"
+     }
+    ]
+   }
+  ]
+ },
+ "4f39a1c6-6d91-4328-a4e2-1696748290f6": {
+  "openings": [
+   {
+    "say": "King Lear will give the best of his kingdom to the daughter who loves him most. Goneril, the eldest, makes a lovely speech. Then it's Cordelia's turn, and she says \"Nothing\".",
+    "place": "castle hall",
+    "time": "day",
+    "weather": "clear",
+    "people": [
+     {
+      "who": "Cordelia",
+      "what": "young woman",
+      "at": "left",
+      "does": "standing",
+      "looks": [
+       "loose hair",
+       "blond hair",
+       "thin",
+       "gown"
+      ],
+      "colour": "white",
+      "skin": "light",
+      "feels": "sad"
+     },
+     {
+      "who": "Goneril",
+      "what": "woman",
+      "at": "middle",
+      "does": "kneeling",
+      "looks": [
+       "pinned up hair",
+       "black hair",
+       "gown"
+      ],
+      "colour": "green",
+      "skin": "light",
+      "feels": "glad"
+     },
+     {
+      "who": "King Lear",
+      "what": "king",
+      "at": "right",
+      "does": "on a throne",
+      "looks": [
+       "long hair",
+       "white hair",
+       "long beard",
+       "robe",
+       "crown"
+      ],
+      "colour": "purple",
+      "skin": "light",
+      "holds": "map",
+      "feels": "glad"
+     }
+    ],
+    "things": []
+   },
+   {
+    "say": "The Earl of Gloucester is no wiser. He catches his son Edmund hiding a letter, insists on reading it, and believes his other boy wants him dead. Edmund wrote it himself.",
+    "place": "castle",
+    "time": "day",
+    "weather": "clear",
+    "people": [
+     {
+      "who": "Edmund",
+      "what": "young man",
+      "at": "left",
+      "does": "hands behind the back",
+      "looks": [
+       "curls",
+       "black hair",
+       "thin",
+       "tunic"
+      ],
+      "colour": "red",
+      "skin": "light"
+     },
+     {
+      "who": "the Earl of Gloucester",
+      "what": "old man",
+      "at": "right",
+      "does": "standing",
+      "looks": [
+       "balding",
+       "grey hair",
+       "beard",
+       "stout",
+       "robe"
+      ],
+      "colour": "blue",
+      "skin": "light",
+      "feels": "angry",
+      "holds": "letter"
+     }
+    ],
+    "things": []
+   },
+   {
+    "say": "Cordelia's two sisters have the land now, and they shut the doors of Gloucester's castle on their father. He shouts at the thunder, and his fool begs him to go back and give in.",
+    "place": "moor",
+    "time": "night",
+    "weather": "storm",
+    "people": [
+     {
+      "who": "the fool",
+      "what": "jester",
+      "at": "left",
+      "does": "reaching out",
+      "looks": [
+       "short hair",
+       "red hair",
+       "small",
+       "jester’s hat",
+       "motley"
+      ],
+      "colour": "yellow",
+      "skin": "light",
+      "feels": "afraid"
+     },
+     {
+      "who": "King Lear",
+      "what": "king",
+      "at": "right",
+      "does": "arms up",
+      "looks": [
+       "long hair",
+       "white hair",
+       "long beard",
+       "robe",
+       "bare head"
+      ],
+      "colour": "purple",
+      "skin": "light",
+      "feels": "shouting"
+     }
+    ],
+    "things": [
+     {
+      "what": "castle",
+      "at": "middle",
+      "far": true
+     }
+    ]
+   }
+  ]
+ },
+ "387ee797-fe86-49d8-9fff-d85b85161f20": {
+  "openings": [
+   {
+    "say": "In Animal Farm the farmer is gone and the animals bring in the hay themselves. The pigs give the orders. Boxer the carthorse has a cockerel wake him half an hour early, to do more.",
+    "place": "farm",
+    "time": "dawn",
+    "weather": "clear",
+    "people": [],
+    "things": [
+     {
+      "what": "horse and cart",
+      "at": "middle",
+      "large": true
+     },
+     {
+      "what": "chicken",
+      "at": "left"
+     },
+     {
+      "what": "haystack",
+      "at": "right",
+      "far": true
+     }
+    ]
+   },
+   {
+    "say": "Burmese Days has the English giving the orders. A huge water buffalo has backed Elizabeth into a bush, and Mr Flory smacks it on the nose. For the moment he's almost a hero to her.",
+    "place": "jungle",
+    "time": "day",
+    "weather": "clear",
+    "people": [
+     {
+      "who": "Elizabeth",
+      "what": "young woman",
+      "at": "left",
+      "does": "frightened",
+      "looks": [
+       "bob",
+       "blond hair",
+       "dress",
+       "straw hat"
+      ],
+      "colour": "pink",
+      "skin": "light"
+     },
+     {
+      "who": "Mr Flory",
+      "what": "man",
+      "at": "right",
+      "does": "hitting",
+      "looks": [
+       "suit",
+       "short hair",
+       "black hair",
+       "moustache",
+       "thin"
+      ],
+      "colour": "white",
+      "skin": "light",
+      "holds": "walking stick"
+     }
+    ],
+    "things": [
+     {
+      "what": "water buffalo",
+      "at": "middle"
+     }
+    ]
+   },
+   {
+    "say": "By Nineteen Eighty-Four the orders come from a screen, and it can see you. Winston does his morning exercises for it, and if he doesn't bend far enough a voice calls out his name.",
+    "place": "poor room",
+    "time": "dawn",
+    "weather": "cloudy",
+    "people": [
+     {
+      "who": "Winston",
+      "what": "man",
+      "at": "left",
+      "does": "arms up",
+      "looks": [
+       "thin",
+       "blond hair",
+       "short hair",
+       "running kit"
+      ],
+      "colour": "white",
+      "skin": "light",
+      "feels": "sad"
+     }
+    ],
+    "things": [
+     {
+      "what": "wall screen",
+      "at": "right",
+      "far": true
+     }
+    ]
+   }
+  ]
+ },
+ "893b670f-7696-47d6-afaf-4fa10bdd27d5": {
+  "openings": [
+   {
+    "say": "The last battle left Eragon with a scar from his shoulder to his hip. Now he goes down a long river on a raft, with his dragon Saphira, to find the elves and learn to fight better.",
+    "time": "day",
+    "place": "stream",
+    "people": [
+     {
+      "at": "left",
+      "who": "Eragon",
+      "does": "on a raft",
+      "skin": "light",
+      "what": "teenage boy",
+      "looks": [
+       "brown hair",
+       "tousled hair",
+       "tunic",
+       "cloak"
+      ],
+      "colour": "red"
+     }
+    ],
+    "things": [
+     {
+      "at": "right",
+      "what": "flying dragon",
+      "large": true,
+      "colour": "blue"
+     }
+    ],
+    "weather": "clear"
+   },
+   {
+    "say": "The king's soldiers have come to his old village for his cousin Roran. The neighbours barricade the road, and Roran, who's a farmer, finds himself a hammer.",
+    "place": "village",
+    "time": "night",
+    "weather": "wind",
+    "people": [
+     {
+      "who": "Roran",
+      "what": "young man",
+      "at": "left",
+      "does": "standing",
+      "looks": [
+       "beard",
+       "brown hair",
+       "short hair",
+       "waistcoat",
+       "stout"
+      ],
+      "colour": "green",
+      "skin": "light",
+      "feels": "angry",
+      "holds": "hammer"
+     },
+     {
+      "who": "the king's soldiers",
+      "what": "men at arms",
+      "at": "right",
+      "does": "",
+      "looks": [],
+      "colour": "red",
+      "skin": "light",
+      "far": true
+     }
+    ],
+    "things": [
+     {
+      "what": "red cart",
+      "at": "middle",
+      "colour": "brown"
+     }
+    ]
+   },
+   {
+    "say": "Eragon knows nothing of this. His new teacher, an elf, sits him down in the forest and has him listen to the minds of everything alive there. All he can hear is the ants.",
+    "place": "forest",
+    "time": "dawn",
+    "weather": "clear",
+    "people": [
+     {
+      "who": "Eragon",
+      "what": "teenage boy",
+      "at": "left",
+      "does": "sitting on the ground",
+      "looks": [
+       "brown hair",
+       "tousled hair",
+       "tunic"
+      ],
+      "colour": "red",
+      "skin": "light",
+      "feels": "amazed"
+     },
+     {
+      "who": "his teacher",
+      "what": "elf",
+      "at": "right",
+      "does": "pointing",
+      "looks": [
+       "white hair",
+       "long hair",
+       "robe",
+       "tall"
+      ],
+      "colour": "white",
+      "skin": "light"
+     }
+    ],
+    "things": [
+     {
+      "what": "squirrel",
+      "at": "middle"
+     },
+     {
+      "what": "deer",
+      "at": "middle",
+      "far": true
+     }
+    ]
+   }
+  ]
+ },
+ "34828dd6-f440-42f9-9f2c-056de6a732dd": {
+  "openings": [
+   {
+    "say": "It's Christmas morning, and there are muffins and cream. Then the four March sisters hear of a poor woman with six hungry children, and carry their whole breakfast over to her.",
+    "place": "village",
+    "time": "dawn",
+    "weather": "snow",
+    "people": [
+     {
+      "who": "Jo",
+      "what": "teenage girl",
+      "at": "right",
+      "does": "leading",
+      "looks": [
+       "long hair",
+       "brown hair",
+       "tall",
+       "bonnet",
+       "long dress"
+      ],
+      "colour": "red",
+      "skin": "light",
+      "holds": "basket",
+      "faces": "right"
+     },
+     {
+      "who": "Amy",
+      "what": "girl",
+      "at": "middle",
+      "does": "walking",
+      "looks": [
+       "curls",
+       "blond hair",
+       "bonnet",
+       "dress"
+      ],
+      "colour": "blue",
+      "skin": "light",
+      "holds": "bread",
+      "faces": "right"
+     },
+     {
+      "who": "Meg and Beth",
+      "what": "woman and girl",
+      "at": "left",
+      "does": "walking",
+      "looks": [
+       "brown hair",
+       "bonnet"
+      ],
+      "colour": "green, pink",
+      "skin": "light"
+     }
+    ],
+    "things": []
+   },
+   {
+    "say": "Jo has burned the back of her party dress, and has been told to keep it out of sight. She slips behind a curtain, and the shy boy from next door is there already.",
+    "place": "parlour",
+    "time": "night",
+    "weather": "clear",
+    "people": [
+     {
+      "who": "Jo",
+      "what": "teenage girl",
+      "at": "right",
+      "does": "sneaking",
+      "looks": [
+       "long hair",
+       "brown hair",
+       "tall",
+       "gown"
+      ],
+      "colour": "red",
+      "skin": "light",
+      "feels": "amazed"
+     },
+     {
+      "who": "the boy from next door",
+      "what": "teenage boy",
+      "at": "left",
+      "does": "standing",
+      "looks": [
+       "curls",
+       "black hair",
+       "suit"
+      ],
+      "colour": "green",
+      "skin": "light",
+      "far": true
+     }
+    ],
+    "things": [
+     {
+      "what": "stage curtain",
+      "at": "left",
+      "large": true,
+      "colour": "blue"
+     }
+    ]
+   },
+   {
+    "say": "\"You'll be sorry,\" Amy shouts when her sisters go to the theatre without her. Jo has spent years on a little book of stories. Now she looks for it, and Amy has burned it.",
+    "time": "dusk",
+    "place": "parlour",
+    "people": [
+     {
+      "at": "left",
+      "who": "Jo",
+      "does": "arguing",
+      "skin": "light",
+      "what": "teenage girl",
+      "feels": "angry",
+      "looks": [
+       "long hair",
+       "brown hair",
+       "tall",
+       "long dress"
+      ],
+      "colour": "red"
+     },
+     {
+      "at": "right",
+      "who": "Amy",
+      "does": "hands behind the back",
+      "skin": "light",
+      "what": "girl",
+      "feels": "stern",
+      "looks": [
+       "curls",
+       "blond hair",
+       "dress"
+      ],
+      "colour": "blue"
+     }
+    ],
+    "things": [
+     {
+      "at": "middle",
+      "what": "quill"
+     }
+    ],
+    "weather": "cloudy"
+   }
+  ]
+ },
+ "3451a890-c719-40e9-816a-8723f88ceee1": {
+  "openings": [
+   {
+    "say": "Where Mexico City is now there was a lake, and in the lake another great city. People paddled to market between the houses, under the temples of Moctezuma.",
+    "place": "sea of long ago",
+    "time": "dawn",
+    "weather": "clear",
+    "people": [
+     {
+      "who": "a market woman",
+      "what": "woman",
+      "at": "left",
+      "does": "rowing",
+      "looks": [
+       "plaits",
+       "black hair",
+       "dress"
+      ],
+      "colour": "red",
+      "skin": "brown",
+      "holds": "oar"
+     }
+    ],
+    "things": [
+     {
+      "what": "aztec temple",
+      "at": "middle",
+      "large": true
+     },
+     {
+      "what": "hut",
+      "at": "left",
+      "far": true
+     },
+     {
+      "what": "canoe",
+      "at": "right"
+     }
+    ]
+   },
+   {
+    "say": "Nobody was allowed to look Moctezuma in the face. The proudest lords in the empire left their sandals at the door when they went in to him, and put on a plain cloak.",
+    "place": "unlit hall",
+    "time": "day",
+    "weather": "clear",
+    "people": [
+     {
+      "who": "a lord",
+      "what": "man",
+      "at": "left",
+      "does": "bowing",
+      "looks": [
+       "bob",
+       "black hair",
+       "cloak",
+       "tunic",
+       "barefoot"
+      ],
+      "colour": "white",
+      "skin": "brown"
+     },
+     {
+      "who": "Moctezuma",
+      "what": "king",
+      "at": "right",
+      "does": "standing",
+      "looks": [
+       "long hair",
+       "black hair",
+       "robe",
+       "cloak",
+       "feather headdress"
+      ],
+      "colour": "teal",
+      "skin": "brown",
+      "feels": "stern"
+     }
+    ],
+    "things": [
+     {
+      "what": "sandals",
+      "at": "left"
+     }
+    ]
+   },
+   {
+    "say": "In November 1519 Hernán Cortés came riding over the causeway. He got off his horse to embrace Moctezuma, and the lords who walked beside him stepped in and held Cortés back.",
+    "place": "hill above the town",
+    "time": "day",
+    "weather": "clear",
+    "people": [
+     {
+      "who": "a lord",
+      "what": "man",
+      "at": "middle",
+      "does": "pushing",
+      "looks": [
+       "bob",
+       "black hair",
+       "cloak",
+       "tunic"
+      ],
+      "colour": "white",
+      "skin": "brown",
+      "feels": "angry"
+     },
+     {
+      "who": "Moctezuma",
+      "what": "king",
+      "at": "left",
+      "does": "standing",
+      "looks": [
+       "long hair",
+       "black hair",
+       "robe",
+       "cloak",
+       "feather headdress"
+      ],
+      "colour": "teal",
+      "skin": "brown",
+      "feels": "stern"
+     },
+     {
+      "who": "Cortés",
+      "what": "officer",
+      "at": "right",
+      "does": "reaching out",
+      "looks": [
+       "armour",
+       "helmet",
+       "beard",
+       "black hair",
+       "short hair"
+      ],
+      "colour": "grey",
+      "skin": "light",
+      "feels": "glad"
+     }
+    ],
+    "things": [
+     {
+      "what": "horse",
+      "at": "right",
+      "far": true
+     }
+    ]
+   }
+  ]
+ },
+ "f696566c-e430-456e-a6c2-374584c14b9f": {
+  "openings": [
+   {
+    "say": "David Balfour has a letter for an uncle he's never met. The old man points a gun at him from an upstairs window, then lets him in after all, and asks whether he's read it.",
+    "time": "night",
+    "place": "old farmhouse",
+    "people": [
+     {
+      "at": "left",
+      "who": "David",
+      "does": "standing",
+      "skin": "light",
+      "what": "teenage boy",
+      "holds": "letter",
+      "looks": [
+       "coat",
+       "ponytail",
+       "brown hair"
+      ],
+      "colour": "green"
+     },
+     {
+      "at": "right",
+      "who": "Uncle Ebenezer",
+      "does": "reaching out",
+      "skin": "light",
+      "what": "old man",
+      "feels": "stern",
+      "looks": [
+       "nightshirt",
+       "woolly hat",
+       "thin",
+       "grey hair",
+       "short hair"
+      ],
+      "colour": "grey"
+     }
+    ],
+    "things": [
+     {
+      "what": "rifle",
+      "at": "right"
+     }
+    ],
+    "weather": "clear"
+   },
+   {
+    "say": "There's a chest at the top of the tower, his uncle says, and no, he can't have a candle. David feels his way up the stair in the dark, until he reaches for the next step and it isn't there.",
+    "time": "night",
+    "place": "dark tower stair",
+    "people": [
+     {
+      "at": "right",
+      "who": "David",
+      "does": "climbing",
+      "skin": "light",
+      "what": "teenage boy",
+      "feels": "afraid",
+      "looks": [
+       "coat",
+       "ponytail",
+       "brown hair"
+      ],
+      "colour": "green",
+      "far": true
+     }
+    ],
+    "things": [],
+    "weather": "storm"
+   },
+   {
+    "say": "Next he's a prisoner on a ship. One night in the fog it runs down a small boat, and one man gets out alive. He's called Alan Breck, and his belt is full of gold.",
+    "time": "night",
+    "place": "ship cabin",
+    "people": [
+     {
+      "at": "left",
+      "who": "David",
+      "does": "standing",
+      "skin": "light",
+      "what": "teenage boy",
+      "holds": "bottle",
+      "looks": [
+       "coat",
+       "ponytail",
+       "brown hair"
+      ],
+      "colour": "green"
+     },
+     {
+      "at": "right",
+      "who": "Alan Breck",
+      "does": "at a table",
+      "skin": "light",
+      "what": "man",
+      "feels": "glad",
+      "holds": "coins",
+      "looks": [
+       "small",
+       "coat",
+       "feathered cap",
+       "long hair",
+       "black hair"
+      ],
+      "colour": "blue"
+     }
+    ],
+    "things": [],
+    "weather": "fog"
+   }
+  ]
+ },
+ "3ee3454e-826c-4609-b085-76eda5afd246": {
+  "openings": [
+   {
+    "say": "In Florence Lucy and her cousin were promised a view of the river, and they've got the courtyard. At dinner old Mr Emerson offers them his rooms. Her cousin is shocked.",
+    "time": "night",
+    "place": "parlour",
+    "people": [
+     {
+      "at": "right",
+      "who": "Lucy",
+      "does": "at a table",
+      "skin": "light",
+      "what": "young woman",
+      "holds": "glass",
+      "looks": [
+       "pinned up hair",
+       "brown hair",
+       "long dress"
+      ],
+      "colour": "green"
+     },
+     {
+      "at": "left",
+      "who": "Charlotte",
+      "does": "arms crossed",
+      "skin": "light",
+      "what": "woman",
+      "looks": [
+       "bun",
+       "brown hair",
+       "thin",
+       "blouse",
+       "glasses"
+      ],
+      "colour": "grey"
+     },
+     {
+      "at": "middle",
+      "who": "old Mr Emerson",
+      "does": "reaching out",
+      "skin": "light",
+      "what": "old man",
+      "faces": "left",
+      "feels": "glad",
+      "holds": "key",
+      "looks": [
+       "white hair",
+       "balding",
+       "stout",
+       "suit"
+      ],
+      "colour": "brown"
+     }
+    ],
+    "things": [
+     {
+      "at": "left",
+      "what": "suitcase"
+     }
+    ],
+    "weather": "clear"
+   },
+   {
+    "say": "In the square at dusk a man is stabbed over five lire, and Lucy faints. George Emerson catches her. There's blood on the photographs she's just bought, so he throws them in the river.",
+    "time": "dusk",
+    "place": "italian square",
+    "people": [
+     {
+      "at": "middle",
+      "who": "George Emerson",
+      "does": "carrying somebody",
+      "skin": "light",
+      "what": "young man",
+      "looks": [
+       "black hair",
+       "short hair",
+       "tall",
+       "waistcoat"
+      ],
+      "colour": "blue, green",
+      "holds": "woman"
+     },
+     {
+      "at": "right",
+      "far": true,
+      "who": "people in the square",
+      "what": "victorian crowd",
+      "colour": "grey"
+     }
+    ],
+    "things": [],
+    "weather": "clear"
+   },
+   {
+    "say": "Back in England she's engaged to Cecil. By a pond in the wood one day he asks whether he may kiss her. Of course he may, she says, and his spectacles are squashed flat between them.",
+    "time": "day",
+    "place": "stream",
+    "people": [
+     {
+      "at": "middle",
+      "who": "Lucy",
+      "does": "hands behind the back",
+      "skin": "light",
+      "what": "young woman",
+      "looks": [
+       "pinned up hair",
+       "brown hair",
+       "long dress"
+      ],
+      "colour": "green"
+     },
+     {
+      "at": "middle",
+      "who": "Cecil",
+      "does": "bowing",
+      "skin": "light",
+      "what": "gentleman",
+      "looks": [
+       "glasses",
+       "blond hair",
+       "parted hair",
+       "thin",
+       "suit"
+      ],
+      "colour": "black",
+      "faces": "left"
+     }
+    ],
+    "things": [],
+    "weather": "clear"
+   }
+  ]
+ },
+ "2748cb02-b217-4516-bd19-6e57d4a8e8d1": {
+  "openings": [
+   {
+    "say": "In 1929 James Braddock boxed for the world title, and lost. Now he unloads ships in New Jersey, mostly with his left hand, because the right one is broken.",
+    "time": "dawn",
+    "place": "harbour",
+    "people": [
+     {
+      "at": "left",
+      "who": "James Braddock",
+      "does": "walking",
+      "skin": "light",
+      "what": "man",
+      "holds": "sack",
+      "looks": [
+       "short hair",
+       "black hair",
+       "tall",
+       "cap",
+       "braces"
+      ],
+      "colour": "blue"
+     },
+     {
+      "at": "right",
+      "who": "another docker",
+      "does": "walking",
+      "skin": "light",
+      "what": "worker",
+      "looks": [
+       "balding",
+       "red hair",
+       "stout",
+       "waistcoat"
+      ],
+      "colour": "green",
+      "holds": "sack"
+     }
+    ],
+    "things": [
+     {
+      "at": "middle",
+      "what": "ocean liner",
+      "large": true
+     },
+     {
+      "at": "right",
+      "what": "barrel"
+     }
+    ],
+    "weather": "fog"
+   },
+   {
+    "say": "Some mornings there's no ship. He has a wife and three children at home, and the day comes when he has to go to the relief office and ask for money.",
+    "time": "day",
+    "place": "corridor",
+    "people": [
+     {
+      "at": "left",
+      "who": "James Braddock",
+      "does": "waiting",
+      "skin": "light",
+      "what": "man",
+      "looks": [
+       "short hair",
+       "black hair",
+       "tall",
+       "cap",
+       "braces"
+      ],
+      "colour": "blue",
+      "feels": "sad"
+     },
+     {
+      "at": "right",
+      "who": "the relief clerk",
+      "does": "at a table",
+      "skin": "light",
+      "what": "woman",
+      "holds": "money",
+      "looks": [
+       "bun",
+       "grey hair",
+       "glasses",
+       "blouse"
+      ],
+      "colour": "purple"
+     }
+    ],
+    "things": [],
+    "weather": "cloudy"
+   },
+   {
+    "say": "Then there's one more fight for him, in a ring under the lamps, and he's only there to lose. But that left hand has been lifting cargo for a good while now.",
+    "time": "night",
+    "place": "boxing ring",
+    "people": [
+     {
+      "at": "left",
+      "who": "James Braddock",
+      "does": "fighting",
+      "skin": "light",
+      "what": "man",
+      "feels": "stern",
+      "looks": [
+       "short hair",
+       "black hair",
+       "tall",
+       "bare",
+       "boxing gloves"
+      ],
+      "colour": "blue"
+     },
+     {
+      "at": "middle",
+      "who": "the other boxer",
+      "does": "fighting",
+      "skin": "light",
+      "what": "boxer",
+      "feels": "angry",
+      "looks": [
+       "curls",
+       "blond hair",
+       "stout",
+       "bare",
+       "boxing gloves"
+      ],
+      "colour": "red"
+     }
+    ],
+    "things": [],
+    "weather": "clear"
+   }
+  ]
+ },
+ "34d627e8-0395-427f-b45a-c8504bcf279d": {
+  "openings": [
+   {
+    "say": "John Dashwood has promised his dying father to help his sisters. He thinks of three thousand pounds, until he's talked it over with his wife. Then he thinks of a present of fish.",
+    "time": "day",
+    "place": "parlour",
+    "people": [
+     {
+      "at": "left",
+      "who": "John Dashwood",
+      "does": "standing",
+      "skin": "light",
+      "what": "man",
+      "feels": "sad",
+      "holds": "purse",
+      "looks": [
+       "stout",
+       "sideburns",
+       "brown hair",
+       "parted hair",
+       "frock coat"
+      ],
+      "colour": "black"
+     },
+     {
+      "at": "right",
+      "who": "his wife",
+      "does": "arguing",
+      "skin": "light",
+      "what": "lady",
+      "looks": [
+       "pinned up hair",
+       "black hair",
+       "thin",
+       "gown"
+      ],
+      "colour": "purple"
+     }
+    ],
+    "things": [],
+    "weather": "clear"
+   },
+   {
+    "say": "In Devon, where the sisters live now, Marianne runs down a hill in the rain and twists her ankle. A stranger with two dogs picks her up and carries her home.",
+    "time": "day",
+    "place": "moor",
+    "people": [
+     {
+      "at": "middle",
+      "who": "young Willoughby",
+      "does": "carrying somebody",
+      "skin": "light",
+      "what": "young man",
+      "looks": [
+       "black hair",
+       "tousled hair",
+       "frock coat",
+       "tall"
+      ],
+      "colour": "green, pink",
+      "holds": "woman"
+     }
+    ],
+    "things": [
+     {
+      "what": "dog",
+      "at": "right"
+     },
+     {
+      "what": "dog",
+      "at": "left",
+      "colour": "black"
+     }
+    ],
+    "weather": "rain"
+   },
+   {
+    "say": "Before long he wants to give her a horse. She hardly knows him, says her sister Elinor. For some people seven years aren't enough for that, says Marianne, and for others seven days are plenty.",
+    "time": "dusk",
+    "place": "garden",
+    "people": [
+     {
+      "at": "left",
+      "who": "Elinor",
+      "does": "arms crossed",
+      "skin": "light",
+      "what": "young woman",
+      "looks": [
+       "bonnet",
+       "blond hair",
+       "low bun",
+       "long dress"
+      ],
+      "colour": "blue"
+     },
+     {
+      "at": "middle",
+      "who": "Marianne",
+      "does": "talking",
+      "skin": "light",
+      "what": "teenage girl",
+      "feels": "glad",
+      "looks": [
+       "pinned up hair",
+       "brown hair",
+       "long dress"
+      ],
+      "colour": "pink",
+      "faces": "left"
+     }
+    ],
+    "things": [],
+    "weather": "clear"
+   }
+  ]
+ },
+ "3322d18c-bf1b-499d-9f21-de0a640afa80": {
+  "openings": [
+   {
+    "say": "Clifford Chatterley came back from the war in a wheelchair. He and Connie, his wife, live by his coal mine, and when the wind is wrong the whole house smells of the pit.",
+    "time": "day",
+    "place": "manor",
+    "people": [
+     {
+      "at": "middle",
+      "who": "Connie",
+      "does": "standing",
+      "skin": "light",
+      "what": "lady",
+      "feels": "sad",
+      "looks": [
+       "brown hair",
+       "bob",
+       "dress"
+      ],
+      "colour": "blue"
+     },
+     {
+      "at": "middle",
+      "who": "Clifford",
+      "does": "in a wheelchair",
+      "skin": "light",
+      "what": "man",
+      "holds": "newspaper",
+      "looks": [
+       "blond hair",
+       "parted hair",
+       "suit"
+      ],
+      "colour": "black"
+     }
+    ],
+    "things": [],
+    "weather": "cloudy"
+   },
+   {
+    "say": "One frosty morning in the wood Clifford tells her he wouldn't mind if she had a child by another man. Then the new gamekeeper steps out, with his gun and his dog.",
+    "time": "dawn",
+    "place": "wood",
+    "people": [
+     {
+      "at": "left",
+      "who": "Connie",
+      "does": "standing",
+      "skin": "light",
+      "what": "lady",
+      "looks": [
+       "brown hair",
+       "bob",
+       "coat",
+       "felt hat"
+      ],
+      "colour": "blue"
+     },
+     {
+      "at": "middle",
+      "who": "Clifford",
+      "does": "in a wheelchair",
+      "skin": "light",
+      "what": "man",
+      "looks": [
+       "blond hair",
+       "parted hair",
+       "suit"
+      ],
+      "colour": "black"
+     },
+     {
+      "at": "right",
+      "who": "the gamekeeper",
+      "does": "walking",
+      "skin": "light",
+      "what": "man",
+      "holds": "gun",
+      "looks": [
+       "red hair",
+       "short hair",
+       "moustache",
+       "coat",
+       "cap"
+      ],
+      "colour": "green",
+      "faces": "right"
+     }
+    ],
+    "things": [
+     {
+      "what": "dog",
+      "at": "right"
+     }
+    ],
+    "weather": "snow"
+   },
+   {
+    "say": "Another day she's sent to the gamekeeper's cottage with a message. He's out in the yard, stripped to the waist, bent over a tub of soapy water.",
+    "time": "day",
+    "place": "english farm",
+    "people": [
+     {
+      "at": "left",
+      "who": "Connie",
+      "does": "waiting",
+      "skin": "light",
+      "what": "lady",
+      "feels": "amazed",
+      "holds": "letter",
+      "looks": [
+       "brown hair",
+       "bob",
+       "coat",
+       "felt hat"
+      ],
+      "colour": "blue"
+     },
+     {
+      "at": "middle",
+      "who": "the gamekeeper",
+      "does": "crouching",
+      "skin": "light",
+      "what": "man",
+      "looks": [
+       "red hair",
+       "short hair",
+       "moustache",
+       "bare"
+      ],
+      "colour": "green"
+     }
+    ],
+    "things": [
+     {
+      "what": "wash tub",
+      "at": "middle"
+     }
+    ],
+    "weather": "cloudy"
+   }
+  ]
+ },
+ "3c7641a7-9a93-4040-b9eb-9737031b94de": {
+  "openings": [
+   {
+    "say": "Pavlov is studying how dogs digest, but their mouths water at the footsteps of the man with the food. So he rings a bell before each meal, and after a while the bell alone is enough.",
+    "time": "day",
+    "place": "corridor",
+    "people": [
+     {
+      "at": "right",
+      "who": "Pavlov",
+      "does": "standing",
+      "skin": "light",
+      "what": "scientist",
+      "feels": "glad",
+      "holds": "old school bell",
+      "looks": [
+       "parted hair",
+       "white hair",
+       "long beard",
+       "white coat"
+      ],
+      "colour": "white"
+     },
+     {
+      "who": "the man with the food",
+      "what": "worker",
+      "at": "left",
+      "does": "walking",
+      "holds": "bucket",
+      "skin": "light",
+      "colour": "brown",
+      "looks": [
+       "brown hair",
+       "moustache",
+       "cap",
+       "apron"
+      ]
+     }
+    ],
+    "things": [
+     {
+      "what": "sheep dog",
+      "at": "middle",
+      "colour": "brown"
+     }
+    ],
+    "weather": "clear"
+   },
+   {
+    "say": "People can be studied in their sleep. Several times a night a sleeper's eyes dart about behind the lids. Wake her then and she'll probably tell you a dream, and at other times much less often.",
+    "time": "night",
+    "place": "hospital",
+    "people": [
+     {
+      "at": "left",
+      "who": "the sleeper",
+      "does": "sleeping",
+      "skin": "dark",
+      "what": "woman",
+      "looks": [
+       "afro",
+       "black hair",
+       "pyjamas"
+      ],
+      "colour": "yellow"
+     },
+     {
+      "at": "right",
+      "who": "the one who wakes her",
+      "does": "reaching out",
+      "skin": "brown",
+      "what": "scientist",
+      "holds": "candle",
+      "looks": [
+       "bun",
+       "black hair",
+       "glasses",
+       "white coat"
+      ],
+      "colour": "teal"
+     }
+    ],
+    "things": [
+     {
+      "at": "middle",
+      "what": "clock"
+     }
+    ],
+    "weather": "clear"
+   },
+   {
+    "say": "Awake, we lose things quickly. Somebody tells you a telephone number and you've got it for less than half a minute. Say it over and over and it lasts, unless you're asked if you want tea.",
+    "time": "dusk",
+    "place": "parlour",
+    "people": [
+     {
+      "at": "left",
+      "who": "the one with the number",
+      "does": "talking",
+      "skin": "brown",
+      "what": "young man",
+      "feels": "stern",
+      "looks": [
+       "short hair",
+       "black hair",
+       "thin",
+       "jersey"
+      ],
+      "colour": "teal"
+     },
+     {
+      "at": "right",
+      "who": "the one who asks him something",
+      "does": "reaching out",
+      "skin": "dark",
+      "what": "woman",
+      "feels": "glad",
+      "holds": "cup",
+      "looks": [
+       "plaits",
+       "black hair",
+       "stout",
+       "dress"
+      ],
+      "colour": "orange"
+     }
+    ],
+    "things": [
+     {
+      "what": "telephone",
+      "at": "left"
+     }
+    ],
+    "weather": "clear"
+   }
+  ]
+ },
+ "ade9245c-1548-450c-8359-17297624ab88": {
+  "openings": [
+   {
+    "say": "Through a crack in the wall a boy called Shasta hears himself being sold to a stranger. Outside he tells the stranger's horse that he wishes it could talk. \"But I can,\" says the horse.",
+    "time": "dusk",
+    "place": "flat beach",
+    "people": [
+     {
+      "at": "right",
+      "who": "young Shasta",
+      "does": "talking",
+      "skin": "light",
+      "what": "teenage boy",
+      "feels": "amazed",
+      "looks": [
+       "tousled hair",
+       "blond hair",
+       "rags",
+       "barefoot"
+      ],
+      "colour": "red",
+      "faces": "left"
+     }
+    ],
+    "things": [
+     {
+      "what": "horse",
+      "at": "middle",
+      "colour": "white"
+     },
+     {
+      "what": "hut",
+      "at": "left",
+      "far": true
+     }
+    ],
+    "weather": "clear"
+   },
+   {
+    "say": "They gallop off to Narnia, where the horse was born, until one night a lion drives them up against another horse. On it is a girl in armour, running away from her wedding.",
+    "time": "night",
+    "place": "mountains",
+    "people": [
+     {
+      "at": "middle",
+      "who": "young Shasta",
+      "does": "riding",
+      "skin": "light",
+      "what": "teenage boy",
+      "faces": "right",
+      "feels": "afraid",
+      "looks": [
+       "tousled hair",
+       "blond hair",
+       "rags",
+       "barefoot",
+       "grey horse"
+      ],
+      "colour": "red"
+     },
+     {
+      "at": "right",
+      "who": "Aravis",
+      "does": "riding",
+      "skin": "brown",
+      "what": "teenage girl",
+      "faces": "right",
+      "feels": "stern",
+      "looks": [
+       "long hair",
+       "black hair",
+       "samurai armour"
+      ],
+      "colour": "blue"
+     }
+    ],
+    "things": [
+     {
+      "at": "left",
+      "what": "lion"
+     }
+    ],
+    "weather": "clear"
+   },
+   {
+    "say": "If they lose each other in the great city, they'll meet at the tombs outside. Shasta gets there first. It grows dark, and a big cat comes and lies down against his back.",
+    "time": "dusk",
+    "place": "desert",
+    "people": [
+     {
+      "at": "middle",
+      "who": "young Shasta",
+      "does": "sitting on the ground",
+      "skin": "light",
+      "what": "teenage boy",
+      "faces": "left",
+      "feels": "afraid",
+      "looks": [
+       "tousled hair",
+       "blond hair",
+       "tunic",
+       "barefoot"
+      ],
+      "colour": "red"
+     }
+    ],
+    "things": [
+     {
+      "what": "cat",
+      "at": "middle"
+     },
+     {
+      "what": "igloo",
+      "at": "right",
+      "far": true,
+      "colour": "brown"
+     },
+     {
+      "what": "igloo",
+      "at": "left",
+      "far": true,
+      "colour": "brown"
+     }
+    ],
+    "weather": "clear"
+   }
+  ]
+ },
+ "3894dd24-3855-45f0-af4b-d95f58a03c02": {
+  "openings": [
+   {
+    "say": "The storm is over when fishermen find a man in the sea with bullets in him. A doctor on a small island gets him back on his feet and asks his name, and the man doesn't know it.",
+    "time": "dawn",
+    "place": "ship’s deck",
+    "people": [
+     {
+      "at": "middle",
+      "who": "Jason Bourne",
+      "does": "lying",
+      "skin": "light",
+      "what": "man",
+      "feels": "asleep",
+      "looks": [
+       "short hair",
+       "brown hair",
+       "shirt"
+      ],
+      "colour": "black"
+     },
+     {
+      "at": "left",
+      "who": "a fisherman",
+      "does": "kneeling",
+      "skin": "light",
+      "what": "sailor",
+      "looks": [
+       "short hair",
+       "grey hair",
+       "beard",
+       "woolly hat",
+       "raincoat"
+      ],
+      "colour": "yellow"
+     }
+    ],
+    "things": [],
+    "weather": "clear"
+   },
+   {
+    "say": "Sewn in under his skin there's a scrap of film, with the number of a bank account in Zurich. In that bank he finds he has millions, and a name, Jason Bourne.",
+    "time": "day",
+    "place": "library",
+    "people": [
+     {
+      "at": "left",
+      "who": "Jason Bourne",
+      "does": "standing",
+      "skin": "light",
+      "what": "man",
+      "holds": "letter",
+      "looks": [
+       "short hair",
+       "brown hair",
+       "suit"
+      ],
+      "colour": "black"
+     },
+     {
+      "at": "right",
+      "who": "the man from the bank",
+      "does": "at a table",
+      "skin": "light",
+      "what": "gentleman",
+      "looks": [
+       "balding",
+       "grey hair",
+       "glasses",
+       "suit"
+      ],
+      "colour": "green",
+      "holds": "money"
+     }
+    ],
+    "things": [
+     {
+      "what": "safe",
+      "at": "middle"
+     }
+    ],
+    "weather": "clear"
+   },
+   {
+    "say": "There are men with guns in his hotel. He grabs the nearest person by the arm, a Canadian called Marie who's there for a conference, and she has to help him get away.",
+    "time": "night",
+    "place": "corridor",
+    "people": [
+     {
+      "at": "left",
+      "who": "Jason Bourne",
+      "does": "dragging somebody away",
+      "skin": "light",
+      "what": "man",
+      "holds": "woman",
+      "looks": [
+       "short hair",
+       "brown hair",
+       "suit"
+      ],
+      "colour": "black, green",
+      "faces": "left"
+     },
+     {
+      "who": "a man with a gun",
+      "what": "man",
+      "at": "right",
+      "far": true,
+      "colour": "grey",
+      "skin": "light",
+      "does": "running",
+      "holds": "pistol",
+      "looks": [
+       "felt hat",
+       "coat",
+       "moustache"
+      ]
+     }
+    ],
+    "things": [],
+    "weather": "rain"
+   }
+  ]
+ },
+ "a17938a3-7314-4fd8-9462-7da4446ac078": {
+  "openings": [
+   {
+    "say": "A scrap of secret writing drops out of an old book, and Professor Lidenbrock locks the front door. Nobody eats until he can read it. That goes for the cook as well.",
+    "time": "night",
+    "place": "library",
+    "people": [
+     {
+      "at": "left",
+      "who": "Professor Lidenbrock",
+      "does": "at a table",
+      "skin": "light",
+      "what": "man",
+      "holds": "scroll",
+      "looks": [
+       "tousled hair",
+       "blond hair",
+       "glasses",
+       "frock coat"
+      ],
+      "colour": "purple"
+     },
+     {
+      "at": "middle",
+      "who": "Axel",
+      "does": "waiting",
+      "skin": "light",
+      "what": "young man",
+      "feels": "sad",
+      "looks": [
+       "parted hair",
+       "black hair",
+       "thin",
+       "waistcoat"
+      ],
+      "colour": "green"
+     },
+     {
+      "at": "right",
+      "who": "the cook",
+      "does": "hands on hips",
+      "skin": "light",
+      "what": "cook",
+      "feels": "angry",
+      "looks": [
+       "bun",
+       "grey hair",
+       "stout",
+       "apron"
+      ],
+      "colour": "red"
+     }
+    ],
+    "things": [
+     {
+      "at": "middle",
+      "what": "candle"
+     }
+    ],
+    "weather": "clear"
+   },
+   {
+    "say": "The way to the centre of the earth, it says, is down a volcano. His nephew Axel is afraid of heights, so he's made to climb a church spire five days running.",
+    "time": "day",
+    "place": "rooftops",
+    "people": [
+     {
+      "at": "middle",
+      "who": "Axel",
+      "does": "at the top of a tower",
+      "skin": "light",
+      "what": "young man",
+      "feels": "afraid",
+      "looks": [
+       "parted hair",
+       "black hair",
+       "thin",
+       "waistcoat"
+      ],
+      "colour": "green"
+     },
+     {
+      "at": "right",
+      "who": "Professor Lidenbrock",
+      "does": "pointing",
+      "skin": "light",
+      "what": "man",
+      "looks": [
+       "tousled hair",
+       "blond hair",
+       "glasses",
+       "frock coat"
+      ],
+      "colour": "purple"
+     }
+    ],
+    "things": [
+     {
+      "at": "left",
+      "what": "flying bird"
+     }
+    ],
+    "weather": "wind"
+   },
+   {
+    "say": "Deep under Iceland the water runs out, and Axel lies down and gives up. Then Hans, the guide, who hardly ever speaks, puts his ear to the rock and fetches his pickaxe.",
+    "time": "night",
+    "place": "den",
+    "people": [
+     {
+      "at": "left",
+      "who": "Hans",
+      "does": "listening",
+      "skin": "light",
+      "what": "man",
+      "holds": "pickaxe",
+      "looks": [
+       "long hair",
+       "red hair",
+       "beard",
+       "tall",
+       "tunic"
+      ],
+      "colour": "orange"
+     },
+     {
+      "at": "right",
+      "who": "Axel",
+      "does": "lying",
+      "skin": "light",
+      "what": "young man",
+      "feels": "sad",
+      "looks": [
+       "parted hair",
+       "black hair",
+       "thin",
+       "waistcoat"
+      ],
+      "colour": "green"
+     }
+    ],
+    "things": [
+     {
+      "what": "lantern",
+      "at": "middle"
+     }
+    ],
+    "weather": "clear"
+   }
+  ]
+ },
+ "336bdd20-82b8-4480-b565-bba7ba5bacb9": {
+  "openings": [
+   {
+    "say": "On a long voyage sailors fall ill with scurvy, for want of fresh fruit. A few of them get by on hardly any. They aren't tougher than the rest, they were born with one gene that's different.",
+    "time": "day",
+    "place": "ship’s deck",
+    "people": [
+     {
+      "who": "a sailor with scurvy",
+      "what": "sailor",
+      "at": "left",
+      "does": "lying hurt",
+      "feels": "sad",
+      "skin": "light",
+      "colour": "blue",
+      "looks": [
+       "brown hair",
+       "beard",
+       "thin",
+       "shirt",
+       "bandana"
+      ]
+     },
+     {
+      "who": "one who stays well",
+      "what": "pirate",
+      "at": "right",
+      "does": "standing",
+      "feels": "glad",
+      "holds": "orange",
+      "skin": "light",
+      "colour": "red",
+      "looks": [
+       "black hair",
+       "moustache",
+       "pirate hat",
+       "coat"
+      ]
+     }
+    ],
+    "things": [],
+    "weather": "clear"
+   },
+   {
+    "say": "For one young chef in New York it's the other way round. He gives up meat and cream for fruit and vegetables, and that makes him ill. His genes can't deal with the sugar in fruit.",
+    "time": "day",
+    "place": "kitchen",
+    "people": [
+     {
+      "at": "middle",
+      "who": "the cook",
+      "does": "eating",
+      "skin": "light",
+      "what": "cook",
+      "feels": "sad",
+      "holds": "apple",
+      "looks": [
+       "brown hair",
+       "short hair",
+       "stout",
+       "chef’s hat",
+       "apron"
+      ],
+      "colour": "red"
+     }
+    ],
+    "things": [
+     {
+      "what": "fruit",
+      "at": "middle"
+     },
+     {
+      "what": "banana",
+      "at": "middle"
+     }
+    ],
+    "weather": "clear"
+   },
+   {
+    "say": "Sometimes an odd gene is a gift. The Finnish skier Eero Mäntyranta was born with one that gives him far more red blood cells, so he can keep going when the others are worn out.",
+    "time": "day",
+    "place": "snowfield",
+    "people": [
+     {
+      "who": "Eero Mäntyranta",
+      "what": "athlete",
+      "at": "middle",
+      "does": "hands on hips",
+      "feels": "glad",
+      "skin": "light",
+      "colour": "blue",
+      "looks": [
+       "woolly hat",
+       "blond hair",
+       "jersey"
+      ]
+     },
+     {
+      "who": "one of the others",
+      "what": "athlete",
+      "far": true,
+      "at": "right",
+      "colour": "red",
+      "skin": "light",
+      "does": "sitting on the ground",
+      "feels": "sad",
+      "looks": [
+       "cap",
+       "brown hair",
+       "jersey"
+      ]
+     }
+    ],
+    "things": [
+     {
+      "what": "skis",
+      "at": "middle"
+     }
+    ],
+    "weather": "clear"
+   }
+  ]
+ }
+}

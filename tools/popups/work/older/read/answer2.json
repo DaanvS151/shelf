@@ -1,0 +1,512 @@
+[
+ {
+  "key": "bfbd9a88",
+  "P1": 4,
+  "P2": 5,
+  "P3": 4,
+  "P4": 5,
+  "P5": 4,
+  "W1": 5,
+  "W2": 5,
+  "W3": 4,
+  "W4": 4,
+  "W5": 4,
+  "faults": [
+   {
+    "opening": 1,
+    "line": "P1",
+    "what": "She holds an ordinary open book; nothing shows the pages split in three, which is what the words are about"
+   },
+   {
+    "opening": 1,
+    "line": "P3",
+    "what": "The pot is nearly as wide as she is tall from the waist up, and the pudding is a birthday cake with candles"
+   },
+   {
+    "opening": 1,
+    "line": "P5",
+    "what": "The author stands in opening 1 only; the cook and guest of 2 are strangers to it"
+   },
+   {
+    "opening": 2,
+    "line": "W3",
+    "what": "'before it and after it, it's' stumbles when read aloud"
+   },
+   {
+    "opening": 2,
+    "line": "W4",
+    "what": "Pleasant but slight: the same split page explained again"
+   },
+   {
+    "opening": 2,
+    "line": "W5",
+    "what": "The second repeats the idea of the first in other words"
+   }
+  ],
+  "looked_up": true
+ },
+ {
+  "key": "f85faab1",
+  "P1": 4,
+  "P2": 4,
+  "P3": 4,
+  "P4": 4,
+  "P5": 4,
+  "W1": 4,
+  "W2": 5,
+  "W3": 4,
+  "W4": 4,
+  "W5": 4,
+  "faults": [
+   {
+    "opening": 2,
+    "line": "P1",
+    "what": "Walking into the museum to children who seem at home; nothing of locked doors or of having come through danger"
+   },
+   {
+    "opening": 1,
+    "line": "P2",
+    "what": "The children behind Maxie are packed so close that she and the front boy partly merge with them"
+   },
+   {
+    "opening": 1,
+    "line": "P3",
+    "what": "The sick man's shins and feet are so pale that they fade into the paving"
+   },
+   {
+    "opening": 2,
+    "line": "P4",
+    "what": "An Egyptian mummy case and a Greek vase stand in what should be the Natural History Museum; the dinosaur saves it"
+   },
+   {
+    "opening": 1,
+    "line": "P5",
+    "what": "The band is dressed like 1940s schoolchildren, not like survivors in London now"
+   },
+   {
+    "opening": 1,
+    "line": "W1",
+    "what": "Only the way to the museum; that is the run-up to this fifth book more than its own story"
+   },
+   {
+    "opening": 1,
+    "line": "W3",
+    "what": "'has a whole band of friends to get across the city' can be read as friends who help her across"
+   },
+   {
+    "opening": 1,
+    "line": "W4",
+    "what": "Sick grown-ups hunting children across a city could be any book of the series"
+   },
+   {
+    "opening": 3,
+    "line": "W5",
+    "what": "Maxie and Blue drop out of the words in the third, though they stand in the picture"
+   }
+  ],
+  "looked_up": true
+ },
+ {
+  "key": "bc3324a5",
+  "P1": 4,
+  "P2": 4,
+  "P3": 3,
+  "P4": 4,
+  "P5": 4,
+  "W1": 5,
+  "W2": 4,
+  "W3": 5,
+  "W4": 5,
+  "W5": 4,
+  "faults": [
+   {
+    "opening": 1,
+    "line": "P1",
+    "what": "The words give the dead king armour; the washed-out ghost shows only a crown, a beard and a gown"
+   },
+   {
+    "opening": 1,
+    "line": "P2",
+    "what": "The ghost is pale and stands to the side; the frightened Horatio is seen first"
+   },
+   {
+    "opening": 1,
+    "line": "P3",
+    "what": "The ghost's lower legs have come loose: a gap under the hem, then white scraps lying on the grass, so he looks broken instead of see-through"
+   },
+   {
+    "opening": 1,
+    "line": "P4",
+    "what": "A lawn before a fairy-tale castle with a striped tent, not the cold battlements of Elsinore"
+   },
+   {
+    "opening": 1,
+    "line": "P5",
+    "what": "The guard's helmet looks like a blue hat, and he has no armour"
+   },
+   {
+    "opening": 3,
+    "line": "W2",
+    "what": "The play that is to catch the uncle comes near the middle; the poisoning is told, but no more"
+   },
+   {
+    "opening": 3,
+    "line": "W5",
+    "what": "'It was murder, says his father's ghost' skips the meeting of Hamlet and the ghost"
+   }
+  ],
+  "looked_up": false
+ },
+ {
+  "key": "e2a75d4d",
+  "P1": 4,
+  "P2": 5,
+  "P3": 4,
+  "P4": 4,
+  "P5": 4,
+  "W1": 4,
+  "W2": 5,
+  "W3": 4,
+  "W4": 4,
+  "W5": 4,
+  "faults": [
+   {
+    "opening": 2,
+    "line": "P1",
+    "what": "Penelope reaches into empty air, a step away from the loom; you don't see her unpick anything"
+   },
+   {
+    "opening": 2,
+    "line": "P3",
+    "what": "The loom stands too far from her hand to be worked at"
+   },
+   {
+    "opening": 1,
+    "line": "P4",
+    "what": "A red striped circus tent with a brass teapot and a leather trunk, hardly a Greek camp"
+   },
+   {
+    "opening": 1,
+    "line": "P5",
+    "what": "Achilles and Odysseus wear trousers and high boots"
+   },
+   {
+    "opening": 2,
+    "line": "W1",
+    "what": "When the Odyssey opens the suitors have already found out about the unpicking; here it is still going on"
+   },
+   {
+    "opening": 3,
+    "line": "W3",
+    "what": "That the men are pigs by now is only hinted at with the sty and the acorns; without the picture you miss it"
+   },
+   {
+    "opening": 1,
+    "line": "W4",
+    "what": "The list of presents and the insult are told rather flatly beside the other two"
+   },
+   {
+    "opening": 2,
+    "line": "W5",
+    "what": "Two poems, so the thread jumps from Achilles to Penelope; Odysseus holds it together"
+   }
+  ],
+  "looked_up": false
+ },
+ {
+  "key": "e8489277",
+  "P1": 3,
+  "P2": 4,
+  "P3": 3,
+  "P4": 3,
+  "P5": 4,
+  "W1": 5,
+  "W2": 4,
+  "W3": 4,
+  "W4": 5,
+  "W5": 5,
+  "faults": [
+   {
+    "opening": 1,
+    "line": "P1",
+    "what": "A man in dungarees with a sack beside an old farm truck: you'd guess a farmhand; no litter, no motorway, nothing of the clean shirt and tie"
+   },
+   {
+    "opening": 3,
+    "line": "P2",
+    "what": "Carpenter and Kathy stand at the two edges and the big house between them takes the eye"
+   },
+   {
+    "opening": 3,
+    "line": "P3",
+    "what": "The carpenter is on a stepladder in the street, a good way from the wall and far below the roof, hammering the air"
+   },
+   {
+    "opening": 1,
+    "line": "P4",
+    "what": "A sandy country lane with signposts and flowers, not a motorway in California"
+   },
+   {
+    "opening": 3,
+    "line": "P4",
+    "what": "A two-storey villa with bougainvillea, where the book has a small plain bungalow"
+   },
+   {
+    "opening": 1,
+    "line": "P5",
+    "what": "Behrani is seen once, as a labourer; nothing tells of the colonel"
+   },
+   {
+    "opening": 2,
+    "line": "W3",
+    "what": "'By the time that comes out' makes you stop to work out what 'that' is"
+   },
+   {
+    "opening": 2,
+    "line": "W2",
+    "what": "That the bill was wrong and the house already sold is the whole hinge, though it comes early"
+   }
+  ],
+  "looked_up": true
+ },
+ {
+  "key": "3a168952",
+  "P1": 4,
+  "P2": 4,
+  "P3": 4,
+  "P4": 4,
+  "P5": 5,
+  "W1": 5,
+  "W2": 5,
+  "W3": 4,
+  "W4": 5,
+  "W5": 5,
+  "faults": [
+   {
+    "opening": 3,
+    "line": "P1",
+    "what": "Lady Macbeth stands in the same room with the bell, while he is alone and waiting to hear it"
+   },
+   {
+    "opening": 3,
+    "line": "P2",
+    "what": "The dagger is small and close to his face; you find it second"
+   },
+   {
+    "opening": 3,
+    "line": "P3",
+    "what": "She is little more than half his size on the same floor and looks like a child"
+   },
+   {
+    "opening": 3,
+    "line": "P4",
+    "what": "A ruined dungeon stair with a chain and an owl, not a house where a king is a guest"
+   },
+   {
+    "opening": 1,
+    "line": "W3",
+    "what": "He, him, the king and himself follow fast on each other in the second sentence"
+   }
+  ],
+  "looked_up": false
+ },
+ {
+  "key": "a397aad8",
+  "P1": 4,
+  "P2": 5,
+  "P3": 4,
+  "P4": 4,
+  "P5": 4,
+  "W1": 5,
+  "W2": 4,
+  "W3": 4,
+  "W4": 5,
+  "W5": 5,
+  "faults": [
+   {
+    "opening": 1,
+    "line": "P1",
+    "what": "The house stands behind a hedge at the height of the water, while the cliff rises beside it; 'at the very edge, high above' isn't seen"
+   },
+   {
+    "opening": 1,
+    "line": "P3",
+    "what": "Violet is telephoning out on the lawn, with a receiver that has no cord or set"
+   },
+   {
+    "opening": 3,
+    "line": "P4",
+    "what": "A seaside pier with a pavilion and round lamps, grander than the dock on Lake Lachrymose"
+   },
+   {
+    "opening": 1,
+    "line": "P5",
+    "what": "Sunny is a bundle without a face, so the third orphan is easily missed"
+   },
+   {
+    "opening": 3,
+    "line": "W2",
+    "what": "The ankle hints at how the disguise works, but it is what the children themselves argue about"
+   },
+   {
+    "opening": 1,
+    "line": "W3",
+    "what": "'What frightens her is the telephone' comes abruptly, as if it were the only thing"
+   }
+  ],
+  "looked_up": true
+ },
+ {
+  "key": "653a5f1a",
+  "P1": 3,
+  "P2": 4,
+  "P3": 5,
+  "P4": 4,
+  "P5": 3,
+  "W1": 5,
+  "W2": 5,
+  "W3": 4,
+  "W4": 5,
+  "W5": 4,
+  "faults": [
+   {
+    "opening": 1,
+    "line": "P1",
+    "what": "The chalk signs, which it is all about, aren't there: a live cat sits on the path and the fence is bare, so you take the cat in the words for a real one"
+   },
+   {
+    "opening": 2,
+    "line": "P2",
+    "what": "The marchers are one tight clump that runs into Holtom's back"
+   },
+   {
+    "opening": 1,
+    "line": "P4",
+    "what": "A tidy farm with sunflowers and a red barn; nothing of the road or the railway"
+   },
+   {
+    "opening": 1,
+    "line": "P5",
+    "what": "The hobo wears a torn tunic with bare legs, like a castaway, and the woman a bonnet and long gown of a century earlier"
+   },
+   {
+    "opening": 2,
+    "line": "W3",
+    "what": "'lays two flag signals on top of each other, N and D for nuclear disarmament' has to be pictured before you follow it"
+   },
+   {
+    "opening": 1,
+    "line": "W5",
+    "what": "The hobo signs stand apart; only the second and third are tied together"
+   }
+  ],
+  "looked_up": true
+ },
+ {
+  "key": "1fbca6a3",
+  "P1": 4,
+  "P2": 4,
+  "P3": 4,
+  "P4": 4,
+  "P5": 5,
+  "W1": 5,
+  "W2": 4,
+  "W3": 4,
+  "W4": 5,
+  "W5": 4,
+  "faults": [
+   {
+    "opening": 2,
+    "line": "P1",
+    "what": "The car with Elsa on its roof, half of the words, isn't there, and she stands beside the sea more than she plays in it"
+   },
+   {
+    "opening": 3,
+    "line": "P2",
+    "what": "Lioness, George and Joy each look another way; the hunting has to be looked for in the far antelopes"
+   },
+   {
+    "opening": 1,
+    "line": "P3",
+    "what": "The cubs sit up like cubs of some months, not a few days, and are out in the open before a big cave"
+   },
+   {
+    "opening": 3,
+    "line": "P4",
+    "what": "A lesson in hunting by full moon with the tent lit; possible, but it looks more like an evening in camp"
+   },
+   {
+    "opening": 3,
+    "line": "W2",
+    "what": "That she won't go to the zoo is where the book turns, about halfway"
+   },
+   {
+    "opening": 2,
+    "line": "W3",
+    "what": "Three things in a row: the zoo, the car roof, the sea"
+   },
+   {
+    "opening": 3,
+    "line": "W5",
+    "what": "It goes back to the zoo of the second opening, and Elsa is suddenly grown"
+   }
+  ],
+  "looked_up": false
+ },
+ {
+  "key": "a4b8510e",
+  "P1": 4,
+  "P2": 4,
+  "P3": 4,
+  "P4": 3,
+  "P5": 3,
+  "W1": 4,
+  "W2": 5,
+  "W3": 4,
+  "W4": 5,
+  "W5": 4,
+  "faults": [
+   {
+    "opening": 2,
+    "line": "P1",
+    "what": "They aim at each other in Corsica; by then they have joined forces"
+   },
+   {
+    "opening": 2,
+    "line": "P2",
+    "what": "The goat in the middle draws the eye before the two spies do"
+   },
+   {
+    "opening": 2,
+    "line": "P3",
+    "what": "The Russian's crouch is a round red lump of coat with feet that are hardly seen"
+   },
+   {
+    "opening": 2,
+    "line": "P4",
+    "what": "The hut is a round thatched one with painted patterns, African by the look of it, among snowy alps; not Corsica"
+   },
+   {
+    "opening": 2,
+    "line": "P5",
+    "what": "The Russian was to be a stout grey-haired man in a fur hat; he looks like a young woman with a brown bob, a red beret and a red dress"
+   },
+   {
+    "opening": 2,
+    "line": "W1",
+    "what": "They give up wanting each other dead before the trail reaches Corsica; the words let you think otherwise"
+   },
+   {
+    "opening": 1,
+    "line": "W3",
+    "what": "'the father he never knew was one of Hitler's men, and has left him a fortune to give away' is a lot for one breath"
+   },
+   {
+    "opening": 3,
+    "line": "W5",
+    "what": "Three separate stories, held together only by first, second and third"
+   }
+  ],
+  "looked_up": true
+ }
+]

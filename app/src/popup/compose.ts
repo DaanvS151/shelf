@@ -2,7 +2,7 @@
 import { blend, lightOf, shift } from './colour';
 import type { Outline, Ring } from './cut';
 import { dice } from './draw';
-import { figureOf, HELD, KINDS, PAINT, shineOf, TOGETHER, type Carried } from './figure/figure';
+import { figureOf, HELD, KINDS, LIGHTS, PAINT, shineOf, TOGETHER, type Carried } from './figure/figure';
 import { TOGETHER_ALSO } from './figure/kinds';
 import { POSES } from './figure/pose';
 import { moodOf, type Mood } from './mood';
@@ -24,6 +24,8 @@ interface Cutting {
   where?: 'air' | 'water' | 'far';
   /** It gives light. */
   lit?: boolean;
+  /** The colour of that light, when it isn't that of a lamp. */
+  glow?: string;
   /** The colour that the one asked for takes the place of; without it, that of the first sheet with a *. */
   main?: string;
   /** When it stands there small, its sheets lie close together, so that what belongs together stays together. */
@@ -83,6 +85,7 @@ const HAS: Record<string, string[]> = {
   'domed library': ['bookshelf', 'globe'],
   'cave of shadows': ['campfire'],
   'crystal palace': ['fountain'],
+  'laboratory of today': ['microscope'],
   'watchtower inside': ['lantern'],
   'spanish village': ['donkey', 'guitar'],
   'rice fields': ['water buffalo'],
@@ -101,7 +104,7 @@ const HOVERS = new Set(['floating dagger']);
 const HEAVENLY = new Set(['sun', 'moon', 'crescent moon', 'eclipse']);
 /** What belongs on a table, and the rooms where one stands. */
 const TABLETOP = new Set(['candle', 'teapot', 'wine', 'clock', 'cake', 'skull', 'television', 'radio', 'book', 'open book', 'spell book', 'stack of letters', 'letter', 'telephone', 'typewriter', 'computer', 'vase', 'goblet', 'cup', 'beer', 'cheese', 'bread', 'roast goose', 'fruit', 'apple', 'banana', 'tomato', 'orange', 'carrot', 'egg', 'honey jar', 'sweets', 'potion', 'poison', 'pills', 'syringe', 'crystal', 'diamond', 'hourglass', 'magnifying glass', 'scales', 'microscope', 'dice', 'playing cards', 'gift', 'revolver', 'knife', 'quill', 'pencil', 'scroll', 'map', 'menorah', 'key', 'film camera', 'fish', 'brain', 'microphone', 'theatre masks', 'coins', 'x-ray machine', 'handcuffs', 'old school bell', 'samovar', 'oil lamp', 'candlestick', 'lever box', 'light bulb', 'newspaper', 'lantern', 'crown']);
-const TABLES = new Set(['parlour', 'library', 'kitchen', 'bedroom', 'classroom', 'ballroom', 'laboratory', 'hospital', 'inn', 'office', 'attic', 'ship cabin', 'tent', 'mansion hall', 'shop', 'castle hall', 'courtroom', 'poor room', 'barn inside', 'corridor', 'bathroom', 'night club', 'tower stair', 'bunkhouse', 'submarine', 'ship’s hold', 'bookshop', 'study at night', 'dark hall', 'studio', 'tea room', 'nursery', 'dark tower stair', 'unlit hall', 'glasshouse', 'cellar', 'mortuary', 'stairwell', 'palace room', 'hut inside', 'steamer saloon', 'chinese house', 'veranda', 'dormitory', 'domed library', 'laboratory without light', 'operating train', 'watchtower inside', 'crystal palace']);
+const TABLES = new Set(['parlour', 'library', 'kitchen', 'bedroom', 'classroom', 'ballroom', 'laboratory', 'hospital', 'inn', 'office', 'attic', 'ship cabin', 'tent', 'mansion hall', 'shop', 'castle hall', 'courtroom', 'poor room', 'barn inside', 'corridor', 'bathroom', 'night club', 'tower stair', 'bunkhouse', 'submarine', 'ship’s hold', 'bookshop', 'study at night', 'dark hall', 'studio', 'tea room', 'nursery', 'dark tower stair', 'unlit hall', 'glasshouse', 'cellar', 'mortuary', 'stairwell', 'palace room', 'hut inside', 'steamer saloon', 'chinese house', 'veranda', 'dormitory', 'domed library', 'laboratory without light', 'operating train', 'watchtower inside', 'crystal palace', 'laboratory of today', 'starship bridge']);
 /** Beasts that were cut larger, back when nothing knew how large it was, or a horse was a pony. */
 const BEASTS = new Set(['horse', 'white horse', 'cow', 'bull', 'ox', 'buffalo', 'water buffalo', 'camel', 'elephant', 'bear', 'deer', 'stag', 'donkey', 'giraffe', 'rhino', 'zebra', 'moose', 'gorilla', 'unicorn', 'kudu', 'hippo', 'mule', 'sandworm', 'cow in a flannel suit', 'animals on each other\'s backs']);
 const LARGE = 1.85; // people next to their houses, as in any picture book
@@ -248,8 +251,8 @@ export function compose(opening: Opening, seed: string): Scene {
     const sizes = !byEye && later({ name, far } as (typeof things)[number]) && opening.people?.length ? [1, ...(large ? [0.94, 0.89] : []), 0.84, ...(large ? [0.77] : []), 0.7, 0.58] : [1];
     const high = whole * (sizes.find((k) => k * whole < 0.12 || strips.some((r) => spot(r, HOME[at ?? 'middle'], (t.wide / 1000) * whole * k, whole * k, 0.5, clear).covers < 0.05)) ?? sizes.at(-1)!);
     put(strips, at, { wide: (t.wide / 1000) * high, high, worth: row === rows.front ? 0.5 : 0.35 }, (x, y, lift) => {
-      const much = t.lit && row !== rows.back && row !== rows.air && t.high < 2.4 && mood.dark > 0.15 ? Math.min(2, 1 + high * 1.8) * (mood.dark > 0.3 ? 1 : 0.6) : 0;
-      if (much > (lamp?.much ?? 0)) lamp = { at: [x, y + high * 0.62, row.z + 0.26], colour: '#ffb066', much };
+      const much = t.lit && row !== rows.back && row !== rows.air && t.high < 2.4 && mood.dark > 0.15 ? Math.min(2, 1 + high * 1.8) * (mood.dark > 0.3 ? 1 : 0.6) * (t.glow ? 0.55 : 1) : 0;
+      if (much > (lamp?.much ?? 0)) lamp = { at: [x, y + high * 0.62, row.z + 0.26], colour: t.glow ?? '#ffb066', much };
       return thingCards(name, t, colour, x, HOVERS.has(name) ? y + 0.33 : y, high, lift, row, mood, count);
     });
   };
@@ -274,6 +277,8 @@ export function compose(opening: Opening, seed: string): Scene {
     put(over ? [{ ...over, on: (x) => over.on(x) - f.top * size }] : where, p.at, { wide: f.wide * size, high: f.top * size, worth: 1 }, (x, y, lift) => {
       const flip = p.faces ? p.faces === 'left' : x > 0.05;
       if (/candle|lantern|torch|lamp/.test(p.holds ?? '') && mood.dark > 0.3 && (!lamp || lamp.much < 1.5)) lamp = { at: [x + (flip ? -1 : 1) * 0.1, y + f.top * size * 0.6, rows.front.z + 0.24], colour: '#ffb066', much: 1.5 };
+      const light = LIGHTS[p.holds ?? ''];
+      if (light && mood.dark > 0.3 && (!lamp || lamp.much < light[1])) lamp = { at: [x + (flip ? -1 : 1) * 0.16, y + f.top * size * 0.7, rows.front.z + 0.24], colour: light[0], much: light[1] };
       const from = x - (flip ? -1 : 1) * (f.left + f.wide / 2) * size;
       const at = (ring: Ring, reads?: number): Ring => ring.map(([a, b]) => [from + (!flip ? a : reads === undefined ? -a : a - 2 * reads) * size, over ? y + (f.top - b) * size : y + b * size] as const);
       // Only the sheet at the back is thick: the pale edges of all the others would look like stitches.
@@ -298,7 +303,7 @@ export function compose(opening: Opening, seed: string): Scene {
         const at = from + t.wide / 2;
         from += t.wide + 0.015;
         const c = THINGS[t.name];
-        if (c.lit && mood.dark > 0.15 && (lamp?.much ?? 0) < 1.4) lamp = { at: [at, y + top + t.high * 0.8, row.z + 0.26], colour: '#ffb066', much: mood.dark > 0.3 ? 1.4 : 0.8 };
+        if (c.lit && mood.dark > 0.15 && (lamp?.much ?? 0) < 1.4) lamp = { at: [at, y + top + t.high * 0.8, row.z + 0.26], colour: c.glow ?? '#ffb066', much: mood.dark > 0.3 ? 1.4 : 0.8 };
         return thingCards(t.name, c, t.colour, at, y + top - 0.006, t.high, lift + 0.012 + k * 0.002, row, mood, count * 10 + k);
       })];
     });
@@ -359,7 +364,7 @@ function thingCards(name: string, t: Cutting, colour: Colour | undefined, x: num
     const lamp = burns && !(asked && c[0] === '*') && lightOf(plain) > 0.78;
     return {
       shapes: place(shapes, x, y, high / 1000, flip), lift: lift + k * apart + (k && high < 0.5 ? 0.0032 : 0), thick: k && high < 0.5 ? 0.0008 : 0.004, part, move,
-      tone: lamp ? { top: blend(own, '#ffd88a', 0.6), glow: 1.1 } : { ...mood.bare(own, row.far), high: high * 0.6, glow: seen(mood) + (t.close && high < 0.5 && lightOf(own) > 0.84 ? 0.42 : 0) },
+      tone: lamp ? { top: blend(own, t.glow ?? '#ffd88a', 0.6), glow: 1.1 } : { ...mood.bare(own, row.far), high: high * 0.6, glow: seen(mood) + (t.close && high < 0.5 && lightOf(own) > 0.84 ? 0.42 : 0) },
     };
-  }).map((card, k) => (burns && !k ? { ...card, shine: { at: [x, y + high * 0.55] as [number, number], wide: Math.max(0.5, high * 1.5), much: high > 0.3 ? 0.16 : 0.4, colour: '#ffc873' } } : card));
+  }).map((card, k) => (burns && !k ? { ...card, shine: { at: [x, y + high * 0.55] as [number, number], wide: Math.max(0.5, high * 1.5), much: high > 0.3 ? 0.16 : 0.4, colour: t.glow ?? '#ffc873' } } : card));
 }
