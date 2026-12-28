@@ -1,0 +1,339 @@
+[
+ {
+  "key": "3367e3ed-375d-54d7-b493-4c7609242ca4",
+  "P1": 4,
+  "P2": 5,
+  "P3": 4,
+  "P4": 5,
+  "P5": 4,
+  "W1": 5,
+  "W2": 4,
+  "W3": 5,
+  "W4": 5,
+  "W5": 4,
+  "faults": [
+   {
+    "opening": 1,
+    "line": "P1",
+    "what": "he sits with his feet on the raft; no toes in the water"
+   },
+   {
+    "opening": 1,
+    "line": "P3",
+    "what": "the small fish lies on top of the water, a little above it, with its shadow beside it"
+   },
+   {
+    "opening": 1,
+    "line": "P5",
+    "what": "long grey trousers and a striped shirt; the shipwrecked sailor in the book has only canvas breeches and braces"
+   },
+   {
+    "opening": 3,
+    "line": "P1",
+    "what": "the crocodile lies apart from the elephant; the pulling itself isn't seen, only the long trunk afterwards"
+   },
+   {
+    "opening": 3,
+    "line": "W2",
+    "what": "the hump and the trunk are how those two stories come out; everybody knows it and it is what the book is about, so no more than a small thing"
+   },
+   {
+    "opening": 3,
+    "line": "W5",
+    "what": "three separate stories, as the book is; the only thread is how animals became what they are"
+   }
+  ],
+  "looked_up": true
+ },
+ {
+  "key": "a21f4c7e-af06-589e-bf03-f8fb563c1504",
+  "P1": 4,
+  "P2": 5,
+  "P3": 4,
+  "P4": 4,
+  "P5": 5,
+  "W1": 3,
+  "W2": 5,
+  "W3": 5,
+  "W4": 5,
+  "W5": 5,
+  "faults": [
+   {
+    "opening": 1,
+    "line": "W1",
+    "what": "'says he can smoke anything' is wrong and nearly the opposite. In chapter 1 his cigarette is out, he says he can't smoke the truck the steward sells, and asks whether any gentleman has a real Turkish one. Then the German hands him the thin black cigar; only after that he boasts that it would take more than this to keel him over. Right: '... says the cigarettes on board aren't good enough for him, so a German hands him a thin black cigar.'"
+   },
+   {
+    "opening": 1,
+    "line": "P1",
+    "what": "the German reaches out from the other side of the carpet with an empty hand; no cigar to be seen (the app has none in its lists)"
+   },
+   {
+    "opening": 1,
+    "line": "P4",
+    "what": "a gilded saloon with a piano, and through the door a bright shore with houses; the book has a smoking-room in fog on the open Atlantic"
+   },
+   {
+    "opening": 2,
+    "line": "P1",
+    "what": "he swims with his eyes open while the words say that he has fainted"
+   },
+   {
+    "opening": 2,
+    "line": "P3",
+    "what": "the swimming boy lies on a separate green lump of water"
+   }
+  ],
+  "looked_up": true
+ },
+ {
+  "key": "a7e53832-b5a9-5866-9d3b-cca8b1113b94",
+  "P1": 4,
+  "P2": 5,
+  "P3": 5,
+  "P4": 4,
+  "P5": 5,
+  "W1": 3,
+  "W2": 5,
+  "W3": 5,
+  "W4": 5,
+  "W5": 4,
+  "faults": [
+   {
+    "opening": 2,
+    "line": "W1",
+    "what": "'a stag comes and rubs his antlers on him' is wrong. The stag comes to the shrine to rub the velvet off against the stone statue of Kali, finds the man, and nuzzles his shoulder; it is the holy man who rubs the velvet off the hot antlers with his hand. Right: '... that a stag comes up and lets him rub its antlers, and a black bear begs for bread.' (The bear is right.)"
+   },
+   {
+    "opening": 3,
+    "line": "W1",
+    "what": "small: Mowgli tells them that no tooth in the jungle is bared against them and that there will be a watch about them; that wolves go along is so (Mother Wolf), but he doesn't say it to her in those words. Her husband, who is freed and goes with her, is left out"
+   },
+   {
+    "opening": 1,
+    "line": "P4",
+    "what": "the river looks wide and full; the words say nearly dry"
+   },
+   {
+    "opening": 2,
+    "line": "P1",
+    "what": "the stag stands a step away and doesn't touch him"
+   },
+   {
+    "opening": 2,
+    "line": "W5",
+    "what": "2 is about somebody else altogether, between two of Mowgli; as the book is, but it jumps"
+   }
+  ],
+  "looked_up": true
+ },
+ {
+  "key": "07333a33-4f54-5ed3-9906-76c839d46508",
+  "P1": 3,
+  "P2": 4,
+  "P3": 3,
+  "P4": 4,
+  "P5": 4,
+  "W1": 4,
+  "W2": 5,
+  "W3": 4,
+  "W4": 5,
+  "W5": 5,
+  "faults": [
+   {
+    "opening": 2,
+    "line": "P1",
+    "what": "the hunt runs the wrong way round: the fox trots behind, the hound is in front of it with its back to it and runs up to Diana, and Diana rides the other way, towards the fox. The words say fox, then hounds, then girl. Put Diana on the left, the hound in the middle and the fox on the right, all going the same way, with Frank far off on the right"
+   },
+   {
+    "opening": 2,
+    "line": "P3",
+    "what": "a hound that walks away in front of the fox it is chasing; and only one hound"
+   },
+   {
+    "opening": 1,
+    "line": "P2",
+    "what": "Owen stands close behind the father, two white wigs on top of each other"
+   },
+   {
+    "opening": 1,
+    "line": "P5",
+    "what": "the father is drawn as small and slight as a boy next to Owen, though he is the one everybody is afraid of"
+   },
+   {
+    "opening": 1,
+    "line": "P4",
+    "what": "at night in the counting-house; the book doesn't clearly say so"
+   },
+   {
+    "opening": 1,
+    "line": "W1",
+    "what": "the paper that drops out and the reading aloud are right. Owen with uplifted hands and eyes is in the same chapter, but whether at the verses or at another moment of the talk could not be found; what the book says for certain at the verses is that his wig would have stood on end with horror, and that a broken strong-box could hardly have shocked him more. That would be surer, and better to tell"
+   },
+   {
+    "opening": 2,
+    "line": "W3",
+    "what": "'So he's sent' comes too early: it isn't said that Frank refuses to join the firm"
+   }
+  ],
+  "looked_up": true
+ },
+ {
+  "key": "82ab4ace-11e9-5093-a13d-7c1e2b0fe6f1",
+  "P1": 3,
+  "P2": 3,
+  "P3": 4,
+  "P4": 4,
+  "P5": 5,
+  "W1": 4,
+  "W2": 5,
+  "W3": 4,
+  "W4": 5,
+  "W5": 4,
+  "faults": [
+   {
+    "opening": 1,
+    "line": "P1",
+    "what": "Homer holds the point of his sword straight in Dante's face, and Dante bends his neck before it: it looks like an attack or a beheading, not a greeting. And of the four poets only one is there. Let Dante stand further off, or Virgil in the middle, or Homer far off"
+   },
+   {
+    "opening": 1,
+    "line": "P2",
+    "what": "the blade against Dante's face is the first thing you look at"
+   },
+   {
+    "opening": 1,
+    "line": "P4",
+    "what": "a fairy-tale castle with flags and a striped tournament tent under a sun, while this is in Hell; the meadow and the stream around it are right, and the app has no nearer castle"
+   },
+   {
+    "opening": 2,
+    "line": "P1",
+    "what": "no devils to be seen, and the gate is only far off in the background"
+   },
+   {
+    "opening": 1,
+    "line": "W1",
+    "what": "small: the four poets meet them before they come to the castle, and then all six walk to it"
+   },
+   {
+    "opening": 2,
+    "line": "W1",
+    "what": "small: he opens the gate with a little wand (verghetta), not with a staff. The app has 'wand' to hold"
+   },
+   {
+    "opening": 3,
+    "line": "W3",
+    "what": "'they're in a wood' with 'Somebody is crying, but there's nobody to be seen': three short pieces after each other"
+   },
+   {
+    "opening": 2,
+    "line": "W5",
+    "what": "Dante stands bent double in the same way in 1 and 2"
+   }
+  ],
+  "looked_up": true
+ },
+ {
+  "key": "fef33a21-9baa-568f-aa89-281af2b1c6e3",
+  "P1": 4,
+  "P2": 4,
+  "P3": 4,
+  "P4": 3,
+  "P5": 4,
+  "W1": 5,
+  "W2": 5,
+  "W3": 4,
+  "W4": 5,
+  "W5": 5,
+  "faults": [
+   {
+    "opening": 1,
+    "line": "P4",
+    "what": "snow on the graves and a clear winter day. In the book it is autumn: from the top of the mound the boy looks out over the bare autumn land, and a cloud whips his hands and face with cold rain; the snowstorm comes only that night, at the monastery. Weather should be rain"
+   },
+   {
+    "opening": 1,
+    "line": "P1",
+    "what": "he stands on the ground beside a big cross, not on the mound; the words are about his climbing on it"
+   },
+   {
+    "opening": 1,
+    "line": "P2",
+    "what": "the cross is as big as the grown-ups and stands in the middle; the boy is small beside it"
+   },
+   {
+    "opening": 1,
+    "line": "P5",
+    "what": "the uncle's hair hangs down to his waist"
+   },
+   {
+    "opening": 2,
+    "line": "P1",
+    "what": "Yuri stands right behind Lara while she aims; in the book he hears the shot from another room and only sees her when they lead her through"
+   },
+   {
+    "opening": 2,
+    "line": "P3",
+    "what": "Lara and Yuri are pushed against each other"
+   },
+   {
+    "opening": 2,
+    "line": "W3",
+    "what": "'He's a student when a shot is fired' makes you wait for who is meant"
+   }
+  ],
+  "looked_up": true
+ },
+ {
+  "key": "6f6a0f17-71ef-5441-88fd-1ff82dba7633",
+  "P1": 4,
+  "P2": 4,
+  "P3": 4,
+  "P4": 4,
+  "P5": 5,
+  "W1": 4,
+  "W2": 4,
+  "W3": 5,
+  "W4": 5,
+  "W5": 4,
+  "faults": [
+   {
+    "opening": 2,
+    "line": "P1",
+    "what": "only one of the two has wine; the table between them is empty"
+   },
+   {
+    "opening": 2,
+    "line": "P2",
+    "what": "the clerk walks half behind the chair of the man in front"
+   },
+   {
+    "opening": 3,
+    "line": "P3",
+    "what": "a dustbin of a later time on the corner"
+   },
+   {
+    "opening": 1,
+    "line": "P4",
+    "what": "a narrow old street with washing hung across; the book has the Nevsky, the grandest street of the town"
+   },
+   {
+    "opening": 3,
+    "line": "W1",
+    "what": "small: at the first meeting he sees only that the man is dressed like him; the face he knows for certain at the end of the same chapter"
+   },
+   {
+    "opening": 2,
+    "line": "W2",
+    "what": "the dinner is in the middle of the first of the two novels; nothing is said of what comes after it"
+   },
+   {
+    "opening": 3,
+    "line": "W5",
+    "what": "another story and another clerk, as the book is; it is said clearly"
+   }
+  ],
+  "looked_up": true
+ }
+]

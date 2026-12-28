@@ -1,0 +1,1177 @@
+{
+ "91f22382-0dfc-5fa6-9fdd-5c4865e82afb": {
+  "title": "A Tale of Two Cities",
+  "openings": [
+   {
+    "say": "Old Mr Lorry is on the night coach to Dover when a rider gallops up out of the fog with a note for him. He sends back three words, recalled to life, and the rider can't make sense of them.",
+    "place": "road",
+    "time": "night",
+    "weather": "fog",
+    "things": [
+     {
+      "what": "stagecoach",
+      "at": "middle",
+      "large": true
+     }
+    ],
+    "people": [
+     {
+      "who": "Mr Lorry",
+      "what": "old man",
+      "at": "right",
+      "colour": "brown",
+      "skin": "light",
+      "does": "reaching out",
+      "looks": [
+       "wig",
+       "tricorne",
+       "coat"
+      ]
+     },
+     {
+      "who": "the rider",
+      "what": "man",
+      "at": "left",
+      "colour": "green",
+      "skin": "light",
+      "does": "riding",
+      "looks": [
+       "black hair",
+       "black horse",
+       "felt hat",
+       "coat"
+      ],
+      "holds": "letter"
+     }
+    ]
+   },
+   {
+    "say": "The street in Paris where he is going is very poor. When a big cask of red wine falls off a cart and splits, everybody kneels down to scoop the wine up from the stones and drink it.",
+    "place": "paris",
+    "time": "day",
+    "weather": "cloudy",
+    "things": [
+     {
+      "what": "barrel",
+      "at": "middle",
+      "colour": "red",
+      "large": true
+     }
+    ],
+    "people": [
+     {
+      "who": "a hungry man",
+      "what": "man",
+      "at": "left",
+      "colour": "green",
+      "skin": "light",
+      "does": "kneeling",
+      "looks": [
+       "tousled hair",
+       "black hair",
+       "beard",
+       "rags"
+      ],
+      "holds": "cup"
+     },
+     {
+      "who": "a woman with a mug",
+      "what": "woman",
+      "at": "right",
+      "colour": "blue",
+      "skin": "light",
+      "does": "crouching",
+      "looks": [
+       "headscarf",
+       "apron",
+       "dress"
+      ],
+      "holds": "cup"
+     },
+     {
+      "who": "a boy",
+      "what": "boy",
+      "at": "middle",
+      "colour": "orange",
+      "skin": "light",
+      "does": "drinking",
+      "looks": [
+       "tousled hair",
+       "brown hair",
+       "barefoot",
+       "rags"
+      ],
+      "feels": "laughing",
+      "holds": "cup",
+      "far": true
+     }
+    ]
+   },
+   {
+    "say": "In an attic in that street Mr Lorry brings Lucie Manette to her father. After eighteen years in prison all he does is make shoes. In a rag he keeps a few golden hairs, and they match hers.",
+    "place": "poor room",
+    "time": "dusk",
+    "weather": "clear",
+    "things": [],
+    "people": [
+     {
+      "who": "Lucie",
+      "what": "young woman",
+      "at": "right",
+      "colour": "blue",
+      "skin": "light",
+      "does": "kneeling",
+      "looks": [
+       "curls",
+       "long hair",
+       "blond hair",
+       "long dress"
+      ],
+      "feels": "sad"
+     },
+     {
+      "who": "her father",
+      "what": "old man",
+      "at": "left",
+      "colour": "yellow",
+      "skin": "light",
+      "does": "at a table",
+      "looks": [
+       "loose hair",
+       "white hair",
+       "beard",
+       "thin",
+       "rags"
+      ],
+      "holds": "shoe"
+     }
+    ]
+   }
+  ],
+  "facts": "Book 1 ch. 2 (the Dover mail, Jerry's note, 'recalled to life'), ch. 5 (the cask broken in Saint Antoine) and ch. 6 (the shoemaker in the garret); checked in the full text (Standard Ebooks).",
+  "stuck": "Opening 2: the cask is drawn whole and there is no spilled wine to cut, and Paris can only be cut as a grand street, not a poor one."
+ },
+ "fa87466a-1e8a-5d7e-a38c-969e08cc99ff": {
+  "title": "Bleak House",
+  "openings": [
+   {
+    "say": "Esther Summerson is going to live at Bleak House. On the way she stays with Mrs Jellyby, who is so busy writing letters about Africa that she doesn't look up when her little boy falls down the stairs.",
+    "place": "study at night",
+    "time": "night",
+    "weather": "fog",
+    "things": [
+     {
+      "what": "heap of letters",
+      "at": "left"
+     }
+    ],
+    "people": [
+     {
+      "who": "Mrs Jellyby",
+      "what": "woman",
+      "at": "left",
+      "colour": "purple",
+      "skin": "light",
+      "does": "writing",
+      "looks": [
+       "loose hair",
+       "brown hair",
+       "stout",
+       "small",
+       "shawl",
+       "long dress"
+      ],
+      "holds": "pen"
+     },
+     {
+      "who": "her little boy",
+      "what": "boy",
+      "at": "middle",
+      "colour": "brown",
+      "skin": "light",
+      "does": "crying",
+      "looks": [
+       "tousled hair",
+       "blond hair",
+       "bandaged head",
+       "small",
+       "rags"
+      ]
+     },
+     {
+      "who": "Esther",
+      "what": "young woman",
+      "at": "right",
+      "colour": "blue",
+      "skin": "light",
+      "does": "reaching out",
+      "looks": [
+       "parted hair",
+       "low bun",
+       "brown hair",
+       "long dress"
+      ]
+     }
+    ]
+   },
+   {
+    "say": "In another house the lawyer Tulkinghorn reads to Lady Dedlock from the papers of a lawsuit that never ends. She is bored, until she notices the handwriting. She asks who copied it, and nearly faints.",
+    "place": "mansion hall",
+    "time": "dusk",
+    "weather": "fog",
+    "things": [
+     {
+      "what": "fireplace",
+      "at": "middle"
+     }
+    ],
+    "people": [
+     {
+      "who": "Mr Tulkinghorn",
+      "what": "old man",
+      "at": "left",
+      "colour": "black",
+      "skin": "light",
+      "does": "standing",
+      "looks": [
+       "white hair",
+       "balding",
+       "thin",
+       "frock coat"
+      ],
+      "holds": "letter"
+     },
+     {
+      "who": "Lady Dedlock",
+      "what": "lady",
+      "at": "right",
+      "colour": "red",
+      "skin": "light",
+      "does": "in an armchair",
+      "looks": [
+       "pinned up hair",
+       "black hair",
+       "gown"
+      ],
+      "feels": "afraid"
+     }
+    ]
+   },
+   {
+    "say": "The man who copied it is dead. One evening Jo, who sweeps the street, points out the grave with his broom to a lady with a hidden face. She says that she's a servant, but he sees her rings sparkle.",
+    "place": "graveyard",
+    "time": "night",
+    "weather": "rain",
+    "things": [
+     {
+      "what": "gate",
+      "at": "middle",
+      "far": true
+     },
+     {
+      "what": "street lamp",
+      "at": "left"
+     }
+    ],
+    "people": [
+     {
+      "who": "Jo",
+      "what": "boy",
+      "at": "left",
+      "colour": "brown",
+      "skin": "light",
+      "does": "reaching out",
+      "looks": [
+       "tousled hair",
+       "black hair",
+       "rags",
+       "barefoot"
+      ],
+      "holds": "broom",
+      "faces": "right"
+     },
+     {
+      "who": "the lady",
+      "what": "lady",
+      "at": "right",
+      "colour": "black",
+      "skin": "light",
+      "does": "frightened",
+      "looks": [
+       "hood",
+       "face in shadow",
+       "black hair",
+       "long dress",
+       "cloak"
+      ]
+     }
+    ]
+   }
+  ],
+  "facts": "Ch. 4 (Mrs Jellyby and Peepy), ch. 2 (Lady Dedlock and the handwriting) and ch. 16 (Jo shows the disguised lady the grave); checked in the full text (Standard Ebooks).",
+  "stuck": "Opening 3: in the book they look in through the bars of a locked gate; here they stand among the graves. The words don't mention the gate."
+ },
+ "2f518f63-2803-546c-92d6-8e71e90cd63e": {
+  "title": "Nicholas Nickleby",
+  "openings": [
+   {
+    "say": "Nicholas Nickleby's rich uncle has found him work at a school in Yorkshire. He is already up on the coach when his uncle's clerk, shabby Newman Noggs, reaches up and slips him a dirty letter.",
+    "place": "london",
+    "time": "dawn",
+    "weather": "snow",
+    "things": [],
+    "people": [
+     {
+      "who": "Nicholas",
+      "what": "young man",
+      "at": "left",
+      "colour": "green",
+      "skin": "light",
+      "does": "on the roof of a coach",
+      "looks": [
+       "curls",
+       "brown hair",
+       "frock coat",
+       "tall"
+      ],
+      "faces": "left"
+     },
+     {
+      "who": "Newman Noggs",
+      "what": "man",
+      "at": "middle",
+      "colour": "brown",
+      "skin": "light",
+      "does": "reaching up",
+      "looks": [
+       "balding",
+       "grey hair",
+       "thin",
+       "tall",
+       "coat"
+      ],
+      "holds": "letter"
+     }
+    ]
+   },
+   {
+    "say": "The school is a cold, dirty place. In the morning Mrs Squeers, the master's wife, gives every boy a big spoonful of brimstone and treacle. It spoils their appetites, and it's cheaper than breakfast.",
+    "place": "dormitory",
+    "time": "dawn",
+    "weather": "snow",
+    "things": [
+     {
+      "what": "cauldron",
+      "at": "middle",
+      "colour": "brown"
+     }
+    ],
+    "people": [
+     {
+      "who": "Mrs Squeers",
+      "what": "woman",
+      "at": "right",
+      "colour": "purple",
+      "skin": "light",
+      "does": "reaching out",
+      "looks": [
+       "nightcap",
+       "stout",
+       "apron",
+       "long dress"
+      ],
+      "feels": "stern",
+      "holds": "oar"
+     },
+     {
+      "who": "a hungry boy",
+      "what": "boy",
+      "at": "left",
+      "colour": "grey",
+      "skin": "light",
+      "does": "standing",
+      "looks": [
+       "short hair",
+       "brown hair",
+       "thin",
+       "rags"
+      ],
+      "feels": "afraid"
+     },
+     {
+      "who": "another boy",
+      "what": "boy",
+      "at": "left",
+      "colour": "teal",
+      "skin": "light",
+      "does": "waiting",
+      "looks": [
+       "tousled hair",
+       "red hair",
+       "small",
+       "rags"
+      ],
+      "feels": "crying",
+      "far": true
+     }
+    ]
+   },
+   {
+    "say": "He leaves, and finds work with a company of actors. Mr Crummles, the manager, says that his dancing daughter is ten years old. She has been ten for five years now, and gets gin to keep her small.",
+    "place": "theatre",
+    "time": "night",
+    "weather": "clear",
+    "things": [],
+    "people": [
+     {
+      "who": "Mr Crummles",
+      "what": "man",
+      "at": "left",
+      "colour": "red",
+      "skin": "light",
+      "does": "pointing",
+      "looks": [
+       "black hair",
+       "short hair",
+       "very stout",
+       "frock coat"
+      ],
+      "feels": "glad"
+     },
+     {
+      "who": "his daughter",
+      "what": "girl",
+      "at": "middle",
+      "colour": "white",
+      "skin": "light",
+      "does": "dancing",
+      "looks": [
+       "curls",
+       "brown hair",
+       "tutu"
+      ],
+      "feels": "glad"
+     },
+     {
+      "who": "Nicholas",
+      "what": "young man",
+      "at": "right",
+      "colour": "green",
+      "skin": "light",
+      "does": "standing",
+      "looks": [
+       "curls",
+       "brown hair",
+       "frock coat",
+       "tall"
+      ],
+      "feels": "amazed"
+     }
+    ]
+   }
+  ],
+  "facts": "Ch. 5 (Newman Noggs's letter at the coach), ch. 8 (brimstone and treacle) and ch. 23 (the Infant Phenomenon, with Crummles from ch. 22); checked in the full text (Standard Ebooks).",
+  "stuck": "Opening 2: in the book the treacle is given in the schoolroom; it is drawn in a bare dormitory, because the only classroom is too cheerful (and Hard Times has it)."
+ },
+ "7901a0e3-0a4b-5e63-b9c7-6f9ad9a05dd9": {
+  "title": "The Old Curiosity Shop",
+  "openings": [
+   {
+    "say": "Little Nell lives with her grandfather in a shop full of old armour and strange carvings. At night he goes out and won't tell anybody where, and she stays there alone behind the locked door.",
+    "place": "clock shop",
+    "time": "night",
+    "weather": "clear",
+    "things": [
+     {
+      "what": "african mask",
+      "at": "left"
+     },
+     {
+      "what": "vase",
+      "at": "right"
+     }
+    ],
+    "people": [
+     {
+      "who": "Nell",
+      "what": "girl",
+      "at": "middle",
+      "colour": "blue",
+      "skin": "light",
+      "does": "walking",
+      "looks": [
+       "loose hair",
+       "brown hair",
+       "small",
+       "dress"
+      ],
+      "holds": "candle"
+     },
+     {
+      "who": "a suit of armour",
+      "what": "knight",
+      "at": "right",
+      "colour": "grey",
+      "skin": "light",
+      "does": "standing",
+      "looks": [
+       "knight’s helmet",
+       "armour"
+      ],
+      "far": true
+     }
+    ]
+   },
+   {
+    "say": "Her grandfather owes so much money to Quilp that Quilp takes over the shop and sleeps there. At sunrise Nell creeps up to his bed, where he snores with his mouth wide open, and takes the door key.",
+    "place": "night window",
+    "time": "dawn",
+    "weather": "clear",
+    "things": [],
+    "people": [
+     {
+      "who": "Quilp",
+      "what": "man",
+      "at": "right",
+      "colour": "yellow",
+      "skin": "light",
+      "does": "in bed",
+      "looks": [
+       "black hair",
+       "tousled hair",
+       "small",
+       "hooked nose",
+       "nightshirt"
+      ],
+      "feels": "asleep"
+     },
+     {
+      "who": "Nell",
+      "what": "girl",
+      "at": "left",
+      "colour": "blue",
+      "skin": "light",
+      "does": "sneaking",
+      "looks": [
+       "loose hair",
+       "brown hair",
+       "small",
+       "dress"
+      ],
+      "holds": "key"
+     }
+    ]
+   },
+   {
+    "say": "The two of them walk away from London. In a churchyard they find a showman mending his puppets where nobody can see it. Judy's dress is falling to pieces, and Nell offers to sew it for him.",
+    "place": "graveyard",
+    "time": "dusk",
+    "weather": "clear",
+    "things": [
+     {
+      "what": "puppet",
+      "at": "right"
+     }
+    ],
+    "people": [
+     {
+      "who": "Nell",
+      "what": "girl",
+      "at": "middle",
+      "colour": "blue",
+      "skin": "light",
+      "does": "kneeling",
+      "looks": [
+       "loose hair",
+       "brown hair",
+       "small",
+       "dress"
+      ],
+      "holds": "doll"
+     },
+     {
+      "who": "her grandfather",
+      "what": "old man",
+      "at": "left",
+      "colour": "brown",
+      "skin": "light",
+      "does": "sitting on the ground",
+      "looks": [
+       "long hair",
+       "grey hair",
+       "thin",
+       "coat"
+      ]
+     },
+     {
+      "who": "the puppet man",
+      "what": "man",
+      "at": "right",
+      "colour": "red",
+      "skin": "light",
+      "does": "sitting on the ground",
+      "looks": [
+       "balding",
+       "felt hat",
+       "waistcoat"
+      ],
+      "feels": "glad"
+     }
+    ]
+   }
+  ],
+  "facts": "Ch. 1 (Nell alone at night among the armour), ch. 12 (the key from Quilp's room, a June sunrise) and ch. 16 (the Punch men in the churchyard at sunset); checked in the full text (Standard Ebooks).",
+  "stuck": "Opening 1: no shop of old curiosities can be cut; it is a clock shop with armour, a mask and a vase added. Opening 3: the book has two showmen, one is drawn and told."
+ },
+ "d7e925f1-7a09-515b-b2b7-0290405caba9": {
+  "title": "Pickwick Papers",
+  "openings": [
+   {
+    "say": "Stout old Mr Pickwick is travelling round England with three friends. At an army parade they get in the way of the soldiers, and then the wind takes his hat and he has to run after it.",
+    "place": "english farm",
+    "time": "day",
+    "weather": "wind",
+    "things": [
+     {
+      "what": "top hat",
+      "at": "right"
+     }
+    ],
+    "people": [
+     {
+      "who": "Mr Pickwick",
+      "what": "old man",
+      "at": "middle",
+      "colour": "gold",
+      "skin": "light",
+      "does": "running",
+      "looks": [
+       "bald",
+       "glasses",
+       "very stout",
+       "waistcoat"
+      ],
+      "faces": "right"
+     },
+     {
+      "who": "the soldiers",
+      "what": "redcoats",
+      "at": "left",
+      "colour": "red",
+      "skin": "light",
+      "does": "marching",
+      "looks": [],
+      "far": true
+     }
+    ]
+   },
+   {
+    "say": "Back in London he wants to hire a servant, and asks his landlady if two people cost much more to keep than one. She takes it for a proposal and faints in his arms, and her little boy hits him.",
+    "place": "parlour",
+    "time": "day",
+    "weather": "clear",
+    "things": [],
+    "people": [
+     {
+      "who": "Mr Pickwick",
+      "what": "old man",
+      "at": "middle",
+      "colour": "gold",
+      "skin": "light",
+      "does": "carrying somebody",
+      "looks": [
+       "bald",
+       "glasses",
+       "very stout",
+       "waistcoat"
+      ],
+      "holds": "woman",
+      "feels": "amazed"
+     },
+     {
+      "who": "Mrs Bardell's boy",
+      "what": "boy",
+      "at": "right",
+      "colour": "brown",
+      "skin": "light",
+      "does": "hitting",
+      "looks": [
+       "tousled hair",
+       "brown hair",
+       "school uniform"
+      ],
+      "feels": "angry"
+     }
+    ]
+   },
+   {
+    "say": "At an inn all the doors look alike, and Mr Pickwick walks into the wrong bedroom. He has just tied on his nightcap when a lady comes in with a candle and begins to brush her hair.",
+    "place": "bedroom",
+    "time": "night",
+    "weather": "clear",
+    "things": [],
+    "people": [
+     {
+      "who": "Mr Pickwick",
+      "what": "old man",
+      "at": "left",
+      "colour": "gold",
+      "skin": "light",
+      "does": "sitting on a bed",
+      "looks": [
+       "bald",
+       "glasses",
+       "very stout",
+       "nightcap",
+       "nightshirt"
+      ],
+      "feels": "afraid"
+     },
+     {
+      "who": "the lady",
+      "what": "lady",
+      "at": "right",
+      "colour": "yellow",
+      "skin": "light",
+      "does": "standing",
+      "looks": [
+       "curls",
+       "brown hair",
+       "dressing gown"
+      ],
+      "holds": "brush",
+      "faces": "right"
+     }
+    ]
+   }
+  ],
+  "facts": "Ch. 4 (the review and the hat), ch. 12 (Mrs Bardell faints) and ch. 22 (the lady in curl-papers at Ipswich); checked in the full text (Standard Ebooks).",
+  "stuck": ""
+ },
+ "83e8d2a6-cf6d-57ce-bc1e-fabe0dc91319": {
+  "title": "Our Mutual Friend",
+  "openings": [
+   {
+    "say": "In the evening Gaffer Hexam looks for drowned people in the Thames, and takes the money from their pockets. His daughter Lizzie has to come out with him in the boat, and she can't bear to look.",
+    "place": "harbour",
+    "time": "dusk",
+    "weather": "cloudy",
+    "things": [],
+    "people": [
+     {
+      "who": "Lizzie and Gaffer Hexam",
+      "what": "two in a boat",
+      "at": "middle",
+      "colour": "brown",
+      "skin": "light",
+      "does": "rowing",
+      "looks": [
+       "beard",
+       "tousled hair",
+       "grey hair",
+       "coat",
+       "loose hair",
+       "headscarf",
+       "long dress"
+      ]
+     }
+    ]
+   },
+   {
+    "say": "One drowned man, they say, was heir to a fortune made from rubbish heaps. The money goes to old Mr Boffin, who can't read. He pays Silas Wegg, a man with a wooden leg, to come and read to him.",
+    "place": "inn",
+    "time": "night",
+    "weather": "clear",
+    "things": [],
+    "people": [
+     {
+      "who": "Silas Wegg",
+      "what": "man",
+      "at": "left",
+      "colour": "green",
+      "skin": "light",
+      "does": "standing",
+      "looks": [
+       "grey hair",
+       "short hair",
+       "wooden leg",
+       "coat"
+      ],
+      "holds": "open book"
+     },
+     {
+      "who": "Mr Boffin",
+      "what": "old man",
+      "at": "right",
+      "colour": "white",
+      "skin": "light",
+      "does": "in an armchair",
+      "looks": [
+       "balding",
+       "white hair",
+       "stout",
+       "shirt"
+      ],
+      "feels": "amazed"
+     }
+    ]
+   },
+   {
+    "say": "Lizzie has a new friend, little Jenny Wren, who makes clothes for dolls. Old Mr Riah lets them come up on the roof, among the chimneys and his few flowers, to sit in the open air with a book.",
+    "place": "rooftops",
+    "time": "day",
+    "weather": "clear",
+    "things": [
+     {
+      "what": "flowers",
+      "at": "middle"
+     }
+    ],
+    "people": [
+     {
+      "who": "Lizzie",
+      "what": "young woman",
+      "at": "left",
+      "colour": "brown",
+      "skin": "light",
+      "does": "sitting on the ground",
+      "looks": [
+       "low bun",
+       "brown hair",
+       "long dress"
+      ],
+      "holds": "open book"
+     },
+     {
+      "who": "Jenny Wren",
+      "what": "girl",
+      "at": "right",
+      "colour": "pink",
+      "skin": "light",
+      "does": "sitting on the ground",
+      "looks": [
+       "loose hair",
+       "blond hair",
+       "small",
+       "dress"
+      ],
+      "feels": "glad",
+      "holds": "doll"
+     }
+    ]
+   }
+  ],
+  "facts": "Book 1 ch. 1 (Gaffer and Lizzie on the Thames), book 1 ch. 5 (Boffin hires Wegg, first reading at the Bower) and book 2 ch. 5 (Riah's roof); checked in the full text (Standard Ebooks).",
+  "stuck": "Opening 1: in the book Lizzie rows and her father looks out; 'two in a boat' can only be cut with the man at the oars. The words don't say who rows."
+ },
+ "c4766b70-fe47-5fdb-a8cb-5b1c1ac1ceb7": {
+  "title": "Little Dorrit",
+  "openings": [
+   {
+    "say": "Amy Dorrit sews for old Mrs Clennam, and gets her dinner there. She doesn't eat it. She takes it home to her father, who has been in prison for his debts since before she was born.",
+    "place": "prison",
+    "time": "dusk",
+    "weather": "clear",
+    "things": [
+     {
+      "what": "bread",
+      "at": "middle"
+     }
+    ],
+    "people": [
+     {
+      "who": "Amy",
+      "what": "young woman",
+      "at": "left",
+      "colour": "brown",
+      "skin": "light",
+      "does": "walking",
+      "looks": [
+       "parted hair",
+       "low bun",
+       "brown hair",
+       "small",
+       "thin",
+       "long dress"
+      ],
+      "holds": "tray"
+     },
+     {
+      "who": "her father",
+      "what": "old man",
+      "at": "right",
+      "colour": "grey",
+      "skin": "light",
+      "does": "at a table",
+      "looks": [
+       "white hair",
+       "skullcap",
+       "dressing gown"
+      ],
+      "feels": "glad"
+     }
+    ]
+   },
+   {
+    "say": "Mrs Clennam's son Arthur goes to the Circumlocution Office to ask who is keeping Amy's father in prison. The young gentleman there is shocked. You can't just come in, he says, and want to know.",
+    "place": "counting-house",
+    "time": "day",
+    "weather": "clear",
+    "things": [
+     {
+      "what": "stack of letters",
+      "at": "middle"
+     }
+    ],
+    "people": [
+     {
+      "who": "Arthur Clennam",
+      "what": "man",
+      "at": "left",
+      "colour": "blue",
+      "skin": "light",
+      "does": "talking",
+      "looks": [
+       "short hair",
+       "brown hair",
+       "frock coat",
+       "tall"
+      ]
+     },
+     {
+      "who": "the young gentleman",
+      "what": "young man",
+      "at": "right",
+      "colour": "green",
+      "skin": "light",
+      "does": "at a desk",
+      "looks": [
+       "parted hair",
+       "blond hair",
+       "sideburns",
+       "monocle",
+       "suit"
+      ],
+      "feels": "amazed"
+     }
+    ]
+   },
+   {
+    "say": "This is the first night that Amy has ever spent outside the prison. She can't get in anywhere, and walks the cold streets with big Maggy until an old man at the church lets them lie down and sleep.",
+    "place": "church inside",
+    "time": "night",
+    "weather": "clear",
+    "things": [
+     {
+      "what": "book",
+      "at": "left"
+     }
+    ],
+    "people": [
+     {
+      "who": "Amy",
+      "what": "young woman",
+      "at": "middle",
+      "colour": "brown",
+      "skin": "light",
+      "does": "lying",
+      "looks": [
+       "parted hair",
+       "low bun",
+       "brown hair",
+       "small",
+       "thin",
+       "long dress"
+      ],
+      "feels": "asleep"
+     },
+     {
+      "who": "Maggy",
+      "what": "woman",
+      "at": "right",
+      "colour": "yellow",
+      "skin": "light",
+      "does": "sitting on the ground",
+      "looks": [
+       "bonnet",
+       "brown hair",
+       "stout",
+       "shawl",
+       "rags"
+      ],
+      "feels": "asleep"
+     },
+     {
+      "who": "the old man",
+      "what": "old man",
+      "at": "left",
+      "colour": "black",
+      "skin": "light",
+      "does": "standing",
+      "looks": [
+       "nightcap",
+       "stout",
+       "coat"
+      ],
+      "holds": "lantern"
+     }
+    ]
+   }
+  ],
+  "facts": "Book 1 ch. 8 (Amy brings her own dinner to her father), ch. 10 ('I want to know' at the Circumlocution Office) and ch. 14 (the night outside, the sexton); checked in the full text (Standard Ebooks).",
+  "stuck": "Opening 1: the Marshalsea room had a carpet, shelves and a fire; the only prison is a stone cell."
+ },
+ "ee338a05-7b49-5ef0-a72b-f25142d6cf89": {
+  "title": "Hard Times",
+  "openings": [
+   {
+    "say": "Mr Gradgrind only allows facts in his school. Sissy Jupe comes from a circus and knows horses well, but she can't tell him what a horse is. Bitzer can. It has four legs and forty teeth.",
+    "place": "classroom",
+    "time": "day",
+    "weather": "clear",
+    "things": [],
+    "people": [
+     {
+      "who": "Mr Gradgrind",
+      "what": "man",
+      "at": "left",
+      "colour": "black",
+      "skin": "light",
+      "does": "pointing",
+      "looks": [
+       "balding",
+       "black hair",
+       "frock coat"
+      ],
+      "feels": "stern"
+     },
+     {
+      "who": "Sissy",
+      "what": "girl",
+      "at": "right",
+      "colour": "yellow",
+      "skin": "light",
+      "does": "standing",
+      "looks": [
+       "long hair",
+       "black hair",
+       "dress"
+      ],
+      "feels": "afraid"
+     },
+     {
+      "who": "Bitzer",
+      "what": "boy",
+      "at": "middle",
+      "colour": "grey",
+      "skin": "light",
+      "does": "hands behind the back",
+      "looks": [
+       "short hair",
+       "white hair",
+       "thin",
+       "school uniform"
+      ]
+     }
+    ]
+   },
+   {
+    "say": "On his way home he walks past the circus. Some children are peeping in at the back, and two of them are his own. Louisa has her eye to a hole in the planks, and Tom is flat on the ground.",
+    "place": "circus",
+    "time": "day",
+    "weather": "clear",
+    "things": [
+     {
+      "what": "board fence",
+      "at": "right"
+     }
+    ],
+    "people": [
+     {
+      "who": "Mr Gradgrind",
+      "what": "man",
+      "at": "left",
+      "colour": "black",
+      "skin": "light",
+      "does": "hands on hips",
+      "looks": [
+       "balding",
+       "black hair",
+       "frock coat"
+      ],
+      "feels": "angry"
+     },
+     {
+      "who": "Louisa",
+      "what": "teenage girl",
+      "at": "right",
+      "colour": "purple",
+      "skin": "light",
+      "does": "reaching out",
+      "looks": [
+       "plaits",
+       "brown hair",
+       "long dress"
+      ]
+     },
+     {
+      "who": "Tom",
+      "what": "boy",
+      "at": "right",
+      "colour": "green",
+      "skin": "light",
+      "does": "on their stomach",
+      "looks": [
+       "short hair",
+       "brown hair",
+       "suit"
+      ],
+      "faces": "right"
+     }
+    ]
+   },
+   {
+    "say": "Sissy's father goes off and leaves her behind, so Mr Gradgrind takes her in. She walks with him through the dark factory town and holds on to the bottle of oil that her father had sent her to fetch.",
+    "place": "factory",
+    "time": "night",
+    "weather": "cloudy",
+    "things": [],
+    "people": [
+     {
+      "who": "Mr Gradgrind",
+      "what": "man",
+      "at": "right",
+      "colour": "black",
+      "skin": "light",
+      "does": "walking",
+      "looks": [
+       "balding",
+       "black hair",
+       "frock coat"
+      ],
+      "holds": "basket",
+      "faces": "right"
+     },
+     {
+      "who": "Sissy",
+      "what": "girl",
+      "at": "middle",
+      "colour": "yellow",
+      "skin": "light",
+      "does": "walking",
+      "looks": [
+       "long hair",
+       "black hair",
+       "dress"
+      ],
+      "feels": "sad",
+      "holds": "bottle",
+      "faces": "right"
+     }
+    ]
+   }
+  ],
+  "facts": "Book 1 ch. 2 (the definition of a horse), ch. 3 (Louisa and Tom at the back of the circus) and ch. 6 (Sissy leaves with Gradgrind and keeps the nine oils); checked in the full text (Standard Ebooks).",
+  "stuck": ""
+ }
+}

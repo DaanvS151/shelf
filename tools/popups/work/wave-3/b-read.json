@@ -1,0 +1,300 @@
+[
+ {
+  "key": "5e98c0ba-3d63-5b75-8ddc-702442dc553b",
+  "P1": 4,
+  "P2": 4,
+  "P3": 4,
+  "P4": 4,
+  "P5": 4,
+  "W1": 5,
+  "W2": 5,
+  "W3": 5,
+  "W4": 5,
+  "W5": 5,
+  "faults": [
+   {
+    "opening": 1,
+    "line": "P1",
+    "what": "of the armour only a small helmet on the rug can be seen"
+   },
+   {
+    "opening": 2,
+    "line": "P2",
+    "what": "the donkey's head lies over Rocinante's hindquarters, grey on grey, so the two animals run together a little"
+   },
+   {
+    "opening": 3,
+    "line": "P3",
+    "what": "the men with the blanket are small beside horse and rider"
+   },
+   {
+    "opening": 1,
+    "line": "P4",
+    "what": "an English study with electric lamps and a globe, for a country gentleman of 1605"
+   },
+   {
+    "opening": 3,
+    "line": "P5",
+    "what": "Sancho has a white shirt, tie and hat in 2, a striped shirt and no hat in 3"
+   }
+  ],
+  "looked_up": true
+ },
+ {
+  "key": "4fed8b37-beb0-58df-9394-0ab4f19242c3",
+  "P1": 3,
+  "P2": 4,
+  "P3": 3,
+  "P4": 4,
+  "P5": 4,
+  "W1": 5,
+  "W2": 5,
+  "W3": 5,
+  "W4": 5,
+  "W5": 5,
+  "faults": [
+   {
+    "opening": 3,
+    "line": "P1",
+    "what": "the words are about thick fog, shooting and soldiers who are told to stop: there is no soldier, nobody shoots, and the fog is one thin band under a clear sun with sharp shadows. The father stands alone beside a cannon. 'redcoats' can be cut, and the picture needs them at the fort"
+   },
+   {
+    "opening": 2,
+    "line": "P3",
+    "what": "Alice sits on a kitchen chair in a hiding place in a wild cave; 'sitting on the ground' or 'on a rock' would do"
+   },
+   {
+    "opening": 3,
+    "line": "P4",
+    "what": "the fort is a log cottage with red curtains on a purple moor, only the watchtower says fort"
+   },
+   {
+    "opening": 2,
+    "line": "P5",
+    "what": "Hawkeye with green cap and green tunic looks a bit like Robin Hood"
+   }
+  ],
+  "looked_up": true
+ },
+ {
+  "key": "8635cacf-0998-50b4-b970-98888cf5a993",
+  "P1": 3,
+  "P2": 4,
+  "P3": 4,
+  "P4": 4,
+  "P5": 4,
+  "W1": 3,
+  "W2": 5,
+  "W3": 5,
+  "W4": 5,
+  "W5": 5,
+  "faults": [
+   {
+    "opening": 3,
+    "line": "W1",
+    "what": "'all three sit down with their backs to it' isn't in the book (chapter 10). They put the kettle on in the nose of the boat, go to the stern, pretend to take no notice and get the other supper things out; you mustn't even look round at it. Then they shout that they don't want any tea, and George that he doesn't like it. Right would be: so they leave it at one end of the boat, go to the other, and say loudly that they don't like tea"
+   },
+   {
+    "opening": 3,
+    "line": "P1",
+    "what": "the kettle is what it is about, and there stands a big red casserole with hearts on it, without any fire or stove; the boat is far behind, and in the book it all happens on board"
+   },
+   {
+    "opening": 2,
+    "line": "P3",
+    "what": "Jerome sits on a loose kitchen chair in the carriage, in front of the real seats; the cheese is as big as his upper body"
+   },
+   {
+    "opening": 2,
+    "line": "P4",
+    "what": "a dining saloon with a laid table for an ordinary compartment"
+   }
+  ],
+  "looked_up": true
+ },
+ {
+  "key": "f34261a2-9873-5a4e-a39a-c6e0c52a0298",
+  "P1": 4,
+  "P2": 4,
+  "P3": 4,
+  "P4": 4,
+  "P5": 3,
+  "W1": 5,
+  "W2": 5,
+  "W3": 4,
+  "W4": 5,
+  "W5": 5,
+  "faults": [
+   {
+    "opening": 2,
+    "line": "P5",
+    "what": "the grandfather has a thick brown fringe and brown hair round his ear with a white beard under it, a smooth face, and a tie: a young man with a false beard. White hair was asked for; the fur hat covers it with brown. Another hat or none"
+   },
+   {
+    "opening": 2,
+    "line": "P4",
+    "what": "the hut of Peter's grandmother stands by itself on the mountain; here is a village of stone houses right behind it"
+   },
+   {
+    "opening": 3,
+    "line": "P1",
+    "what": "she is late for dinner, but there is no table: they stand in the hall of a castle with a suit of armour"
+   },
+   {
+    "opening": 3,
+    "line": "W3",
+    "what": "'to keep Clara company, who can't walk' stumbles"
+   }
+  ],
+  "looked_up": true
+ },
+ {
+  "key": "ae9a88cd-b724-55a2-bbd8-0a3568c03063",
+  "P1": 3,
+  "P2": 4,
+  "P3": 4,
+  "P4": 4,
+  "P5": 4,
+  "W1": 3,
+  "W2": 5,
+  "W3": 5,
+  "W4": 5,
+  "W5": 5,
+  "faults": [
+   {
+    "opening": 1,
+    "line": "W1",
+    "what": "'brings her paper' is wrong (chapter 2): Edmund sits down by her on the attic stairs, hears that she has no paper, and takes her along to the breakfast-room, where he gets paper ready, rules the lines and stays with her while she writes. Right would be: finds her paper and helps her write to her brother"
+   },
+   {
+    "opening": 2,
+    "line": "P1",
+    "what": "Maria and Henry walk away from the gate, towards Fanny, and he points at her: it looks as if he brings a lady to the girl on the bench. They should go the other way, past the gatepost, with their backs to Fanny"
+   },
+   {
+    "opening": 1,
+    "line": "P4",
+    "what": "a gramophone and an electric bulb in 1800, and no stairs"
+   },
+   {
+    "opening": 3,
+    "line": "P4",
+    "what": "a real theatre with people in the boxes and in front, where the words say billiard room"
+   }
+  ],
+  "looked_up": true
+ },
+ {
+  "key": "f4689cf6-4e9a-575b-8fb2-f62c078c19ca",
+  "P1": 4,
+  "P2": 4,
+  "P3": 4,
+  "P4": 4,
+  "P5": 4,
+  "W1": 5,
+  "W2": 5,
+  "W3": 5,
+  "W4": 4,
+  "W5": 5,
+  "faults": [
+   {
+    "opening": 2,
+    "line": "P1",
+    "what": "he reaches out to the horse, with Anne behind him: not quite helping her up"
+   },
+   {
+    "opening": 1,
+    "line": "P2",
+    "what": "he is partly behind his partner, both with their arms flung out"
+   },
+   {
+    "opening": 2,
+    "line": "P4",
+    "what": "bright green summer; in the book it is November"
+   },
+   {
+    "opening": 2,
+    "line": "P5",
+    "what": "his sister and her husband, an admiral, are a very young couple"
+   }
+  ],
+  "looked_up": true
+ },
+ {
+  "key": "b2c76dc4-4652-57e0-b945-2d2a7a17ebf5",
+  "P1": 3,
+  "P2": 4,
+  "P3": 3,
+  "P4": 4,
+  "P5": 4,
+  "W1": 5,
+  "W2": 5,
+  "W3": 5,
+  "W4": 5,
+  "W5": 5,
+  "faults": [
+   {
+    "opening": 1,
+    "line": "P1",
+    "what": "not one string or peg can be seen, and his hands lie loose on his chest: a man has a rest and people look at him. The words are about being tied to the ground"
+   },
+   {
+    "opening": 3,
+    "line": "P1",
+    "what": "nothing shows a country of giants: he stands behind a table of his own size in an ordinary kitchen, so it is a man against huge bees. He points his sword at a birthday cake with candles, not at them"
+   },
+   {
+    "opening": 1,
+    "line": "P3",
+    "what": "the little people are a quarter to a third of his length, where six inches would be a twelfth"
+   },
+   {
+    "opening": 3,
+    "line": "P3",
+    "what": "the bees are bigger than his whole chest, a partridge is not"
+   },
+   {
+    "opening": 3,
+    "line": "P4",
+    "what": "wasps are drawn as bumblebees; fine if nothing better can be had"
+   }
+  ],
+  "looked_up": true
+ },
+ {
+  "key": "095b3916-221b-575c-901e-15577bf294fd",
+  "P1": 3,
+  "P2": 4,
+  "P3": 4,
+  "P4": 4,
+  "P5": 4,
+  "W1": 5,
+  "W2": 5,
+  "W3": 5,
+  "W4": 5,
+  "W5": 5,
+  "faults": [
+   {
+    "opening": 2,
+    "line": "P1",
+    "what": "the raft is empty. The words are about what he fetches from the wreck and the carpenter's tools; the picture says that a man escapes on a raft with a sail from a ship that goes down. He needs a load, or at least a hammer or an axe in his hand"
+   },
+   {
+    "opening": 3,
+    "line": "P1",
+    "what": "'the cats' are one cat, and there is nothing to eat on the table"
+   },
+   {
+    "opening": 2,
+    "line": "P4",
+    "what": "open sea without any beach, and the ship is sinking where it should lie aground"
+   },
+   {
+    "opening": 3,
+    "line": "P4",
+    "what": "a painted African round hut for his own tent and cave"
+   }
+  ],
+  "looked_up": true
+ }
+]

@@ -1,0 +1,1232 @@
+{
+ "5e98c0ba-3d63-5b75-8ddc-702442dc553b": {
+  "title": "Don Quixote",
+  "openings": [
+   {
+    "say": "An old gentleman in Spain sells good farmland to buy books about knights, and reads them all night long. In the end he believes every word, and gets out a rusty old suit of armour.",
+    "place": "library",
+    "time": "night",
+    "weather": "clear",
+    "things": [
+     {
+      "what": "knight's helmet",
+      "at": "middle"
+     }
+    ],
+    "people": [
+     {
+      "who": "Don Quixote",
+      "what": "old man",
+      "at": "right",
+      "colour": "brown",
+      "skin": "light",
+      "does": "in an armchair",
+      "looks": [
+       "thin",
+       "tall",
+       "grey hair",
+       "pointed beard",
+       "short hair",
+       "dressing gown"
+      ],
+      "holds": "open book",
+      "feels": "amazed"
+     }
+    ]
+   },
+   {
+    "say": "Now he's called Don Quixote, and Sancho Panza, a farmer, comes along as his squire. They see some windmills. Giants, says Don Quixote, and he gallops at them with his lance.",
+    "place": "olive grove",
+    "time": "day",
+    "weather": "wind",
+    "things": [
+     {
+      "what": "windmill",
+      "at": "right",
+      "large": true
+     },
+     {
+      "what": "windmill",
+      "at": "right",
+      "far": true
+     }
+    ],
+    "people": [
+     {
+      "who": "Don Quixote",
+      "what": "old man",
+      "at": "middle",
+      "colour": "grey",
+      "skin": "light",
+      "does": "riding",
+      "looks": [
+       "armour",
+       "thin",
+       "tall",
+       "grey hair",
+       "pointed beard",
+       "short hair",
+       "grey horse"
+      ],
+      "holds": "spear",
+      "faces": "right",
+      "feels": "shouting"
+     },
+     {
+      "who": "Sancho Panza",
+      "what": "farmer",
+      "at": "left",
+      "colour": "white",
+      "skin": "light",
+      "does": "on a donkey",
+      "looks": [
+       "stout",
+       "small",
+       "beard",
+       "black hair",
+       "felt hat",
+       "waistcoat"
+      ],
+      "feels": "afraid"
+     }
+    ]
+   },
+   {
+    "say": "They spend a night at an inn. A knight never pays, says Don Quixote, and he rides off. So the men at the inn catch Sancho, put him in a blanket and throw him up in the air.",
+    "place": "spanish village",
+    "time": "dawn",
+    "weather": "clear",
+    "things": [],
+    "people": [
+     {
+      "who": "Sancho in the blanket",
+      "what": "tossed in a blanket",
+      "at": "left",
+      "colour": "green",
+      "skin": "light",
+      "looks": [
+       "shirt",
+       "braces",
+       "beard",
+       "black hair"
+      ]
+     },
+     {
+      "who": "Don Quixote",
+      "what": "old man",
+      "at": "right",
+      "colour": "grey",
+      "skin": "light",
+      "does": "riding",
+      "looks": [
+       "armour",
+       "thin",
+       "tall",
+       "grey hair",
+       "pointed beard",
+       "short hair",
+       "grey horse"
+      ],
+      "holds": "spear",
+      "faces": "left",
+      "feels": "amazed"
+     }
+    ]
+   }
+  ],
+  "facts": "Part 1 chapter 1 (land sold for books, reads at night, the old armour), chapter 8 (windmills), chapter 17 (the inn, Sancho in the blanket); LitCharts, eNotes, Study.com.",
+  "stuck": "Small: of the armour only the helmet lies there, and there are two windmills where the book has some thirty."
+ },
+ "4fed8b37-beb0-58df-9394-0ab4f19242c3": {
+  "title": "The Last of the Mohicans",
+  "openings": [
+   {
+    "say": "Cora and Alice Munro want to go to their father, who is holding a fort against the French. A Huron called Magua says he knows a short way through the forest, and they ride after him.",
+    "place": "forest",
+    "time": "day",
+    "weather": "clear",
+    "things": [],
+    "people": [
+     {
+      "who": "Magua",
+      "what": "man",
+      "at": "right",
+      "colour": "red",
+      "skin": "brown",
+      "does": "walking",
+      "looks": [
+       "bare",
+       "loincloth",
+       "barefoot",
+       "black hair",
+       "long hair",
+       "feather in the hair",
+       "painted face",
+       "tall"
+      ],
+      "holds": "axe",
+      "faces": "right",
+      "feels": "stern"
+     },
+     {
+      "who": "Cora Munro",
+      "what": "young woman",
+      "at": "middle",
+      "colour": "green",
+      "skin": "light",
+      "does": "riding",
+      "looks": [
+       "black hair",
+       "long hair",
+       "long dress",
+       "cloak",
+       "black horse"
+      ],
+      "faces": "right"
+     },
+     {
+      "who": "Alice Munro",
+      "what": "young woman",
+      "at": "left",
+      "colour": "blue",
+      "skin": "light",
+      "does": "riding",
+      "looks": [
+       "blond hair",
+       "curls",
+       "long dress",
+       "bonnet",
+       "white horse"
+      ],
+      "faces": "right",
+      "far": true
+     }
+    ]
+   },
+   {
+    "say": "Magua has led them astray, and runs off. A scout called Hawkeye hides them in a cave by a waterfall. The singing teacher who is travelling with them gets out his book and starts a hymn.",
+    "place": "den",
+    "time": "night",
+    "weather": "clear",
+    "things": [
+     {
+      "what": "campfire",
+      "at": "middle"
+     }
+    ],
+    "people": [
+     {
+      "who": "Hawkeye",
+      "what": "man",
+      "at": "left",
+      "colour": "green",
+      "skin": "light",
+      "does": "sitting on the ground",
+      "looks": [
+       "fur hat",
+       "brown hair",
+       "short hair",
+       "thin",
+       "tall",
+       "tunic"
+      ],
+      "holds": "gun"
+     },
+     {
+      "who": "the singing teacher",
+      "what": "man",
+      "at": "right",
+      "colour": "grey",
+      "skin": "light",
+      "does": "standing",
+      "looks": [
+       "thin",
+       "tall",
+       "brown hair",
+       "short hair",
+       "frock coat"
+      ],
+      "feels": "shouting",
+      "holds": "open book"
+     },
+     {
+      "who": "Alice Munro",
+      "what": "young woman",
+      "at": "right",
+      "colour": "blue",
+      "skin": "light",
+      "does": "sitting",
+      "looks": [
+       "blond hair",
+       "curls",
+       "long dress",
+       "bonnet"
+      ]
+     }
+    ]
+   },
+   {
+    "say": "At the fort there is thick fog, and shots come from both sides. Alice calls out for her father. He knows her voice, makes his soldiers stop shooting, and comes to them out of the mist.",
+    "place": "moor",
+    "time": "dawn",
+    "weather": "fog",
+    "things": [
+     {
+      "what": "watchtower",
+      "at": "right",
+      "large": true
+     },
+     {
+      "what": "wood cabin",
+      "at": "middle",
+      "far": true,
+      "large": true
+     },
+     {
+      "what": "cannon",
+      "at": "middle",
+      "far": true
+     }
+    ],
+    "people": [
+     {
+      "who": "Alice Munro",
+      "what": "young woman",
+      "at": "middle",
+      "colour": "blue",
+      "skin": "light",
+      "does": "arms up",
+      "looks": [
+       "blond hair",
+       "curls",
+       "long dress",
+       "bonnet"
+      ],
+      "feels": "shouting",
+      "faces": "right"
+     },
+     {
+      "who": "Cora Munro",
+      "what": "young woman",
+      "at": "left",
+      "colour": "green",
+      "skin": "light",
+      "does": "walking",
+      "looks": [
+       "black hair",
+       "long hair",
+       "long dress",
+       "cloak"
+      ],
+      "faces": "right"
+     },
+     {
+      "who": "their father",
+      "what": "officer",
+      "at": "right",
+      "colour": "red",
+      "skin": "light",
+      "does": "reaching out",
+      "looks": [
+       "white hair",
+       "tricorne",
+       "old uniform",
+       "tall"
+      ],
+      "faces": "left"
+     }
+    ]
+   }
+  ],
+  "facts": "Chapters 1-2 (Magua's short way), chapters 4-6 (Magua escapes, the cave at Glenn's Falls, David Gamut sings), chapter 14 (the fog at Fort William Henry, Munro knows Alice's voice); SparkNotes, eNotes, Shmoop, LitCharts, Albert.io.",
+  "stuck": "Small: the waterfall in opening 2 can't be seen, a cave takes none."
+ },
+ "8635cacf-0998-50b4-b970-98888cf5a993": {
+  "title": "Three Men in a Boat",
+  "openings": [
+   {
+    "say": "Jerome looks something up in a medical book at the British Museum, and reads on. By the last page he has every illness in it but one. He hasn't got housemaid's knee.",
+    "place": "domed library",
+    "time": "day",
+    "weather": "clear",
+    "things": [
+     {
+      "what": "skull",
+      "at": "right"
+     }
+    ],
+    "people": [
+     {
+      "who": "Jerome",
+      "what": "young man",
+      "at": "middle",
+      "colour": "teal",
+      "skin": "light",
+      "does": "at a table",
+      "looks": [
+       "brown hair",
+       "parted hair",
+       "moustache",
+       "suit"
+      ],
+      "holds": "open book",
+      "feels": "afraid"
+     }
+    ]
+   },
+   {
+    "say": "He and his friends George and Harris are going to row up the Thames, but they won't take cheese. He once had some with him on a train, and it smelled so bad that everybody else got out.",
+    "place": "train carriage",
+    "time": "day",
+    "weather": "clear",
+    "things": [
+     {
+      "what": "cheese",
+      "at": "middle",
+      "large": true
+     }
+    ],
+    "people": [
+     {
+      "who": "Jerome",
+      "what": "young man",
+      "at": "right",
+      "colour": "teal",
+      "skin": "light",
+      "does": "sitting",
+      "looks": [
+       "brown hair",
+       "parted hair",
+       "moustache",
+       "suit"
+      ],
+      "feels": "glad"
+     },
+     {
+      "who": "a passenger",
+      "what": "lady",
+      "at": "left",
+      "colour": "purple",
+      "skin": "light",
+      "does": "running",
+      "looks": [
+       "bonnet",
+       "grey hair",
+       "stout",
+       "long dress"
+      ],
+      "faces": "left",
+      "feels": "afraid"
+     }
+    ]
+   },
+   {
+    "say": "On the first evening they want tea. A kettle won't boil while you look at it, so all three sit down with their backs to it, and say loudly that they don't like tea.",
+    "place": "stream",
+    "time": "dusk",
+    "weather": "clear",
+    "things": [
+     {
+      "what": "rowing boat",
+      "at": "left",
+      "far": true
+     },
+     {
+      "what": "cooking pot",
+      "at": "right",
+      "large": true
+     }
+    ],
+    "people": [
+     {
+      "who": "Jerome",
+      "what": "young man",
+      "at": "left",
+      "colour": "teal",
+      "skin": "light",
+      "does": "sitting on the ground",
+      "looks": [
+       "brown hair",
+       "parted hair",
+       "moustache",
+       "suit"
+      ],
+      "faces": "left"
+     },
+     {
+      "who": "Harris",
+      "what": "young man",
+      "at": "left",
+      "colour": "red",
+      "skin": "light",
+      "does": "sitting on the ground",
+      "looks": [
+       "stout",
+       "black hair",
+       "short hair",
+       "straw hat",
+       "waistcoat"
+      ],
+      "faces": "left",
+      "feels": "shouting"
+     },
+     {
+      "who": "George",
+      "what": "young man",
+      "at": "middle",
+      "colour": "yellow",
+      "skin": "light",
+      "does": "sitting on the ground",
+      "looks": [
+       "blond hair",
+       "parted hair",
+       "jersey",
+       "tall"
+      ],
+      "faces": "left"
+     }
+    ]
+   }
+  ],
+  "facts": "Chapter 1 (British Museum, every illness but housemaid's knee), chapter 4 (the cheese on the train), chapter 10 (the kettle that must not be looked at); eNotes, GradeSaver, Authorama, LitCharts.",
+  "stuck": "Small: a cooking pot stands in for the kettle, and the dog Montmorency is in none of the three."
+ },
+ "f34261a2-9873-5a4e-a39a-c6e0c52a0298": {
+  "title": "Heidi",
+  "openings": [
+   {
+    "say": "On a hot day Heidi has to climb the mountain in all her dresses at once. Halfway up she takes them off and skips on in her petticoat, and Peter, who minds the goats, has to carry the bundle.",
+    "place": "mountains",
+    "time": "day",
+    "weather": "clear",
+    "things": [
+     {
+      "what": "goat",
+      "at": "right"
+     },
+     {
+      "what": "goat",
+      "at": "middle",
+      "far": true,
+      "colour": "brown"
+     }
+    ],
+    "people": [
+     {
+      "who": "Heidi",
+      "what": "girl",
+      "at": "middle",
+      "colour": "white",
+      "skin": "light",
+      "does": "arms up",
+      "looks": [
+       "curls",
+       "black hair",
+       "short hair",
+       "dress",
+       "barefoot"
+      ],
+      "feels": "laughing",
+      "faces": "right"
+     },
+     {
+      "who": "Peter",
+      "what": "boy",
+      "at": "left",
+      "colour": "brown",
+      "skin": "light",
+      "does": "walking",
+      "looks": [
+       "blond hair",
+       "tousled hair",
+       "shirt",
+       "braces",
+       "barefoot"
+      ],
+      "holds": "bundle",
+      "faces": "right"
+     }
+    ]
+   },
+   {
+    "say": "She lives with her grandfather now, in his hut up there. In winter he takes her on his sledge to see Peter's blind grandmother, whose shutters rattle in the wind. So he mends them for her.",
+    "place": "mountain village",
+    "time": "day",
+    "weather": "snow",
+    "things": [
+     {
+      "what": "wood cabin",
+      "at": "right"
+     },
+     {
+      "what": "sledge",
+      "at": "left"
+     }
+    ],
+    "people": [
+     {
+      "who": "Heidi",
+      "what": "girl",
+      "at": "left",
+      "colour": "red",
+      "skin": "light",
+      "does": "waving",
+      "looks": [
+       "curls",
+       "black hair",
+       "short hair",
+       "dress",
+       "headscarf",
+       "cloak"
+      ],
+      "feels": "glad"
+     },
+     {
+      "who": "her grandfather",
+      "what": "old man",
+      "at": "middle",
+      "colour": "green",
+      "skin": "light",
+      "does": "reaching up",
+      "looks": [
+       "long beard",
+       "white hair",
+       "tousled hair",
+       "waistcoat",
+       "tall",
+       "fur hat"
+      ],
+      "holds": "hammer",
+      "faces": "right"
+     }
+    ]
+   },
+   {
+    "say": "Then she's sent to Frankfurt, to keep Clara company, who can't walk. Heidi comes in late for dinner, with two kittens in her pockets. The housekeeper can't stand cats, and runs out of the room.",
+    "place": "mansion hall",
+    "time": "night",
+    "weather": "clear",
+    "things": [],
+    "people": [
+     {
+      "who": "Clara",
+      "what": "girl",
+      "at": "left",
+      "colour": "blue",
+      "skin": "light",
+      "does": "in a wheelchair",
+      "looks": [
+       "blond hair",
+       "long hair",
+       "hair ribbon",
+       "dress"
+      ],
+      "holds": "kitten",
+      "feels": "glad"
+     },
+     {
+      "who": "Heidi",
+      "what": "girl",
+      "at": "middle",
+      "colour": "red",
+      "skin": "light",
+      "does": "standing",
+      "looks": [
+       "curls",
+       "black hair",
+       "short hair",
+       "dress"
+      ],
+      "holds": "kitten",
+      "faces": "left"
+     },
+     {
+      "who": "the housekeeper",
+      "what": "woman",
+      "at": "right",
+      "colour": "black",
+      "skin": "light",
+      "does": "running",
+      "looks": [
+       "grey hair",
+       "bun",
+       "long dress",
+       "thin",
+       "tall"
+      ],
+      "faces": "right",
+      "feels": "shouting"
+     }
+    ]
+   }
+  ],
+  "facts": "Chapter 1 (takes her dresses off, Peter fetches them), chapter 4 (the sledge, the blind grandmother, the shutters), chapters 7-8 (two kittens in her pocket, late for dinner, the housekeeper flees); SuperSummary, Course Hero, Wikisource, Online-Literature.",
+  "stuck": "Small: no dinner table in opening 3."
+ },
+ "ae9a88cd-b724-55a2-bbd8-0a3568c03063": {
+  "title": "Mansfield Park",
+  "openings": [
+   {
+    "say": "Fanny is ten, and has come from her poor home to live with her rich uncle. After a week her cousin Edmund finds her crying on the attic stairs, and brings her paper to write to her brother.",
+    "place": "attic",
+    "time": "day",
+    "weather": "rain",
+    "things": [
+     {
+      "what": "suitcase",
+      "at": "left"
+     }
+    ],
+    "people": [
+     {
+      "who": "Fanny",
+      "what": "girl",
+      "at": "left",
+      "colour": "white",
+      "skin": "light",
+      "does": "sitting on the ground",
+      "looks": [
+       "long hair",
+       "blond hair",
+       "thin",
+       "dress"
+      ],
+      "feels": "crying"
+     },
+     {
+      "who": "Edmund",
+      "what": "teenage boy",
+      "at": "right",
+      "colour": "blue",
+      "skin": "light",
+      "does": "kneeling",
+      "looks": [
+       "brown hair",
+       "curls",
+       "frock coat"
+      ],
+      "holds": "letter"
+     }
+    ]
+   },
+   {
+    "say": "When she is eighteen they visit the park of Mr Rushworth, who is to marry her cousin Maria. He runs back for the key of a gate. Maria won't wait, and slips round it with Henry Crawford.",
+    "place": "garden",
+    "time": "day",
+    "weather": "clear",
+    "things": [
+     {
+      "what": "gate",
+      "at": "right",
+      "large": true
+     }
+    ],
+    "people": [
+     {
+      "who": "Fanny grown up",
+      "what": "young woman",
+      "at": "left",
+      "colour": "white",
+      "skin": "light",
+      "does": "on a bench",
+      "looks": [
+       "long hair",
+       "blond hair",
+       "thin",
+       "long dress"
+      ],
+      "faces": "right",
+      "feels": "afraid"
+     },
+     {
+      "who": "Maria",
+      "what": "young woman",
+      "at": "right",
+      "colour": "red",
+      "skin": "light",
+      "does": "walking",
+      "looks": [
+       "black hair",
+       "curls",
+       "bonnet",
+       "long dress"
+      ],
+      "faces": "left",
+      "feels": "glad"
+     },
+     {
+      "who": "Henry Crawford",
+      "what": "young man",
+      "at": "right",
+      "colour": "green",
+      "skin": "light",
+      "does": "reaching out",
+      "looks": [
+       "black hair",
+       "curls",
+       "frock coat",
+       "top hat"
+      ],
+      "faces": "left"
+     }
+    ]
+   },
+   {
+    "say": "While her uncle is away in the West Indies, the young people put on a play. He comes home without warning, opens the door of his billiard room, and is on a stage with a stranger who is shouting.",
+    "place": "theatre",
+    "time": "night",
+    "weather": "clear",
+    "things": [],
+    "people": [
+     {
+      "who": "the uncle, Sir Thomas",
+      "what": "gentleman",
+      "at": "left",
+      "colour": "black",
+      "skin": "light",
+      "does": "standing",
+      "looks": [
+       "grey hair",
+       "sideburns",
+       "frock coat",
+       "tall"
+      ],
+      "feels": "stern",
+      "faces": "right"
+     },
+     {
+      "who": "the stranger",
+      "what": "young man",
+      "at": "right",
+      "colour": "purple",
+      "skin": "light",
+      "does": "arms up",
+      "looks": [
+       "blond hair",
+       "tousled hair",
+       "cloak",
+       "feathered cap"
+      ],
+      "feels": "shouting",
+      "faces": "left"
+     }
+    ]
+   }
+  ],
+  "facts": "Chapter 2 (attic stairs, Edmund, letter to William), chapters 9-10 (the locked gate at Sotherton), chapters 18-19 (Sir Thomas back from Antigua, walks onto the stage in the billiard room); LitCharts, Shmoop, SparkNotes.",
+  "stuck": "Small: there is a paper audience in the theatre that the book doesn't have, and the attic shows no stairs."
+ },
+ "f4689cf6-4e9a-575b-8fb2-f62c078c19ca": {
+  "title": "Persuasion",
+  "openings": [
+   {
+    "say": "Eight years ago Anne Elliot was talked out of marrying Frederick Wentworth. Now he's back, a rich captain. She plays the piano so that the others can dance, and he dances too, but not with her.",
+    "place": "parlour",
+    "time": "night",
+    "weather": "clear",
+    "things": [],
+    "people": [
+     {
+      "who": "Anne Elliot",
+      "what": "young woman",
+      "at": "left",
+      "colour": "blue",
+      "skin": "light",
+      "does": "playing the piano",
+      "looks": [
+       "brown hair",
+       "pinned up hair",
+       "thin",
+       "long dress"
+      ],
+      "feels": "sad"
+     },
+     {
+      "who": "Captain Wentworth",
+      "what": "gentleman",
+      "at": "right",
+      "colour": "black",
+      "skin": "light",
+      "does": "dancing",
+      "looks": [
+       "black hair",
+       "short hair",
+       "sideburns",
+       "tall",
+       "captain’s coat",
+       "bare head"
+      ],
+      "feels": "glad"
+     },
+     {
+      "who": "one of the girls",
+      "what": "young woman",
+      "at": "right",
+      "colour": "yellow",
+      "skin": "light",
+      "does": "dancing",
+      "looks": [
+       "blond hair",
+       "curls",
+       "gown"
+      ],
+      "feels": "glad"
+     }
+    ]
+   },
+   {
+    "say": "On a long walk with the others he sees that Anne is tired. His sister and her husband come by in their carriage. He has a word with them, and helps Anne up into it without saying anything.",
+    "place": "road",
+    "time": "day",
+    "weather": "cloudy",
+    "things": [],
+    "people": [
+     {
+      "who": "his sister and her husband",
+      "what": "two in a carriage",
+      "at": "right",
+      "colour": "green",
+      "skin": "light"
+     },
+     {
+      "who": "Captain Wentworth",
+      "what": "gentleman",
+      "at": "middle",
+      "colour": "black",
+      "skin": "light",
+      "does": "reaching out",
+      "looks": [
+       "black hair",
+       "short hair",
+       "sideburns",
+       "tall",
+       "captain’s coat",
+       "bare head"
+      ],
+      "faces": "right"
+     },
+     {
+      "who": "Anne Elliot",
+      "what": "young woman",
+      "at": "left",
+      "colour": "blue",
+      "skin": "light",
+      "does": "walking",
+      "looks": [
+       "brown hair",
+       "pinned up hair",
+       "thin",
+       "long dress"
+      ],
+      "faces": "right"
+     }
+    ]
+   },
+   {
+    "say": "Later they visit the seaside town of Lyme. On the way up from the beach a stranger steps aside for Anne, and can't take his eyes off her. Captain Wentworth sees it, and looks at her too.",
+    "place": "coast",
+    "time": "dawn",
+    "weather": "wind",
+    "things": [
+     {
+      "what": "sailing boat",
+      "at": "left",
+      "far": true
+     }
+    ],
+    "people": [
+     {
+      "who": "Captain Wentworth",
+      "what": "gentleman",
+      "at": "left",
+      "colour": "black",
+      "skin": "light",
+      "does": "hands behind the back",
+      "looks": [
+       "black hair",
+       "short hair",
+       "sideburns",
+       "tall",
+       "captain’s coat",
+       "bare head"
+      ],
+      "faces": "right"
+     },
+     {
+      "who": "Anne Elliot",
+      "what": "young woman",
+      "at": "middle",
+      "colour": "blue",
+      "skin": "light",
+      "does": "walking",
+      "looks": [
+       "brown hair",
+       "pinned up hair",
+       "thin",
+       "long dress"
+      ],
+      "feels": "glad",
+      "faces": "right"
+     },
+     {
+      "who": "the stranger",
+      "what": "gentleman",
+      "at": "right",
+      "colour": "brown",
+      "skin": "light",
+      "does": "bowing",
+      "looks": [
+       "brown hair",
+       "curls",
+       "top hat",
+       "frock coat"
+      ],
+      "faces": "left"
+     }
+    ]
+   }
+  ],
+  "facts": "Chapter 8 (Anne plays while the others dance), chapter 10 (walk to Winthrop, the Crofts' carriage), chapter 12 (the stranger on the way up from the sands at Lyme, before breakfast); LitCharts, Shmoop, eNotes, Crossref-it.",
+  "stuck": ""
+ },
+ "b2c76dc4-4652-57e0-b945-2d2a7a17ebf5": {
+  "title": "Gulliver's Travels",
+  "openings": [
+   {
+    "say": "Gulliver swims ashore from a shipwreck and falls asleep in the grass. When he wakes he can't move. He's tied to the ground with a lot of thin strings, and round him stand people six inches tall.",
+    "place": "cliff top",
+    "time": "dawn",
+    "weather": "clear",
+    "things": [],
+    "people": [
+     {
+      "who": "Gulliver",
+      "what": "giant",
+      "at": "middle",
+      "colour": "red",
+      "skin": "light",
+      "does": "lying",
+      "looks": [
+       "brown hair",
+       "ponytail",
+       "coat",
+       "tall",
+       "sideburns"
+      ],
+      "feels": "amazed"
+     },
+     {
+      "who": "the little people",
+      "what": "crowd of long ago",
+      "at": "left",
+      "colour": "green",
+      "skin": "light",
+      "looks": [
+       "small"
+      ],
+      "far": true
+     },
+     {
+      "who": "their soldiers",
+      "what": "redcoats",
+      "at": "right",
+      "colour": "blue",
+      "skin": "light",
+      "looks": [
+       "small"
+      ],
+      "far": true
+     }
+    ]
+   },
+   {
+    "say": "The little people are afraid of the ships of the island across the water. So Gulliver wades over, ties the whole fleet together with ropes, and pulls it home behind him.",
+    "place": "coast",
+    "time": "day",
+    "weather": "clear",
+    "things": [
+     {
+      "what": "tall ship",
+      "at": "right",
+      "far": true
+     },
+     {
+      "what": "ship",
+      "at": "right",
+      "far": true
+     }
+    ],
+    "people": [
+     {
+      "who": "Gulliver",
+      "what": "giant",
+      "at": "left",
+      "colour": "red",
+      "skin": "light",
+      "does": "hauling",
+      "looks": [
+       "brown hair",
+       "ponytail",
+       "coat",
+       "tall",
+       "sideburns"
+      ],
+      "holds": "rope"
+     }
+    ]
+   },
+   {
+    "say": "In the next country he comes to, people are as tall as a church tower. While he's having cake for breakfast, wasps the size of partridges fly in, and he has to fight them with his sword.",
+    "place": "table",
+    "time": "day",
+    "weather": "clear",
+    "things": [
+     {
+      "what": "bee",
+      "at": "left",
+      "large": true
+     },
+     {
+      "what": "bee",
+      "at": "right",
+      "large": true
+     },
+     {
+      "what": "cake",
+      "at": "right",
+      "large": true
+     }
+    ],
+    "people": [
+     {
+      "who": "Gulliver among the giants",
+      "what": "man",
+      "at": "middle",
+      "colour": "red",
+      "skin": "light",
+      "does": "fighting",
+      "looks": [
+       "brown hair",
+       "ponytail",
+       "coat",
+       "tall",
+       "sideburns"
+      ],
+      "holds": "sword",
+      "feels": "afraid"
+     }
+    ]
+   }
+  ],
+  "facts": "Part 1 chapters 1 and 5 (tied to the ground, the fleet of Blefuscu), Part 2 chapter 3 (the wasps and the cake) with chapter 1 (as tall as a steeple); LitCharts, SuperSummary, Shmoop, Heritage History.",
+  "stuck": "P1 in opening 1 is a 3 to 4: the strings that tie him can't be cut, and the little people are about a third of his size, not a twelfth. In opening 3 the wasps are cut as bees."
+ },
+ "095b3916-221b-575c-901e-15577bf294fd": {
+  "title": "Robinson Crusoe",
+  "openings": [
+   {
+    "say": "The ship is wrecked, and Robinson Crusoe is the only one who gets to the shore alive. He doesn't know what beasts there are on this island, so he spends the night up in a tree. It never stops raining.",
+    "place": "jungle",
+    "time": "night",
+    "weather": "rain",
+    "things": [],
+    "people": [
+     {
+      "who": "Robinson Crusoe",
+      "what": "young man",
+      "at": "middle",
+      "colour": "blue",
+      "skin": "light",
+      "does": "in a tree",
+      "looks": [
+       "brown hair",
+       "tousled hair",
+       "beard",
+       "shirt",
+       "barefoot"
+      ],
+      "feels": "afraid"
+     }
+    ]
+   },
+   {
+    "say": "In the morning the wreck is still lying off the beach. He swims out to it, builds a raft, and brings ashore whatever he can. The carpenter's tools are worth more to him than gold.",
+    "place": "open sea",
+    "time": "day",
+    "weather": "clear",
+    "things": [
+     {
+      "what": "sinking sailing ship",
+      "at": "left"
+     }
+    ],
+    "people": [
+     {
+      "who": "Robinson Crusoe",
+      "what": "young man",
+      "at": "middle",
+      "colour": "blue",
+      "skin": "light",
+      "does": "on a raft",
+      "looks": [
+       "brown hair",
+       "tousled hair",
+       "beard",
+       "shirt",
+       "barefoot"
+      ],
+      "faces": "right"
+     }
+    ]
+   },
+   {
+    "say": "After some years he sits down to dinner like a king. He has made his own clothes, from the skins of goats. The dog and the cats wait for their share, and the parrot calls him by his name.",
+    "place": "island",
+    "time": "dusk",
+    "weather": "clear",
+    "things": [
+     {
+      "what": "hut",
+      "at": "left",
+      "far": true,
+      "large": true
+     },
+     {
+      "what": "dog",
+      "at": "left"
+     },
+     {
+      "what": "cat",
+      "at": "right"
+     },
+     {
+      "what": "parrot",
+      "at": "right"
+     }
+    ],
+    "people": [
+     {
+      "who": "Robinson Crusoe in his goatskins",
+      "what": "man",
+      "at": "middle",
+      "colour": "brown",
+      "skin": "light",
+      "does": "at a table",
+      "looks": [
+       "brown hair",
+       "tousled hair",
+       "long beard",
+       "fur hat",
+       "tunic",
+       "barefoot"
+      ],
+      "feels": "glad",
+      "holds": "cup"
+     }
+    ]
+   }
+  ],
+  "facts": "First night in a tree in the rain, then the wreck and the raft with the carpenter's chest (chapters 3-4), dinner like a king with dog, two cats and the parrot (chapter 11 in the Gutenberg division), the parrot says his name (LitCharts chapter 12); Shmoop, SparkNotes, GradeSaver, Albert.io.",
+  "stuck": "Small: the tools can't be seen on the raft, and the goatskins look like a brown tunic with a fur hat."
+ }
+}

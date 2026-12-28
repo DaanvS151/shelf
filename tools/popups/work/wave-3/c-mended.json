@@ -1,0 +1,766 @@
+{
+ "a21f4c7e-af06-589e-bf03-f8fb563c1504": {
+  "title": "Captains Courageous",
+  "openings": [
+   {
+    "say": "Harvey Cheyne is fifteen and a millionaire's son. On a liner to Europe he counts his money in front of the men and says the cigarettes on board are no good, so a German hands him a thin black cigar.",
+    "place": "steamer saloon",
+    "time": "day",
+    "weather": "fog",
+    "things": [],
+    "people": [
+     {
+      "who": "Harvey",
+      "what": "teenage boy",
+      "colour": "red",
+      "skin": "light",
+      "looks": [
+       "thin",
+       "brown hair",
+       "parted hair",
+       "jersey"
+      ],
+      "at": "left",
+      "does": "at a table",
+      "holds": "money"
+     },
+     {
+      "who": "the German",
+      "what": "gentleman",
+      "colour": "green",
+      "skin": "light",
+      "looks": [
+       "white hair",
+       "short hair",
+       "moustache",
+       "stout",
+       "suit"
+      ],
+      "at": "right",
+      "does": "reaching out",
+      "feels": "glad"
+     }
+    ]
+   },
+   {
+    "say": "The cigar makes him so ill that he faints at the rail, and a wave takes him over the side. A fisherman called Manuel is out in the fog in his small boat, and hauls him in among the cod.",
+    "place": "open sea",
+    "time": "day",
+    "weather": "fog",
+    "things": [
+     {
+      "what": "ocean liner",
+      "at": "middle",
+      "far": true
+     }
+    ],
+    "people": [
+     {
+      "who": "Manuel",
+      "what": "man",
+      "colour": "blue",
+      "skin": "light",
+      "looks": [
+       "black hair",
+       "curls",
+       "jersey"
+      ],
+      "at": "left",
+      "does": "rowing"
+     },
+     {
+      "who": "Harvey",
+      "what": "teenage boy",
+      "colour": "red",
+      "skin": "light",
+      "looks": [
+       "thin",
+       "brown hair",
+       "parted hair",
+       "jersey"
+      ],
+      "at": "right",
+      "does": "swimming",
+      "feels": "asleep"
+     }
+    ]
+   },
+   {
+    "say": "The fishing boat won't go back to land before September. Its skipper, Disko Troop, takes Harvey's talk about a rich father for madness, and offers him ten and a half dollars a month to work.",
+    "place": "ship’s deck",
+    "time": "day",
+    "weather": "clear",
+    "things": [],
+    "people": [
+     {
+      "who": "Harvey",
+      "what": "teenage boy",
+      "colour": "red",
+      "skin": "light",
+      "looks": [
+       "thin",
+       "brown hair",
+       "parted hair",
+       "jersey"
+      ],
+      "at": "left",
+      "does": "arguing",
+      "feels": "angry"
+     },
+     {
+      "who": "Disko Troop",
+      "what": "man",
+      "colour": "black",
+      "skin": "light",
+      "looks": [
+       "grey hair",
+       "short hair",
+       "peaked cap",
+       "coat"
+      ],
+      "at": "right",
+      "does": "arms crossed",
+      "feels": "stern"
+     },
+     {
+      "who": "Dan",
+      "what": "teenage boy",
+      "colour": "blue",
+      "skin": "light",
+      "looks": [
+       "blond hair",
+       "short hair",
+       "jersey",
+       "cap"
+      ],
+      "at": "middle",
+      "does": "laughing",
+      "feels": "laughing",
+      "faces": "left"
+     }
+    ]
+   }
+  ],
+  "changed": "Opening 1: the wrong 'can smoke anything' is now that the ship's cigarettes are no good; opening 2: Harvey's eyes are shut, as he has fainted.",
+  "stuck": "The cigar itself can't be cut, so the German still holds out an empty hand (P1 a small 4)."
+ },
+ "a7e53832-b5a9-5866-9d3b-cca8b1113b94": {
+  "title": "The Second Jungle Book",
+  "openings": [
+   {
+    "say": "The river is nearly dry, and the elephant has called a truce. Nobody may hunt at the water now. The deer drinks next to the tiger, and Mowgli, the boy from the wolf pack, comes to sit with them.",
+    "place": "stream",
+    "time": "night",
+    "weather": "clear",
+    "things": [
+     {
+      "what": "elephant",
+      "at": "left"
+     },
+     {
+      "what": "tiger",
+      "at": "right"
+     },
+     {
+      "what": "deer",
+      "at": "middle",
+      "far": true
+     }
+    ],
+    "people": [
+     {
+      "who": "Mowgli",
+      "what": "boy",
+      "colour": "red",
+      "skin": "brown",
+      "looks": [
+       "black hair",
+       "long hair",
+       "loincloth",
+       "barefoot",
+       "thin"
+      ],
+      "at": "middle",
+      "does": "sitting on the ground"
+     }
+    ]
+   },
+   {
+    "say": "In the north a prime minister has given up his palace to be a holy man. He sits so still in the mountains that a stag lets him rub the velvet off its antlers, and a black bear begs for bread.",
+    "place": "mountain village",
+    "time": "day",
+    "weather": "clear",
+    "things": [
+     {
+      "what": "bear",
+      "at": "left",
+      "colour": "black"
+     },
+     {
+      "what": "deer",
+      "at": "right",
+      "large": true
+     }
+    ],
+    "people": [
+     {
+      "who": "the holy man",
+      "what": "old man",
+      "colour": "orange",
+      "skin": "brown",
+      "looks": [
+       "long beard",
+       "white hair",
+       "robe",
+       "barefoot",
+       "shawl"
+      ],
+      "at": "middle",
+      "does": "sitting on the ground",
+      "holds": "bread"
+     }
+    ]
+   },
+   {
+    "say": "The villagers call Messua a witch, because she once gave Mowgli a home. At night he gets her and her husband out. Nothing in the jungle will harm them, he says, and his wolf mother keeps watch.",
+    "place": "jungle",
+    "time": "night",
+    "weather": "clear",
+    "things": [
+     {
+      "what": "wolf",
+      "at": "left"
+     }
+    ],
+    "people": [
+     {
+      "who": "Mowgli",
+      "what": "boy",
+      "colour": "red",
+      "skin": "brown",
+      "looks": [
+       "black hair",
+       "long hair",
+       "loincloth",
+       "barefoot",
+       "thin"
+      ],
+      "at": "middle",
+      "does": "pointing"
+     },
+     {
+      "who": "Messua",
+      "what": "woman",
+      "colour": "purple",
+      "skin": "brown",
+      "looks": [
+       "black hair",
+       "sari",
+       "low bun"
+      ],
+      "at": "right",
+      "does": "walking",
+      "feels": "afraid"
+     },
+     {
+      "who": "her husband",
+      "what": "man",
+      "colour": "white",
+      "skin": "brown",
+      "looks": [
+       "black hair",
+       "beard",
+       "turban",
+       "kurta"
+      ],
+      "at": "right",
+      "does": "walking",
+      "feels": "afraid",
+      "far": true
+     }
+    ]
+   }
+  ],
+  "changed": "Opening 2: the stag lets the holy man rub the velvet off its antlers; opening 3: Messua's husband is in the words and the picture, and Mother Wolf keeps watch.",
+  "stuck": ""
+ },
+ "07333a33-4f54-5ed3-9906-76c839d46508": {
+  "title": "Rob Roy",
+  "openings": [
+   {
+    "say": "Frank won't join his father's firm in London. His father opens the book where Frank should have noted prices, and a poem falls out. He reads it aloud, and the clerk Owen's wig nearly stands on end.",
+    "place": "counting-house",
+    "time": "day",
+    "weather": "clear",
+    "things": [],
+    "people": [
+     {
+      "who": "Owen",
+      "what": "man",
+      "colour": "brown",
+      "skin": "light",
+      "looks": [
+       "wig",
+       "waistcoat",
+       "stout"
+      ],
+      "at": "right",
+      "does": "arms up",
+      "feels": "amazed"
+     },
+     {
+      "who": "Frank",
+      "what": "young man",
+      "colour": "blue",
+      "skin": "light",
+      "looks": [
+       "ponytail",
+       "brown hair",
+       "frock coat"
+      ],
+      "at": "left",
+      "does": "standing",
+      "feels": "sad"
+     },
+     {
+      "who": "Frank’s father",
+      "what": "gentleman",
+      "colour": "black",
+      "skin": "light",
+      "looks": [
+       "wig",
+       "frock coat"
+      ],
+      "at": "middle",
+      "does": "standing",
+      "feels": "stern",
+      "holds": "letter",
+      "faces": "left"
+     }
+    ]
+   },
+   {
+    "say": "So he's sent to his uncle in the north of England. On the way a fox runs past him, then the hounds, and then a girl on a black horse with her hair blown loose. It's Diana Vernon, who lives there too.",
+    "place": "moor",
+    "time": "day",
+    "weather": "wind",
+    "things": [
+     {
+      "what": "fox",
+      "at": "middle",
+      "colour": "red"
+     },
+     {
+      "what": "dog",
+      "at": "left",
+      "colour": "brown"
+     }
+    ],
+    "people": [
+     {
+      "who": "Frank",
+      "what": "young man",
+      "colour": "blue",
+      "skin": "light",
+      "looks": [
+       "ponytail",
+       "brown hair",
+       "frock coat",
+       "grey horse"
+      ],
+      "at": "right",
+      "does": "riding"
+     },
+     {
+      "who": "Diana Vernon",
+      "what": "young woman",
+      "colour": "green",
+      "skin": "light",
+      "looks": [
+       "loose hair",
+       "black hair",
+       "black horse",
+       "felt hat",
+       "coat"
+      ],
+      "at": "left",
+      "does": "riding",
+      "feels": "glad",
+      "faces": "right"
+     }
+    ]
+   },
+   {
+    "say": "A cousin goes off to Scotland with money of the firm, and Frank goes after him. In a church in Glasgow somebody whispers behind him that he's in danger, and must be at the bridge at midnight. He goes.",
+    "place": "river",
+    "time": "night",
+    "weather": "clear",
+    "things": [],
+    "people": [
+     {
+      "who": "Frank",
+      "what": "young man",
+      "colour": "blue",
+      "skin": "light",
+      "looks": [
+       "ponytail",
+       "brown hair",
+       "frock coat"
+      ],
+      "at": "left",
+      "does": "waiting",
+      "feels": "afraid"
+     },
+     {
+      "who": "the stranger",
+      "what": "man",
+      "colour": "brown",
+      "skin": "light",
+      "looks": [
+       "cloak",
+       "felt hat",
+       "red hair",
+       "beard",
+       "stout"
+      ],
+      "at": "right",
+      "does": "walking",
+      "feels": "stern"
+     }
+    ]
+   }
+  ],
+  "changed": "Opening 1: by day, the three stand apart, the father no longer small, and Owen's wig nearly stands on end; opening 2: Diana left, hound, fox, all going right towards Frank.",
+  "stuck": "Only one hound is drawn where the words say hounds; a second one made a heap."
+ },
+ "82ab4ace-11e9-5093-a13d-7c1e2b0fe6f1": {
+  "title": "Inferno",
+  "openings": [
+   {
+    "say": "Dante isn't dead, but he's walking through Hell, and the dead poet Virgil shows him the way. Near a castle with seven walls Homer, the greatest poet of them all, comes to greet them, sword in hand.",
+    "place": "castle",
+    "time": "night",
+    "weather": "fog",
+    "things": [],
+    "people": [
+     {
+      "who": "Virgil",
+      "what": "man",
+      "colour": "blue",
+      "skin": "light",
+      "looks": [
+       "laurel wreath",
+       "grey hair",
+       "short hair",
+       "beard",
+       "toga"
+      ],
+      "at": "left",
+      "does": "pointing",
+      "faces": "right"
+     },
+     {
+      "who": "Dante",
+      "what": "man",
+      "colour": "red",
+      "skin": "light",
+      "looks": [
+       "hood",
+       "robe",
+       "hooked nose",
+       "black hair",
+       "short hair"
+      ],
+      "at": "left",
+      "does": "standing",
+      "feels": "amazed",
+      "faces": "right"
+     },
+     {
+      "who": "Homer",
+      "what": "old man",
+      "colour": "white",
+      "skin": "light",
+      "looks": [
+       "long beard",
+       "white hair",
+       "toga"
+      ],
+      "at": "right",
+      "does": "waving",
+      "holds": "sword"
+     }
+    ]
+   },
+   {
+    "say": "The devils in a city of fire shut the gate on them, and Dante thinks he'll never get home. Then an angel comes from Heaven to help them. He opens the gate with a touch of a little wand.",
+    "place": "underworld",
+    "time": "night",
+    "weather": "clear",
+    "things": [],
+    "people": [
+     {
+      "who": "Virgil",
+      "what": "man",
+      "colour": "blue",
+      "skin": "light",
+      "looks": [
+       "laurel wreath",
+       "grey hair",
+       "short hair",
+       "beard",
+       "toga"
+      ],
+      "at": "left",
+      "does": "standing"
+     },
+     {
+      "who": "Dante",
+      "what": "man",
+      "colour": "red",
+      "skin": "light",
+      "looks": [
+       "hood",
+       "robe",
+       "hooked nose",
+       "black hair",
+       "short hair"
+      ],
+      "at": "left",
+      "does": "frightened",
+      "feels": "afraid"
+     },
+     {
+      "who": "the angel",
+      "what": "angel",
+      "colour": "white",
+      "skin": "light",
+      "looks": [
+       "wings",
+       "robe",
+       "blond hair",
+       "curls"
+      ],
+      "at": "right",
+      "does": "reaching out",
+      "feels": "stern",
+      "holds": "wand",
+      "far": true
+     }
+    ]
+   },
+   {
+    "say": "Next comes a wood without one green leaf, where somebody is crying but nobody can be seen. Break off a twig, says Virgil. Dante does it, and the tree bleeds and asks why he's hurting it.",
+    "place": "dry plain",
+    "time": "dusk",
+    "weather": "fog",
+    "things": [
+     {
+      "what": "bare tree",
+      "at": "middle",
+      "large": true
+     },
+     {
+      "what": "bare tree",
+      "at": "right"
+     },
+     {
+      "what": "bare tree",
+      "at": "left"
+     }
+    ],
+    "people": [
+     {
+      "who": "Dante",
+      "what": "man",
+      "colour": "red",
+      "skin": "light",
+      "looks": [
+       "hood",
+       "robe",
+       "hooked nose",
+       "black hair",
+       "short hair"
+      ],
+      "at": "left",
+      "does": "reaching out",
+      "feels": "afraid"
+     },
+     {
+      "who": "Virgil",
+      "what": "man",
+      "colour": "blue",
+      "skin": "light",
+      "looks": [
+       "laurel wreath",
+       "grey hair",
+       "short hair",
+       "beard",
+       "toga"
+      ],
+      "at": "right",
+      "does": "standing"
+     }
+    ]
+   }
+  ],
+  "changed": "Opening 1: Homer raises a hand in greeting with his sword lowered, at a distance, by night, and the other three poets are out of the words; opening 2: the angel stands back by the gate with a wand; opening 3: smoother first sentences.",
+  "stuck": "The castle is still a fairy-tale one (no nearer one in the lists); no devils to be seen in opening 2."
+ },
+ "fef33a21-9baa-568f-aa89-281af2b1c6e3": {
+  "title": "Doctor Zhivago",
+  "openings": [
+   {
+    "say": "Yuri Zhivago is ten when his mother is buried. When the grave is filled in he climbs on top of it, in front of everybody, and bursts into tears. An uncle who used to be a priest leads him away.",
+    "place": "graveyard",
+    "time": "day",
+    "weather": "rain",
+    "things": [
+     {
+      "what": "cross",
+      "at": "left"
+     }
+    ],
+    "people": [
+     {
+      "who": "little Yuri",
+      "what": "boy",
+      "colour": "blue",
+      "skin": "light",
+      "looks": [
+       "brown hair",
+       "short hair",
+       "coat"
+      ],
+      "at": "middle",
+      "does": "on a rock",
+      "feels": "crying"
+     },
+     {
+      "who": "the uncle",
+      "what": "man",
+      "colour": "black",
+      "skin": "light",
+      "looks": [
+       "beard",
+       "brown hair",
+       "bob",
+       "coat"
+      ],
+      "at": "right",
+      "does": "reaching out",
+      "feels": "sad"
+     },
+     {
+      "who": "the mourners",
+      "what": "crowd of long ago",
+      "colour": "brown",
+      "skin": "light",
+      "at": "left",
+      "far": true
+     }
+    ]
+   },
+   {
+    "say": "Years later Yuri is at a Christmas party in Moscow when a shot is fired. A girl called Lara has aimed at the lawyer Komarovsky, who seduced her, and missed. Yuri sees them lead her out of the room.",
+    "place": "parlour",
+    "time": "night",
+    "weather": "snow",
+    "things": [
+     {
+      "what": "christmas tree",
+      "at": "middle"
+     }
+    ],
+    "people": [
+     {
+      "who": "Yuri",
+      "what": "young man",
+      "colour": "black",
+      "skin": "light",
+      "looks": [
+       "brown hair",
+       "parted hair",
+       "suit"
+      ],
+      "at": "left",
+      "does": "standing",
+      "feels": "amazed"
+     },
+     {
+      "who": "Komarovsky",
+      "what": "gentleman",
+      "colour": "brown",
+      "skin": "light",
+      "looks": [
+       "frock coat",
+       "grey hair",
+       "parted hair",
+       "moustache",
+       "stout"
+      ],
+      "at": "right",
+      "does": "frightened"
+     },
+     {
+      "who": "Lara",
+      "what": "young woman",
+      "colour": "blue",
+      "skin": "light",
+      "looks": [
+       "blond hair",
+       "pinned up hair",
+       "long dress"
+      ],
+      "at": "middle",
+      "does": "pointing",
+      "holds": "pistol",
+      "feels": "angry",
+      "faces": "right"
+     }
+    ]
+   },
+   {
+    "say": "In the war Yuri is an army doctor, until a shell wounds him and he has to stay in bed himself. A nurse comes in to look after him. It's Lara, the girl who fired the shot at the Christmas party.",
+    "place": "field hospital",
+    "time": "dawn",
+    "weather": "clear",
+    "things": [],
+    "people": [
+     {
+      "who": "Yuri",
+      "what": "young man",
+      "colour": "white",
+      "skin": "light",
+      "looks": [
+       "brown hair",
+       "parted hair",
+       "nightshirt"
+      ],
+      "at": "left",
+      "does": "in bed",
+      "feels": "amazed"
+     },
+     {
+      "who": "Lara",
+      "what": "young woman",
+      "colour": "blue",
+      "skin": "light",
+      "looks": [
+       "blond hair",
+       "pinned up hair",
+       "apron",
+       "nurse’s cap"
+      ],
+      "at": "right",
+      "does": "walking",
+      "holds": "tray",
+      "feels": "glad"
+     }
+    ]
+   }
+  ],
+  "changed": "Opening 1: rain on green ground instead of snow, the boy is up on a mound of stone by the cross, the uncle's hair is shorter; opening 2: clearer first sentence, Lara and Yuri stand apart.",
+  "stuck": "The grave mound is a grey rock on which he sits; the app has no mound of earth."
+ }
+}

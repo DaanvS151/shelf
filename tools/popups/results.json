@@ -20512,5 +20512,1105 @@
    ]
   ],
   "wave": 2
+ },
+ "91f22382-0dfc-5fa6-9fdd-5c4865e82afb": {
+  "title": "A Tale of Two Cities",
+  "pass": true,
+  "clean": true,
+  "scores": {
+   "P1": 4,
+   "P2": 4,
+   "P3": 4,
+   "P4": 4,
+   "P5": 4,
+   "W1": 5,
+   "W2": 5,
+   "W3": 4,
+   "W4": 5,
+   "W5": 5
+  },
+  "faults": [
+   [
+    3,
+    "P1",
+    "the golden hairs in the rag, the heart of the words, can't be seen"
+   ],
+   [
+    2,
+    "P2",
+    "two separate tables and a man between them, the eye wanders a little"
+   ],
+   [
+    1,
+    "P3",
+    "Mr Lorry is as high as the coach behind him"
+   ],
+   [
+    1,
+    "P4",
+    "clear road under a moon, the book has thick mist on a muddy hill"
+   ],
+   [
+    1,
+    "P5",
+    "the rider's felt hat and short coat are of a later time"
+   ],
+   [
+    2,
+    "W3",
+    "'the stranger' is Mr Lorry, you need a moment"
+   ]
+  ],
+  "wave": 3
+ },
+ "fa87466a-1e8a-5d7e-a38c-969e08cc99ff": {
+  "title": "Bleak House",
+  "pass": true,
+  "clean": true,
+  "scores": {
+   "P1": 4,
+   "P2": 4,
+   "P3": 4,
+   "P4": 4,
+   "P5": 4,
+   "W1": 5,
+   "W2": 5,
+   "W3": 5,
+   "W4": 5,
+   "W5": 4
+  },
+  "faults": [
+   [
+    3,
+    "P1",
+    "he holds the broom upright on the ground and doesn't point with it"
+   ],
+   [
+    1,
+    "P2",
+    "the boy stands in front of Esther's skirt, a little crowded on that side"
+   ],
+   [
+    1,
+    "P3",
+    "Esther on her knees is about as high as somebody standing"
+   ],
+   [
+    3,
+    "P4",
+    "they stand inside the graveyard, in the book they look in through the gate"
+   ],
+   [
+    3,
+    "P5",
+    "the lady's face is a dark patch, as asked for, but her pose is hard to make out"
+   ],
+   [
+    2,
+    "W5",
+    "from Esther to another house with other people, only the lawsuit ties them"
+   ]
+  ],
+  "wave": 3
+ },
+ "2f518f63-2803-546c-92d6-8e71e90cd63e": {
+  "title": "Nicholas Nickleby",
+  "pass": true,
+  "clean": true,
+  "scores": {
+   "P1": 4,
+   "P2": 4,
+   "P3": 4,
+   "P4": 4,
+   "P5": 4,
+   "W1": 5,
+   "W2": 5,
+   "W3": 4,
+   "W4": 5,
+   "W5": 4
+  },
+  "faults": [
+   [
+    2,
+    "P1",
+    "she stirs a small pan on a stove and the one boy waits beside it; no big spoon goes to a mouth, so it could be plain cooking"
+   ],
+   [
+    1,
+    "P2",
+    "a small horse and cart stand right behind Newman and show on both sides of his coat"
+   ],
+   [
+    2,
+    "P3",
+    "the pan is as high as the boy's head, he couldn't be fed from it as he stands"
+   ],
+   [
+    2,
+    "P4",
+    "a poor bedroom; in the book it is the schoolroom, with a basin on a desk (ch. 8)"
+   ],
+   [
+    3,
+    "P5",
+    "the girl holds her arm in front of her face, so you hardly see her"
+   ],
+   [
+    3,
+    "W3",
+    "'Then he leaves': he was last named two sentences back, and it doesn't say why he goes"
+   ],
+   [
+    3,
+    "W5",
+    "from watching at the school to 'Then he leaves' is a small jump"
+   ]
+  ],
+  "wave": 3
+ },
+ "7901a0e3-0a4b-5e63-b9c7-6f9ad9a05dd9": {
+  "title": "The Old Curiosity Shop",
+  "pass": true,
+  "clean": true,
+  "scores": {
+   "P1": 4,
+   "P2": 4,
+   "P3": 4,
+   "P4": 4,
+   "P5": 4,
+   "W1": 5,
+   "W2": 5,
+   "W3": 4,
+   "W4": 5,
+   "W5": 5
+  },
+  "faults": [
+   [
+    3,
+    "P1",
+    "her grandfather is named and nowhere to be seen, in none of the three"
+   ],
+   [
+    1,
+    "P2",
+    "the clocks take most of the attention"
+   ],
+   [
+    3,
+    "P3",
+    "the kneeling man is very big next to Nell"
+   ],
+   [
+    1,
+    "P4",
+    "a clockmaker's shop, near enough to a curiosity shop"
+   ],
+   [
+    2,
+    "P5",
+    "Quilp seems to laugh rather than snore"
+   ],
+   [
+    2,
+    "W3",
+    "'to Quilp that Quilp takes over' stumbles a little"
+   ]
+  ],
+  "wave": 3
+ },
+ "d7e925f1-7a09-515b-b2b7-0290405caba9": {
+  "title": "Pickwick Papers",
+  "pass": true,
+  "clean": true,
+  "scores": {
+   "P1": 4,
+   "P2": 4,
+   "P3": 4,
+   "P4": 4,
+   "P5": 4,
+   "W1": 5,
+   "W2": 5,
+   "W3": 5,
+   "W4": 5,
+   "W5": 5
+  },
+  "faults": [
+   [
+    3,
+    "P1",
+    "The lady holds the brush out at arm's length and doesn't brush her hair, and the candle of the words isn't there. A candle on the floor or beside her would help."
+   ],
+   [
+    2,
+    "P1",
+    "The boy hits the air a good way off."
+   ],
+   [
+    1,
+    "P2",
+    "The soldier's sword runs into the top of Mr Pickwick's head."
+   ],
+   [
+    1,
+    "P4",
+    "A farmyard with hens and a pond where the book has the open ground at Chatham."
+   ],
+   [
+    1,
+    "P5",
+    "Redcoats with wigs and three-cornered hats are some fifty years too old for this book."
+   ]
+  ],
+  "wave": 3
+ },
+ "83e8d2a6-cf6d-57ce-bc1e-fabe0dc91319": {
+  "title": "Our Mutual Friend",
+  "pass": true,
+  "clean": true,
+  "scores": {
+   "P1": 4,
+   "P2": 4,
+   "P3": 4,
+   "P4": 4,
+   "P5": 4,
+   "W1": 5,
+   "W2": 5,
+   "W3": 5,
+   "W4": 5,
+   "W5": 5
+  },
+  "faults": [
+   [
+    1,
+    "P1",
+    "In the book Lizzie rows and her father looks out over the water; here he rows and they look at each other. The app can only draw the man rowing, and the words don't say who rows."
+   ],
+   [
+    1,
+    "P3",
+    "The boat seems to rest on the edge of the quay."
+   ],
+   [
+    3,
+    "P1",
+    "Jenny's doll can't be seen, and the two sit far apart. In the book they bend over one book."
+   ],
+   [
+    3,
+    "P5",
+    "Lizzie has her hair in a bun here and loose under a scarf in opening 1."
+   ]
+  ],
+  "wave": 3
+ },
+ "c4766b70-fe47-5fdb-a8cb-5b1c1ac1ceb7": {
+  "title": "Little Dorrit",
+  "pass": true,
+  "clean": true,
+  "scores": {
+   "P1": 4,
+   "P2": 4,
+   "P3": 4,
+   "P4": 4,
+   "P5": 4,
+   "W1": 5,
+   "W2": 5,
+   "W3": 5,
+   "W4": 5,
+   "W5": 5
+  },
+  "faults": [
+   [
+    3,
+    "P1",
+    "Amy lies flat on the bare floor in the middle of the church"
+   ],
+   [
+    3,
+    "P2",
+    "the old man's legs are behind a pew and Amy is a narrow strip"
+   ],
+   [
+    3,
+    "P3",
+    "Amy lies stiff as a plank, and the book stands up by itself"
+   ],
+   [
+    1,
+    "P4",
+    "a dungeon with a rat, the Marshalsea was rooms round a yard"
+   ],
+   [
+    3,
+    "P5",
+    "the sexton wears a nightcap"
+   ]
+  ],
+  "wave": 3
+ },
+ "ee338a05-7b49-5ef0-a72b-f25142d6cf89": {
+  "title": "Hard Times",
+  "pass": true,
+  "clean": true,
+  "scores": {
+   "P1": 4,
+   "P2": 4,
+   "P3": 4,
+   "P4": 4,
+   "P5": 5,
+   "W1": 5,
+   "W2": 5,
+   "W3": 5,
+   "W4": 5,
+   "W5": 5
+  },
+  "faults": [
+   [
+    2,
+    "P1",
+    "they stand in front of the fence and don't peep"
+   ],
+   [
+    2,
+    "P2",
+    "Tom is in front of the tent and the signpost"
+   ],
+   [
+    2,
+    "P3",
+    "the circus is a small tent close behind Tom"
+   ],
+   [
+    3,
+    "P4",
+    "an empty works yard for the streets of the town"
+   ]
+  ],
+  "wave": 3
+ },
+ "5e98c0ba-3d63-5b75-8ddc-702442dc553b": {
+  "title": "Don Quixote",
+  "pass": true,
+  "clean": true,
+  "scores": {
+   "P1": 4,
+   "P2": 4,
+   "P3": 4,
+   "P4": 5,
+   "P5": 4,
+   "W1": 5,
+   "W2": 5,
+   "W3": 5,
+   "W4": 5,
+   "W5": 5
+  },
+  "faults": [
+   [
+    2,
+    "P1",
+    "he holds his lance upright and the horse walks, no gallop"
+   ],
+   [
+    2,
+    "P2",
+    "Sancho's donkey is half in front of Rocinante"
+   ],
+   [
+    1,
+    "P3",
+    "the helmet lies on the rug and the shield leans on nothing"
+   ],
+   [
+    2,
+    "P5",
+    "his armour looks like a grey shirt"
+   ]
+  ],
+  "wave": 3
+ },
+ "4fed8b37-beb0-58df-9394-0ab4f19242c3": {
+  "title": "The Last of the Mohicans",
+  "pass": true,
+  "clean": true,
+  "scores": {
+   "P1": 4,
+   "P2": 4,
+   "P3": 4,
+   "P4": 4,
+   "P5": 4,
+   "W1": 5,
+   "W2": 5,
+   "W3": 4,
+   "W4": 4,
+   "W5": 5
+  },
+  "faults": [
+   [
+    3,
+    "P1",
+    "no shots and no fort to be seen, a watchtower stands for it"
+   ],
+   [
+    1,
+    "P2",
+    "Alice is small and at the edge"
+   ],
+   [
+    3,
+    "P3",
+    "the soldiers are pressed close together behind him"
+   ],
+   [
+    3,
+    "P4",
+    "a bright sun, and hardly any mist"
+   ],
+   [
+    1,
+    "P5",
+    "Alice looks like a child from far off"
+   ],
+   [
+    3,
+    "W3",
+    "'the fort' and 'he' are clear only with the first opening in mind"
+   ],
+   [
+    1,
+    "W4",
+    "a guide with a short way could be another book"
+   ]
+  ],
+  "wave": 3
+ },
+ "8635cacf-0998-50b4-b970-98888cf5a993": {
+  "title": "Three Men in a Boat",
+  "pass": true,
+  "clean": true,
+  "scores": {
+   "P1": 5,
+   "P2": 4,
+   "P3": 4,
+   "P4": 4,
+   "P5": 4,
+   "W1": 5,
+   "W2": 5,
+   "W3": 5,
+   "W4": 5,
+   "W5": 4
+  },
+  "faults": [
+   [
+    2,
+    "P2",
+    "the passenger leaves behind a chair and suitcases"
+   ],
+   [
+    2,
+    "P3",
+    "an armchair in the middle of the carriage"
+   ],
+   [
+    1,
+    "P4",
+    "a skull on a stool in the reading room"
+   ],
+   [
+    3,
+    "P5",
+    "Montmorency is a fox terrier, this is a lean grey dog"
+   ],
+   [
+    2,
+    "W5",
+    "the illnesses are dropped, nothing says that they are why they go"
+   ]
+  ],
+  "wave": 3
+ },
+ "f34261a2-9873-5a4e-a39a-c6e0c52a0298": {
+  "title": "Heidi",
+  "pass": true,
+  "clean": true,
+  "scores": {
+   "P1": 4,
+   "P2": 4,
+   "P3": 4,
+   "P4": 4,
+   "P5": 5,
+   "W1": 5,
+   "W2": 5,
+   "W3": 5,
+   "W4": 5,
+   "W5": 4
+  },
+  "faults": [
+   [
+    2,
+    "P1",
+    "the grandfather swings his hammer in the air, well in front of the shutters"
+   ],
+   [
+    3,
+    "P2",
+    "the housekeeper passes right behind Heidi, a little crowded there"
+   ],
+   [
+    2,
+    "P3",
+    "he is nearly as high as the eaves of the hut"
+   ],
+   [
+    3,
+    "P4",
+    "a parlour with the dinner on a side table, no dining-room"
+   ],
+   [
+    2,
+    "W5",
+    "'lives with her grandfather' is also how The Old Curiosity Shop starts"
+   ]
+  ],
+  "wave": 3
+ },
+ "ae9a88cd-b724-55a2-bbd8-0a3568c03063": {
+  "title": "Mansfield Park",
+  "pass": true,
+  "clean": true,
+  "scores": {
+   "P1": 4,
+   "P2": 4,
+   "P3": 4,
+   "P4": 4,
+   "P5": 4,
+   "W1": 5,
+   "W2": 5,
+   "W3": 4,
+   "W4": 5,
+   "W5": 5
+  },
+  "faults": [
+   [
+    2,
+    "P1",
+    "they walk away in front of the gate, you don't see them slip round it"
+   ],
+   [
+    1,
+    "P2",
+    "Edmund stands close behind her chair, half against the bookcase"
+   ],
+   [
+    3,
+    "P3",
+    "a castle door and a loose stage curtain stand in the middle of the room"
+   ],
+   [
+    3,
+    "P4",
+    "a library, the book has a billiard room made into a theatre"
+   ],
+   [
+    2,
+    "P5",
+    "at eighteen she has the same long loose hair as at ten"
+   ],
+   [
+    2,
+    "W3",
+    "four names and 'they' without saying who, you have to pay attention"
+   ]
+  ],
+  "wave": 3
+ },
+ "f4689cf6-4e9a-575b-8fb2-f62c078c19ca": {
+  "title": "Persuasion",
+  "pass": true,
+  "clean": true,
+  "scores": {
+   "P1": 4,
+   "P2": 4,
+   "P3": 4,
+   "P4": 4,
+   "P5": 4,
+   "W1": 5,
+   "W2": 5,
+   "W3": 4,
+   "W4": 4,
+   "W5": 5
+  },
+  "faults": [
+   [
+    2,
+    "P1",
+    "he leads her by the hand towards the carriage, she isn't being helped up into it yet"
+   ],
+   [
+    1,
+    "P2",
+    "he dances half behind his partner, both with their arms flung out"
+   ],
+   [
+    2,
+    "P3",
+    "the horse is a pony and the carriage is on the small side for the people in it; it agrees with the two further back now"
+   ],
+   [
+    2,
+    "P4",
+    "bright green with flowers; in the book it is a November day (ch. 10)"
+   ],
+   [
+    3,
+    "P4",
+    "a flat beach; in the book they meet at the steps that go up from it"
+   ],
+   [
+    2,
+    "P5",
+    "his sister is 38 in the book, here she is a grey old lady in a jacket and tie"
+   ],
+   [
+    2,
+    "W3",
+    "begins with 'he', who was named in the opening before"
+   ],
+   [
+    1,
+    "W4",
+    "a dance with an old love could be another book, the piano saves it"
+   ]
+  ],
+  "wave": 3
+ },
+ "b2c76dc4-4652-57e0-b945-2d2a7a17ebf5": {
+  "title": "Gulliver's Travels",
+  "pass": true,
+  "clean": true,
+  "scores": {
+   "P1": 4,
+   "P2": 4,
+   "P3": 4,
+   "P4": 4,
+   "P5": 4,
+   "W1": 5,
+   "W2": 5,
+   "W3": 5,
+   "W4": 5,
+   "W5": 5
+  },
+  "faults": [
+   [
+    3,
+    "P1",
+    "he stands in the open between two clumps of wheat and isn't hidden"
+   ],
+   [
+    3,
+    "P2",
+    "he is tiny and at the back, you find him second"
+   ],
+   [
+    1,
+    "P3",
+    "he is only as high as the houses, and the cat on the wall is as big as their doors"
+   ],
+   [
+    3,
+    "P4",
+    "a lawn on a cliff for a field of corn"
+   ],
+   [
+    3,
+    "P5",
+    "Gulliver is too small to know him by more than his red waistcoat"
+   ]
+  ],
+  "wave": 3
+ },
+ "095b3916-221b-575c-901e-15577bf294fd": {
+  "title": "Robinson Crusoe",
+  "pass": true,
+  "clean": true,
+  "scores": {
+   "P1": 5,
+   "P2": 4,
+   "P3": 4,
+   "P4": 5,
+   "P5": 4,
+   "W1": 5,
+   "W2": 5,
+   "W3": 5,
+   "W4": 5,
+   "W5": 4
+  },
+  "faults": [
+   [
+    2,
+    "P2",
+    "raft, palms, wreck and saw lie close behind each other"
+   ],
+   [
+    2,
+    "P3",
+    "the barrel comes up to his chest, and the saw stands in the sand by itself"
+   ],
+   [
+    1,
+    "P5",
+    "a full beard on the very first night"
+   ],
+   [
+    3,
+    "W5",
+    "the same beach as the second, only at another hour"
+   ]
+  ],
+  "wave": 3
+ },
+ "3367e3ed-375d-54d7-b493-4c7609242ca4": {
+  "title": "Just So Stories",
+  "pass": true,
+  "clean": true,
+  "scores": {
+   "P1": 4,
+   "P2": 5,
+   "P3": 4,
+   "P4": 5,
+   "P5": 4,
+   "W1": 5,
+   "W2": 4,
+   "W3": 5,
+   "W4": 5,
+   "W5": 4
+  },
+  "faults": [
+   [
+    1,
+    "P1",
+    "he sits with his feet on the raft; no toes in the water"
+   ],
+   [
+    1,
+    "P3",
+    "the small fish lies on top of the water, a little above it, with its shadow beside it"
+   ],
+   [
+    1,
+    "P5",
+    "long grey trousers and a striped shirt; the shipwrecked sailor in the book has only canvas breeches and braces"
+   ],
+   [
+    3,
+    "P1",
+    "the crocodile lies apart from the elephant; the pulling itself isn't seen, only the long trunk afterwards"
+   ],
+   [
+    3,
+    "W2",
+    "the hump and the trunk are how those two stories come out; everybody knows it and it is what the book is about, so no more than a small thing"
+   ],
+   [
+    3,
+    "W5",
+    "three separate stories, as the book is; the only thread is how animals became what they are"
+   ]
+  ],
+  "wave": 3
+ },
+ "a21f4c7e-af06-589e-bf03-f8fb563c1504": {
+  "title": "Captains Courageous",
+  "pass": true,
+  "clean": true,
+  "scores": {
+   "P1": 4,
+   "P2": 4,
+   "P3": 4,
+   "P4": 4,
+   "P5": 4,
+   "W1": 5,
+   "W2": 5,
+   "W3": 5,
+   "W4": 5,
+   "W5": 5
+  },
+  "faults": [
+   [
+    1,
+    "P1",
+    "no cigar: the German holds out an empty hand, from the other side of the room"
+   ],
+   [
+    2,
+    "P1",
+    "Harvey sleeps on a wave, nobody hauls him in yet"
+   ],
+   [
+    1,
+    "P2",
+    "the two are far apart with an empty carpet between them"
+   ],
+   [
+    2,
+    "P3",
+    "Harvey lies on top of the water"
+   ],
+   [
+    2,
+    "P4",
+    "the sun is out in the fog"
+   ],
+   [
+    3,
+    "P5",
+    "Dan is in the picture and not in the words"
+   ]
+  ],
+  "wave": 3
+ },
+ "a7e53832-b5a9-5866-9d3b-cca8b1113b94": {
+  "title": "The Second Jungle Book",
+  "pass": true,
+  "clean": true,
+  "scores": {
+   "P1": 4,
+   "P2": 4,
+   "P3": 4,
+   "P4": 4,
+   "P5": 5,
+   "W1": 5,
+   "W2": 5,
+   "W3": 4,
+   "W4": 5,
+   "W5": 4
+  },
+  "faults": [
+   [
+    1,
+    "P1",
+    "nobody is drinking"
+   ],
+   [
+    1,
+    "P2",
+    "the deer is nearly lost between elephant and tiger"
+   ],
+   [
+    2,
+    "P3",
+    "bear and stag stand among the houses, which are too small for them"
+   ],
+   [
+    1,
+    "P4",
+    "the river is full, not nearly dry"
+   ],
+   [
+    3,
+    "W3",
+    "'the villagers': which ones? The village just before this was another one, in the mountains"
+   ],
+   [
+    3,
+    "W5",
+    "three separate stories, as in the book, but nothing says so"
+   ]
+  ],
+  "wave": 3
+ },
+ "07333a33-4f54-5ed3-9906-76c839d46508": {
+  "title": "Rob Roy",
+  "pass": true,
+  "clean": true,
+  "scores": {
+   "P1": 4,
+   "P2": 4,
+   "P3": 4,
+   "P4": 4,
+   "P5": 4,
+   "W1": 5,
+   "W2": 5,
+   "W3": 4,
+   "W4": 5,
+   "W5": 5
+  },
+  "faults": [
+   [
+    1,
+    "P1",
+    "the father has the paper, but no book it fell from"
+   ],
+   [
+    1,
+    "P2",
+    "the father is in front with his back to Owen"
+   ],
+   [
+    2,
+    "P3",
+    "fox and hound are nearly at the horses' feet"
+   ],
+   [
+    3,
+    "P4",
+    "an open river bank, the book has the old bridge in a town"
+   ],
+   [
+    3,
+    "P5",
+    "the stranger's face and red beard are plain to see, he should stay a riddle"
+   ],
+   [
+    1,
+    "W3",
+    "'should have noted prices' takes a moment"
+   ]
+  ],
+  "wave": 3
+ },
+ "82ab4ace-11e9-5093-a13d-7c1e2b0fe6f1": {
+  "title": "Inferno",
+  "pass": true,
+  "clean": true,
+  "scores": {
+   "P1": 4,
+   "P2": 4,
+   "P3": 4,
+   "P4": 4,
+   "P5": 5,
+   "W1": 5,
+   "W2": 5,
+   "W3": 5,
+   "W4": 5,
+   "W5": 5
+  },
+  "faults": [
+   [
+    3,
+    "P1",
+    "the tree doesn't bleed, and Dante doesn't touch it"
+   ],
+   [
+    2,
+    "P2",
+    "the angel is small and at the edge, and the wand hardly shows"
+   ],
+   [
+    2,
+    "P3",
+    "Virgil's feet are behind a stone"
+   ],
+   [
+    1,
+    "P4",
+    "a fairy-tale castle with flags and a fair tent, and one ring of walls"
+   ]
+  ],
+  "wave": 3
+ },
+ "fef33a21-9baa-568f-aa89-281af2b1c6e3": {
+  "title": "Doctor Zhivago",
+  "pass": true,
+  "clean": true,
+  "scores": {
+   "P1": 4,
+   "P2": 4,
+   "P3": 4,
+   "P4": 4,
+   "P5": 4,
+   "W1": 5,
+   "W2": 5,
+   "W3": 4,
+   "W4": 5,
+   "W5": 5
+  },
+  "faults": [
+   [
+    1,
+    "P1",
+    "he sits on a stone beside the path, not on top of the grave"
+   ],
+   [
+    2,
+    "P2",
+    "the pistol is in front of the fire and hard to see"
+   ],
+   [
+    2,
+    "P3",
+    "she aims past his chest from two steps away"
+   ],
+   [
+    1,
+    "P4",
+    "sun-green grass, the book has a cold, wet autumn day"
+   ],
+   [
+    1,
+    "P5",
+    "the mourners look as if they come from the Middle Ages"
+   ],
+   [
+    2,
+    "W3",
+    "'who seduced her, and missed' makes you stop for a moment"
+   ]
+  ],
+  "wave": 3
+ },
+ "6f6a0f17-71ef-5441-88fd-1ff82dba7633": {
+  "title": "Notes from Underground and The Double",
+  "pass": true,
+  "clean": true,
+  "scores": {
+   "P1": 4,
+   "P2": 4,
+   "P3": 4,
+   "P4": 4,
+   "P5": 5,
+   "W1": 4,
+   "W2": 4,
+   "W3": 5,
+   "W4": 5,
+   "W5": 4
+  },
+  "faults": [
+   [
+    2,
+    "P1",
+    "only one of the two has wine; the table between them is empty"
+   ],
+   [
+    2,
+    "P2",
+    "the clerk walks half behind the chair of the man in front"
+   ],
+   [
+    3,
+    "P3",
+    "a dustbin of a later time on the corner"
+   ],
+   [
+    1,
+    "P4",
+    "a narrow old street with washing hung across; the book has the Nevsky, the grandest street of the town"
+   ],
+   [
+    3,
+    "W1",
+    "small: at the first meeting he sees only that the man is dressed like him; the face he knows for certain at the end of the same chapter"
+   ],
+   [
+    2,
+    "W2",
+    "the dinner is in the middle of the first of the two novels; nothing is said of what comes after it"
+   ],
+   [
+    3,
+    "W5",
+    "another story and another clerk, as the book is; it is said clearly"
+   ]
+  ],
+  "wave": 3
  }
 }

@@ -54,31 +54,31 @@ the descriptions of its books are there and all of the wave before has passed [t
 
 ## Wave 3: the great classics
 
-23 books.
+23 books. In the app since 28 December 2026, every one with nothing under a 4 from the last reader.
 
-- [ ] A Tale of Two Cities
-- [ ] Bleak House
-- [ ] Nicholas Nickleby
-- [ ] The Old Curiosity Shop
-- [ ] Pickwick Papers
-- [ ] Our Mutual Friend
-- [ ] Little Dorrit
-- [ ] Hard Times
-- [ ] Mansfield Park
-- [ ] Persuasion
-- [ ] Gulliver's Travels
-- [ ] Robinson Crusoe
-- [ ] Don Quixote
-- [ ] The Last of the Mohicans
-- [ ] Three Men in a Boat
-- [ ] Heidi
-- [ ] Just So Stories
-- [ ] Captains Courageous
-- [ ] The Second Jungle Book
-- [ ] Rob Roy
-- [ ] Inferno
-- [ ] Doctor Zhivago
-- [ ] Notes from Underground and The Double
+- [x] A Tale of Two Cities
+- [x] Bleak House
+- [x] Nicholas Nickleby
+- [x] The Old Curiosity Shop
+- [x] Pickwick Papers
+- [x] Our Mutual Friend
+- [x] Little Dorrit
+- [x] Hard Times
+- [x] Mansfield Park
+- [x] Persuasion
+- [x] Gulliver's Travels
+- [x] Robinson Crusoe
+- [x] Don Quixote
+- [x] The Last of the Mohicans
+- [x] Three Men in a Boat
+- [x] Heidi
+- [x] Just So Stories
+- [x] Captains Courageous
+- [x] The Second Jungle Book
+- [x] Rob Roy
+- [x] Inferno
+- [x] Doctor Zhivago
+- [x] Notes from Underground and The Double
 
 ## Wave 4: loved novels of the last hundred years
 

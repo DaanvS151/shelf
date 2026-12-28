@@ -1,0 +1,290 @@
+[
+ {
+  "key": "91f22382-0dfc-5fa6-9fdd-5c4865e82afb",
+  "P1": 3,
+  "P2": 4,
+  "P3": 4,
+  "P4": 3,
+  "P5": 4,
+  "W1": 3,
+  "W2": 5,
+  "W3": 5,
+  "W4": 5,
+  "W5": 5,
+  "faults": [
+   {
+    "opening": 2,
+    "line": "P1",
+    "what": "The cask stands upright and whole, with its tap, and there is no wine on the stones. The words are about a cask that fell and split and people scooping wine off the ground. A split cask is not in the lists, so another moment or other words are needed, for instance the wine-shop with Madame Defarge."
+   },
+   {
+    "opening": 2,
+    "line": "P4",
+    "what": "The words say the street is very poor. The picture is a smart boulevard with iron balconies, a red and white awning, clipped trees and an advertising column. In the book it is a narrow, stinking street."
+   },
+   {
+    "opening": 3,
+    "line": "W1",
+    "what": "\"A few golden hairs\" is wrong. Book 1 ch. 6: \"not more than one or two long golden hairs\". Say \"one or two long golden hairs\"."
+   },
+   {
+    "opening": 1,
+    "line": "P4",
+    "what": "\"Up out of the fog\", but moon, hills and coach are quite clear. Small, but the words lean on the fog."
+   },
+   {
+    "opening": 3,
+    "line": "P5",
+    "what": "The father has a white beard and yellow rags as in the book, but at this size the beard is lost and the long pale hair and short yellow dress look like an old woman. Small."
+   }
+  ],
+  "looked_up": true
+ },
+ {
+  "key": "fa87466a-1e8a-5d7e-a38c-969e08cc99ff",
+  "P1": 3,
+  "P2": 4,
+  "P3": 4,
+  "P4": 4,
+  "P5": 5,
+  "W1": 3,
+  "W2": 5,
+  "W3": 5,
+  "W4": 5,
+  "W5": 4,
+  "faults": [
+   {
+    "opening": 1,
+    "line": "W1",
+    "what": "\"So busy writing letters that she doesn't look up when her little boy falls\" does not happen. Ch. 4: he falls as the visitors come into the room, and she receives them \"with perfect equanimity\" and comes forward to greet them. Afterwards she dictates and her eldest daughter does the writing. Right would be: her face doesn't change when he falls down a whole flight of stairs, because she thinks only of Africa."
+   },
+   {
+    "opening": 1,
+    "line": "P1",
+    "what": "No stairs and no fall, only a boy with a bandage who stands and cries. Esther stretches her arm over his head to the books on the desk, as if she fetches one, and pays him no attention."
+   },
+   {
+    "opening": 3,
+    "line": "P1",
+    "what": "The broom stands on the ground, Jo doesn't point with it. The lady with her hands up is as in the book. Small."
+   }
+  ],
+  "looked_up": true
+ },
+ {
+  "key": "2f518f63-2803-546c-92d6-8e71e90cd63e",
+  "P1": 4,
+  "P2": 4,
+  "P3": 3,
+  "P4": 4,
+  "P5": 4,
+  "W1": 5,
+  "W2": 5,
+  "W3": 5,
+  "W4": 5,
+  "W5": 5,
+  "faults": [
+   {
+    "opening": 1,
+    "line": "P3",
+    "what": "Newman Noggs is a giant beside the coach: its roof comes to his waist, the horse too, and the coachman is half his size. A coach roof is above a man's head. In the book he pulls at Nicholas's leg and pushes the letter up to him; here he holds it level with Nicholas's face."
+   },
+   {
+    "opening": 2,
+    "line": "P3",
+    "what": "The spoon is as tall as Mrs Squeers. The book jokes about a gigantic one, so this is small."
+   },
+   {
+    "opening": 2,
+    "line": "P4",
+    "what": "In the book (ch. 8) this is in the schoolroom, at a desk. The dormitory suits the mood, but the teddy bear does not belong in this school. Small."
+   },
+   {
+    "opening": 2,
+    "line": "P5",
+    "what": "Mrs Squeers is large and bony in the book. Here she is a rosy blonde. Small."
+   }
+  ],
+  "looked_up": true
+ },
+ {
+  "key": "7901a0e3-0a4b-5e63-b9c7-6f9ad9a05dd9",
+  "P1": 4,
+  "P2": 5,
+  "P3": 4,
+  "P4": 4,
+  "P5": 3,
+  "W1": 3,
+  "W2": 5,
+  "W3": 5,
+  "W4": 5,
+  "W5": 5,
+  "faults": [
+   {
+    "opening": 3,
+    "line": "W1",
+    "what": "\"A showman mending his puppets\" is wrong. Ch. 16: \"They were two men\", Codlin and Short, and both are mending. Say \"two showmen mending their puppets\" and put the second man in the picture (the grandfather can stand at the back)."
+   },
+   {
+    "opening": 2,
+    "line": "P5",
+    "what": "Quilp is a pleasant clean-shaven young man of ordinary size, bigger than Nell. In the book he is a dwarf with a very large head, a rough stubbly beard and an ugly face. Nobody who knows the book would recognise him."
+   },
+   {
+    "opening": 2,
+    "line": "P1",
+    "what": "His mouth is shut, where the words say it is wide open. Small."
+   },
+   {
+    "opening": 1,
+    "line": "P4",
+    "what": "The first thing one sees is a wall of ten clocks: a clockmaker's, not a shop of curiosities. The lists have nothing much nearer, so small; \"attic\" could be tried."
+   },
+   {
+    "opening": 3,
+    "line": "P1",
+    "what": "The puppet man sits with empty hands and mends nothing. Small."
+   }
+  ],
+  "looked_up": true
+ },
+ {
+  "key": "d7e925f1-7a09-515b-b2b7-0290405caba9",
+  "P1": 4,
+  "P2": 4,
+  "P3": 4,
+  "P4": 4,
+  "P5": 4,
+  "W1": 5,
+  "W2": 5,
+  "W3": 5,
+  "W4": 5,
+  "W5": 5,
+  "faults": [
+   {
+    "opening": 3,
+    "line": "P1",
+    "what": "The lady holds the brush out at arm's length and doesn't brush her hair, and the candle of the words isn't there. A candle on the floor or beside her would help."
+   },
+   {
+    "opening": 2,
+    "line": "P1",
+    "what": "The boy hits the air a good way off."
+   },
+   {
+    "opening": 1,
+    "line": "P2",
+    "what": "The soldier's sword runs into the top of Mr Pickwick's head."
+   },
+   {
+    "opening": 1,
+    "line": "P4",
+    "what": "A farmyard with hens and a pond where the book has the open ground at Chatham."
+   },
+   {
+    "opening": 1,
+    "line": "P5",
+    "what": "Redcoats with wigs and three-cornered hats are some fifty years too old for this book."
+   }
+  ],
+  "looked_up": true
+ },
+ {
+  "key": "83e8d2a6-cf6d-57ce-bc1e-fabe0dc91319",
+  "P1": 4,
+  "P2": 4,
+  "P3": 4,
+  "P4": 4,
+  "P5": 4,
+  "W1": 5,
+  "W2": 5,
+  "W3": 5,
+  "W4": 5,
+  "W5": 5,
+  "faults": [
+   {
+    "opening": 1,
+    "line": "P1",
+    "what": "In the book Lizzie rows and her father looks out over the water; here he rows and they look at each other. The app can only draw the man rowing, and the words don't say who rows."
+   },
+   {
+    "opening": 1,
+    "line": "P3",
+    "what": "The boat seems to rest on the edge of the quay."
+   },
+   {
+    "opening": 3,
+    "line": "P1",
+    "what": "Jenny's doll can't be seen, and the two sit far apart. In the book they bend over one book."
+   },
+   {
+    "opening": 3,
+    "line": "P5",
+    "what": "Lizzie has her hair in a bun here and loose under a scarf in opening 1."
+   }
+  ],
+  "looked_up": true
+ },
+ {
+  "key": "c4766b70-fe47-5fdb-a8cb-5b1c1ac1ceb7",
+  "P1": 4,
+  "P2": 4,
+  "P3": 3,
+  "P4": 4,
+  "P5": 5,
+  "W1": 5,
+  "W2": 5,
+  "W3": 5,
+  "W4": 5,
+  "W5": 5,
+  "faults": [
+   {
+    "opening": 1,
+    "line": "P3",
+    "what": "A big loaf lies on the stone floor in front of Amy's feet, not far from the rat. Take it away, or let her hold it."
+   },
+   {
+    "opening": 1,
+    "line": "P1",
+    "what": "She brings a teapot, not the dinner that the words are about. In the book (ch. 8) it is meat. Small."
+   },
+   {
+    "opening": 1,
+    "line": "P4",
+    "what": "A dungeon with chains, tally marks and a rat. In the book he has a room with a curtain, a carpet and a fire. \"Prison\" is the only place that says prison, so small."
+   },
+   {
+    "opening": 3,
+    "line": "P4",
+    "what": "In the book they sleep in the vestry before the fire, on cushions. Small."
+   }
+  ],
+  "looked_up": true
+ },
+ {
+  "key": "ee338a05-7b49-5ef0-a72b-f25142d6cf89",
+  "P1": 3,
+  "P2": 4,
+  "P3": 4,
+  "P4": 4,
+  "P5": 5,
+  "W1": 5,
+  "W2": 5,
+  "W3": 5,
+  "W4": 5,
+  "W5": 5,
+  "faults": [
+   {
+    "opening": 2,
+    "line": "P1",
+    "what": "Nobody peeps. Louisa stands a step away from the fence with an arm out and no eye to a hole. Tom lies with his back to the fence and the tent and looks at her skirt. Turn Tom to the fence and put Louisa close against it with her face to the boards."
+   },
+   {
+    "opening": 2,
+    "line": "P4",
+    "what": "They are inside the ring, before the front of the tent with balloons and stalls, where the words say at the back. Small."
+   }
+  ],
+  "looked_up": true
+ }
+]
