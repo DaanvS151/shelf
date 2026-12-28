@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { quatOf } from './turn';
 import { LONGEST, OPENS, over, pathOf, sample, timeFor, waves, type Leaving } from './flight';
 
 const leaving = (n: number, more: Partial<Leaving> = {}): Leaving => ({
@@ -19,23 +20,33 @@ describe('the flight', () => {
       if (all[n].from) sample(path, 0).p.forEach((v, i) => expect(v).toBeCloseTo(all[n].from!.p[i], 4));
       const end = sample(path, LONGEST + 1);
       end.p.forEach((v, i) => expect(v).toBeCloseTo(all[n].to.p[i], 2));
-      expect(Math.cos(end.e[0] - all[n].to.e[0])).toBeCloseTo(1, 3); // it may have gone right round
-      expect(end).toMatchObject({ out: 1, there: 1 });
+      expect(end.q.angleTo(quatOf(all[n].to.e))).toBeLessThan(0.001);
+      expect(end).toMatchObject({ out: 1, there: 1, open: 0, bend: 0 });
     });
   });
   it('is never over later than it says', () => {
     expect(over(paths)).toBeLessThanOrEqual(LONGEST);
     expect(over(paths)).toBeGreaterThan(2.5);
   });
-  it('has no jumps', () => {
-    for (const path of paths) {
-      let was = sample(path, 0).p;
-      for (let t = 0.01; t < LONGEST; t += 0.01) {
-        const p = [...sample(path, t).p] as typeof was;
-        expect(Math.hypot(p[0] - was[0], p[1] - was[1], p[2] - was[2])).toBeLessThan(0.2);
-        was = p;
+  it('has no jumps: not in where a book is, nor in how it is turned or how far it is open', () => {
+    const step = 1 / 120;
+    for (const path of [...paths, pathOf(leaving(1, { last: 0, fronts: true }), 0.29)]) {
+      let was = sample(path, 0);
+      for (let t = step; t < LONGEST; t += step) {
+        const now = sample(path, t);
+        expect(Math.hypot(...now.p.map((v, i) => v - was.p[i]))).toBeLessThan(0.09);
+        expect(now.q.angleTo(was.q)).toBeLessThan(0.3);
+        expect(Math.abs(now.open - was.open)).toBeLessThan(0.2); // the fastest beat of a thin book is 0.165
+        expect(Math.hypot(now.q.x, now.q.y, now.q.z, now.q.w)).toBeCloseTo(1, 4);
+        was = now;
       }
     }
+  });
+  it('leaves the view free while the new room opens, and is shut before it slides in', () => {
+    const inView = (t: number) => paths.filter((path) => sample(path, t).p[2] < -0.5).length / paths.length;
+    expect(inView(OPENS - 0.9)).toBeGreaterThan(0.7);
+    expect(inView(OPENS + 0.6)).toBeLessThan(0.15);
+    for (const path of paths) expect(sample(path, path.at[7]).open).toBe(0);
   });
   it('puts down the best known one last of all, right before you', () => {
     const last = [0, 1, 2].map((n) => pathOf(leaving(n, { last: n, fronts: true }), 0.45));
@@ -53,7 +64,7 @@ describe('while the room is on its way', () => {
       for (let waited = 0; waited < 6; waited += 0.05) {
         const t = timeFor(path, OPENS, waited, true);
         expect(t).toBeGreaterThanOrEqual(was - 1e-6);
-        expect(t).toBeLessThanOrEqual(Math.max(OPENS, path.at[3]) + 0.01);
+        expect(t).toBeLessThanOrEqual(Math.max(OPENS, path.at[4]) + 0.01);
         was = t;
       }
       // The room is there: on from where it was, without a jump.

@@ -38,7 +38,7 @@ void main() {
   vec3 warm = pow(colour / max(max(colour.r, colour.g), max(colour.b, 0.2)), vec3(0.62));
   // light through the seam between the two doors, and over the floor before them
   float off = abs(vRest.x - seam);
-  float glow = isDoor > 0.5 ? leak * leak * (0.55 * exp(-off * 26.0) + 0.16 * exp(-off * 4.0)) + open_ * 0.5 * exp(-off * 1.6) : 0.0;
+  float glow = isDoor > 0.5 ? leak * leak * (0.55 * exp(-off * 26.0) + 0.16 * exp(-off * 4.0)) + open_ * 0.14 * exp(-off * 2.4) : 0.0;
   if (isDoor < 0.5) {
     float before = max(vRest.z, 0.0);
     float spread = 0.12 + before * 0.75 * max(open_, 0.08) + open_ * wide * 0.5;

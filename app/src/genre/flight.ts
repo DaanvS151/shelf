@@ -1,29 +1,38 @@
 /**
  * How the books get from the shelves of the house to those of a genre's room. Only sums: give it a moment, and it says where
- * a book is.
+ * a book is, how it is turned and how far its covers are open.
+ *
+ * They fly as birds do. A book slides out of its row, opens, and beats its covers; all of them go one way, as a flock:
+ * towards you and past you, over your shoulders. The bookcase opens. Then they come from behind you, into the new room, and
+ * each goes down to its place, shuts, and slides in. So nothing hangs before the new room while that opens.
  *
  * Everything happens before one pair of eyes, so all places are as those see them: metres to the right, up, and (negative)
- * ahead. A book waits its turn, shivers, slides out of its row, is taken along by the stream, passes close by, turns, and
- * goes to its place.
+ * ahead.
  */
+import { Matrix4, Quaternion, Vector3 } from 'three';
 import { chance } from '../twin/arrange';
 import type { Three } from './pack';
-import { clamp, mix, nearest, QUARTER, smooth, TURN, type Pose } from './turn';
+import { clamp, mix, QUARTER, quatOf, smooth, TURN, type Pose } from './turn';
 
-/** One book's way. Knots: 0 in its row, 1 drawn out, 2 to 4 in the stream, 5 before its new place, 6 there. */
+/** One book's way. Knots: 0 in its row, 1 drawn out, 2 in the flock, 3 beside your head, 4 behind you, 5 beside your head again, 6 in the new room, 7 before its place, 8 there. */
 export interface Path {
   at: number[];
   p: Three[];
-  e: Three[];
   /** The speeds at the knots. */
-  vp: Three[];
-  ve: Three[];
-  /** Shows its cover close by. */
-  near: boolean;
+  v: Three[];
+  /** How it is turned in its row, drawn out, before its place, and there. */
+  row: Quaternion;
+  drawn: Quaternion;
+  before: Quaternion;
+  end: Quaternion;
   /** Comes in from the side: it stands in another room of the house. */
   side: boolean;
   land: number;
   heavy: number;
+  /** How it beats: times a second, where it begins, how it leans. */
+  beat: number;
+  phase: number;
+  lean: number;
 }
 
 export interface Leaving {
@@ -35,6 +44,7 @@ export interface Leaving {
   thick: number;
   /** 0 the first to go … 1 the last. */
   turn: number;
+  /** Passes closest by. */
   near: boolean;
   /** It ends with its cover to you. */
   fronts?: boolean;
@@ -42,30 +52,27 @@ export interface Leaving {
   last?: number;
 }
 
-// Seconds. All of it together is what the eye can follow, and no longer.
+// Seconds.
 export const SHIVER = 0.12; // the first one stirs
-const WAVE = 0.86; // from the first that slides out to the last
-const FIRST = 0.36;
-const SLIDE = 0.42;
-const WAY = 1.52;
+const FIRST = 0.42;
+const WAVE = 1.2; // from the first that slides out to the last
+const SLIDE = 0.46;
+const PAST = 1.0; // from its shelf to beside your head
+/** The new room opens then. If it isn't there yet, the flock flies round you until it is. */
+export const OPENS = 2.3;
+const ENTERS = 0.5; // after that the first come from behind you
+const STREAM = 1.45; // and so long after those the last
+const IN = 1.5;
 const SETTLE = 0.42;
-const LAST = 3.78; // the last of all is set down before you
-const APART = 0.19;
-const GENTLY = 0.62;
-/** The new room opens then. If it isn't there yet, the stream goes round until it is. */
-export const OPENS = 1.42;
-export const LONGEST = 4.6;
-/** Whoever has seen it before begins here. */
-export const AGAIN = 2.02;
+const LAST = 6.05; // the last of all is set down before you
+const APART = 0.22;
+const GENTLY = 0.6;
+export const LONGEST = 6.8;
+/** Whoever has seen it before begins here: they come from behind you. */
+export const AGAIN = OPENS + ENTERS - 0.05;
 
-/** The middle of the stream, for a screen as wide as 1 at a distance of 1 (`half`: half of that). Two strands: most come down past you, some go round behind them. */
-const STRANDS: { p: Three[]; round: number }[] = [
-  { p: [[-0.62, 0.6, -2.0], [0.02, 0.02, -0.86], [0.7, -0.62, -1.62]], round: 1 },
-  { p: [[0.8, 0.42, -2.3], [0.28, 0.5, -1.55], [-0.72, 0.1, -1.9]], round: -1 },
-];
-
+const BEHIND = 1.25; // metres: how far from you they fly round
 const DAMP = 5.2; // how soon a book is still that was pushed home
-const LAG = 0.2;
 /** How far the swing of that gets: a thick book swings slower. */
 const swingOf = (heavy: number) => 1.75 * Math.PI * mix(1.1, 0.9, (heavy - 0.5) / 1.5);
 
@@ -76,174 +83,194 @@ const plus = (a: Three, b: Three, k = 1): Three => [a[0] + b[0] * k, a[1] + b[1]
 export function pathOf(book: Leaving, half: number): Path {
   const { id, from, to, near, last } = book;
   const c = (salt: string) => chance(`${id}${salt}`);
+  const s = (salt: string) => 2 * c(salt) - 1;
   const heavy = clamp(book.thick / 0.03, 0.5, 2);
-  const late = last === undefined && c('late') > 0.93 ? 0.28 + 0.3 * c('much') : 0; // a few can't let go
-  const strand = STRANDS[near || c('strand') < 0.62 ? 0 : 1];
-  const leaves = FIRST + WAVE * book.turn + 0.07 * (c('when') - 0.5) + late;
-  const slide = SLIDE * mix(0.85, 1.2, (heavy - 0.5) / 1.5);
-  const way = WAY * mix(0.92, 1.14, c('way')) - late * 0.55;
-  const wide = half / 0.29; // a phone held upright is what the strands were drawn for; a wide screen has more room
-  const spread = mix(1, wide, 0.7);
-  // Its own lane in the stream, that winds round the middle of it.
-  const [round, off] = [TURN * c('round'), near ? 0.05 + 0.09 * c('off') : 0.13 + 0.3 * Math.sqrt(c('off'))];
-  const back = near ? -0.14 * c('back') : -0.35 - 0.8 * c('back');
-  const lane = (n: number): Three => {
-    const [x, y, z] = strand.p[n];
-    const w = round + n * 1.15 * strand.round;
-    const deep = z + back * (n === 1 ? 1 : 0.5);
-    // Drawn for a width: the further away, the wider.
-    return [x * half * -deep * spread * 0.92 + Math.cos(w) * off * (n === 1 && near ? 1.15 : 1), y * -deep * 0.5 + Math.sin(w) * off * 0.9, deep + Math.sin(w + 1) * off * 0.5];
+  // Two wings of one flock: past your left and past your right. Most go one way.
+  const way = c('strand') < 0.62 ? -1 : 1;
+  // Its own place in the flock, that it keeps.
+  const [round, off] = [TURN * c('round'), Math.sqrt(c('off'))];
+  const lane: Three = [Math.cos(round) * off, Math.sin(round) * off, s('deep')];
+
+  const leaves = FIRST + WAVE * book.turn + 0.05 * s('when');
+  const slide = SLIDE * mix(0.88, 1.16, (heavy - 0.5) / 1.5);
+  const past = leaves + slide + PAST * mix(0.94, 1.08, c('way'));
+  const land = last === undefined ? OPENS + ENTERS + STREAM * clamp(book.turn * 0.86 + 0.14 * c('in'), 0, 1) + IN : LAST - APART * last;
+  const enters = land - (last === undefined ? IN : IN + 0.25);
+  const settle = last === undefined ? SETTLE * mix(0.88, 1.15, (heavy - 0.5) / 1.5) : GENTLY;
+
+  // Beside your head, where they go out of sight; and behind you, spread over half a circle in the order they came.
+  const wide = Math.max(1, half / 0.29);
+  const shoulder = (side: number, close: number): Three => [side * (0.34 + 0.16 * lane[0] * side) * mix(1, wide, 0.6) * close, 0.36 + 0.2 * lane[1], -0.3 + 0.1 * lane[2]];
+  const far = (side: number): Three => {
+    const angle = side * mix(0.95, -0.95, clamp(book.turn, 0, 1)) + 0.1 * lane[2];
+    return [Math.sin(angle) * (BEHIND + 0.16 * lane[0]), 0.22 + 0.2 * lane[1], Math.cos(angle) * (BEHIND + 0.16 * lane[0])];
   };
-  const [s0, s1, s2] = [lane(0), lane(1), lane(2)];
+  const flock: Three = [-way * half * 0.55 + lane[0] * (near ? 0.2 : 0.42) * wide, 0.16 + lane[1] * 0.26, -1.55 + 0.25 * lane[2]];
 
-  const show = -QUARTER; // turned like this its cover is before you
-  const spin = !book.fronts && c('spin') < 0.24; // some go on round and show their back as well
-  const sway = (n: number, much: number) => (c(`e${n}`) - 0.5) * 2 * much;
-  const calm = near ? 0.55 : 1;
-  const e1: Three = [show + sway(1, 0.55), sway(2, 0.3), 0.32 * strand.round + sway(3, 0.3)];
-  const e2: Three = [show + sway(4, 0.38) * calm, -0.06 + sway(5, 0.3) * calm, -0.16 * strand.round + sway(6, 0.42) * calm];
-  const e3: Three = [show + (spin ? -1.7 : book.fronts ? 0.2 : 0.5) + sway(7, 0.35), sway(8, 0.25), -0.3 * strand.round + sway(9, 0.3)];
-
-  // One that is put down before you hangs over its place for a moment, its cover to you, and sinks.
-  if (last !== undefined) {
-    s2.splice(0, 3, to.p[0] * 0.62 + sway(15, 0.03), to.p[1] * 0.45 + 0.02, to.p[2] * 0.6);
-    e3.splice(0, 3, show + sway(7, 0.12), to.e[1] * 0.4 - 0.04, sway(9, 0.09));
-  }
-  const ahead = 0.16 + 0.05 * c('ahead') + (book.fronts ? 0.05 : 0);
-  const before = last === undefined ? plus(plus(to.p, to.out, ahead), [0, 0.012 + (book.fronts ? 0.03 : 0), 0]) : plus(plus(to.p, to.out, 0.035), [0, 0.06, 0]);
-  const e6: Three = [...to.e];
-  const goal = book.fronts ? show : spin ? -TURN : 0;
-  e6[0] = nearest(e6[0], goal);
-  e6[2] = nearest(e6[2], 0);
-  const e5: Three = [e6[0] + (book.fronts ? sway(10, last === undefined ? 0.2 : 0.06) : (spin ? 0.34 : -0.34) * (0.5 + c('e11'))), e6[1] + sway(12, 0.05), e6[2] + sway(13, 0.09)];
-
+  const row = new Quaternion();
+  const drawn = new Quaternion();
   const p: Three[] = [];
-  const e: Three[] = [];
   if (from) {
-    const drawn = plus(from.p, from.out, 0.17 + 0.07 * c('out'));
-    const e0: Three = [nearest(from.e[0], show / 2), from.e[1], from.e[2]];
-    p.push(from.p, drawn);
-    e.push(e0, [e0[0] - 0.05, e0[1], e0[2] + sway(14, 0.04)]);
+    quatOf(from.e, row);
+    // Its head comes first, as when a finger tips it out.
+    drawn.copy(row).multiply(quatOf([0, 0.5 + 0.12 * s('tip'), 0.06 * s('roll')]));
+    p.push(from.p, plus(plus(from.p, from.out, 0.19 + 0.05 * c('out')), [0, 0.012, 0]));
   } else {
-    // From the other room: past the edge of what you see, on the side where its strand begins.
-    const side = strand.round < 0 ? 1 : -1;
-    const z = -1.5 - 1.1 * c('z');
-    const x = side * (half * -z + 0.35 + 0.3 * c('x'));
-    const y = (c('y') - 0.35) * 0.7;
-    p.push([x + side * 0.5, y + 0.1, z - 0.2], [x, y, z]);
-    e.push([show + side * 0.9, 0, sway(14, 0.5)], [show + side * 0.7, 0, sway(14, 0.5)]);
+    // From the other room: past the edge of what you see.
+    const z = -1.9 - 0.5 * c('z');
+    const at: Three = [-way * (half * -z + 0.35 + 0.2 * c('x')), 0.1 + 0.3 * s('y'), z];
+    p.push([at[0] - way * 0.3, at[1] - 0.05, at[2] - 0.1], at);
+    quatOf([-QUARTER, 0, 0], row);
+    drawn.copy(row);
   }
-  p.push(s0, s1, s2, before, to.p);
-  e.push(e1, e2, e3, e5, e6);
-  const settle = last === undefined ? SETTLE * mix(0.85, 1.2, (heavy - 0.5) / 1.5) : GENTLY;
-  const land = last === undefined ? leaves + slide + way : LAST - APART * last;
-  const flies = land - leaves - slide;
-  const at = [leaves, leaves + slide, leaves + slide + flies * (last === undefined ? 0.31 : 0.26), leaves + slide + flies * (last === undefined ? 0.56 : 0.5), leaves + slide + flies * (last === undefined ? 0.79 : 0.68), land, land + settle];
-  const slope = (k: Three[], n: number): Three => {
-    if (n === 0 || n === k.length - 1) return [0, 0, 0];
+  const ahead = 0.17 + 0.05 * c('ahead') + (book.fronts ? 0.04 : 0);
+  const before = last === undefined ? plus(plus(to.p, to.out, ahead), [0, 0.02 + (book.fronts ? 0.03 : 0), 0]) : plus(plus(to.p, to.out, 0.04), [0, 0.09, 0]);
+  // On its way in it stays above what stands in the room, and comes down to its place in an arc.
+  // Each at a height of its own, or the flock is a flat band from where you stand.
+  const over: Three = [mix(way * half * 0.35, to.p[0], 0.5) + lane[0] * 0.2, mix(0.5, to.p[1], 0.36) + lane[1] * 0.32, mix(-0.35, to.p[2], 0.52) + 0.2 * lane[2]];
+  p.push(flock, shoulder(way, 1), far(way), shoulder(-way, 0.92), over, before, to.p);
+  const at = [leaves, leaves + slide, mix(leaves + slide, past, 0.56), past, mix(past, enters, 0.5), enters, enters + (land - enters) * 0.52, land, land + settle];
+
+  const v = p.map((_, n): Three => {
+    if (n === 0 || n === p.length - 1) return [0, 0, 0];
     // What it does before and after a knot counts by how short that takes: nothing jumps, and it stays near its knots.
     const [a, b] = [at[n] - at[n - 1], at[n + 1] - at[n]];
-    const [u, v] = [sub(k[n], k[n - 1], 1 / a), sub(k[n + 1], k[n], 1 / b)];
-    return [0, 1, 2].map((i) => (u[i] * b + v[i] * a) / (a + b)) as Three;
-  };
-  const vp = p.map((_, n) => slope(p, n));
-  const ve = e.map((_, n) => slope(e, n));
-  if (from) {
-    // Drawn out it hangs there for a moment: that is its weight.
-    vp[1] = plus([0, 0, 0], vp[1], 0.32);
-    ve[1] = plus([0, 0, 0], ve[1], 0.2);
-  }
+    const [u, w] = [sub(p[n], p[n - 1], 1 / a), sub(p[n + 1], p[n], 1 / b)];
+    return [0, 1, 2].map((i) => (u[i] * b + w[i] * a) / (a + b)) as Three;
+  });
+  // Drawn out it hangs there for a moment and sinks a little: that is its weight.
+  if (from) v[1] = plus(plus([0, 0, 0], v[1], 0.22), [0, -0.22 * heavy, 0]);
   // It comes to its place slowly, and straight.
-  const [swing, long] = [swingOf(heavy), at[6] - at[5]];
-  const [in_, turns] = [(DAMP - 0.25 * swing) / long, (5 + 1.25 * swing * Math.tan(LAG)) / long];
-  vp[5] = sub(p[6], p[5], in_);
-  ve[5] = [(e[6][0] - e[5][0]) * in_, (e[6][1] - e[5][1]) * turns, (e[6][2] - e[5][2]) * turns];
-  return { at, p, e, vp, ve, near, side: !from, land: at[6] - SETTLE * 0.55, heavy };
+  v[7] = sub(p[8], p[7], (DAMP - 0.25 * swingOf(heavy)) / settle);
+
+  const end = quatOf(to.e);
+  const leansIn = quatOf(book.fronts ? [0.12 * s('e'), 0.08, 0] : [0.16 * s('e'), 0.14, 0.05 * s('f')]);
+  return {
+    at, p, v, row, drawn, end, before: end.clone().multiply(leansIn), side: !from, land: at[8] - SETTLE * 0.55, heavy,
+    beat: mix(3, 1.9, (heavy - 0.5) / 1.5) * mix(0.9, 1.12, c('beat')), phase: TURN * c('phase'), lean: s('lean'),
+  };
 }
 
 export interface Now {
   p: Three;
-  e: Three;
+  q: Quaternion;
   /** 0 in its row … 1 all of it out of there. */
   out: number;
   /** 0 on its way … 1 in its new place. */
   there: number;
-  /** How much of it is in the stream: what goes round while we wait. */
+  /** How far each cover is open, in radians, and how much it bends. */
+  open: number;
+  bend: number;
+  /** How much of it is behind you: what goes round while we wait. */
   adrift: number;
 }
+export const nowhere = (): Now => ({ p: [0, 0, 0], q: new Quaternion(), out: 0, there: 0, open: 0, bend: 0, adrift: 0 });
+
+const [head, belly, wing, speed, pull] = [0, 1, 2, 3, 4].map(() => new Vector3());
+const flying = new Quaternion();
+const matrix = new Matrix4();
 
 /** Where a book is at this moment. */
-export function sample(path: Path, t: number, into: Now = { p: [0, 0, 0], e: [0, 0, 0], out: 0, there: 0, adrift: 0 }): Now {
-  const { at, p, e, vp, ve } = path;
-  const { p: q, e: r } = into;
-  const end = at.length - 1;
+export function sample(path: Path, t: number, into: Now = nowhere()): Now {
+  const { at, p, v, heavy } = path;
+  const { p: o, q } = into;
   into.out = clamp((t - at[0]) / (at[1] - at[0]), 0, 1);
-  into.there = smooth(at[4], at[6] - 0.08, t);
-  into.adrift = smooth(at[1], at[2], t) * (1 - smooth(at[4], at[5], t));
-  if (t >= at[end]) {
-    for (let i = 0; i < 3; i++) [q[i], r[i]] = [p[end][i], e[end][i]];
+  into.there = smooth(at[5] + 0.1, at[7], t);
+  into.adrift = smooth(at[2], at[4], t) * (1 - smooth(at[4], at[5], t));
+  into.open = into.bend = 0;
+  if (t >= at[8]) {
+    for (let i = 0; i < 3; i++) o[i] = p[8][i];
+    q.copy(path.end);
     return into;
   }
   if (t <= at[0]) {
-    for (let i = 0; i < 3; i++) [q[i], r[i]] = [p[0][i], e[0][i]];
+    for (let i = 0; i < 3; i++) o[i] = p[0][i];
+    q.copy(path.row);
     if (path.side) return into;
-    // Before it goes it shivers in its row: a little out, and from side to side, faster and faster.
+    // Before it goes it is pressed in a little, as whoever jumps bends their knees first.
     const before = at[0] - t;
-    const stir = smooth(0.3, 0.02, before) * smooth(0, SHIVER, t);
-    r[2] += Math.sin(t * 62 + path.heavy * 9) * 0.013 * stir;
-    for (let i = 0; i < 3; i++) q[i] += (p[1][i] - p[0][i]) * 0.05 * stir;
+    const stir = smooth(0.26, 0.05, before) * smooth(0, 0.05, before) * smooth(0, SHIVER, t);
+    for (let i = 0; i < 3; i++) o[i] -= (p[1][i] - p[0][i]) * 0.04 * stir;
     return into;
   }
   let n = 0;
   while (t > at[n + 1]) n++;
   const long = at[n + 1] - at[n];
   let s = (t - at[n]) / long;
-  if (n === 5) return arrive(path, s, into);
-  // The first stretch begins from standstill, with the start that the shiver gave it.
-  const start = n === 0 && !path.side ? 0.05 : 0;
-  if (n === 0) s = s * s * (2.2 - 1.2 * s);
+  if (n === 7) return arrive(path, s, into);
+  if (n === 0) s = s * s * (2.3 - 1.3 * s); // from standstill
   const [s2, s3] = [s * s, s * s * s];
   const [a, b, c, d] = [2 * s3 - 3 * s2 + 1, s3 - 2 * s2 + s, 3 * s2 - 2 * s3, s3 - s2];
-  for (let i = 0; i < 3; i++) {
-    q[i] = a * p[n][i] + b * long * vp[n][i] + c * p[n + 1][i] + d * long * vp[n + 1][i] + start * (1 - s) * (p[1][i] - p[0][i]);
-    r[i] = a * e[n][i] + b * long * ve[n][i] + c * e[n + 1][i] + d * long * ve[n + 1][i];
+  for (let i = 0; i < 3; i++) o[i] = a * p[n][i] + b * long * v[n][i] + c * p[n + 1][i] + d * long * v[n + 1][i];
+  if (n === 0) {
+    q.copy(path.row).slerp(path.drawn, s * s);
+    return into;
   }
+
+  // In the air: its head goes first, its covers are below, and it leans into a bend as a bird does.
+  const [da, db, dc, dd] = [6 * s2 - 6 * s, 3 * s2 - 4 * s + 1, 6 * s - 6 * s2, 3 * s2 - 2 * s];
+  const [ea, eb, ec, ed] = [12 * s - 6, 6 * s - 4, 6 - 12 * s, 6 * s - 2];
+  const along = (i: number) => (da * p[n][i] + dc * p[n + 1][i]) / long + db * v[n][i] + dd * v[n + 1][i];
+  const bends = (i: number) => ((ea * p[n][i] + ec * p[n + 1][i]) / long + eb * v[n][i] + ed * v[n + 1][i]) / long;
+  speed.set(along(0), along(1), along(2));
+  pull.set(bends(0), bends(1) * 0.3, bends(2));
+  const fast = speed.length();
+  head.copy(speed).setY(speed.y * 0.75 + 0.12 * fast + 0.05).normalize();
+  // Up for a bird; the covers turn to you a little, so that you see which book it is.
+  belly.set(o[0], o[1] * 0.4, o[2]).normalize()
+    .multiplyScalar(mix(0.42, 1.15, smooth(at[4], at[6], t)))
+    .add(pull.clampLength(0, 14).multiplyScalar(0.08));
+  belly.y += 1;
+  belly.x += 0.22 * path.lean;
+  belly.addScaledVector(head, -belly.dot(head)).normalize().negate();
+  wing.crossVectors(head, belly);
+  flying.setFromRotationMatrix(matrix.makeBasis(wing, head, belly));
+  const flies = smooth(at[1], at[1] + 0.34, t) * (1 - smooth(at[7] - 0.46, at[7] - 0.04, t));
+  q.copy(t < at[4] ? path.drawn : path.before).slerp(flying, flies);
+
+  // It beats hard when it goes up, glides on the way in, and spreads its covers to slow down before it shuts them.
+  const beats = path.beat * (t - at[1]) * TURN + path.phase * smooth(at[1], at[2], t);
+  const hard = mix(1, 0.4, smooth(at[5], at[6], t)) * mix(1.15, 1, smooth(at[1], at[2], t));
+  const opens = smooth(at[1] - 0.02, at[1] + 0.26, t) * (1 - smooth(at[7] - 0.44, at[7] - 0.02, t));
+  const beat = Math.sin(beats - 0.45 * Math.sin(beats)); // down faster than up
+  into.open = opens * (1.16 + 0.44 * hard * beat);
+  into.bend = opens * -0.75 * hard * Math.cos(beats);
+  o[1] -= opens * hard * beat * 0.014 * mix(1.2, 0.8, (heavy - 0.5) / 1.5);
   return into;
 }
 
 /** The last bit: in with a small overshoot, like something that is pushed home. */
-function arrive({ p, e, heavy }: Path, s: number, into: Now): Now {
+function arrive({ p, before, end, heavy }: Path, s: number, into: Now): Now {
   // A spring that ends exactly: it goes past its place by a few percent of the way, and comes back.
   const swing = swingOf(heavy);
   const left = Math.exp(-DAMP * s) * (Math.cos(swing * s) + 0.25 * Math.sin(swing * s)) * (1 - s * s * s);
-  const wobble = Math.exp(-4 * s) * (1 - s) * Math.cos(swing * 1.25 * s + LAG);
-  for (let i = 0; i < 3; i++) {
-    into.p[i] = p[6][i] + (p[5][i] - p[6][i]) * left;
-    into.e[i] = e[6][i] + (e[5][i] - e[6][i]) * (i === 0 ? left : wobble / Math.cos(LAG));
-  }
+  for (let i = 0; i < 3; i++) into.p[i] = p[8][i] + (p[7][i] - p[8][i]) * left;
+  into.q.copy(end).slerp(before, clamp(left, 0, 1));
   return into;
 }
 
-/** Turned round an axis that stands before you, for what goes round while the room isn't there yet. */
-export function carried(now: Now, round: number, ahead = -1.9): void {
+const upright = new Vector3(0, 1, 0);
+/** Turned round you, for what flies round while the room isn't there yet. */
+export function carried(now: Now, round: number): void {
   const w = round * now.adrift;
   if (!w) return;
   const [c, s] = [Math.cos(w), Math.sin(w)];
-  const [x, z] = [now.p[0], now.p[2] - ahead];
+  const [x, , z] = now.p;
   now.p[0] = c * x + s * z;
-  now.p[2] = -s * x + c * z + ahead;
+  now.p[2] = -s * x + c * z;
   now.p[1] += Math.sin(w * 2) * 0.05 * now.adrift;
+  now.q.premultiply(flying.setFromAxisAngle(upright, w));
 }
 
 const SOFT = 0.05;
 const soft = (x: number) => (x / SOFT > 30 ? x : SOFT * Math.log(1 + Math.exp(x / SOFT)));
 /**
- * While the new room isn't there the doors stay shut, but the books go on: up into the stream, where they go round. `waited`:
+ * While the new room isn't there the doors stay shut, but the books go on: into the flock, which flies round you. `waited`:
  * for how long. Later the others catch up with those that are far already. Gives what time it is for this one.
  */
 export function timeFor(path: Path, t: number, waited: number, waits: boolean): number {
   if (!waited) return t;
-  const most = mix(path.at[2], path.at[3], 0.35);
+  const most = path.at[4];
   const now = (waits ? t : OPENS) + waited;
   const there = now - soft(now - most);
   return waits ? Math.max(t, there) : there + soft(t - there);
@@ -258,6 +285,6 @@ export function waves(places: { id: string; x: number; y: number }[]): Map<strin
   const [x0, x1, y0, y1] = [Math.min(...xs), Math.max(...xs), Math.min(...ys), Math.max(...ys)];
   const keyed = places.map((p) => ({ id: p.id, key: ((p.x - x0) / (x1 - x0 || 1)) * 0.6 + ((p.y - y0) / (y1 - y0 || 1)) * 0.55 + 0.32 * chance(`${p.id}w`) }));
   keyed.sort((a, b) => a.key - b.key);
-  // The first few alone, then more and more: a stream begins with drops.
+  // The first few alone, then more and more: a flock begins with a few.
   return new Map(keyed.map(({ id }, n) => [id, Math.sqrt((n + 0.5) / keyed.length) * mix(0.82, 1, (n + 0.5) / keyed.length)]));
 }

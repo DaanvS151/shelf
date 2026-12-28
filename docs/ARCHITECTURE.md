@@ -827,8 +827,11 @@ room, and `make.py <room> --fine`. The file holds, one after the other:
 
 In the app, `src/genre/choose.ts` gives every book its place, `flight.ts` is the way there, `stage.ts` draws it all in one
 WebGL scene and `src/components/GenreRoom.tsx` is what you touch. The books leave from where they stand in the kept picture of
-the bookcase (`home.ts`), so a moved book leaves from its new shelf. The room is never waited for with a still screen: the
-books go round until it is there.
+the bookcase (`home.ts`), so a moved book leaves from its new shelf. They fly as birds do: each opens (`wings.ts` is the
+shape that can), beats its covers and goes with the flock, past you and out of sight. Then the bookcase opens, with nothing
+in front of the new room, and the flock comes from behind you, goes in and settles on the boards. The best known land last,
+right before you. The room is never waited for with a still screen: the flock flies round you until it is there. To see it
+frame by frame, set `stepped` on the stage and move it on with `advance`.
 
 ### Ornaments
 

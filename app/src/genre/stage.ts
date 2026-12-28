@@ -9,7 +9,7 @@ import { tick } from '../lib/hooks';
 import { isSlow } from '../lib/parts';
 import { Case, type Hole } from './case';
 import { bestFirst, forStands, place, type Placed, type Volume } from './choose';
-import { AGAIN, carried, LONGEST, OPENS, over, pathOf, sample, timeFor, waves, type Now, type Path } from './flight';
+import { AGAIN, carried, LONGEST, OPENS, over, pathOf, sample, nowhere, timeFor, waves, type Now, type Path } from './flight';
 import { closer, edges, focal, gives, held, NEAREST, pulled, USUAL, type Gaze } from './gaze';
 import { layOn, type Eye, type Lay, type Walls } from './home';
 import type { Pack } from './pack';
@@ -151,7 +151,7 @@ export class GenreStage {
   private readonly calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
   /** Its time stands still, unless somebody moves it on (`advance`): to look at one moment of it. */
   stepped = false;
-  private readonly now: Now = { p: [0, 0, 0], e: [0, 0, 0], out: 0, there: 0, adrift: 0 };
+  private readonly now: Now = nowhere();
   private readonly v = new Vector3();
   private readonly q = new Quaternion();
 
@@ -541,12 +541,12 @@ export class GenreStage {
   private fly(dt: number) {
     const { books, seen, now } = this;
     this.moving = true;
-    let rate = this.how === 'again' ? (over(this.paths) - AGAIN) / 1.3 : this.skips ? 4 : 1;
+    let rate = this.how === 'again' ? (over(this.paths) - AGAIN) / 2 : this.skips ? 4 : 1;
     if (!this.pack) {
       if (this.how === 'again' || !this.paths.length) return; // the picture stays until there is a room, or until it is known where they leave from
       rate = Math.min(rate, clamp((OPENS - this.t) / (OPENS - HOLD), 0, 1));
       this.waited += dt * (1 - rate);
-      this.round += dt * 1.35 * smooth(0.1, 1, this.waited);
+      this.round += dt * 1.8 * smooth(0, 0.7, this.waited);
     }
     this.rate = mix(this.rate, rate, Math.min(1, dt * 14));
     this.t += dt * (this.pack ? this.rate : rate);
@@ -580,7 +580,7 @@ export class GenreStage {
       if (this.shell) this.shell.group.visible = t > OPENS;
       books.shades.visible = t > OPENS && Boolean(this.pack);
       const flood = this.case.flood.material.uniforms;
-      flood.much.value = 0.12 * leak * smooth(0.5, 1.3, t) + 0.62 * smooth(OPENS - 0.05, OPENS + 0.5, t) * (1 - smooth(OPENS + 0.55, OPENS + 1.5, t));
+      flood.much.value = 0.12 * leak * smooth(0.5, 1.3, t) + 0.3 * smooth(OPENS - 0.05, OPENS + 0.5, t) * (1 - smooth(OPENS + 0.55, OPENS + 1.5, t));
       flood.rays.value = 0.22;
       const wide = Math.max(...this.from!.outline.map((p) => p[0]));
       const tall = Math.max(...this.from!.outline.map((p) => p[1]));
@@ -599,7 +599,8 @@ export class GenreStage {
     const out = new Float32Array(this.cast.length);
     let ends = 0;
     this.paths.forEach((path, n) => {
-      const t = timeFor(path, this.t, this.waited, !this.pack);
+      const own = timeFor(path, this.t, this.waited, !this.pack);
+      const t = this.how === 'again' ? Math.max(own, path.at[4]) : own; // nobody saw them leave
       sample(path, t, now);
       carried(now, this.round);
       const { stands } = this.cast[n];
@@ -612,7 +613,7 @@ export class GenreStage {
       }
       out[n] = now.out;
       const p = this.v.set(...now.p).applyMatrix4(this.base);
-      books.set(n, p, quatOf(now.e, this.q).premultiply(this.baseTurn), path.side && !now.out ? 1 : now.out, now.there, smooth(path.at[5], path.at[6], t));
+      books.set(n, p, this.q.copy(now.q).premultiply(this.baseTurn), path.side && !now.out ? 1 : now.out, now.there, smooth(path.at[7], path.at[8], t), 1, now.open, now.bend);
       // Its lamp: on before it goes, off in the stream.
       books.light(n, stands && this.case ? smooth(0.03, 0.22, t - 0.25 * (path.at[0] - 0.36)) * (1 - smooth(path.at[1], path.at[2], t)) : 0);
       if (t >= path.land) ends++;
@@ -625,7 +626,7 @@ export class GenreStage {
       this.landed = ends;
     }
     const end = over(this.paths);
-    if (t > end - 0.75) this.arrive();
+    if (t > end - 1.3) this.arrive();
     if (t >= end) {
       this.done = true;
       this.seen.up.value = 1;

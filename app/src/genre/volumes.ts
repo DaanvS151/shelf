@@ -1,11 +1,11 @@
 /** All books of a genre in one draw: in their row at home, in the air, and on the boards of their new room. */
 import { BufferAttribute, DynamicDrawUsage, InstancedBufferAttribute, InstancedBufferGeometry, Matrix4, Mesh, Quaternion, ShaderMaterial, Vector3, Vector4, CustomBlending, ZeroFactor, SrcColorFactor, AddEquation, Vector2, type Texture } from 'three';
-import { bookShape } from '../twin/books';
 import { chance } from '../twin/arrange';
 import type { Placed } from './choose';
 import type { Look, Prints } from './prints';
 import { nothing, SEEN, TONE, type Values } from './shading';
 import { quatOf, type Pose } from './turn';
+import { OPENED, wingedBook } from './wings';
 
 const VERTEX = /* glsl */ `
 attribute float face;
@@ -17,7 +17,7 @@ attribute vec4 cloth;  // its colour; how many times lighter its spine has to be
 attribute vec4 has;    // spine, cover, that it is lit, a steady random number
 attribute vec4 home, homeTurn; // where it stood; whether its spine is in the kept picture
 attribute vec4 homeDims; // and how much lighter it has to be in its new place to be read
-attribute vec2 held;   // 1 or 2: in your hand, from that half of the sheet; how far its sharp spine has come up
+attribute vec4 held;   // 1 or 2: in your hand, from that half of the sheet; how far its sharp spine has come up; how far each cover is open, in radians, and how much it bends
 attribute vec4 fine;   // where that is
 uniform mat4 toCase; // from here to the bookcase as it stood
 varying vec3 vAt, vNormal, vLocal, vSize, vRest, vCase;
@@ -25,16 +25,21 @@ varying vec4 vSpine, vCover, vCloth, vHas, vState;
 varying float vFace, vHeld, vFront, vNear;
 varying vec4 vFine;
 vec3 turned(vec3 p, vec4 q) { return p + 2.0 * cross(q.xyz, cross(q.xyz, p) + q.w * p); }
+${OPENED}
 void main() {
   vec3 p = position + vec3(0.0, 0.0, 0.5);
-  vec3 n = normal;
+  // Which way it faces follows from its face: a graphics chip takes no more than sixteen things for each corner.
+  vec3 n = face < 0.5 ? vec3(0.0, 0.0, 1.0) : face < 2.5 ? vec3(sign(position.x), 0.0, 0.0) : face < 4.5 ? vec3(0.0, 7.0 - 2.0 * face, 0.0) : face < 5.5 ? vec3(0.0, 0.0, -1.0) : vec3(-sign(position.x), 0.0, 0.0);
   float round_ = 0.0;
   if (face < 0.5) { // a gentle curve
     float off = position.x * 2.0;
     round_ = off * off * min(dims.x * 0.13, 0.005);
     n = normalize(vec3(position.x * 0.85, 0.0, 1.0));
   }
-  vec3 at = place.xyz + turned(p * dims.xyz - vec3(0.0, 0.0, round_), turn);
+  vec3 size = p * dims.xyz - vec3(0.0, 0.0, round_);
+  if (held.z > 0.0 && face > 0.5) opened(size, n, position, dims.xyz, held.zw);
+  else if (face > 5.5) size = vec3(0.0); // shut: no pages to be seen
+  vec3 at = place.xyz + turned(size, turn);
   vAt = at;
   vNormal = turned(n, turn);
   vLocal = position + vec3(0.5, 0.5, 1.0);
@@ -125,6 +130,16 @@ void main() {
     vec2 code = (on - vec2(0.62, 0.855)) / vec2(0.24, 0.085);
     if (code.x > 0.0 && code.y > 0.0 && code.x < 1.0 && code.y < 1.0) base = vec3(mix(0.62, 0.1, step(0.45, grain(code.x * 60.0)) * step(0.1, code.x) * step(code.x, 0.9) * step(code.y, 0.75) * step(0.12, code.y)));
   }
+  else if (vFace > 5.5) {
+    // An open page: lines of print, darker towards the back.
+    vec2 on = vec2(vLocal.z, 1.0 - vLocal.y);
+    float row = on.y * 30.0;
+    float line = grain(floor(row) + vHas.w * 37.0);
+    float text = step(0.14, on.x) * step(on.x, line > 0.82 ? 0.55 : 0.87) * step(3.0, row) * step(row, 27.0) * smoothstep(0.28, 0.42, fract(row)) * smoothstep(0.86, 0.72, fract(row));
+    float seen_ = clamp(1.5 - fwidth(row), 0.0, 1.0);
+    base = paper * 1.12 * (1.0 - 0.42 * mix(0.3 * step(0.14, on.x) * step(on.x, 0.87) * step(3.0, row) * step(row, 27.0), text, seen_));
+    base *= mix(0.45, 1.0, smoothstep(1.0, 0.72, on.x));
+  }
   else {
     // pages between two boards
     float across = vFace > 4.5 ? 1.0 - vLocal.x : vLocal.x;
@@ -161,9 +176,9 @@ void main() {
   // In the air: what comes from the room ahead, from behind you, and a little from everywhere.
   vec3 warm = pow(colour / max(max(colour.r, colour.g), max(colour.b, 0.2)), vec3(0.62));
   float front = max(dot(n, v), 0.0);
-  vec3 air = vec3(0.62, 0.6, 0.58) * (0.35 + 0.65 * front) * homeLight * mix(1.0, 1.7, out_) * mix(1.0, 0.85, up);
+  vec3 air = vec3(0.62, 0.6, 0.58) * (0.35 + 0.65 * front) * homeLight * mix(1.0, 1.7, out_) * mix(vec3(1.0), 0.45 + 0.6 * warm, up);
   float rim = pow(1.0 - front, 2.5);
-  air += warm * up * (0.28 * max(dot(n, normalize(vec3(ahead.x, 0.35, ahead.z))), 0.0) + 0.5 * rim + 0.18);
+  air += warm * up * (0.28 * max(dot(n, normalize(vec3(ahead.x, 0.35, ahead.z))), 0.0) + 0.5 * rim + 0.26);
   air += warm * vHas.z * (0.5 + 0.35 * vLocal.y);
   // In your hand you hold it to the light.
   if (vHeld > 0.5) air *= 1.55 + 0.35 * (vLocal.y - vLocal.z);
@@ -263,11 +278,11 @@ export class Volumes {
 
   constructor(readonly starts: Start[], ids: string[], private readonly prints: Prints, seen: Values) {
     const count = starts.length;
-    const geometry = bookShape(new InstancedBufferGeometry());
+    const geometry = wingedBook(new InstancedBufferGeometry());
     geometry.instanceCount = count;
     this.a = {
       place: moving(count, 4), turn: moving(count, 4), dims: moving(count, 4), has: moving(count, 4), spine: moving(count, 4), cover: moving(count, 4),
-      cloth: moving(count, 4), home: moving(count, 4), homeTurn: moving(count, 4), homeDims: moving(count, 4), held: moving(count, 2), fine: moving(count, 4),
+      cloth: moving(count, 4), home: moving(count, 4), homeTurn: moving(count, 4), homeDims: moving(count, 4), held: moving(count, 4), fine: moving(count, 4),
     };
     for (const [name, at] of Object.entries(this.a)) geometry.setAttribute(name, at);
     this.comes = starts.map(() => ({ spine: 0, cover: 0, near: 0, lit: 0, goal: 0 }));
@@ -346,13 +361,15 @@ export class Volumes {
   }
 
   /** Puts one somewhere. `out`: how far it is out of its row, `there`: how far in its new place. */
-  set(n: number, p: Vector3, q: Quaternion, out: number, there: number, shade = there, grow = 1) {
+  set(n: number, p: Vector3, q: Quaternion, out: number, there: number, shade = there, grow = 1, open = 0, bend = 0) {
     this.a.place.setXYZW(n, p.x, p.y, p.z, there);
     this.a.turn.setXYZW(n, q.x, q.y, q.z, q.w);
     const [t, h, d] = this.starts[n].size;
     const { scale, deep } = this.placed[n] ?? { scale: 1, deep: d };
     const k = (1 + (scale - 1) * there) * grow;
     this.a.dims.setXYZW(n, t * k, h * k, (d + (deep - d) * there) * grow, out);
+    this.a.held.setZ(n, open);
+    this.a.held.setW(n, bend);
     this.amount.setX(n, this.placed[n] ? shade : 0);
   }
 
@@ -409,7 +426,7 @@ export class Volumes {
 
   /** Everything that was `set` goes to the graphics chip. */
   flush() {
-    this.a.place.needsUpdate = this.a.turn.needsUpdate = this.a.dims.needsUpdate = this.amount.needsUpdate = true;
+    this.a.place.needsUpdate = this.a.turn.needsUpdate = this.a.dims.needsUpdate = this.a.held.needsUpdate = this.amount.needsUpdate = true;
   }
 
   dispose() {
