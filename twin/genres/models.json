@@ -1,0 +1,4286 @@
+[
+{
+"name": "aloe",
+"what": "Aloe Plant",
+"size": {
+"wide": 0.218,
+"deep": 0.1967,
+"high": 0.45
+},
+"longest": 0.45,
+"scale": 0.054019061138745626,
+"licence": "CC-BY 4.0",
+"maker": "Lassi Kaukonen",
+"address": "https://sketchfab.com/3d-models/abacab4588fe48108e2edba18b5a8db0",
+"from": "Objaverse (Sketchfab)",
+"file": "glbs/000-129/abacab4588fe48108e2edba18b5a8db0.glb",
+"bytes": 7188604
+},
+{
+"name": "amethyst",
+"what": "Amethyst crystal",
+"size": {
+"wide": 0.24,
+"deep": 0.2051,
+"high": 0.1843
+},
+"longest": 0.24,
+"scale": 0.007059236174420398,
+"licence": "CC-BY 4.0",
+"maker": "Panomedia",
+"address": "https://sketchfab.com/3d-models/671adaa900014ca88993fa81c27f7e5e",
+"from": "Objaverse (Sketchfab)",
+"file": "glbs/000-116/671adaa900014ca88993fa81c27f7e5e.glb",
+"bytes": 7553408
+},
+{
+"name": "ammonite",
+"what": "a spiny sea shell",
+"size": {
+"wide": 0.12,
+"deep": 0.0714,
+"high": 0.0761
+},
+"longest": 0.12,
+"scale": 0.0025473135988264175,
+"licence": "CC-BY 4.0",
+"maker": "NaRoCreations",
+"address": "https://sketchfab.com/3d-models/bc4b85625dd045608b498c41f8b5c1a7",
+"from": "Objaverse (Sketchfab)",
+"file": "glbs/000-003/bc4b85625dd045608b498c41f8b5c1a7.glb",
+"bytes": 1436816
+},
+{
+"name": "amphora",
+"what": "Black-Figure Neck Amphora, c. 540 BCE",
+"size": {
+"wide": 0.3358,
+"deep": 0.3369,
+"high": 0.45
+},
+"longest": 0.45,
+"scale": 1.1233764917786175,
+"licence": "CC0",
+"maker": "Minneapolis Institute of Art",
+"address": "https://sketchfab.com/3d-models/ac0e15c2ea224fb688e9ebd2aaa8db0c",
+"from": "Objaverse (Sketchfab)",
+"file": "glbs/000-136/ac0e15c2ea224fb688e9ebd2aaa8db0c.glb",
+"bytes": 7658356
+},
+{
+"name": "amphora_2",
+"what": "Athenian amphora by Antimenes. Camarina, Sicily",
+"size": {
+"wide": 0.2642,
+"deep": 0.3039,
+"high": 0.42
+},
+"longest": 0.42,
+"scale": 1.1921178050334884,
+"licence": "CC-BY 4.0",
+"maker": "Global Digital Heritage",
+"address": "https://sketchfab.com/3d-models/3bf1fdb6e9c34b4d86e7012be09857f8",
+"from": "Objaverse (Sketchfab)",
+"file": "glbs/000-077/3bf1fdb6e9c34b4d86e7012be09857f8.glb",
+"bytes": 8524248
+},
+{
+"name": "anthurium_botany_01",
+"what": "anthurium botany",
+"size": {
+"wide": 2.7961,
+"deep": 1.7978,
+"high": 0.4997
+},
+"longest": 2.7961,
+"scale": 1,
+"licence": "CC0",
+"maker": "Rico Cilliers, Rob Tuytel",
+"address": "https://polyhaven.com/a/anthurium_botany_01",
+"from": "Poly Haven",
+"fine": false,
+"bytes": 3236016
+},
+{
+"name": "antique_ceramic_vase_01",
+"what": "antique ceramic vase",
+"size": {
+"wide": 0.255,
+"deep": 0.255,
+"high": 0.4396
+},
+"longest": 0.4396,
+"scale": 1,
+"licence": "CC0",
+"maker": "James Ray Cock",
+"address": "https://polyhaven.com/a/antique_ceramic_vase_01",
+"from": "Poly Haven",
+"fine": true,
+"bytes": 1163488
+},
+{
+"name": "antique_estoc",
+"what": "antique estoc",
+"size": {
+"wide": 0.3715,
+"deep": 0.1491,
+"high": 1.4924
+},
+"longest": 1.4924,
+"scale": 1,
+"licence": "CC0",
+"maker": "James Ray Cock, Ulan Cabanilla",
+"address": "https://polyhaven.com/a/antique_estoc",
+"from": "Poly Haven",
+"fine": true,
+"bytes": 8432120
+},
+{
+"name": "ArmChair_01",
+"what": "ArmChair",
+"size": {
+"wide": 0.8484,
+"deep": 0.7658,
+"high": 1.0651
+},
+"longest": 1.0651,
+"scale": 1,
+"licence": "CC0",
+"maker": "Kirill Sannikov",
+"address": "https://polyhaven.com/a/ArmChair_01",
+"from": "Poly Haven",
+"fine": true,
+"bytes": 2804352
+},
+{
+"name": "armillary",
+"what": "Armillary sphere",
+"size": {
+"wide": 0.3126,
+"deep": 0.3126,
+"high": 0.42
+},
+"longest": 0.42,
+"scale": 0.871045840095599,
+"licence": "CC-BY 4.0",
+"maker": "KRei",
+"address": "https://sketchfab.com/3d-models/534e240ac6b0412cb526dd2b14bf8909",
+"from": "Objaverse (Sketchfab)",
+"file": "glbs/000-097/534e240ac6b0412cb526dd2b14bf8909.glb",
+"bytes": 3863948
+},
+{
+"name": "armillary_big",
+"what": "Armillary sphere (astrolabe)",
+"size": {
+"wide": 0.3976,
+"deep": 0.2708,
+"high": 0.5
+},
+"longest": 0.5,
+"scale": 0.46812980296333484,
+"licence": "CC-BY 4.0",
+"maker": "Stellarator",
+"address": "https://sketchfab.com/3d-models/d9c7e19aeef940fcac65efc964534a9c",
+"from": "Objaverse (Sketchfab)",
+"file": "glbs/000-044/d9c7e19aeef940fcac65efc964534a9c.glb",
+"bytes": 20819112
+},
+{
+"name": "astrolabe",
+"what": "Planispheric astrolabe",
+"size": {
+"wide": 0.1308,
+"deep": 0.22,
+"high": 0.1963
+},
+"longest": 0.22,
+"scale": 0.006867184518504362,
+"licence": "CC-BY 4.0",
+"maker": "Virtual Museums of Małopolska",
+"address": "https://sketchfab.com/3d-models/f6dac1748e964711ad4331767317d7b9",
+"from": "Objaverse (Sketchfab)",
+"file": "glbs/000-046/f6dac1748e964711ad4331767317d7b9.glb",
+"bytes": 3421256
+},
+{
+"name": "bankers_lamp",
+"what": "a banker's lamp with a clear glass shade",
+"size": {
+"wide": 0.2603,
+"deep": 0.2014,
+"high": 0.38
+},
+"longest": 0.38,
+"scale": 0.9946968077172473,
+"licence": "CC-BY 4.0",
+"maker": "Scar56",
+"address": "https://sketchfab.com/3d-models/570e3b45fed34efb8b22ca9b5b7eea39",
+"from": "Objaverse (Sketchfab)",
+"file": "glbs/000-038/570e3b45fed34efb8b22ca9b5b7eea39.glb",
+"bytes": 3106500
+},
+{
+"name": "barn_owl",
+"what": "Common Barn Owl",
+"size": {
+"wide": 0.36,
+"deep": 0.3268,
+"high": 0.3371
+},
+"longest": 0.36,
+"scale": 0.7596043184196883,
+"licence": "CC-BY 4.0",
+"maker": "Innovation Studio",
+"address": "https://sketchfab.com/3d-models/19c989a6681145bc999c332699eb852e",
+"from": "Objaverse (Sketchfab)",
+"file": "glbs/000-081/19c989a6681145bc999c332699eb852e.glb",
+"bytes": 1690152
+},
+{
+"name": "binder_notebook",
+"what": "binder notebook",
+"size": {
+"wide": 0.584,
+"deep": 0.2,
+"high": 0.0253
+},
+"longest": 0.584,
+"scale": 1,
+"licence": "CC0",
+"maker": "DaDrood",
+"address": "https://polyhaven.com/a/binder_notebook",
+"from": "Poly Haven",
+"fine": false,
+"bytes": 1888132
+},
+{
+"name": "binoculars",
+"what": "binoculars",
+"size": {
+"wide": 0.1669,
+"deep": 0.2881,
+"high": 0.0766
+},
+"longest": 0.2881,
+"scale": 1,
+"licence": "CC0",
+"maker": "Derek Wight",
+"address": "https://polyhaven.com/a/binoculars",
+"from": "Poly Haven",
+"fine": false,
+"bytes": 2259500
+},
+{
+"name": "book_encyclopedia_set_01",
+"what": "book encyclopedia set",
+"size": {
+"wide": 0.5513,
+"deep": 0.1631,
+"high": 0.2374
+},
+"longest": 0.5513,
+"scale": 1,
+"licence": "CC0",
+"maker": "John Malcolm",
+"address": "https://polyhaven.com/a/book_encyclopedia_set_01",
+"from": "Poly Haven",
+"fine": true,
+"bytes": 4660236
+},
+{
+"name": "boots",
+"what": "Kirza Boots",
+"size": {
+"wide": 0.3,
+"deep": 0.2311,
+"high": 0.2173
+},
+"longest": 0.3,
+"scale": 0.005793008835894215,
+"licence": "CC-BY 4.0",
+"maker": "unwave",
+"address": "https://sketchfab.com/3d-models/fac9f2745c0f47f5b4e63e2aaf8228f8",
+"from": "Objaverse (Sketchfab)",
+"file": "glbs/000-061/fac9f2745c0f47f5b4e63e2aaf8228f8.glb",
+"bytes": 2822528
+},
+{
+"name": "bowler_hat",
+"what": "Bowler Hat",
+"size": {
+"wide": 0.32,
+"deep": 0.2949,
+"high": 0.1447
+},
+"longest": 0.32,
+"scale": 0.10387721817642168,
+"licence": "CC-BY 4.0",
+"maker": "Joycestick",
+"address": "https://sketchfab.com/3d-models/3c3f5bfb98284924a70cf410ab532bc9",
+"from": "Objaverse (Sketchfab)",
+"file": "glbs/000-008/3c3f5bfb98284924a70cf410ab532bc9.glb",
+"bytes": 7615240
+},
+{
+"name": "brass_candleholders",
+"what": "brass candleholders",
+"size": {
+"wide": 1.0529,
+"deep": 0.3647,
+"high": 0.8353
+},
+"longest": 1.0529,
+"scale": 1,
+"licence": "CC0",
+"maker": "Tina",
+"address": "https://polyhaven.com/a/brass_candleholders",
+"from": "Poly Haven",
+"fine": true,
+"bytes": 32071420
+},
+{
+"name": "brass_diya_lantern",
+"what": "brass diya lantern",
+"size": {
+"wide": 0.123,
+"deep": 0.123,
+"high": 0.3808
+},
+"longest": 0.3808,
+"scale": 1,
+"licence": "CC0",
+"maker": "Bhargav Kubal",
+"address": "https://polyhaven.com/a/brass_diya_lantern",
+"from": "Poly Haven",
+"fine": true,
+"bytes": 7170528
+},
+{
+"name": "brass_goblets",
+"what": "brass goblets",
+"size": {
+"wide": 0.4534,
+"deep": 0.2976,
+"high": 0.2734
+},
+"longest": 0.4534,
+"scale": 1,
+"licence": "CC0",
+"maker": "Tina",
+"address": "https://polyhaven.com/a/brass_goblets",
+"from": "Poly Haven",
+"fine": true,
+"bytes": 17272720
+},
+{
+"name": "brass_pan_01",
+"what": "brass pan",
+"size": {
+"wide": 0.1913,
+"deep": 0.4497,
+"high": 0.0525
+},
+"longest": 0.4497,
+"scale": 1,
+"licence": "CC0",
+"maker": "Rico Cilliers",
+"address": "https://polyhaven.com/a/brass_pan_01",
+"from": "Poly Haven",
+"fine": false,
+"bytes": 1614972
+},
+{
+"name": "brass_pot_01",
+"what": "brass pot",
+"size": {
+"wide": 0.3019,
+"deep": 0.3017,
+"high": 0.2909
+},
+"longest": 0.3019,
+"scale": 1,
+"licence": "CC0",
+"maker": "Rico Cilliers",
+"address": "https://polyhaven.com/a/brass_pot_01",
+"from": "Poly Haven",
+"fine": true,
+"bytes": 5229644
+},
+{
+"name": "brass_pot_02",
+"what": "brass pot",
+"size": {
+"wide": 0.3667,
+"deep": 0.3023,
+"high": 0.1085
+},
+"longest": 0.3667,
+"scale": 1,
+"licence": "CC0",
+"maker": "Rico Cilliers",
+"address": "https://polyhaven.com/a/brass_pot_02",
+"from": "Poly Haven",
+"fine": true,
+"bytes": 4762064
+},
+{
+"name": "brass_vase_01",
+"what": "brass vase",
+"size": {
+"wide": 0.2273,
+"deep": 0.2273,
+"high": 0.6925
+},
+"longest": 0.6925,
+"scale": 1,
+"licence": "CC0",
+"maker": "Rico Cilliers",
+"address": "https://polyhaven.com/a/brass_vase_01",
+"from": "Poly Haven",
+"fine": true,
+"bytes": 1735664
+},
+{
+"name": "brass_vase_02",
+"what": "brass vase",
+"size": {
+"wide": 0.2102,
+"deep": 0.2102,
+"high": 0.5286
+},
+"longest": 0.5286,
+"scale": 1,
+"licence": "CC0",
+"maker": "Rico Cilliers",
+"address": "https://polyhaven.com/a/brass_vase_02",
+"from": "Poly Haven",
+"fine": false,
+"bytes": 1829748
+},
+{
+"name": "brass_vase_03",
+"what": "brass vase",
+"size": {
+"wide": 0.0825,
+"deep": 0.0825,
+"high": 0.2004
+},
+"longest": 0.2004,
+"scale": 1,
+"licence": "CC0",
+"maker": "Rico Cilliers",
+"address": "https://polyhaven.com/a/brass_vase_03",
+"from": "Poly Haven",
+"fine": true,
+"bytes": 5226940
+},
+{
+"name": "brass_vase_04",
+"what": "brass vase",
+"size": {
+"wide": 0.082,
+"deep": 0.061,
+"high": 0.1703
+},
+"longest": 0.1703,
+"scale": 1,
+"licence": "CC0",
+"maker": "Rico Cilliers",
+"address": "https://polyhaven.com/a/brass_vase_04",
+"from": "Poly Haven",
+"fine": false,
+"bytes": 393412
+},
+{
+"name": "briefcase",
+"what": "Briefcase",
+"size": {
+"wide": 0.1211,
+"deep": 0.44,
+"high": 0.3623
+},
+"longest": 0.44,
+"scale": 0.05655905382803574,
+"licence": "CC-BY 4.0",
+"maker": "Bryan",
+"address": "https://sketchfab.com/3d-models/2b576e4feafc42cb9064d0e8724dc54e",
+"from": "Objaverse (Sketchfab)",
+"file": "glbs/000-020/2b576e4feafc42cb9064d0e8724dc54e.glb",
+"bytes": 360884
+},
+{
+"name": "bull_head",
+"what": "bull head",
+"size": {
+"wide": 0.3064,
+"deep": 0.2807,
+"high": 0.433
+},
+"longest": 0.433,
+"scale": 1,
+"licence": "CC0",
+"maker": "Tina",
+"address": "https://polyhaven.com/a/bull_head",
+"from": "Poly Haven",
+"fine": false,
+"bytes": 2020388
+},
+{
+"name": "butterfly",
+"what": "Common Lime Butterfly (Smoothie-3D)",
+"size": {
+"wide": 0.09,
+"deep": 0.0387,
+"high": 0.0564
+},
+"longest": 0.09,
+"scale": 0.0004890108446054259,
+"licence": "CC-BY 4.0",
+"maker": "Thomas Flynn",
+"address": "https://sketchfab.com/3d-models/078da6e1f86c4d2ca874e3f4381becb8",
+"from": "Objaverse (Sketchfab)",
+"file": "glbs/000-061/078da6e1f86c4d2ca874e3f4381becb8.glb",
+"bytes": 999852
+},
+{
+"name": "calathea_orbifolia_01",
+"what": "calathea orbifolia",
+"size": {
+"wide": 2.4915,
+"deep": 1.1936,
+"high": 0.4243
+},
+"longest": 2.4915,
+"scale": 1,
+"licence": "CC0",
+"maker": "Rico Cilliers, Rob Tuytel",
+"address": "https://polyhaven.com/a/calathea_orbifolia_01",
+"from": "Poly Haven",
+"fine": false,
+"bytes": 1872464
+},
+{
+"name": "Camera_01",
+"what": "Camera",
+"size": {
+"wide": 0.2139,
+"deep": 0.2628,
+"high": 0.0778
+},
+"longest": 0.2628,
+"scale": 1,
+"licence": "CC0",
+"maker": "Rajil Jose Macatangay",
+"address": "https://polyhaven.com/a/Camera_01",
+"from": "Poly Haven",
+"fine": true,
+"bytes": 6184308
+},
+{
+"name": "candelabra",
+"what": "a tall iron candle stand with two rings; real size about 1.6 m, give size=",
+"size": {
+"wide": 0.221,
+"deep": 0.221,
+"high": 0.5
+},
+"longest": 0.5,
+"scale": 0.24999994039536944,
+"licence": "CC-BY 4.0",
+"maker": "NeverSleep",
+"address": "https://sketchfab.com/3d-models/a3467b35348244b6a26897d46f218f86",
+"from": "Objaverse (Sketchfab)",
+"file": "glbs/000-078/a3467b35348244b6a26897d46f218f86.glb",
+"bytes": 2664264
+},
+{
+"name": "candelabra_2",
+"what": "Candelabra",
+"size": {
+"wide": 0.3663,
+"deep": 0.1087,
+"high": 0.45
+},
+"longest": 0.45,
+"scale": 1.1795230442774969,
+"licence": "CC-BY 4.0",
+"maker": "AndreiVNK",
+"address": "https://sketchfab.com/3d-models/f00558f1fba44a9698a2df0d9feb0d59",
+"from": "Objaverse (Sketchfab)",
+"file": "glbs/000-150/f00558f1fba44a9698a2df0d9feb0d59.glb",
+"bytes": 5234448
+},
+{
+"name": "candle_holder_old",
+"what": "a bronze lantern with six panes",
+"size": {
+"wide": 0.1226,
+"deep": 0.1016,
+"high": 0.2
+},
+"longest": 0.2,
+"scale": 0.6899822869675758,
+"licence": "CC-BY 4.0",
+"maker": "Scar56",
+"address": "https://sketchfab.com/3d-models/6d5c188ddfe143db90961503933f17d9",
+"from": "Objaverse (Sketchfab)",
+"file": "glbs/000-050/6d5c188ddfe143db90961503933f17d9.glb",
+"bytes": 5128900
+},
+{
+"name": "carved_wooden_elephant",
+"what": "carved wooden elephant",
+"size": {
+"wide": 0.1092,
+"deep": 0.0576,
+"high": 0.0962
+},
+"longest": 0.1092,
+"scale": 1,
+"licence": "CC0",
+"maker": "Greg Zaal",
+"address": "https://polyhaven.com/a/carved_wooden_elephant",
+"from": "Poly Haven",
+"fine": false,
+"bytes": 1862912
+},
+{
+"name": "carved_wooden_plate",
+"what": "carved wooden plate",
+"size": {
+"wide": 0.2718,
+"deep": 0.2688,
+"high": 0.0381
+},
+"longest": 0.2718,
+"scale": 1,
+"licence": "CC0",
+"maker": "Jan Martens",
+"address": "https://polyhaven.com/a/carved_wooden_plate",
+"from": "Poly Haven",
+"fine": false,
+"bytes": 1563208
+},
+{
+"name": "cat_sleeping",
+"what": "a tabby cat asleep on a checked blanket (3D scan)",
+"size": {
+"wide": 0.45,
+"deep": 0.4201,
+"high": 0.1097
+},
+"longest": 0.45,
+"scale": 0.8259177511530417,
+"licence": "CC-BY 4.0",
+"maker": "Alben Tan",
+"address": "https://sketchfab.com/3d-models/ae07a741be6944e8ba5e2657069d3aaf",
+"from": "Objaverse (Sketchfab)",
+"file": "glbs/000-076/ae07a741be6944e8ba5e2657069d3aaf.glb",
+"bytes": 1170828
+},
+{
+"name": "cauldron",
+"what": "Cauldron",
+"size": {
+"wide": 0.3545,
+"deep": 0.4,
+"high": 0.2673
+},
+"longest": 0.4,
+"scale": 0.017592813189777883,
+"licence": "CC0",
+"maker": "Virtual Museums of Małopolska",
+"address": "https://sketchfab.com/3d-models/521be39e2ea94bbaa1f06f3e89b0ad97",
+"from": "Objaverse (Sketchfab)",
+"file": "glbs/000-000/521be39e2ea94bbaa1f06f3e89b0ad97.glb",
+"bytes": 5633812
+},
+{
+"name": "cauldron_chain",
+"what": "Chain Cauldron",
+"size": {
+"wide": 0.2063,
+"deep": 0.6,
+"high": 0.4449
+},
+"longest": 0.6,
+"scale": 0.0021806464521793487,
+"licence": "CC-BY 4.0",
+"maker": "Andrej Grave",
+"address": "https://sketchfab.com/3d-models/e6125f61607a47b28be8203b479b18be",
+"from": "Objaverse (Sketchfab)",
+"file": "glbs/000-149/e6125f61607a47b28be8203b479b18be.glb",
+"bytes": 4465424
+},
+{
+"name": "ceramic_pot",
+"what": "ceramic pot",
+"size": {
+"wide": 0.6563,
+"deep": 0.5018,
+"high": 0.3717
+},
+"longest": 0.6563,
+"scale": 1,
+"licence": "CC0",
+"maker": "Aron Łyczek",
+"address": "https://polyhaven.com/a/ceramic_pot",
+"from": "Poly Haven",
+"fine": false,
+"bytes": 1640444
+},
+{
+"name": "ceramic_vase_01",
+"what": "ceramic vase",
+"size": {
+"wide": 0.2036,
+"deep": 0.2036,
+"high": 0.4003
+},
+"longest": 0.4003,
+"scale": 1,
+"licence": "CC0",
+"maker": "James Ray Cock",
+"address": "https://polyhaven.com/a/ceramic_vase_01",
+"from": "Poly Haven",
+"fine": false,
+"bytes": 417476
+},
+{
+"name": "ceramic_vase_02",
+"what": "ceramic vase",
+"size": {
+"wide": 0.2184,
+"deep": 0.2184,
+"high": 0.3092
+},
+"longest": 0.3092,
+"scale": 1,
+"licence": "CC0",
+"maker": "James Ray Cock",
+"address": "https://polyhaven.com/a/ceramic_vase_02",
+"from": "Poly Haven",
+"fine": false,
+"bytes": 749176
+},
+{
+"name": "ceramic_vase_03",
+"what": "ceramic vase",
+"size": {
+"wide": 0.1122,
+"deep": 0.1122,
+"high": 0.4144
+},
+"longest": 0.4144,
+"scale": 1,
+"licence": "CC0",
+"maker": "James Ray Cock",
+"address": "https://polyhaven.com/a/ceramic_vase_03",
+"from": "Poly Haven",
+"fine": false,
+"bytes": 764180
+},
+{
+"name": "ceramic_vase_04",
+"what": "ceramic vase",
+"size": {
+"wide": 0.1811,
+"deep": 0.1811,
+"high": 0.3419
+},
+"longest": 0.3419,
+"scale": 1,
+"licence": "CC0",
+"maker": "James Ray Cock",
+"address": "https://polyhaven.com/a/ceramic_vase_04",
+"from": "Poly Haven",
+"fine": false,
+"bytes": 595064
+},
+{
+"name": "Chandelier_01",
+"what": "Chandelier",
+"size": {
+"wide": 0.7465,
+"deep": 0.8155,
+"high": 0.7983
+},
+"longest": 0.8155,
+"scale": 1,
+"licence": "CC0",
+"maker": "Kirill Sannikov",
+"address": "https://polyhaven.com/a/Chandelier_01",
+"from": "Poly Haven",
+"fine": false,
+"bytes": 1304620
+},
+{
+"name": "Chandelier_02",
+"what": "Chandelier",
+"size": {
+"wide": 0.679,
+"deep": 0.6191,
+"high": 0.8481
+},
+"longest": 0.8481,
+"scale": 1,
+"licence": "CC0",
+"maker": "Kirill Sannikov",
+"address": "https://polyhaven.com/a/Chandelier_02",
+"from": "Poly Haven",
+"fine": false,
+"bytes": 1180472
+},
+{
+"name": "Chandelier_03",
+"what": "Chandelier",
+"size": {
+"wide": 0.7804,
+"deep": 0.7855,
+"high": 1.0406
+},
+"longest": 1.0406,
+"scale": 1,
+"licence": "CC0",
+"maker": "Kirill Sannikov",
+"address": "https://polyhaven.com/a/Chandelier_03",
+"from": "Poly Haven",
+"fine": false,
+"bytes": 1362212
+},
+{
+"name": "chemistry_set",
+"what": "chemistry set",
+"size": {
+"wide": 1.0784,
+"deep": 0.3539,
+"high": 0.429
+},
+"longest": 1.0784,
+"scale": 1,
+"licence": "CC0",
+"maker": "Jiří Ptáček",
+"address": "https://polyhaven.com/a/chemistry_set",
+"from": "Poly Haven",
+"fine": true,
+"bytes": 9889000
+},
+{
+"name": "chess_set",
+"what": "chess set",
+"size": {
+"wide": 0.5532,
+"deep": 0.5532,
+"high": 0.1124
+},
+"longest": 0.5532,
+"scale": 1,
+"licence": "CC0",
+"maker": "Riley Queen",
+"address": "https://polyhaven.com/a/chess_set",
+"from": "Poly Haven",
+"fine": true,
+"bytes": 19632400
+},
+{
+"name": "chesterfield_chair",
+"what": "Armchair Chesterfield",
+"size": {
+"wide": 1.0,
+"deep": 0.8101,
+"high": 0.6242
+},
+"longest": 1.0,
+"scale": 0.0019134285687591678,
+"licence": "CC-BY 4.0",
+"maker": "Medji",
+"address": "https://sketchfab.com/3d-models/c0e3ebb460d84e249e9043e0c4f6a648",
+"from": "Objaverse (Sketchfab)",
+"file": "glbs/000-156/c0e3ebb460d84e249e9043e0c4f6a648.glb",
+"bytes": 2483596
+},
+{
+"name": "chesterfield_sofa",
+"what": "Chesterfield Sofa",
+"size": {
+"wide": 2.1,
+"deep": 0.9833,
+"high": 0.7716
+},
+"longest": 2.1,
+"scale": 0.8926589760634053,
+"licence": "CC-BY 4.0",
+"maker": "Nelesh_surve",
+"address": "https://sketchfab.com/3d-models/6efef1ffcc5d49e7bcd8b50fdccaff59",
+"from": "Objaverse (Sketchfab)",
+"file": "glbs/000-033/6efef1ffcc5d49e7bcd8b50fdccaff59.glb",
+"bytes": 8379212
+},
+{
+"name": "chesterfield_sofa_2",
+"what": "Sofa Chesterfield",
+"size": {
+"wide": 2.1,
+"deep": 0.8358,
+"high": 0.8055
+},
+"longest": 2.1,
+"scale": 0.0023755042692437016,
+"licence": "CC-BY 4.0",
+"maker": "Vladyslav Holhanov",
+"address": "https://sketchfab.com/3d-models/f22c8bc91d434b1cb617f2ea67be98a9",
+"from": "Objaverse (Sketchfab)",
+"file": "glbs/000-093/f22c8bc91d434b1cb617f2ea67be98a9.glb",
+"bytes": 10665240
+},
+{
+"name": "cigarette_case",
+"what": "cigarette case",
+"size": {
+"wide": 0.3233,
+"deep": 0.1007,
+"high": 0.0245
+},
+"longest": 0.3233,
+"scale": 1,
+"licence": "CC0",
+"maker": "Michał Wiśniewski",
+"address": "https://polyhaven.com/a/cigarette_case",
+"from": "Poly Haven",
+"fine": false,
+"bytes": 2065776
+},
+{
+"name": "ClassicConsole_01",
+"what": "ClassicConsole",
+"size": {
+"wide": 1.543,
+"deep": 0.5893,
+"high": 0.9491
+},
+"longest": 1.543,
+"scale": 1,
+"licence": "CC0",
+"maker": "Kirill Sannikov",
+"address": "https://polyhaven.com/a/ClassicConsole_01",
+"from": "Poly Haven",
+"fine": true,
+"bytes": 2041284
+},
+{
+"name": "coat_stand",
+"what": "Coat Rack",
+"size": {
+"wide": 0.5385,
+"deep": 0.5552,
+"high": 1.85
+},
+"longest": 1.85,
+"scale": 0.010362261558525451,
+"licence": "CC-BY 4.0",
+"maker": "Whostea",
+"address": "https://sketchfab.com/3d-models/72e821fc75d9473183a63d548959693b",
+"from": "Objaverse (Sketchfab)",
+"file": "glbs/000-148/72e821fc75d9473183a63d548959693b.glb",
+"bytes": 3342204
+},
+{
+"name": "coffee_pot",
+"what": "a hammered copper kettle with a tall handle and green patina",
+"size": {
+"wide": 0.1584,
+"deep": 0.1991,
+"high": 0.24
+},
+"longest": 0.24,
+"scale": 0.06451344509486998,
+"licence": "CC-BY 4.0",
+"maker": "Lassi Kaukonen",
+"address": "https://sketchfab.com/3d-models/4d4f126e6a0d4988bf2d05027576def1",
+"from": "Objaverse (Sketchfab)",
+"file": "glbs/000-065/4d4f126e6a0d4988bf2d05027576def1.glb",
+"bytes": 4726876
+},
+{
+"name": "coffee_pot_enamel",
+"what": "an Arabian brass coffee pot",
+"size": {
+"wide": 0.1835,
+"deep": 0.24,
+"high": 0.2309
+},
+"longest": 0.24,
+"scale": 0.09910304735338255,
+"licence": "CC-BY 4.0",
+"maker": "Thomas Flynn",
+"address": "https://sketchfab.com/3d-models/d54fc3ecab354d008aaf5b0622c4fc37",
+"from": "Objaverse (Sketchfab)",
+"file": "glbs/000-065/d54fc3ecab354d008aaf5b0622c4fc37.glb",
+"bytes": 1301580
+},
+{
+"name": "concrete_cat_statue",
+"what": "concrete cat statue",
+"size": {
+"wide": 0.153,
+"deep": 0.25,
+"high": 0.283
+},
+"longest": 0.283,
+"scale": 1,
+"licence": "CC0",
+"maker": "Rico Cilliers, Riley Queen",
+"address": "https://polyhaven.com/a/concrete_cat_statue",
+"from": "Poly Haven",
+"fine": false,
+"bytes": 3097316
+},
+{
+"name": "croissant",
+"what": "croissant",
+"size": {
+"wide": 0.2,
+"deep": 0.0755,
+"high": 0.062
+},
+"longest": 0.2,
+"scale": 1,
+"licence": "CC0",
+"maker": "Dario Barresi, Greg Zaal",
+"address": "https://polyhaven.com/a/croissant",
+"from": "Poly Haven",
+"fine": false,
+"bytes": 2097812
+},
+{
+"name": "crown",
+"what": "A royal crown – a prop",
+"size": {
+"wide": 0.2491,
+"deep": 0.26,
+"high": 0.1921
+},
+"longest": 0.26,
+"scale": 0.0016055029360889724,
+"licence": "CC0",
+"maker": "Virtual Museums of Małopolska",
+"address": "https://sketchfab.com/3d-models/fcd365eacab747d58b8a54ccd178bcb4",
+"from": "Objaverse (Sketchfab)",
+"file": "glbs/000-105/fcd365eacab747d58b8a54ccd178bcb4.glb",
+"bytes": 16326364
+},
+{
+"name": "cuckoo_clock",
+"what": "Wooden Cuckoo Clock",
+"size": {
+"wide": 0.1116,
+"deep": 0.213,
+"high": 0.4
+},
+"longest": 0.4,
+"scale": 0.029416141039121053,
+"licence": "CC-BY 4.0",
+"maker": "npbehunin",
+"address": "https://sketchfab.com/3d-models/f4c1a200213d45fcb62a89ed84235a3f",
+"from": "Objaverse (Sketchfab)",
+"file": "glbs/000-106/f4c1a200213d45fcb62a89ed84235a3f.glb",
+"bytes": 26066476
+},
+{
+"name": "cushion",
+"what": "Pillow",
+"size": {
+"wide": 0.45,
+"deep": 0.4452,
+"high": 0.126
+},
+"longest": 0.45,
+"scale": 0.0005178166633469689,
+"licence": "CC-BY 4.0",
+"maker": "Stefan E",
+"address": "https://sketchfab.com/3d-models/287c3f62c2b04a3585e2efe26678b8a6",
+"from": "Objaverse (Sketchfab)",
+"file": "glbs/000-156/287c3f62c2b04a3585e2efe26678b8a6.glb",
+"bytes": 3336776
+},
+{
+"name": "cushion_2",
+"what": "Couch Pillow",
+"size": {
+"wide": 0.45,
+"deep": 0.3364,
+"high": 0.1582
+},
+"longest": 0.45,
+"scale": 0.225,
+"licence": "CC-BY 4.0",
+"maker": "Vegar Svenning",
+"address": "https://sketchfab.com/3d-models/eef01b5f8ab14e3d8304bf6b437f2760",
+"from": "Objaverse (Sketchfab)",
+"file": "glbs/000-083/eef01b5f8ab14e3d8304bf6b437f2760.glb",
+"bytes": 3996032
+},
+{
+"name": "dartboard",
+"what": "dartboard",
+"size": {
+"wide": 0.4507,
+"deep": 0.0398,
+"high": 0.4507
+},
+"longest": 0.4507,
+"scale": 1,
+"licence": "CC0",
+"maker": "Satyaki Mandal",
+"address": "https://polyhaven.com/a/dartboard",
+"from": "Poly Haven",
+"fine": false,
+"bytes": 3030276
+},
+{
+"name": "desk_lamp_arm_01",
+"what": "desk lamp arm",
+"size": {
+"wide": 0.2017,
+"deep": 0.6139,
+"high": 0.8926
+},
+"longest": 0.8926,
+"scale": 1,
+"licence": "CC0",
+"maker": "Kuutti Siitonen, Yann Kervran",
+"address": "https://polyhaven.com/a/desk_lamp_arm_01",
+"from": "Poly Haven",
+"fine": true,
+"bytes": 8471304
+},
+{
+"name": "dining_chair_02",
+"what": "dining chair",
+"size": {
+"wide": 0.4336,
+"deep": 0.5764,
+"high": 0.9734
+},
+"longest": 0.9734,
+"scale": 1,
+"licence": "CC0",
+"maker": "James Ray Cock",
+"address": "https://polyhaven.com/a/dining_chair_02",
+"from": "Poly Haven",
+"fine": false,
+"bytes": 920096
+},
+{
+"name": "dragon_statuette",
+"what": "Dragon statuette",
+"size": {
+"wide": 0.1112,
+"deep": 0.1986,
+"high": 0.24
+},
+"longest": 0.24,
+"scale": 0.000586345782161573,
+"licence": "CC-BY 4.0",
+"maker": "Loïc Norgeot",
+"address": "https://sketchfab.com/3d-models/6e142983fac847ec97adaeef74ecf829",
+"from": "Objaverse (Sketchfab)",
+"file": "glbs/000-010/6e142983fac847ec97adaeef74ecf829.glb",
+"bytes": 3573612
+},
+{
+"name": "dry_branches_medium_01",
+"what": "dry branches medium",
+"size": {
+"wide": 1.0595,
+"deep": 1.2992,
+"high": 0.341
+},
+"longest": 1.2992,
+"scale": 1,
+"licence": "CC0",
+"maker": "Rico Cilliers",
+"address": "https://polyhaven.com/a/dry_branches_medium_01",
+"from": "Poly Haven",
+"fine": false,
+"bytes": 3249380
+},
+{
+"name": "dutch_ship_large_01",
+"what": "dutch ship large",
+"size": {
+"wide": 34.2512,
+"deep": 8.3874,
+"high": 32.0788
+},
+"longest": 34.2512,
+"scale": 1,
+"licence": "CC0",
+"maker": "James Ray Cock, Nicolò Zubbini, Rico Cilliers",
+"address": "https://polyhaven.com/a/dutch_ship_large_01",
+"from": "Poly Haven",
+"fine": true,
+"bytes": 29742952
+},
+{
+"name": "enamel_mug",
+"what": "Soviet Enamel Mug",
+"size": {
+"wide": 0.12,
+"deep": 0.0978,
+"high": 0.0906
+},
+"longest": 0.12,
+"scale": 0.06,
+"licence": "CC-BY 4.0",
+"maker": "Rusty-exe",
+"address": "https://sketchfab.com/3d-models/15418a900807467495ea46f574effd20",
+"from": "Objaverse (Sketchfab)",
+"file": "glbs/000-133/15418a900807467495ea46f574effd20.glb",
+"bytes": 1213536
+},
+{
+"name": "fancy_picture_frame_01",
+"what": "fancy picture frame",
+"size": {
+"wide": 0.603,
+"deep": 0.02,
+"high": 0.4641
+},
+"longest": 0.603,
+"scale": 1,
+"licence": "CC0",
+"maker": "Rico Cilliers, Rob Tuytel",
+"address": "https://polyhaven.com/a/fancy_picture_frame_01",
+"from": "Poly Haven",
+"fine": true,
+"bytes": 2696572
+},
+{
+"name": "fancy_picture_frame_02",
+"what": "fancy picture frame",
+"size": {
+"wide": 0.6606,
+"deep": 0.089,
+"high": 0.771
+},
+"longest": 0.771,
+"scale": 1,
+"licence": "CC0",
+"maker": "Rico Cilliers, Rob Tuytel",
+"address": "https://polyhaven.com/a/fancy_picture_frame_02",
+"from": "Poly Haven",
+"fine": false,
+"bytes": 1726260
+},
+{
+"name": "fedora",
+"what": "Fedora",
+"size": {
+"wide": 0.34,
+"deep": 0.2753,
+"high": 0.1194
+},
+"longest": 0.34,
+"scale": 0.0008959010535750458,
+"licence": "CC-BY 4.0",
+"maker": "Marko Korbun",
+"address": "https://sketchfab.com/3d-models/eb46b3407c67491f98a13df1b86950fa",
+"from": "Objaverse (Sketchfab)",
+"file": "glbs/000-096/eb46b3407c67491f98a13df1b86950fa.glb",
+"bytes": 5090824
+},
+{
+"name": "fern_02",
+"what": "fern",
+"size": {
+"wide": 1.9725,
+"deep": 1.724,
+"high": 0.4277
+},
+"longest": 1.9725,
+"scale": 1,
+"licence": "CC0",
+"maker": "Rico Cilliers, Rob Tuytel",
+"address": "https://polyhaven.com/a/fern_02",
+"from": "Poly Haven",
+"fine": false,
+"bytes": 1143580
+},
+{
+"name": "firewood",
+"what": "Firewood LOW POLY",
+"size": {
+"wide": 0.6,
+"deep": 0.4454,
+"high": 0.3056
+},
+"longest": 0.6,
+"scale": 0.7289630582945691,
+"licence": "CC-BY 4.0",
+"maker": "Igor",
+"address": "https://sketchfab.com/3d-models/4929d9f83c4c465792dcdc07fa342e57",
+"from": "Objaverse (Sketchfab)",
+"file": "glbs/000-141/4929d9f83c4c465792dcdc07fa342e57.glb",
+"bytes": 1919392
+},
+{
+"name": "fishermans_hat",
+"what": "fishermans hat",
+"size": {
+"wide": 0.3236,
+"deep": 0.35,
+"high": 0.1239
+},
+"longest": 0.35,
+"scale": 1,
+"licence": "CC0",
+"maker": "PierreB3D",
+"address": "https://polyhaven.com/a/fishermans_hat",
+"from": "Poly Haven",
+"fine": false,
+"bytes": 2338688
+},
+{
+"name": "flamingo",
+"what": "a flamingo (for a lamp)",
+"size": {
+"wide": 0.2602,
+"deep": 0.5548,
+"high": 0.9
+},
+"longest": 0.9,
+"scale": 0.03566351051193316,
+"licence": "CC-BY 4.0",
+"maker": "muppe5",
+"address": "https://sketchfab.com/3d-models/b363f8f4f7394ddb9d5b3a337f2f7fc7",
+"from": "Objaverse (Sketchfab)",
+"file": "glbs/000-105/b363f8f4f7394ddb9d5b3a337f2f7fc7.glb",
+"bytes": 2541448
+},
+{
+"name": "floor_lamp",
+"what": "Floor Lamp",
+"size": {
+"wide": 0.4138,
+"deep": 0.4138,
+"high": 1.6
+},
+"longest": 1.6,
+"scale": 0.7999998092651822,
+"licence": "CC-BY 4.0",
+"maker": "bilgehan.korkmaz",
+"address": "https://sketchfab.com/3d-models/33eb258d9873435690254cfbb0ea46ec",
+"from": "Objaverse (Sketchfab)",
+"file": "glbs/000-098/33eb258d9873435690254cfbb0ea46ec.glb",
+"bytes": 2369860
+},
+{
+"name": "folding_wooden_stool",
+"what": "folding wooden stool",
+"size": {
+"wide": 0.5278,
+"deep": 0.5471,
+"high": 0.442
+},
+"longest": 0.5471,
+"scale": 1,
+"licence": "CC0",
+"maker": "Ulan Cabanilla",
+"address": "https://polyhaven.com/a/folding_wooden_stool",
+"from": "Poly Haven",
+"fine": false,
+"bytes": 2266904
+},
+{
+"name": "food_apple_01",
+"what": "food apple",
+"size": {
+"wide": 0.0976,
+"deep": 0.0959,
+"high": 0.0854
+},
+"longest": 0.0976,
+"scale": 1,
+"licence": "CC0",
+"maker": "Oliver Harries",
+"address": "https://polyhaven.com/a/food_apple_01",
+"from": "Poly Haven",
+"fine": false,
+"bytes": 472828
+},
+{
+"name": "food_pomegranate_01",
+"what": "food pomegranate",
+"size": {
+"wide": 0.1143,
+"deep": 0.1154,
+"high": 0.115
+},
+"longest": 0.1154,
+"scale": 1,
+"licence": "CC0",
+"maker": "Oliver Harries",
+"address": "https://polyhaven.com/a/food_pomegranate_01",
+"from": "Poly Haven",
+"fine": false,
+"bytes": 609840
+},
+{
+"name": "gallinera_chair",
+"what": "gallinera chair",
+"size": {
+"wide": 0.5808,
+"deep": 0.6039,
+"high": 1.0337
+},
+"longest": 1.0337,
+"scale": 1,
+"licence": "CC0",
+"maker": "Ulan Cabanilla",
+"address": "https://polyhaven.com/a/gallinera_chair",
+"from": "Poly Haven",
+"fine": false,
+"bytes": 2357732
+},
+{
+"name": "globe_floor",
+"what": "Floor Globe",
+"size": {
+"wide": 0.6017,
+"deep": 0.6029,
+"high": 1.05
+},
+"longest": 1.05,
+"scale": 0.00759686771400773,
+"licence": "CC-BY 4.0",
+"maker": "SneakyMrRed",
+"address": "https://sketchfab.com/3d-models/0318ad51a7294885b452ff4f408353ba",
+"from": "Objaverse (Sketchfab)",
+"file": "glbs/000-000/0318ad51a7294885b452ff4f408353ba.glb",
+"bytes": 4858212
+},
+{
+"name": "globe_vintage",
+"what": "a small globe of the moon with some leaves round it (skip them)",
+"size": {
+"wide": 0.3691,
+"deep": 0.42,
+"high": 0.3077
+},
+"longest": 0.42,
+"scale": 0.4667159485756297,
+"licence": "CC-BY 4.0",
+"maker": "AnnaBelle Fibonacci",
+"address": "https://sketchfab.com/3d-models/5ae174f9d26f40b99eebe3427153438f",
+"from": "Objaverse (Sketchfab)",
+"file": "glbs/000-126/5ae174f9d26f40b99eebe3427153438f.glb",
+"bytes": 4721088
+},
+{
+"name": "gothic_coffee_table",
+"what": "gothic coffee table",
+"size": {
+"wide": 1.4431,
+"deep": 1.4431,
+"high": 0.5588
+},
+"longest": 1.4431,
+"scale": 1,
+"licence": "CC0",
+"maker": "Ulan Cabanilla",
+"address": "https://polyhaven.com/a/gothic_coffee_table",
+"from": "Poly Haven",
+"fine": true,
+"bytes": 8940156
+},
+{
+"name": "gothic_statue",
+"what": "gothic statue",
+"size": {
+"wide": 1.4775,
+"deep": 1.5638,
+"high": 1.7399
+},
+"longest": 1.7399,
+"scale": 1,
+"licence": "CC0",
+"maker": "Benny Weimer",
+"address": "https://polyhaven.com/a/gothic_statue",
+"from": "Poly Haven",
+"fine": false,
+"bytes": 3977588
+},
+{
+"name": "GothicCabinet_01",
+"what": "GothicCabinet",
+"size": {
+"wide": 1.7191,
+"deep": 1.1287,
+"high": 2.3609
+},
+"longest": 2.3609,
+"scale": 1,
+"licence": "CC0",
+"maker": "Kirill Sannikov",
+"address": "https://polyhaven.com/a/GothicCabinet_01",
+"from": "Poly Haven",
+"fine": true,
+"bytes": 2116068
+},
+{
+"name": "GothicCommode_01",
+"what": "GothicCommode",
+"size": {
+"wide": 1.2014,
+"deep": 0.5807,
+"high": 1.212
+},
+"longest": 1.212,
+"scale": 1,
+"licence": "CC0",
+"maker": "Kirill Sannikov",
+"address": "https://polyhaven.com/a/GothicCommode_01",
+"from": "Poly Haven",
+"fine": true,
+"bytes": 1662912
+},
+{
+"name": "gramophone",
+"what": "Vintage Gramophone",
+"size": {
+"wide": 0.5129,
+"deep": 0.5727,
+"high": 0.7
+},
+"longest": 0.7,
+"scale": 0.00546609404095281,
+"licence": "CC-BY 4.0",
+"maker": "Maxim Mavrichev",
+"address": "https://sketchfab.com/3d-models/a7508a4233a344008029d21a2f0024bd",
+"from": "Objaverse (Sketchfab)",
+"file": "glbs/000-054/a7508a4233a344008029d21a2f0024bd.glb",
+"bytes": 4147696
+},
+{
+"name": "gramophone_2",
+"what": "Gramophone",
+"size": {
+"wide": 0.4493,
+"deep": 0.5215,
+"high": 0.7
+},
+"longest": 0.7,
+"scale": 0.3499999165535172,
+"licence": "CC-BY 4.0",
+"maker": "Loïc",
+"address": "https://sketchfab.com/3d-models/2458f980cf584c45a130df3fc39d47ff",
+"from": "Objaverse (Sketchfab)",
+"file": "glbs/000-124/2458f980cf584c45a130df3fc39d47ff.glb",
+"bytes": 2586588
+},
+{
+"name": "GreenChair_01",
+"what": "GreenChair",
+"size": {
+"wide": 0.6731,
+"deep": 0.6644,
+"high": 1.0585
+},
+"longest": 1.0585,
+"scale": 1,
+"licence": "CC0",
+"maker": "Kirill Sannikov",
+"address": "https://polyhaven.com/a/GreenChair_01",
+"from": "Poly Haven",
+"fine": true,
+"bytes": 1983952
+},
+{
+"name": "hanging_picture_frame_01",
+"what": "hanging picture frame",
+"size": {
+"wide": 0.594,
+"deep": 0.0157,
+"high": 0.841
+},
+"longest": 0.841,
+"scale": 1,
+"licence": "CC0",
+"maker": "James Ray Cock",
+"address": "https://polyhaven.com/a/hanging_picture_frame_01",
+"from": "Poly Haven",
+"fine": false,
+"bytes": 483420
+},
+{
+"name": "hanging_picture_frame_02",
+"what": "hanging picture frame",
+"size": {
+"wide": 0.7518,
+"deep": 0.0331,
+"high": 0.5
+},
+"longest": 0.7518,
+"scale": 1,
+"licence": "CC0",
+"maker": "James Ray Cock",
+"address": "https://polyhaven.com/a/hanging_picture_frame_02",
+"from": "Poly Haven",
+"fine": false,
+"bytes": 693588
+},
+{
+"name": "hanging_picture_frame_03",
+"what": "hanging picture frame",
+"size": {
+"wide": 0.385,
+"deep": 0.0318,
+"high": 0.5024
+},
+"longest": 0.5024,
+"scale": 1,
+"licence": "CC0",
+"maker": "James Ray Cock",
+"address": "https://polyhaven.com/a/hanging_picture_frame_03",
+"from": "Poly Haven",
+"fine": false,
+"bytes": 1369828
+},
+{
+"name": "helmet_corinthian",
+"what": "PBR Corinthian Helmet",
+"size": {
+"wide": 0.1337,
+"deep": 0.3035,
+"high": 0.34
+},
+"longest": 0.34,
+"scale": 0.6123937929389324,
+"licence": "CC-BY 4.0",
+"maker": "Timothy Hsu",
+"address": "https://sketchfab.com/3d-models/793a3eb779454e8db5552ac934f20098",
+"from": "Objaverse (Sketchfab)",
+"file": "glbs/000-027/793a3eb779454e8db5552ac934f20098.glb",
+"bytes": 3291792
+},
+{
+"name": "helmet_knight",
+"what": "Knight Helmet",
+"size": {
+"wide": 0.34,
+"deep": 0.173,
+"high": 0.2921
+},
+"longest": 0.34,
+"scale": 0.01755248575480902,
+"licence": "CC-BY 4.0",
+"maker": "Auto_Potato",
+"address": "https://sketchfab.com/3d-models/67ab3ef6093b43df8633c45b6e85669c",
+"from": "Objaverse (Sketchfab)",
+"file": "glbs/000-008/67ab3ef6093b43df8633c45b6e85669c.glb",
+"bytes": 6127336
+},
+{
+"name": "horse_statue_01",
+"what": "horse statue",
+"size": {
+"wide": 0.1638,
+"deep": 0.1078,
+"high": 0.22
+},
+"longest": 0.22,
+"scale": 1,
+"licence": "CC0",
+"maker": "Rico Cilliers",
+"address": "https://polyhaven.com/a/horse_statue_01",
+"from": "Poly Haven",
+"fine": false,
+"bytes": 1281196
+},
+{
+"name": "hourglass",
+"what": "Hourglass",
+"size": {
+"wide": 0.1632,
+"deep": 0.1632,
+"high": 0.24
+},
+"longest": 0.24,
+"scale": 0.006174544094836322,
+"licence": "CC-BY 4.0",
+"maker": "• Less •",
+"address": "https://sketchfab.com/3d-models/a453e90d47b74260b5e5ccd5a965fe3e",
+"from": "Objaverse (Sketchfab)",
+"file": "glbs/000-040/a453e90d47b74260b5e5ccd5a965fe3e.glb",
+"bytes": 4332400
+},
+{
+"name": "hourglass_2",
+"what": "Hourglass",
+"size": {
+"wide": 0.0942,
+"deep": 0.0727,
+"high": 0.22
+},
+"longest": 0.22,
+"scale": 0.07917537548689481,
+"licence": "CC-BY 4.0",
+"maker": "Natalie Crabtree",
+"address": "https://sketchfab.com/3d-models/59538eb3cf054896b3aa97249746a53c",
+"from": "Objaverse (Sketchfab)",
+"file": "glbs/000-115/59538eb3cf054896b3aa97249746a53c.glb",
+"bytes": 2421552
+},
+{
+"name": "inkwell",
+"what": "Inkwell from Bell Rock Lighthouse",
+"size": {
+"wide": 0.1,
+"deep": 0.0614,
+"high": 0.0742
+},
+"longest": 0.1,
+"scale": 0.44415624504444023,
+"licence": "CC0",
+"maker": "Scottish Maritime Museum",
+"address": "https://sketchfab.com/3d-models/8063692b097e48329a7f78069557f92c",
+"from": "Objaverse (Sketchfab)",
+"file": "glbs/000-106/8063692b097e48329a7f78069557f92c.glb",
+"bytes": 4299824
+},
+{
+"name": "ivy_pot",
+"what": "Plant Pot Ivy",
+"size": {
+"wide": 0.3118,
+"deep": 0.35,
+"high": 0.2395
+},
+"longest": 0.35,
+"scale": 0.501437835984088,
+"licence": "CC-BY 4.0",
+"maker": "anybody",
+"address": "https://sketchfab.com/3d-models/507dae90a1f541e0a3e2ccbee5abc333",
+"from": "Objaverse (Sketchfab)",
+"file": "glbs/000-039/507dae90a1f541e0a3e2ccbee5abc333.glb",
+"bytes": 5697036
+},
+{
+"name": "jug_01",
+"what": "jug",
+"size": {
+"wide": 0.2753,
+"deep": 0.1675,
+"high": 0.2113
+},
+"longest": 0.2753,
+"scale": 1,
+"licence": "CC0",
+"maker": "Kuutti Siitonen",
+"address": "https://polyhaven.com/a/jug_01",
+"from": "Poly Haven",
+"fine": true,
+"bytes": 4829420
+},
+{
+"name": "kettle_old",
+"what": "Kettle",
+"size": {
+"wide": 0.28,
+"deep": 0.2253,
+"high": 0.2314
+},
+"longest": 0.28,
+"scale": 0.8814542430495903,
+"licence": "CC-BY 4.0",
+"maker": "Warkarma",
+"address": "https://sketchfab.com/3d-models/04342898e09c4b82a037b2830fd8ddd6",
+"from": "Objaverse (Sketchfab)",
+"file": "glbs/000-120/04342898e09c4b82a037b2830fd8ddd6.glb",
+"bytes": 1783260
+},
+{
+"name": "kettle_simple",
+"what": "Simple Tea Kettle",
+"size": {
+"wide": 0.1793,
+"deep": 0.2301,
+"high": 0.26
+},
+"longest": 0.26,
+"scale": 0.1299999690055921,
+"licence": "CC-BY 4.0",
+"maker": "iedalton",
+"address": "https://sketchfab.com/3d-models/e640e4eb430c40b6b376e93d306fa2bd",
+"from": "Objaverse (Sketchfab)",
+"file": "glbs/000-053/e640e4eb430c40b6b376e93d306fa2bd.glb",
+"bytes": 3703128
+},
+{
+"name": "kite_shield",
+"what": "kite shield",
+"size": {
+"wide": 0.5432,
+"deep": 0.1347,
+"high": 1.3941
+},
+"longest": 1.3941,
+"scale": 1,
+"licence": "CC0",
+"maker": "Ulan Cabanilla",
+"address": "https://polyhaven.com/a/kite_shield",
+"from": "Poly Haven",
+"fine": true,
+"bytes": 14343180
+},
+{
+"name": "lambis_shell",
+"what": "lambis shell",
+"size": {
+"wide": 0.1395,
+"deep": 0.0745,
+"high": 0.0465
+},
+"longest": 0.1395,
+"scale": 1,
+"licence": "CC0",
+"maker": "Kuutti Siitonen",
+"address": "https://polyhaven.com/a/lambis_shell",
+"from": "Poly Haven",
+"fine": false,
+"bytes": 2247656
+},
+{
+"name": "Lantern_01",
+"what": "Lantern",
+"size": {
+"wide": 0.1221,
+"deep": 0.0972,
+"high": 0.2942
+},
+"longest": 0.2942,
+"scale": 1,
+"licence": "CC0",
+"maker": "Rajil Jose Macatangay",
+"address": "https://polyhaven.com/a/Lantern_01",
+"from": "Poly Haven",
+"fine": true,
+"bytes": 3561332
+},
+{
+"name": "lantern_chandelier_01",
+"what": "lantern chandelier",
+"size": {
+"wide": 0.5792,
+"deep": 0.5746,
+"high": 0.8776
+},
+"longest": 0.8776,
+"scale": 1,
+"licence": "CC0",
+"maker": "Kirill Sannikov",
+"address": "https://polyhaven.com/a/lantern_chandelier_01",
+"from": "Poly Haven",
+"fine": true,
+"bytes": 4235048
+},
+{
+"name": "large_castle_door",
+"what": "large castle door",
+"size": {
+"wide": 2.0121,
+"deep": 0.3389,
+"high": 2.9648
+},
+"longest": 2.9648,
+"scale": 1,
+"licence": "CC0",
+"maker": "Tina",
+"address": "https://polyhaven.com/a/large_castle_door",
+"from": "Poly Haven",
+"fine": true,
+"bytes": 11537032
+},
+{
+"name": "lemon",
+"what": "lemon",
+"size": {
+"wide": 0.0687,
+"deep": 0.0683,
+"high": 0.0954
+},
+"longest": 0.0954,
+"scale": 1,
+"licence": "CC0",
+"maker": "Kuutti Siitonen",
+"address": "https://polyhaven.com/a/lemon",
+"from": "Poly Haven",
+"fine": false,
+"bytes": 1850724
+},
+{
+"name": "lifebuoy",
+"what": "lifebuoy",
+"size": {
+"wide": 0.7831,
+"deep": 0.1551,
+"high": 0.8412
+},
+"longest": 0.8412,
+"scale": 1,
+"licence": "CC0",
+"maker": "Hank Kaamura",
+"address": "https://polyhaven.com/a/lifebuoy",
+"from": "Poly Haven",
+"fine": false,
+"bytes": 2620520
+},
+{
+"name": "lightbulb_01",
+"what": "lightbulb",
+"size": {
+"wide": 0.06,
+"deep": 0.06,
+"high": 0.1003
+},
+"longest": 0.1003,
+"scale": 1,
+"licence": "CC0",
+"maker": "Josh Dean",
+"address": "https://polyhaven.com/a/lightbulb_01",
+"from": "Poly Haven",
+"fine": false,
+"bytes": 1939896
+},
+{
+"name": "lion_head",
+"what": "lion head",
+"size": {
+"wide": 0.3208,
+"deep": 0.2066,
+"high": 0.4364
+},
+"longest": 0.4364,
+"scale": 1,
+"licence": "CC0",
+"maker": "Tina",
+"address": "https://polyhaven.com/a/lion_head",
+"from": "Poly Haven",
+"fine": true,
+"bytes": 8802276
+},
+{
+"name": "logs",
+"what": "Logs 2k textures (for game)",
+"size": {
+"wide": 0.1757,
+"deep": 0.6,
+"high": 0.0822
+},
+"longest": 0.6,
+"scale": 0.0003251969693801965,
+"licence": "CC-BY 4.0",
+"maker": "Roman",
+"address": "https://sketchfab.com/3d-models/24cb5e544b3840b7bd76af9450c8134d",
+"from": "Objaverse (Sketchfab)",
+"file": "glbs/000-018/24cb5e544b3840b7bd76af9450c8134d.glb",
+"bytes": 2473748
+},
+{
+"name": "magnifying_glass_01",
+"what": "magnifying glass",
+"size": {
+"wide": 0.1321,
+"deep": 0.0267,
+"high": 0.2716
+},
+"longest": 0.2716,
+"scale": 1,
+"licence": "CC0",
+"maker": "Nazar Borodavka",
+"address": "https://polyhaven.com/a/magnifying_glass_01",
+"from": "Poly Haven",
+"fine": true,
+"bytes": 1272168
+},
+{
+"name": "mantel_clock_01",
+"what": "mantel clock",
+"size": {
+"wide": 0.3423,
+"deep": 0.1262,
+"high": 0.1605
+},
+"longest": 0.3423,
+"scale": 1,
+"licence": "CC0",
+"maker": "Rico Cilliers, Yann Kervran",
+"address": "https://polyhaven.com/a/mantel_clock_01",
+"from": "Poly Haven",
+"fine": true,
+"bytes": 9376428
+},
+{
+"name": "marble_bust_01",
+"what": "marble bust",
+"size": {
+"wide": 0.2717,
+"deep": 0.2997,
+"high": 0.5149
+},
+"longest": 0.5149,
+"scale": 1,
+"licence": "CC0",
+"maker": "Rico Cilliers",
+"address": "https://polyhaven.com/a/marble_bust_01",
+"from": "Poly Haven",
+"fine": true,
+"bytes": 2022328
+},
+{
+"name": "metal_jug",
+"what": "metal jug",
+"size": {
+"wide": 0.1968,
+"deep": 0.1955,
+"high": 0.2875
+},
+"longest": 0.2875,
+"scale": 1,
+"licence": "CC0",
+"maker": "Anzor Lezhava",
+"address": "https://polyhaven.com/a/metal_jug",
+"from": "Poly Haven",
+"fine": false,
+"bytes": 1793228
+},
+{
+"name": "metal_office_desk",
+"what": "metal office desk",
+"size": {
+"wide": 2.0,
+"deep": 0.9472,
+"high": 0.7875
+},
+"longest": 2.0,
+"scale": 1,
+"licence": "CC0",
+"maker": "Ulan Cabanilla",
+"address": "https://polyhaven.com/a/metal_office_desk",
+"from": "Poly Haven",
+"fine": true,
+"bytes": 5240252
+},
+{
+"name": "mid_century_lounge_chair",
+"what": "mid century lounge chair",
+"size": {
+"wide": 1.0086,
+"deep": 1.1903,
+"high": 1.1691
+},
+"longest": 1.1903,
+"scale": 1,
+"licence": "CC0",
+"maker": "Kuutti Siitonen",
+"address": "https://polyhaven.com/a/mid_century_lounge_chair",
+"from": "Poly Haven",
+"fine": true,
+"bytes": 7740028
+},
+{
+"name": "milk_can",
+"what": "Milk Can",
+"size": {
+"wide": 0.3577,
+"deep": 0.2674,
+"high": 0.6
+},
+"longest": 0.6,
+"scale": 0.17236423037079526,
+"licence": "CC-BY 4.0",
+"maker": "hellboy_hunts",
+"address": "https://sketchfab.com/3d-models/12395e6ea77c4f519e0bd37bb086f86f",
+"from": "Objaverse (Sketchfab)",
+"file": "glbs/000-018/12395e6ea77c4f519e0bd37bb086f86f.glb",
+"bytes": 3742128
+},
+{
+"name": "modern_arm_chair_01",
+"what": "modern arm chair",
+"size": {
+"wide": 0.8203,
+"deep": 0.9866,
+"high": 1.0229
+},
+"longest": 1.0229,
+"scale": 1,
+"licence": "CC0",
+"maker": "Vibrant Nordic",
+"address": "https://polyhaven.com/a/modern_arm_chair_01",
+"from": "Poly Haven",
+"fine": true,
+"bytes": 9219832
+},
+{
+"name": "modern_coffee_table_01",
+"what": "modern coffee table",
+"size": {
+"wide": 0.6,
+"deep": 1.2018,
+"high": 0.39
+},
+"longest": 1.2018,
+"scale": 1,
+"licence": "CC0",
+"maker": "Amin",
+"address": "https://polyhaven.com/a/modern_coffee_table_01",
+"from": "Poly Haven",
+"fine": false,
+"bytes": 1330284
+},
+{
+"name": "mortar",
+"what": "Pestle And Mortar",
+"size": {
+"wide": 0.1226,
+"deep": 0.1452,
+"high": 0.16
+},
+"longest": 0.16,
+"scale": 0.0074907542146279505,
+"licence": "CC-BY 4.0",
+"maker": "FlukierJupiter",
+"address": "https://sketchfab.com/3d-models/923082ddddf64fbe8b2548e5819bad53",
+"from": "Objaverse (Sketchfab)",
+"file": "glbs/000-137/923082ddddf64fbe8b2548e5819bad53.glb",
+"bytes": 4382380
+},
+{
+"name": "namaqualand_boulder_02",
+"what": "namaqualand boulder",
+"size": {
+"wide": 2.5321,
+"deep": 1.2343,
+"high": 0.8826
+},
+"longest": 2.5321,
+"scale": 1,
+"licence": "CC0",
+"maker": "Greg Zaal, Rico Cilliers",
+"address": "https://polyhaven.com/a/namaqualand_boulder_02",
+"from": "Poly Haven",
+"fine": false,
+"bytes": 5138260
+},
+{
+"name": "namaqualand_boulder_04",
+"what": "namaqualand boulder",
+"size": {
+"wide": 2.5222,
+"deep": 2.4964,
+"high": 1.9005
+},
+"longest": 2.5222,
+"scale": 1,
+"licence": "CC0",
+"maker": "Jenelle van Heerden",
+"address": "https://polyhaven.com/a/namaqualand_boulder_04",
+"from": "Poly Haven",
+"fine": false,
+"bytes": 3714772
+},
+{
+"name": "namaqualand_rocks_01",
+"what": "namaqualand rocks",
+"size": {
+"wide": 1.4482,
+"deep": 0.217,
+"high": 0.1525
+},
+"longest": 1.4482,
+"scale": 1,
+"licence": "CC0",
+"maker": "Greg Zaal, Jenelle van Heerden",
+"address": "https://polyhaven.com/a/namaqualand_rocks_01",
+"from": "Poly Haven",
+"fine": false,
+"bytes": 4800012
+},
+{
+"name": "namaqualand_stones_01",
+"what": "namaqualand stones",
+"size": {
+"wide": 1.0219,
+"deep": 0.1121,
+"high": 0.084
+},
+"longest": 1.0219,
+"scale": 1,
+"licence": "CC0",
+"maker": "Greg Zaal, Jenelle van Heerden",
+"address": "https://polyhaven.com/a/namaqualand_stones_01",
+"from": "Poly Haven",
+"fine": false,
+"bytes": 4151444
+},
+{
+"name": "oil_lamp_old",
+"what": "Old kerosene / oil lamp - free for download",
+"size": {
+"wide": 0.1897,
+"deep": 0.1567,
+"high": 0.4
+},
+"longest": 0.4,
+"scale": 0.041290119342831805,
+"licence": "CC-BY 4.0",
+"maker": "Scritta",
+"address": "https://sketchfab.com/3d-models/ed58301fd5854d9ab6341f9c86c97008",
+"from": "Objaverse (Sketchfab)",
+"file": "glbs/000-026/ed58301fd5854d9ab6341f9c86c97008.glb",
+"bytes": 2397228
+},
+{
+"name": "oil_lamp_victorian",
+"what": "Victorian Brass Oil Lamp",
+"size": {
+"wide": 0.1892,
+"deep": 0.1776,
+"high": 0.45
+},
+"longest": 0.45,
+"scale": 0.008297007853280884,
+"licence": "CC-BY 4.0",
+"maker": "Tijerín Art Studio",
+"address": "https://sketchfab.com/3d-models/c932f6165fef40029c3f18afe19b9934",
+"from": "Objaverse (Sketchfab)",
+"file": "glbs/000-012/c932f6165fef40029c3f18afe19b9934.glb",
+"bytes": 2544628
+},
+{
+"name": "old_bed_frame",
+"what": "old bed frame",
+"size": {
+"wide": 0.9047,
+"deep": 2.0017,
+"high": 1.2015
+},
+"longest": 2.0017,
+"scale": 1,
+"licence": "CC0",
+"maker": "Luca B",
+"address": "https://polyhaven.com/a/old_bed_frame",
+"from": "Poly Haven",
+"fine": false,
+"bytes": 4040420
+},
+{
+"name": "old_books",
+"what": "Old books | Free Download",
+"size": {
+"wide": 0.4,
+"deep": 0.1722,
+"high": 0.185
+},
+"longest": 0.4,
+"scale": 0.0043093576436093635,
+"licence": "CC-BY 4.0",
+"maker": "JonParrish",
+"address": "https://sketchfab.com/3d-models/762764cc5a9f4f9d8e099eb2d493a2b9",
+"from": "Objaverse (Sketchfab)",
+"file": "glbs/000-001/762764cc5a9f4f9d8e099eb2d493a2b9.glb",
+"bytes": 4129504
+},
+{
+"name": "old_books_2",
+"what": "Old Books",
+"size": {
+"wide": 0.4,
+"deep": 0.1291,
+"high": 0.165
+},
+"longest": 0.4,
+"scale": 0.00460110539633467,
+"licence": "CC-BY 4.0",
+"maker": "Zian",
+"address": "https://sketchfab.com/3d-models/f92ca232c92648a2aa28fa1ca3f9b907",
+"from": "Objaverse (Sketchfab)",
+"file": "glbs/000-049/f92ca232c92648a2aa28fa1ca3f9b907.glb",
+"bytes": 3154940
+},
+{
+"name": "ornate_medieval_dagger",
+"what": "ornate medieval dagger",
+"size": {
+"wide": 0.1201,
+"deep": 0.025,
+"high": 0.3489
+},
+"longest": 0.3489,
+"scale": 1,
+"licence": "CC0",
+"maker": "Sofia Pahaoja",
+"address": "https://polyhaven.com/a/ornate_medieval_dagger",
+"from": "Poly Haven",
+"fine": true,
+"bytes": 7397756
+},
+{
+"name": "ornate_medieval_mace",
+"what": "ornate medieval mace",
+"size": {
+"wide": 0.0949,
+"deep": 0.1017,
+"high": 0.63
+},
+"longest": 0.63,
+"scale": 1,
+"licence": "CC0",
+"maker": "Ulan Cabanilla",
+"address": "https://polyhaven.com/a/ornate_medieval_mace",
+"from": "Poly Haven",
+"fine": false,
+"bytes": 2761108
+},
+{
+"name": "ornate_mirror_01",
+"what": "ornate mirror",
+"size": {
+"wide": 0.4865,
+"deep": 0.026,
+"high": 0.7442
+},
+"longest": 0.7442,
+"scale": 1,
+"licence": "CC0",
+"maker": "James Ray Cock",
+"address": "https://polyhaven.com/a/ornate_mirror_01",
+"from": "Poly Haven",
+"fine": true,
+"bytes": 1323576
+},
+{
+"name": "ornate_war_hammer",
+"what": "ornate war hammer",
+"size": {
+"wide": 0.1441,
+"deep": 0.0348,
+"high": 0.7112
+},
+"longest": 0.7112,
+"scale": 1,
+"licence": "CC0",
+"maker": "James Ray Cock, Ulan Cabanilla",
+"address": "https://polyhaven.com/a/ornate_war_hammer",
+"from": "Poly Haven",
+"fine": false,
+"bytes": 2088804
+},
+{
+"name": "orrery",
+"what": "a table orrery, dark blue and gold",
+"size": {
+"wide": 0.55,
+"deep": 0.5284,
+"high": 0.281
+},
+"longest": 0.55,
+"scale": 0.22439128778638046,
+"licence": "CC-BY 4.0",
+"maker": "buttr_toes",
+"address": "https://sketchfab.com/3d-models/44849150982d4c228fca951a66df604f",
+"from": "Objaverse (Sketchfab)",
+"file": "glbs/000-099/44849150982d4c228fca951a66df604f.glb",
+"bytes": 8377648
+},
+{
+"name": "orrery_small",
+"what": "orrery",
+"size": {
+"wide": 0.3726,
+"deep": 0.4,
+"high": 0.3055
+},
+"longest": 0.4,
+"scale": 0.005945301969966409,
+"licence": "CC-BY 4.0",
+"maker": "korolevalidia",
+"address": "https://sketchfab.com/3d-models/d0458d3a7d544596893891fc227d23d2",
+"from": "Objaverse (Sketchfab)",
+"file": "glbs/000-116/d0458d3a7d544596893891fc227d23d2.glb",
+"bytes": 5988548
+},
+{
+"name": "Ottoman_01",
+"what": "Ottoman",
+"size": {
+"wide": 0.8846,
+"deep": 0.6211,
+"high": 0.6243
+},
+"longest": 0.8846,
+"scale": 1,
+"licence": "CC0",
+"maker": "Caspian Fortune",
+"address": "https://polyhaven.com/a/Ottoman_01",
+"from": "Poly Haven",
+"fine": false,
+"bytes": 651156
+},
+{
+"name": "painted_wooden_bench",
+"what": "painted wooden bench",
+"size": {
+"wide": 1.1649,
+"deep": 0.4965,
+"high": 0.8893
+},
+"longest": 1.1649,
+"scale": 1,
+"licence": "CC0",
+"maker": "Kirill Sannikov",
+"address": "https://polyhaven.com/a/painted_wooden_bench",
+"from": "Poly Haven",
+"fine": true,
+"bytes": 7993728
+},
+{
+"name": "painted_wooden_chair_01",
+"what": "painted wooden chair",
+"size": {
+"wide": 0.4318,
+"deep": 0.5398,
+"high": 0.9565
+},
+"longest": 0.9565,
+"scale": 1,
+"licence": "CC0",
+"maker": "Kuutti Siitonen",
+"address": "https://polyhaven.com/a/painted_wooden_chair_01",
+"from": "Poly Haven",
+"fine": false,
+"bytes": 491540
+},
+{
+"name": "painted_wooden_chair_02",
+"what": "painted wooden chair",
+"size": {
+"wide": 0.6394,
+"deep": 0.6621,
+"high": 1.2638
+},
+"longest": 1.2638,
+"scale": 1,
+"licence": "CC0",
+"maker": "Kirill Sannikov",
+"address": "https://polyhaven.com/a/painted_wooden_chair_02",
+"from": "Poly Haven",
+"fine": false,
+"bytes": 2395300
+},
+{
+"name": "painted_wooden_stool",
+"what": "painted wooden stool",
+"size": {
+"wide": 0.3848,
+"deep": 0.4061,
+"high": 0.5789
+},
+"longest": 0.5789,
+"scale": 1,
+"licence": "CC0",
+"maker": "Kirill Sannikov",
+"address": "https://polyhaven.com/a/painted_wooden_stool",
+"from": "Poly Haven",
+"fine": false,
+"bytes": 1873796
+},
+{
+"name": "painted_wooden_table",
+"what": "painted wooden table",
+"size": {
+"wide": 2.4056,
+"deep": 1.137,
+"high": 0.9586
+},
+"longest": 2.4056,
+"scale": 1,
+"licence": "CC0",
+"maker": "Kirill Sannikov",
+"address": "https://polyhaven.com/a/painted_wooden_table",
+"from": "Poly Haven",
+"fine": true,
+"bytes": 7418172
+},
+{
+"name": "paper_lantern",
+"what": "Japanese paper lantern",
+"size": {
+"wide": 0.2316,
+"deep": 0.2316,
+"high": 0.35
+},
+"longest": 0.35,
+"scale": 0.18891313778335075,
+"licence": "CC-BY 4.0",
+"maker": "Abel Gamero",
+"address": "https://sketchfab.com/3d-models/4450069fee444ae0920aa5babd5d9239",
+"from": "Objaverse (Sketchfab)",
+"file": "glbs/000-120/4450069fee444ae0920aa5babd5d9239.glb",
+"bytes": 270188
+},
+{
+"name": "paraffin_lamp",
+"what": "Kerosene Lamp (Vintage, WW2)",
+"size": {
+"wide": 0.1323,
+"deep": 0.1284,
+"high": 0.32
+},
+"longest": 0.32,
+"scale": 0.6870388480156759,
+"licence": "CC-BY 4.0",
+"maker": "Warkarma",
+"address": "https://sketchfab.com/3d-models/8311e7e4233a429ab7e70c451d9c0367",
+"from": "Objaverse (Sketchfab)",
+"file": "glbs/000-010/8311e7e4233a429ab7e70c451d9c0367.glb",
+"bytes": 2490836
+},
+{
+"name": "parrot_crow",
+"what": "a crow",
+"size": {
+"wide": 0.1419,
+"deep": 0.42,
+"high": 0.2546
+},
+"longest": 0.42,
+"scale": 0.20999994993211032,
+"licence": "CC-BY 4.0",
+"maker": "zixisun02",
+"address": "https://sketchfab.com/3d-models/45a169ef98804f06a9b7a4af1a04d6f9",
+"from": "Objaverse (Sketchfab)",
+"file": "glbs/000-111/45a169ef98804f06a9b7a4af1a04d6f9.glb",
+"bytes": 3155952
+},
+{
+"name": "persian_carpet",
+"what": "Persian Malayer Runner Carpet",
+"size": {
+"wide": 2.6,
+"deep": 0.7016,
+"high": 0.0056
+},
+"longest": 2.6,
+"scale": 0.6670953048749715,
+"licence": "CC-BY 4.0",
+"maker": "mfb64",
+"address": "https://sketchfab.com/3d-models/e93557d4dab344a9b4e19dd4579e3707",
+"from": "Objaverse (Sketchfab)",
+"file": "glbs/000-060/e93557d4dab344a9b4e19dd4579e3707.glb",
+"bytes": 18519144
+},
+{
+"name": "pipe",
+"what": "Bulldog Smoking Pipe",
+"size": {
+"wide": 0.15,
+"deep": 0.1017,
+"high": 0.0793
+},
+"longest": 0.15,
+"scale": 0.0007568354939093775,
+"licence": "CC-BY 4.0",
+"maker": "beyondmatter",
+"address": "https://sketchfab.com/3d-models/d995ebacdc304433b39cc9a1b9e2b13b",
+"from": "Objaverse (Sketchfab)",
+"file": "glbs/000-023/d995ebacdc304433b39cc9a1b9e2b13b.glb",
+"bytes": 1579136
+},
+{
+"name": "planter_pot_clay",
+"what": "planter pot clay",
+"size": {
+"wide": 0.266,
+"deep": 0.2635,
+"high": 0.2219
+},
+"longest": 0.266,
+"scale": 1,
+"licence": "CC0",
+"maker": "Amal Kumar",
+"address": "https://polyhaven.com/a/planter_pot_clay",
+"from": "Poly Haven",
+"fine": true,
+"bytes": 5957560
+},
+{
+"name": "pocket_watch",
+"what": "pocket watch",
+"size": {
+"wide": 0.0577,
+"deep": 0.0156,
+"high": 0.0756
+},
+"longest": 0.0756,
+"scale": 1,
+"licence": "CC0",
+"maker": "PierreB3D",
+"address": "https://polyhaven.com/a/pocket_watch",
+"from": "Poly Haven",
+"fine": false,
+"bytes": 2072436
+},
+{
+"name": "postcard_set_01",
+"what": "postcard set",
+"size": {
+"wide": 0.6767,
+"deep": 0.0001,
+"high": 0.545
+},
+"longest": 0.6767,
+"scale": 1,
+"licence": "CC0",
+"maker": "James Ray Cock, Jurita Burger",
+"address": "https://polyhaven.com/a/postcard_set_01",
+"from": "Poly Haven",
+"fine": false,
+"bytes": 508364
+},
+{
+"name": "potted_plant_01",
+"what": "potted plant",
+"size": {
+"wide": 0.5874,
+"deep": 0.6336,
+"high": 1.3502
+},
+"longest": 1.3502,
+"scale": 1,
+"licence": "CC0",
+"maker": "Rico Cilliers",
+"address": "https://polyhaven.com/a/potted_plant_01",
+"from": "Poly Haven",
+"fine": true,
+"bytes": 9046656
+},
+{
+"name": "potted_plant_02",
+"what": "potted plant",
+"size": {
+"wide": 0.7012,
+"deep": 0.6574,
+"high": 0.8412
+},
+"longest": 0.8412,
+"scale": 1,
+"licence": "CC0",
+"maker": "Rico Cilliers",
+"address": "https://polyhaven.com/a/potted_plant_02",
+"from": "Poly Haven",
+"fine": true,
+"bytes": 4874508
+},
+{
+"name": "potted_plant_04",
+"what": "potted plant",
+"size": {
+"wide": 0.1679,
+"deep": 0.1848,
+"high": 0.2675
+},
+"longest": 0.2675,
+"scale": 1,
+"licence": "CC0",
+"maker": "James Ray Cock",
+"address": "https://polyhaven.com/a/potted_plant_04",
+"from": "Poly Haven",
+"fine": true,
+"bytes": 6254684
+},
+{
+"name": "quartz",
+"what": "a red-brown cluster of quartz",
+"size": {
+"wide": 0.1399,
+"deep": 0.1542,
+"high": 0.18
+},
+"longest": 0.18,
+"scale": 0.0016059012427258534,
+"licence": "CC0",
+"maker": "Virtual Museums of Małopolska",
+"address": "https://sketchfab.com/3d-models/8b0d17248c9c4445ab5a95ddaf77557b",
+"from": "Objaverse (Sketchfab)",
+"file": "glbs/000-074/8b0d17248c9c4445ab5a95ddaf77557b.glb",
+"bytes": 2501104
+},
+{
+"name": "quill",
+"what": "Quill",
+"size": {
+"wide": 0.0774,
+"deep": 0.28,
+"high": 0.0219
+},
+"longest": 0.28,
+"scale": 0.009408600269156577,
+"licence": "CC-BY 4.0",
+"maker": "FlukierJupiter",
+"address": "https://sketchfab.com/3d-models/67771bc3f8024e6faea9af9f6f7d6bfb",
+"from": "Objaverse (Sketchfab)",
+"file": "glbs/000-023/67771bc3f8024e6faea9af9f6f7d6bfb.glb",
+"bytes": 2386588
+},
+{
+"name": "radio_vintage",
+"what": "Vintage Radio",
+"size": {
+"wide": 0.45,
+"deep": 0.3016,
+"high": 0.369
+},
+"longest": 0.45,
+"scale": 0.18452409373883655,
+"licence": "CC-BY 4.0",
+"maker": "Martin Trafas",
+"address": "https://sketchfab.com/3d-models/b21a849e084345faad4316fa879088af",
+"from": "Objaverse (Sketchfab)",
+"file": "glbs/000-117/b21a849e084345faad4316fa879088af.glb",
+"bytes": 3641188
+},
+{
+"name": "radio_vintage_2",
+"what": "Vintage Radio",
+"size": {
+"wide": 0.45,
+"deep": 0.3678,
+"high": 0.2288
+},
+"longest": 0.45,
+"scale": 0.0011163929943190062,
+"licence": "CC-BY 4.0",
+"maker": "Discover",
+"address": "https://sketchfab.com/3d-models/d7d924cb3d1f4b229e2aa62dcee77fd3",
+"from": "Objaverse (Sketchfab)",
+"file": "glbs/000-004/d7d924cb3d1f4b229e2aa62dcee77fd3.glb",
+"bytes": 6269624
+},
+{
+"name": "rock_moss_set_01",
+"what": "rock moss set",
+"size": {
+"wide": 8.0046,
+"deep": 6.9488,
+"high": 1.7683
+},
+"longest": 8.0046,
+"scale": 1,
+"licence": "CC0",
+"maker": "Kless Gyzen",
+"address": "https://polyhaven.com/a/rock_moss_set_01",
+"from": "Poly Haven",
+"fine": false,
+"bytes": 1933008
+},
+{
+"name": "rocking_horse",
+"what": "Rocking Horse",
+"size": {
+"wide": 0.9,
+"deep": 0.2985,
+"high": 0.6542
+},
+"longest": 0.9,
+"scale": 0.0009,
+"licence": "CC-BY 4.0",
+"maker": "Horton",
+"address": "https://sketchfab.com/3d-models/07b5ac6cae094e61a1440e02fd7bdecc",
+"from": "Objaverse (Sketchfab)",
+"file": "glbs/000-054/07b5ac6cae094e61a1440e02fd7bdecc.glb",
+"bytes": 8078352
+},
+{
+"name": "Rockingchair_01",
+"what": "Rockingchair",
+"size": {
+"wide": 0.7081,
+"deep": 0.8335,
+"high": 0.9949
+},
+"longest": 0.9949,
+"scale": 1,
+"licence": "CC0",
+"maker": "Jorge Camacho",
+"address": "https://polyhaven.com/a/Rockingchair_01",
+"from": "Poly Haven",
+"fine": true,
+"bytes": 1809256
+},
+{
+"name": "rose_pink",
+"what": "Pink Rose",
+"size": {
+"wide": 0.4236,
+"deep": 0.45,
+"high": 0.3621
+},
+"longest": 0.45,
+"scale": 0.4530106173643404,
+"licence": "CC-BY 4.0",
+"maker": "Lassi Kaukonen",
+"address": "https://sketchfab.com/3d-models/0223e8e9df034fb7a0234e957051ff97",
+"from": "Objaverse (Sketchfab)",
+"file": "glbs/000-136/0223e8e9df034fb7a0234e957051ff97.glb",
+"bytes": 6250460
+},
+{
+"name": "rose_red",
+"what": "Red rose",
+"size": {
+"wide": 0.2729,
+"deep": 0.2781,
+"high": 0.45
+},
+"longest": 0.45,
+"scale": 0.18032845431795297,
+"licence": "CC-BY 4.0",
+"maker": "Lassi Kaukonen",
+"address": "https://sketchfab.com/3d-models/74520e87c3ed46898668c83356dd9cfa",
+"from": "Objaverse (Sketchfab)",
+"file": "glbs/000-071/74520e87c3ed46898668c83356dd9cfa.glb",
+"bytes": 10629876
+},
+{
+"name": "round_spectacles",
+"what": "round spectacles",
+"size": {
+"wide": 0.1578,
+"deep": 0.149,
+"high": 0.0463
+},
+"longest": 0.1578,
+"scale": 1,
+"licence": "CC0",
+"maker": "Sean Buckley",
+"address": "https://polyhaven.com/a/round_spectacles",
+"from": "Poly Haven",
+"fine": false,
+"bytes": 2573392
+},
+{
+"name": "round_wooden_table_01",
+"what": "round wooden table",
+"size": {
+"wide": 1.3993,
+"deep": 1.3993,
+"high": 1.005
+},
+"longest": 1.3993,
+"scale": 1,
+"licence": "CC0",
+"maker": "Ulan Cabanilla",
+"address": "https://polyhaven.com/a/round_wooden_table_01",
+"from": "Poly Haven",
+"fine": true,
+"bytes": 1316652
+},
+{
+"name": "rubber_duck_toy",
+"what": "rubber duck toy",
+"size": {
+"wide": 0.2135,
+"deep": 0.3,
+"high": 0.2855
+},
+"longest": 0.3,
+"scale": 1,
+"licence": "CC0",
+"maker": "Plat251",
+"address": "https://polyhaven.com/a/rubber_duck_toy",
+"from": "Poly Haven",
+"fine": true,
+"bytes": 2166472
+},
+{
+"name": "sandbag",
+"what": "Sandbag",
+"size": {
+"wide": 0.6,
+"deep": 0.3046,
+"high": 0.1932
+},
+"longest": 0.6,
+"scale": 0.3,
+"licence": "CC-BY 4.0",
+"maker": "challe3d",
+"address": "https://sketchfab.com/3d-models/169d7e568e594e0780f5742c48a9e3b0",
+"from": "Objaverse (Sketchfab)",
+"file": "glbs/000-106/169d7e568e594e0780f5742c48a9e3b0.glb",
+"bytes": 1748460
+},
+{
+"name": "scandinavian_masonry_heater",
+"what": "scandinavian masonry heater",
+"size": {
+"wide": 1.1677,
+"deep": 1.3353,
+"high": 2.3605
+},
+"longest": 2.3605,
+"scale": 1,
+"licence": "CC0",
+"maker": "Kuutti Siitonen",
+"address": "https://polyhaven.com/a/scandinavian_masonry_heater",
+"from": "Poly Haven",
+"fine": false,
+"bytes": 2459180
+},
+{
+"name": "SchoolDesk_01",
+"what": "SchoolDesk",
+"size": {
+"wide": 0.7118,
+"deep": 0.546,
+"high": 0.8826
+},
+"longest": 0.8826,
+"scale": 1,
+"licence": "CC0",
+"maker": "Ethan Place",
+"address": "https://polyhaven.com/a/SchoolDesk_01",
+"from": "Poly Haven",
+"fine": false,
+"bytes": 420656
+},
+{
+"name": "scroll",
+"what": "Old / Ancient Scroll",
+"size": {
+"wide": 0.34,
+"deep": 0.0465,
+"high": 0.0424
+},
+"longest": 0.34,
+"scale": 0.011007940432675278,
+"licence": "CC-BY 4.0",
+"maker": "Kigha",
+"address": "https://sketchfab.com/3d-models/73e9333251c7490786f99e67beb41d6e",
+"from": "Objaverse (Sketchfab)",
+"file": "glbs/000-017/73e9333251c7490786f99e67beb41d6e.glb",
+"bytes": 2416504
+},
+{
+"name": "seadogs_compass",
+"what": "seadogs compass",
+"size": {
+"wide": 0.0813,
+"deep": 0.1501,
+"high": 0.0872
+},
+"longest": 0.1501,
+"scale": 1,
+"licence": "CC0",
+"maker": "Benny Weimer",
+"address": "https://polyhaven.com/a/seadogs_compass",
+"from": "Poly Haven",
+"fine": true,
+"bytes": 8417496
+},
+{
+"name": "sextant",
+"what": "Vintage Sextant",
+"size": {
+"wide": 0.28,
+"deep": 0.278,
+"high": 0.1129
+},
+"longest": 0.28,
+"scale": 20.969969486073158,
+"licence": "CC-BY 4.0",
+"maker": "Happymiel4",
+"address": "https://sketchfab.com/3d-models/39a7bf5a9da94c2c9ca2d9a34d71435f",
+"from": "Objaverse (Sketchfab)",
+"file": "glbs/000-139/39a7bf5a9da94c2c9ca2d9a34d71435f.glb",
+"bytes": 7082828
+},
+{
+"name": "ship_pinnace",
+"what": "ship pinnace",
+"size": {
+"wide": 9.5266,
+"deep": 39.789,
+"high": 32.5751
+},
+"longest": 39.789,
+"scale": 1,
+"licence": "CC0",
+"maker": "James Ray Cock, Nicolò Zubbini, Rico Cilliers, Yann Kervran",
+"address": "https://polyhaven.com/a/ship_pinnace",
+"from": "Poly Haven",
+"fine": false,
+"bytes": 21068424
+},
+{
+"name": "ships_wheel",
+"what": "Ship's wheel",
+"size": {
+"wide": 1.0,
+"deep": 0.0783,
+"high": 1.0
+},
+"longest": 1.0,
+"scale": 0.10086704743582035,
+"licence": "CC-BY 4.0",
+"maker": "galaxxxy",
+"address": "https://sketchfab.com/3d-models/7db785e378c848ba9c14f90f60d0c356",
+"from": "Objaverse (Sketchfab)",
+"file": "glbs/000-111/7db785e378c848ba9c14f90f60d0c356.glb",
+"bytes": 4317332
+},
+{
+"name": "side_table_01",
+"what": "side table",
+"size": {
+"wide": 0.55,
+"deep": 0.45,
+"high": 0.5507
+},
+"longest": 0.5507,
+"scale": 1,
+"licence": "CC0",
+"maker": "James Ray Cock",
+"address": "https://polyhaven.com/a/side_table_01",
+"from": "Poly Haven",
+"fine": true,
+"bytes": 1553712
+},
+{
+"name": "side_table_tall_01",
+"what": "side table tall",
+"size": {
+"wide": 0.384,
+"deep": 0.384,
+"high": 0.7612
+},
+"longest": 0.7612,
+"scale": 1,
+"licence": "CC0",
+"maker": "James Ray Cock",
+"address": "https://polyhaven.com/a/side_table_tall_01",
+"from": "Poly Haven",
+"fine": false,
+"bytes": 1553628
+},
+{
+"name": "skull",
+"what": "Skull downloadable",
+"size": {
+"wide": 0.1539,
+"deep": 0.206,
+"high": 0.23
+},
+"longest": 0.23,
+"scale": 0.11516781045761389,
+"licence": "CC-BY 4.0",
+"maker": "martinjario",
+"address": "https://sketchfab.com/3d-models/1a9db900738d44298b0bc59f68123393",
+"from": "Objaverse (Sketchfab)",
+"file": "glbs/000-112/1a9db900738d44298b0bc59f68123393.glb",
+"bytes": 2045808
+},
+{
+"name": "small_wooden_table_01",
+"what": "small wooden table",
+"size": {
+"wide": 0.9162,
+"deep": 0.44,
+"high": 0.5331
+},
+"longest": 0.9162,
+"scale": 1,
+"licence": "CC0",
+"maker": "Ulan Cabanilla",
+"address": "https://polyhaven.com/a/small_wooden_table_01",
+"from": "Poly Haven",
+"fine": true,
+"bytes": 1383260
+},
+{
+"name": "Sofa_01",
+"what": "Sofa",
+"size": {
+"wide": 1.5715,
+"deep": 0.658,
+"high": 0.7965
+},
+"longest": 1.5715,
+"scale": 1,
+"licence": "CC0",
+"maker": "Kirill Sannikov",
+"address": "https://polyhaven.com/a/Sofa_01",
+"from": "Poly Haven",
+"fine": true,
+"bytes": 2217800
+},
+{
+"name": "sofa_02",
+"what": "sofa",
+"size": {
+"wide": 1.8072,
+"deep": 0.8178,
+"high": 0.7095
+},
+"longest": 1.8072,
+"scale": 1,
+"licence": "CC0",
+"maker": "Kirill Sannikov",
+"address": "https://polyhaven.com/a/sofa_02",
+"from": "Poly Haven",
+"fine": true,
+"bytes": 1265800
+},
+{
+"name": "sofa_03",
+"what": "sofa",
+"size": {
+"wide": 2.7312,
+"deep": 0.9251,
+"high": 1.1183
+},
+"longest": 2.7312,
+"scale": 1,
+"licence": "CC0",
+"maker": "Fran Calvente",
+"address": "https://polyhaven.com/a/sofa_03",
+"from": "Poly Haven",
+"fine": true,
+"bytes": 2291804
+},
+{
+"name": "specimen_jar",
+"what": "Formalin-filled jar",
+"size": {
+"wide": 0.1334,
+"deep": 0.1325,
+"high": 0.22
+},
+"longest": 0.22,
+"scale": 0.6449852090638989,
+"licence": "CC-BY 4.0",
+"maker": "SebastianSosnowski",
+"address": "https://sketchfab.com/3d-models/c6999f442c4e4557a0f9dff8ad760e55",
+"from": "Objaverse (Sketchfab)",
+"file": "glbs/000-065/c6999f442c4e4557a0f9dff8ad760e55.glb",
+"bytes": 2390588
+},
+{
+"name": "spinning_wheel_01",
+"what": "spinning wheel",
+"size": {
+"wide": 0.4894,
+"deep": 1.0249,
+"high": 0.9662
+},
+"longest": 1.0249,
+"scale": 1,
+"licence": "CC0",
+"maker": "Sofia Pahaoja",
+"address": "https://polyhaven.com/a/spinning_wheel_01",
+"from": "Poly Haven",
+"fine": true,
+"bytes": 3933008
+},
+{
+"name": "stage_light",
+"what": "stage light",
+"size": {
+"wide": 0.45,
+"deep": 0.0873,
+"high": 0.1142
+},
+"longest": 0.45,
+"scale": 0.27611285618653947,
+"licence": "CC-BY 4.0",
+"maker": "danartri",
+"address": "https://sketchfab.com/3d-models/3f838303f817454e9be539e244d039ac",
+"from": "Objaverse (Sketchfab)",
+"file": "glbs/000-028/3f838303f817454e9be539e244d039ac.glb",
+"bytes": 6544148
+},
+{
+"name": "standing_chalkboard_01",
+"what": "standing chalkboard",
+"size": {
+"wide": 0.9195,
+"deep": 0.7587,
+"high": 1.509
+},
+"longest": 1.509,
+"scale": 1,
+"licence": "CC0",
+"maker": "ParzivalCG",
+"address": "https://polyhaven.com/a/standing_chalkboard_01",
+"from": "Poly Haven",
+"fine": false,
+"bytes": 2615412
+},
+{
+"name": "standing_picture_frame_01",
+"what": "standing picture frame",
+"size": {
+"wide": 0.1003,
+"deep": 0.2008,
+"high": 0.2497
+},
+"longest": 0.2497,
+"scale": 1,
+"licence": "CC0",
+"maker": "James Ray Cock",
+"address": "https://polyhaven.com/a/standing_picture_frame_01",
+"from": "Poly Haven",
+"fine": false,
+"bytes": 683536
+},
+{
+"name": "standing_picture_frame_02",
+"what": "standing picture frame",
+"size": {
+"wide": 0.1023,
+"deep": 0.2169,
+"high": 0.2664
+},
+"longest": 0.2664,
+"scale": 1,
+"licence": "CC0",
+"maker": "James Ray Cock",
+"address": "https://polyhaven.com/a/standing_picture_frame_02",
+"from": "Poly Haven",
+"fine": false,
+"bytes": 897964
+},
+{
+"name": "stationery_supplies",
+"what": "stationery supplies",
+"size": {
+"wide": 0.3019,
+"deep": 0.0837,
+"high": 0.1643
+},
+"longest": 0.3019,
+"scale": 1,
+"licence": "CC0",
+"maker": "Mateusz Sadek",
+"address": "https://polyhaven.com/a/stationery_supplies",
+"from": "Poly Haven",
+"fine": false,
+"bytes": 1980660
+},
+{
+"name": "stone_fire_pit",
+"what": "stone fire pit",
+"size": {
+"wide": 1.4485,
+"deep": 1.4332,
+"high": 0.3883
+},
+"longest": 1.4485,
+"scale": 1,
+"licence": "CC0",
+"maker": "Sebastian Platen",
+"address": "https://polyhaven.com/a/stone_fire_pit",
+"from": "Poly Haven",
+"fine": true,
+"bytes": 9616092
+},
+{
+"name": "street_lamp_01",
+"what": "street lamp",
+"size": {
+"wide": 0.7043,
+"deep": 0.3865,
+"high": 3.8706
+},
+"longest": 3.8706,
+"scale": 1,
+"licence": "CC0",
+"maker": "Josh Dean",
+"address": "https://polyhaven.com/a/street_lamp_01",
+"from": "Poly Haven",
+"fine": false,
+"bytes": 2471576
+},
+{
+"name": "succulents",
+"what": "Flower pot with succulent plants",
+"size": {
+"wide": 0.1084,
+"deep": 0.11,
+"high": 0.18
+},
+"longest": 0.18,
+"scale": 0.050555331750507845,
+"licence": "CC-BY 4.0",
+"maker": "fuinur",
+"address": "https://sketchfab.com/3d-models/acce0c2e1e5b4986b4ff18198eb90e3e",
+"from": "Objaverse (Sketchfab)",
+"file": "glbs/000-011/acce0c2e1e5b4986b4ff18198eb90e3e.glb",
+"bytes": 2788484
+},
+{
+"name": "table_lamp_old",
+"what": "a green banker's lamp",
+"size": {
+"wide": 0.3195,
+"deep": 0.1662,
+"high": 0.45
+},
+"longest": 0.45,
+"scale": 0.9958921962704106,
+"licence": "CC-BY 4.0",
+"maker": "MAR.COS.",
+"address": "https://sketchfab.com/3d-models/70659923adc74413ba983516139e222d",
+"from": "Objaverse (Sketchfab)",
+"file": "glbs/000-078/70659923adc74413ba983516139e222d.glb",
+"bytes": 2004292
+},
+{
+"name": "tea_set_01",
+"what": "tea set",
+"size": {
+"wide": 0.9185,
+"deep": 0.4839,
+"high": 0.165
+},
+"longest": 0.9185,
+"scale": 1,
+"licence": "CC0",
+"maker": "James Ray Cock, Jurita Burger, Rico Cilliers",
+"address": "https://polyhaven.com/a/tea_set_01",
+"from": "Poly Haven",
+"fine": true,
+"bytes": 5174804
+},
+{
+"name": "teddy_sitting",
+"what": "an old teddy bear in a small wicker chair",
+"size": {
+"wide": 0.2763,
+"deep": 0.2684,
+"high": 0.34
+},
+"longest": 0.34,
+"scale": 0.5822787933971866,
+"licence": "CC-BY 4.0",
+"maker": "Mathias",
+"address": "https://sketchfab.com/3d-models/6d523d60eaf14b4097bcc953db69f8d2",
+"from": "Objaverse (Sketchfab)",
+"file": "glbs/000-108/6d523d60eaf14b4097bcc953db69f8d2.glb",
+"bytes": 9219740
+},
+{
+"name": "telescope",
+"what": "Telescope",
+"size": {
+"wide": 0.5594,
+"deep": 0.8713,
+"high": 1.5
+},
+"longest": 1.5,
+"scale": 0.006254516923124298,
+"licence": "CC-BY 4.0",
+"maker": "Francesco Coldesina",
+"address": "https://sketchfab.com/3d-models/7220b6283360440fbbf8ccff08e25a7f",
+"from": "Objaverse (Sketchfab)",
+"file": "glbs/000-000/7220b6283360440fbbf8ccff08e25a7f.glb",
+"bytes": 3213772
+},
+{
+"name": "telescope_antique",
+"what": "Antique Telescope & Tripod",
+"size": {
+"wide": 0.681,
+"deep": 0.8398,
+"high": 1.5
+},
+"longest": 1.5,
+"scale": 0.7499998211861083,
+"licence": "CC-BY 4.0",
+"maker": "Alanna Smylie",
+"address": "https://sketchfab.com/3d-models/096f3a6f0c11495a944fb7cf523318c1",
+"from": "Objaverse (Sketchfab)",
+"file": "glbs/000-028/096f3a6f0c11495a944fb7cf523318c1.glb",
+"bytes": 39278828
+},
+{
+"name": "telescope_gregorian",
+"what": "Gregorian reflecting telescope (1700s)",
+"size": {
+"wide": 0.2646,
+"deep": 0.6,
+"high": 0.555
+},
+"longest": 0.6,
+"scale": 0.009235361068665356,
+"licence": "CC0",
+"maker": "Virtual Museums of Małopolska",
+"address": "https://sketchfab.com/3d-models/385fa9f09a064c8b8d81e5085e2d76f4",
+"from": "Objaverse (Sketchfab)",
+"file": "glbs/000-139/385fa9f09a064c8b8d81e5085e2d76f4.glb",
+"bytes": 14196840
+},
+{
+"name": "television_02",
+"what": "television",
+"size": {
+"wide": 0.3997,
+"deep": 0.3502,
+"high": 0.4114
+},
+"longest": 0.4114,
+"scale": 1,
+"licence": "CC0",
+"maker": "Benny Weimer",
+"address": "https://polyhaven.com/a/television_02",
+"from": "Poly Haven",
+"fine": false,
+"bytes": 1238956
+},
+{
+"name": "throw_pillows_01",
+"what": "throw pillows",
+"size": {
+"wide": 1.0216,
+"deep": 0.6275,
+"high": 0.4502
+},
+"longest": 1.0216,
+"scale": 1,
+"licence": "CC0",
+"maker": "Serhii Khromov",
+"address": "https://polyhaven.com/a/throw_pillows_01",
+"from": "Poly Haven",
+"fine": true,
+"bytes": 4457784
+},
+{
+"name": "top_hat",
+"what": "Top hat",
+"size": {
+"wide": 0.3107,
+"deep": 0.32,
+"high": 0.2052
+},
+"longest": 0.32,
+"scale": 0.00040330758249455795,
+"licence": "CC-BY 4.0",
+"maker": "Filip",
+"address": "https://sketchfab.com/3d-models/acc9845b7c48479c9b23d93d3643612f",
+"from": "Objaverse (Sketchfab)",
+"file": "glbs/000-104/acc9845b7c48479c9b23d93d3643612f.glb",
+"bytes": 1231024
+},
+{
+"name": "toy_train",
+"what": "Stylized Toy Train",
+"size": {
+"wide": 0.5,
+"deep": 0.2303,
+"high": 0.2089
+},
+"longest": 0.5,
+"scale": 0.08367021753238385,
+"licence": "CC-BY 4.0",
+"maker": "Sasha.Vladyka",
+"address": "https://sketchfab.com/3d-models/7e6c696592ee4cb3b7fab42325420079",
+"from": "Objaverse (Sketchfab)",
+"file": "glbs/000-038/7e6c696592ee4cb3b7fab42325420079.glb",
+"bytes": 2837124
+},
+{
+"name": "treasure_chest",
+"what": "treasure chest",
+"size": {
+"wide": 0.959,
+"deep": 0.5229,
+"high": 0.619
+},
+"longest": 0.959,
+"scale": 1,
+"licence": "CC0",
+"maker": "Rico Cilliers",
+"address": "https://polyhaven.com/a/treasure_chest",
+"from": "Poly Haven",
+"fine": true,
+"bytes": 13006292
+},
+{
+"name": "tulips",
+"what": "Tulips bouquet",
+"size": {
+"wide": 0.2443,
+"deep": 0.2162,
+"high": 0.4
+},
+"longest": 0.4,
+"scale": 1.1850035099547014,
+"licence": "CC-BY 4.0",
+"maker": "alban",
+"address": "https://sketchfab.com/3d-models/2bb621c42485443fa87e19badff916e4",
+"from": "Objaverse (Sketchfab)",
+"file": "glbs/000-032/2bb621c42485443fa87e19badff916e4.glb",
+"bytes": 5238952
+},
+{
+"name": "typewriter_1930",
+"what": "1930s style typewriter - w/o branding",
+"size": {
+"wide": 0.4,
+"deep": 0.3723,
+"high": 0.1788
+},
+"longest": 0.4,
+"scale": 1.057712987535766,
+"licence": "CC-BY 4.0",
+"maker": "Kuba Wójcik",
+"address": "https://sketchfab.com/3d-models/1d6009449fe84fd79454c4081eb743bf",
+"from": "Objaverse (Sketchfab)",
+"file": "glbs/000-159/1d6009449fe84fd79454c4081eb743bf.glb",
+"bytes": 3803120
+},
+{
+"name": "Ukulele_01",
+"what": "Ukulele",
+"size": {
+"wide": 0.1779,
+"deep": 0.0508,
+"high": 0.527
+},
+"longest": 0.527,
+"scale": 1,
+"licence": "CC0",
+"maker": "Joseph Burgan",
+"address": "https://polyhaven.com/a/Ukulele_01",
+"from": "Poly Haven",
+"fine": false,
+"bytes": 806312
+},
+{
+"name": "upright_piano",
+"what": "Upright Piano",
+"size": {
+"wide": 1.45,
+"deep": 0.7195,
+"high": 1.0242
+},
+"longest": 1.45,
+"scale": 0.9167370427744943,
+"licence": "CC-BY 4.0",
+"maker": "AleixoAlonso",
+"address": "https://sketchfab.com/3d-models/9d75ce7c68184ac1acd013498c6a83b0",
+"from": "Objaverse (Sketchfab)",
+"file": "glbs/000-128/9d75ce7c68184ac1acd013498c6a83b0.glb",
+"bytes": 3356956
+},
+{
+"name": "vintage_binocular",
+"what": "vintage binocular",
+"size": {
+"wide": 0.194,
+"deep": 0.1992,
+"high": 0.0684
+},
+"longest": 0.1992,
+"scale": 1,
+"licence": "CC0",
+"maker": "Luke",
+"address": "https://polyhaven.com/a/vintage_binocular",
+"from": "Poly Haven",
+"fine": true,
+"bytes": 7954740
+},
+{
+"name": "vintage_cabinet_01",
+"what": "vintage cabinet",
+"size": {
+"wide": 2.0218,
+"deep": 0.6698,
+"high": 2.2351
+},
+"longest": 2.2351,
+"scale": 1,
+"licence": "CC0",
+"maker": "Rico Cilliers",
+"address": "https://polyhaven.com/a/vintage_cabinet_01",
+"from": "Poly Haven",
+"fine": true,
+"bytes": 4992404
+},
+{
+"name": "vintage_day_bed",
+"what": "vintage day bed",
+"size": {
+"wide": 1.9726,
+"deep": 0.8548,
+"high": 1.1273
+},
+"longest": 1.9726,
+"scale": 1,
+"licence": "CC0",
+"maker": "Aron Łyczek",
+"address": "https://polyhaven.com/a/vintage_day_bed",
+"from": "Poly Haven",
+"fine": true,
+"bytes": 8806704
+},
+{
+"name": "vintage_electric_kettle",
+"what": "vintage electric kettle",
+"size": {
+"wide": 0.3209,
+"deep": 0.2486,
+"high": 0.3047
+},
+"longest": 0.3209,
+"scale": 1,
+"licence": "CC0",
+"maker": "SV Garip",
+"address": "https://polyhaven.com/a/vintage_electric_kettle",
+"from": "Poly Haven",
+"fine": false,
+"bytes": 2969656
+},
+{
+"name": "vintage_grandfather_clock_01",
+"what": "vintage grandfather clock",
+"size": {
+"wide": 0.6256,
+"deep": 0.4266,
+"high": 2.1906
+},
+"longest": 2.1906,
+"scale": 1,
+"licence": "CC0",
+"maker": "James Ray Cock, Yann Kervran",
+"address": "https://polyhaven.com/a/vintage_grandfather_clock_01",
+"from": "Poly Haven",
+"fine": true,
+"bytes": 9287224
+},
+{
+"name": "vintage_microscope",
+"what": "vintage microscope",
+"size": {
+"wide": 0.1068,
+"deep": 0.1819,
+"high": 0.3996
+},
+"longest": 0.3996,
+"scale": 1,
+"licence": "CC0",
+"maker": "Luis José Fernández Rodríguez",
+"address": "https://polyhaven.com/a/vintage_microscope",
+"from": "Poly Haven",
+"fine": true,
+"bytes": 7476256
+},
+{
+"name": "vintage_oil_lamp",
+"what": "vintage oil lamp",
+"size": {
+"wide": 0.22,
+"deep": 0.22,
+"high": 0.8016
+},
+"longest": 0.8016,
+"scale": 1,
+"licence": "CC0",
+"maker": "Monsta3D",
+"address": "https://polyhaven.com/a/vintage_oil_lamp",
+"from": "Poly Haven",
+"fine": true,
+"bytes": 6924572
+},
+{
+"name": "vintage_pocket_watch",
+"what": "vintage pocket watch",
+"size": {
+"wide": 0.0613,
+"deep": 0.0136,
+"high": 0.0799
+},
+"longest": 0.0799,
+"scale": 1,
+"licence": "CC0",
+"maker": "Tal Swicegood",
+"address": "https://polyhaven.com/a/vintage_pocket_watch",
+"from": "Poly Haven",
+"fine": true,
+"bytes": 6237688
+},
+{
+"name": "vintage_suitcase",
+"what": "vintage suitcase",
+"size": {
+"wide": 1.6082,
+"deep": 0.2392,
+"high": 0.5679
+},
+"longest": 1.6082,
+"scale": 1,
+"licence": "CC0",
+"maker": "Maximilian Schuster",
+"address": "https://polyhaven.com/a/vintage_suitcase",
+"from": "Poly Haven",
+"fine": true,
+"bytes": 15740268
+},
+{
+"name": "vintage_wooden_drawer_01",
+"what": "vintage wooden drawer",
+"size": {
+"wide": 1.7151,
+"deep": 1.0069,
+"high": 1.0908
+},
+"longest": 1.7151,
+"scale": 1,
+"licence": "CC0",
+"maker": "James Ray Cock",
+"address": "https://polyhaven.com/a/vintage_wooden_drawer_01",
+"from": "Poly Haven",
+"fine": true,
+"bytes": 6867556
+},
+{
+"name": "violin",
+"what": "Violin",
+"size": {
+"wide": 0.6,
+"deep": 0.2894,
+"high": 0.0798
+},
+"longest": 0.6,
+"scale": 0.0009552781830823522,
+"licence": "CC-BY 4.0",
+"maker": "Francesco Coldesina",
+"address": "https://sketchfab.com/3d-models/401df6b99a4142eeb6bb1c02ef09c18d",
+"from": "Objaverse (Sketchfab)",
+"file": "glbs/000-089/401df6b99a4142eeb6bb1c02ef09c18d.glb",
+"bytes": 10242552
+},
+{
+"name": "watering_can_metal_01",
+"what": "watering can metal",
+"size": {
+"wide": 0.191,
+"deep": 0.4523,
+"high": 0.1968
+},
+"longest": 0.4523,
+"scale": 1,
+"licence": "CC0",
+"maker": "Charles Nderitu",
+"address": "https://polyhaven.com/a/watering_can_metal_01",
+"from": "Poly Haven",
+"fine": false,
+"bytes": 2610016
+},
+{
+"name": "whisky",
+"what": "whisky glasses and a bottle with a label: use only= or skip= for the glasses",
+"size": {
+"wide": 0.3,
+"deep": 0.1748,
+"high": 0.2125
+},
+"longest": 0.3,
+"scale": 0.021675989664082688,
+"licence": "CC-BY 4.0",
+"maker": "Francesco Coldesina",
+"address": "https://sketchfab.com/3d-models/3d13dcda9fbd4a53a3311ebd8a6a5d30",
+"from": "Objaverse (Sketchfab)",
+"file": "glbs/000-106/3d13dcda9fbd4a53a3311ebd8a6a5d30.glb",
+"bytes": 6102068
+},
+{
+"name": "wicker_basket_01",
+"what": "wicker basket",
+"size": {
+"wide": 0.3832,
+"deep": 0.295,
+"high": 0.1174
+},
+"longest": 0.3832,
+"scale": 1,
+"licence": "CC0",
+"maker": "Kuutti Siitonen",
+"address": "https://polyhaven.com/a/wicker_basket_01",
+"from": "Poly Haven",
+"fine": true,
+"bytes": 8356660
+},
+{
+"name": "wicker_basket_02",
+"what": "wicker basket",
+"size": {
+"wide": 0.3747,
+"deep": 0.2707,
+"high": 0.2182
+},
+"longest": 0.3747,
+"scale": 1,
+"licence": "CC0",
+"maker": "Kuutti Siitonen",
+"address": "https://polyhaven.com/a/wicker_basket_02",
+"from": "Poly Haven",
+"fine": true,
+"bytes": 10225060
+},
+{
+"name": "wine_barrel_01",
+"what": "wine barrel",
+"size": {
+"wide": 0.7419,
+"deep": 0.756,
+"high": 0.8713
+},
+"longest": 0.8713,
+"scale": 1,
+"licence": "CC0",
+"maker": "James Ray Cock",
+"address": "https://polyhaven.com/a/wine_barrel_01",
+"from": "Poly Haven",
+"fine": true,
+"bytes": 2230084
+},
+{
+"name": "wine_bottles_01",
+"what": "wine bottles",
+"size": {
+"wide": 0.6763,
+"deep": 0.0806,
+"high": 0.3314
+},
+"longest": 0.6763,
+"scale": 1,
+"licence": "CC0",
+"maker": "Jurita Burger, Rico Cilliers",
+"address": "https://polyhaven.com/a/wine_bottles_01",
+"from": "Poly Haven",
+"fine": true,
+"bytes": 12627656
+},
+{
+"name": "wing_chair_2",
+"what": "wingback chair",
+"size": {
+"wide": 0.7215,
+"deep": 0.7953,
+"high": 1.1
+},
+"longest": 1.1,
+"scale": 0.0008902755534830234,
+"licence": "CC-BY 4.0",
+"maker": "Ben Esquilla",
+"address": "https://sketchfab.com/3d-models/152976a05b5942788e101f336eb90aa1",
+"from": "Objaverse (Sketchfab)",
+"file": "glbs/000-097/152976a05b5942788e101f336eb90aa1.glb",
+"bytes": 9184092
+},
+{
+"name": "wooden_axe",
+"what": "wooden axe",
+"size": {
+"wide": 0.0472,
+"deep": 0.2143,
+"high": 0.6303
+},
+"longest": 0.6303,
+"scale": 1,
+"licence": "CC0",
+"maker": "Ulan Cabanilla",
+"address": "https://polyhaven.com/a/wooden_axe",
+"from": "Poly Haven",
+"fine": false,
+"bytes": 2029252
+},
+{
+"name": "wooden_barrels_01",
+"what": "wooden barrels",
+"size": {
+"wide": 4.4404,
+"deep": 3.3445,
+"high": 0.9567
+},
+"longest": 4.4404,
+"scale": 1,
+"licence": "CC0",
+"maker": "James Ray Cock",
+"address": "https://polyhaven.com/a/wooden_barrels_01",
+"from": "Poly Haven",
+"fine": false,
+"bytes": 7478384
+},
+{
+"name": "wooden_bowl_01",
+"what": "wooden bowl",
+"size": {
+"wide": 0.3131,
+"deep": 0.3091,
+"high": 0.0937
+},
+"longest": 0.3131,
+"scale": 1,
+"licence": "CC0",
+"maker": "Oliver Harries",
+"address": "https://polyhaven.com/a/wooden_bowl_01",
+"from": "Poly Haven",
+"fine": true,
+"bytes": 6464856
+},
+{
+"name": "wooden_bowl_02",
+"what": "wooden bowl",
+"size": {
+"wide": 0.1307,
+"deep": 0.1245,
+"high": 0.0731
+},
+"longest": 0.1307,
+"scale": 1,
+"licence": "CC0",
+"maker": "Kuutti Siitonen",
+"address": "https://polyhaven.com/a/wooden_bowl_02",
+"from": "Poly Haven",
+"fine": false,
+"bytes": 2510356
+},
+{
+"name": "wooden_broom",
+"what": "wooden broom",
+"size": {
+"wide": 0.4902,
+"deep": 0.1125,
+"high": 1.4536
+},
+"longest": 1.4536,
+"scale": 1,
+"licence": "CC0",
+"maker": "Balen",
+"address": "https://polyhaven.com/a/wooden_broom",
+"from": "Poly Haven",
+"fine": false,
+"bytes": 3421412
+},
+{
+"name": "wooden_bucket_01",
+"what": "wooden bucket",
+"size": {
+"wide": 0.367,
+"deep": 0.3422,
+"high": 0.5499
+},
+"longest": 0.5499,
+"scale": 1,
+"licence": "CC0",
+"maker": "James Ray Cock",
+"address": "https://polyhaven.com/a/wooden_bucket_01",
+"from": "Poly Haven",
+"fine": true,
+"bytes": 8502328
+},
+{
+"name": "wooden_bucket_02",
+"what": "wooden bucket",
+"size": {
+"wide": 0.6153,
+"deep": 0.6163,
+"high": 0.3504
+},
+"longest": 0.6163,
+"scale": 1,
+"licence": "CC0",
+"maker": "James Ray Cock",
+"address": "https://polyhaven.com/a/wooden_bucket_02",
+"from": "Poly Haven",
+"fine": false,
+"bytes": 2510768
+},
+{
+"name": "wooden_candlestick",
+"what": "wooden candlestick",
+"size": {
+"wide": 0.0972,
+"deep": 0.0987,
+"high": 0.2197
+},
+"longest": 0.2197,
+"scale": 1,
+"licence": "CC0",
+"maker": "Josh Dean",
+"address": "https://polyhaven.com/a/wooden_candlestick",
+"from": "Poly Haven",
+"fine": true,
+"bytes": 14758804
+},
+{
+"name": "wooden_crate_01",
+"what": "wooden crate",
+"size": {
+"wide": 0.8253,
+"deep": 0.409,
+"high": 0.3496
+},
+"longest": 0.8253,
+"scale": 1,
+"licence": "CC0",
+"maker": "James Ray Cock",
+"address": "https://polyhaven.com/a/wooden_crate_01",
+"from": "Poly Haven",
+"fine": true,
+"bytes": 8283784
+},
+{
+"name": "wooden_crate_02",
+"what": "wooden crate",
+"size": {
+"wide": 0.5291,
+"deep": 1.1663,
+"high": 0.464
+},
+"longest": 1.1663,
+"scale": 1,
+"licence": "CC0",
+"maker": "James Ray Cock, Jurita Burger",
+"address": "https://polyhaven.com/a/wooden_crate_02",
+"from": "Poly Haven",
+"fine": false,
+"bytes": 2234644
+},
+{
+"name": "wooden_cutting_board",
+"what": "wooden cutting board",
+"size": {
+"wide": 0.4499,
+"deep": 0.2467,
+"high": 0.0413
+},
+"longest": 0.4499,
+"scale": 1,
+"licence": "CC0",
+"maker": "Kuutti Siitonen",
+"address": "https://polyhaven.com/a/wooden_cutting_board",
+"from": "Poly Haven",
+"fine": false,
+"bytes": 1964736
+},
+{
+"name": "wooden_ladder",
+"what": "wooden ladder",
+"size": {
+"wide": 0.9592,
+"deep": 0.5,
+"high": 1.3349
+},
+"longest": 1.3349,
+"scale": 1,
+"licence": "CC0",
+"maker": "Miroslav Turura",
+"address": "https://polyhaven.com/a/wooden_ladder",
+"from": "Poly Haven",
+"fine": false,
+"bytes": 2591576
+},
+{
+"name": "wooden_ladder_02",
+"what": "wooden ladder",
+"size": {
+"wide": 0.9895,
+"deep": 0.6181,
+"high": 1.7222
+},
+"longest": 1.7222,
+"scale": 1,
+"licence": "CC0",
+"maker": "JN_3DPRINTINGNERD",
+"address": "https://polyhaven.com/a/wooden_ladder_02",
+"from": "Poly Haven",
+"fine": false,
+"bytes": 2335648
+},
+{
+"name": "wooden_lantern_01",
+"what": "wooden lantern",
+"size": {
+"wide": 0.221,
+"deep": 0.2347,
+"high": 0.5301
+},
+"longest": 0.5301,
+"scale": 1,
+"licence": "CC0",
+"maker": "James Ray Cock",
+"address": "https://polyhaven.com/a/wooden_lantern_01",
+"from": "Poly Haven",
+"fine": true,
+"bytes": 13990932
+},
+{
+"name": "wooden_spoon",
+"what": "wooden spoon",
+"size": {
+"wide": 0.0867,
+"deep": 0.2776,
+"high": 0.0251
+},
+"longest": 0.2776,
+"scale": 1,
+"licence": "CC0",
+"maker": "Ronnie Barter",
+"address": "https://polyhaven.com/a/wooden_spoon",
+"from": "Poly Haven",
+"fine": false,
+"bytes": 1973572
+},
+{
+"name": "wooden_stool_01",
+"what": "wooden stool",
+"size": {
+"wide": 0.4254,
+"deep": 0.4424,
+"high": 0.4374
+},
+"longest": 0.4424,
+"scale": 1,
+"licence": "CC0",
+"maker": "Kuutti Siitonen",
+"address": "https://polyhaven.com/a/wooden_stool_01",
+"from": "Poly Haven",
+"fine": true,
+"bytes": 3157260
+},
+{
+"name": "wooden_stool_02",
+"what": "wooden stool",
+"size": {
+"wide": 0.2652,
+"deep": 0.1831,
+"high": 0.1819
+},
+"longest": 0.2652,
+"scale": 1,
+"licence": "CC0",
+"maker": "Kuutti Siitonen",
+"address": "https://polyhaven.com/a/wooden_stool_02",
+"from": "Poly Haven",
+"fine": true,
+"bytes": 9696036
+},
+{
+"name": "wooden_table_02",
+"what": "wooden table",
+"size": {
+"wide": 1.1344,
+"deep": 0.706,
+"high": 0.7995
+},
+"longest": 1.1344,
+"scale": 1,
+"licence": "CC0",
+"maker": "Serhii Khromov",
+"address": "https://polyhaven.com/a/wooden_table_02",
+"from": "Poly Haven",
+"fine": true,
+"bytes": 1946960
+},
+{
+"name": "WoodenChair_01",
+"what": "WoodenChair",
+"size": {
+"wide": 0.6882,
+"deep": 0.6585,
+"high": 2.2735
+},
+"longest": 2.2735,
+"scale": 1,
+"licence": "CC0",
+"maker": "Jake Mobley",
+"address": "https://polyhaven.com/a/WoodenChair_01",
+"from": "Poly Haven",
+"fine": true,
+"bytes": 2289324
+},
+{
+"name": "WoodenTable_01",
+"what": "WoodenTable",
+"size": {
+"wide": 1.7996,
+"deep": 0.6572,
+"high": 0.5488
+},
+"longest": 1.7996,
+"scale": 1,
+"licence": "CC0",
+"maker": "Ethan Place",
+"address": "https://polyhaven.com/a/WoodenTable_01",
+"from": "Poly Haven",
+"fine": true,
+"bytes": 1823324
+},
+{
+"name": "WoodenTable_02",
+"what": "WoodenTable",
+"size": {
+"wide": 0.3007,
+"deep": 0.3007,
+"high": 0.4177
+},
+"longest": 0.4177,
+"scale": 1,
+"licence": "CC0",
+"maker": "Fran Calvente",
+"address": "https://polyhaven.com/a/WoodenTable_02",
+"from": "Poly Haven",
+"fine": true,
+"bytes": 1554976
+},
+{
+"name": "WoodenTable_03",
+"what": "WoodenTable",
+"size": {
+"wide": 1.3269,
+"deep": 0.5753,
+"high": 0.8301
+},
+"longest": 1.3269,
+"scale": 1,
+"licence": "CC0",
+"maker": "Gabriel Radić",
+"address": "https://polyhaven.com/a/WoodenTable_03",
+"from": "Poly Haven",
+"fine": true,
+"bytes": 1938156
+},
+{
+"name": "yellow_onion",
+"what": "yellow onion",
+"size": {
+"wide": 0.0725,
+"deep": 0.0686,
+"high": 0.0864
+},
+"longest": 0.0864,
+"scale": 1,
+"licence": "CC0",
+"maker": "Kuutti Siitonen",
+"address": "https://polyhaven.com/a/yellow_onion",
+"from": "Poly Haven",
+"fine": false,
+"bytes": 1804396
+}
+]

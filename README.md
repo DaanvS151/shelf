@@ -96,6 +96,8 @@ can look things up through MCP.
 Searching, looking around and changing things work without a connection; changes are sent later. So
 do the 3D rooms, once they have been opened. Scanning, the lens and the librarian need the server.
 
+Going on with the work? Begin with [docs/PICK_UP.md](docs/PICK_UP.md).
+
 ## Before this is ever sold
 
 Vimes, Granny Weatherwax, Gandalf, Atticus Finch, Mma Ramotswe and, in part, Hercule Poirot come from

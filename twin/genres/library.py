@@ -1,5 +1,6 @@
 """Fetches models, materials and skies from the CC0 mirrors on GitHub, once, into a cache on disk.
 
+    python library.py restore            all models of models.json again, on a new computer: 1.2 GB, a quarter of an hour
     python library.py models             the whole list below, packed as <name>.glb with an index
     python library.py index              what is in the folder of models: names, sizes, makers, licences
     python library.py find WORD          what there is with that word in its name
@@ -16,7 +17,7 @@ import sys
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
-GR = Path(os.environ.get("GR", "/tmp/claude-0/s/683400836358/scratchpad/gr"))
+GR = Path(os.environ.get("GR", Path.home() / ".cache" / "shelf-rooms"))  # large, and never in Git
 MODELS, TEXTURES, MANIFESTS = GR / "models", GR / "textures", GR / "dl" / "man"
 MIRROR = "https://raw.githubusercontent.com/zuujis-cc0/{}/HEAD/{}"
 
@@ -64,9 +65,16 @@ def fetch(repo: str, path: str, to: Path) -> Path:
 _rows: dict[str, list] = {}
 
 
+def manifests() -> None:
+    """The lists of what the mirror has, from their addresses in mirrors.txt."""
+    for repo in (Path(__file__).parent / "mirrors.txt").read_text().split():
+        fetch(repo, "MANIFEST.tsv", MANIFESTS / f"{repo}.tsv")
+
+
 def rows(kind: str) -> dict[str, list[tuple[str, str, int]]]:
     """asset -> [(repo, path, bytes)] for "models", "textures", "hdris" or "materials" (the last from ambientCG)."""
     if kind not in _rows:
+        manifests()
         found = {}
         for sheet in sorted(MANIFESTS.glob(f"*-{kind}*.tsv")):
             for line in sheet.read_text().splitlines()[1:]:
@@ -205,7 +213,46 @@ def index() -> None:
     print(len(out), "models", sum(f.stat().st_size for f in MODELS.glob("*.glb")) / 1e6, "MB")
 
 
+OBJAVERSE = "https://huggingface.co/datasets/allenai/objaverse/resolve/main/"
+
+
+def again(e: dict) -> str:
+    """One model of models.json, if it is not there yet. The Objaverse files are what somebody chose by eye; their makers are named there."""
+    glb = MODELS / f"{e['name']}.glb"
+    if not glb.exists():
+        if "file" in e:
+            half = glb.with_suffix(".part")
+            subprocess.run(["curl", "-sfL", "--retry", "3", "-o", str(half), OBJAVERSE + e["file"]], check=True)
+            half.rename(glb)
+        else:
+            poly_model(e["name"], e["fine"])
+    size = glb.stat().st_size
+    return f"{size / 1e6:6.1f} MB {e['name']}{'' if size == e['bytes'] else '  (another size than before)'}"
+
+
+def restore(only: list[str]) -> None:
+    """The folder of models as it was, with its index and the lines for the credits."""
+    MODELS.mkdir(parents=True, exist_ok=True)
+    known = json.loads((Path(__file__).parent / "models.json").read_text())
+    rows("models")
+
+    def one(e):
+        try:
+            return again(e)
+        except Exception as problem:  # noqa: BLE001  (one that fails must not stop the others)
+            return f"FAILED {e['name']} {problem}"
+
+    with ThreadPoolExecutor(6) as pool:
+        for line in pool.map(one, [e for e in known if not only or e["name"] in only]):
+            print(line, flush=True)
+    (MODELS / "index.json").write_text(json.dumps(known, indent=1))
+    lines = [f"- {e['name']}: {e['what']} | {e['maker']} | {e['licence']} | {e['address']}" for e in known if e["licence"] != "CC0"]
+    (MODELS / "CREDITS.md").write_text("# Models that need a credit when a room uses them (CC-BY 4.0)\n\n" + "\n".join(lines) + "\n")
+
+
 def main() -> None:
+    if sys.argv[1] == "restore":
+        return restore(sys.argv[2:])
     if sys.argv[1] == "index":
         return index()
     if sys.argv[1] == "find":

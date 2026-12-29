@@ -1,6 +1,10 @@
 # Handover: the day the server lives again
 
 From nothing to the app on both phones, with your books, photos and everything you did in the preview.
+
+> **Not yet, on 29 December 2026.** The server doesn't know the library of 27 December: following this guide now brings back the
+> books from before it. What has to be built first is in [PICK_UP](PICK_UP.md#what-is-left-in-this-order), 3.
+
 Count on an hour and a half, most of it waiting. You don't need to know how it works. Do the steps
 in this order, and go on only when you see what stands behind **You should see**. If you see something
 else, stop there: nothing is lost by waiting. [When something is wrong](SERVER.md#when-something-is-wrong)

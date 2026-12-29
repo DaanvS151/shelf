@@ -26,7 +26,7 @@ import numpy as np
 
 import develop
 
-GR = Path(os.environ.get("GR", "/tmp/claude-0/s/683400836358/scratchpad/gr"))
+GR = Path(os.environ.get("GR", Path.home() / ".cache" / "shelf-rooms"))  # models, raw light and tries: large, and never in Git
 APP = Path(__file__).parents[2] / "app" / "public" / "genres"
 
 
@@ -34,6 +34,8 @@ class Turn:
     """Only one renders at a time."""
 
     def __enter__(self):
+        for part in ("rooms", "shots", "tmp/drawn", "skies"):
+            (GR / part).mkdir(parents=True, exist_ok=True)
         self.f = open(GR / "render.lock", "w")
         start = time.time()
         fcntl.flock(self.f, fcntl.LOCK_EX)

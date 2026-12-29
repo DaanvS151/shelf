@@ -1,8 +1,7 @@
 # Roadmap
 
-Where things stand on 22 December 2026: the app works, from the first photo to the rooms in 3D. It
-waits for better photos and for its server at home. After those come the larger wishes, in the order
-in which they are worth doing.
+The larger wishes, in the order in which they are worth doing. How things stand now and what comes first is in [PICK_UP](PICK_UP.md).
+The photos were taken again on 27 December 2026; the app waits for its server at home.
 
 | | What it gives | What it takes | Waits for |
 |---|---|---|---|
@@ -17,7 +16,7 @@ in which they are worth doing.
 
 ## First: photos and the server
 
-- [ ] Do [the evening with the phone](CAPTURE_GUIDE.md): 552 books on 42 shelves are not recognised yet.
+- [x] Do [the evening with the phone](CAPTURE_GUIDE.md). Done on 27 December 2026: 840 of 857 books have a name.
 - [ ] Install the server and sign in both phones: [HANDOVER](HANDOVER.md).
 - [ ] Answer the 15 open questions, and measure both bookcases ([why](CALIBRATION.md)).
 - [ ] Try the local model. Nothing was read with it yet: does it read spines well enough, does it
