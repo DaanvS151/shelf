@@ -852,6 +852,7 @@ def _placement_state(p: Placement) -> dict[str, Any]:
         "copy_id": str(p.copy_id) if p.copy_id else None,
         "kind": p.kind.value,
         "label": p.label,
+        "what": p.what,
         "confidence": p.confidence,
         "box": p.box,
         "size": p.size,
@@ -877,6 +878,7 @@ def restore_placement(library_id: uuid.UUID, state: dict[str, Any]) -> Placement
         copy_id=key("copy_id"),
         kind=ItemKind(state["kind"]),
         label=state["label"],
+        what=state.get("what"),
         confidence=state["confidence"],
         box=state["box"],
         size=state.get("size"),
@@ -2186,7 +2188,9 @@ def what_stops_undo(db: Session, scans: Sequence[ScanSession]) -> dict[uuid.UUID
     out = {}
     for scan in scans:
         scope = set(scan.scope)
-        if scope - there:
+        if stays := (scan.change_report or {}).get("stays"):
+            out[scan.id] = stays
+        elif scope - there:
             out[scan.id] = "One of these shelves was removed since, so this scan has to stay"
         elif any(at > scan.completed_at and scope & set(other) for at, other in later):
             out[scan.id] = "A newer scan covers the same shelves; undo that one first"

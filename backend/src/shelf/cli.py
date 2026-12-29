@@ -401,6 +401,29 @@ def preview_data(
 
 
 @app.command()
+def fill(
+    folder: Annotated[Path, typer.Argument(help="The folder library/live of the repository")],
+) -> None:
+    """Fill an empty installation with the library that the preview shows."""
+    from sqlalchemy import create_engine
+    from sqlalchemy.orm import Session
+
+    from shelf.config import Settings
+    from shelf.services.fill import fill as fill_with
+    from shelf.services.scans import ScanError
+    from shelf.storage import Storage
+
+    settings = Settings()
+    try:
+        with Session(create_engine(settings.database_url)) as db, db.begin():
+            done = fill_with(db, Storage(settings.storage_dir), folder)
+    except ScanError as exc:
+        typer.echo(f"Nothing has changed. {exc}", err=True)
+        raise typer.Exit(1) from exc
+    typer.echo(f"{done} are in, and everything was compared with the preview.")
+
+
+@app.command()
 def bring(
     where: Annotated[
         Path, typer.Argument(help="Folder (or file) with the documents of the page's database")

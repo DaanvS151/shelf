@@ -21,7 +21,7 @@ description is behind most of it.
 | 11 | **Year** (nearly done, 28 December) | 117 titles have no year: ancient works, collected works and cookery books, for which one year is hard to name | 141 | From the title page, when it matters | Small | Dickens reads from Pickwick to Edwin Drood |
 | 12 | **Picture on the first screen** | It still shows both bookcases as they stood before tonight, until you open the 3D view | 2 bookcases | Make the four pictures again and ship them | Small | The first screen shows the shelves as they are |
 | 13 | **Extra pop-up** | A pop-up for the Holmes box is still in the files, and the box is no longer a book | 1 | Take it out | Small | The number of pop-ups is the number of books with one |
-| 14 | **The making of the preview** | The old way to build the app from the server would put tonight's work back to how it was | all | Until the server knows the books, only build from the library folder. Write that down | Small | The guide says one way |
+| 14 | **The making of the preview** | Done on 29 December: the guide says one way, from the library folder | | | | |
 
 ## Beside the first waves
 
@@ -44,6 +44,6 @@ description is behind most of it.
 | 24 | **Slips in books** | Only books from before tonight can have a slip from a librarian | 382 | Write them after the descriptions, by the same quality rules | Medium | Open five new books |
 | 25 | **History of a book** | A new book has no line for the day it was placed | 487 copies | Add one line for each from tonight's photos | Small | History of any new book opens with a line |
 | 26 | **No pop-up in the old set** | Bon Appétit and the Agatha Christie Crime Collection have none | 2 | The Christie goes in a wave, the cookbook gets none | Small | No book opens to an error |
-| 27 | **The home server** | The backup that the server at home will start from is from before tonight, so it would come up without the new books | 382 books, 487 copies | Make a new backup from the live data, or teach the server to read it | Large | A trial start gives 767 books |
+| 27 | **The home server** | Done on 29 December: `shelf fill` takes in `library/live`, compares everything, and what the owner did in the preview fits on top. Left: the list of earlier chats stays in the preview | | | | |
 | 28 | **Guides with old numbers** | The roadmap, the photo guide and two others still say that 552 or 634 books are unknown | 4 documents | Bring the numbers up to date | Small | No old numbers in a search |
 | ~~29~~ built | **Find it on the shelf** | The book lights up live in the camera and stays lit while you walk. Still to be tried on the phone itself | every book | See [LIVE_FINDER.md](LIVE_FINDER.md) | Large | Point the phone at the whole bookcase; the book lights up without a photo |

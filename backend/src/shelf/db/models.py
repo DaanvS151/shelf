@@ -231,6 +231,8 @@ class Work(Base):
     description: Mapped[str | None] = mapped_column(Text)
     description_source: Mapped[str | None] = mapped_column(String(40))
     subjects: Mapped[list[Any]] = mapped_column(default=list)
+    # How many subjects the catalogue has, when only the best of them are kept here.
+    known: Mapped[int | None] = mapped_column(Integer)
     # Checked by hand, see services/whatnext.py. Empty: the app has to work it out.
     kinds: Mapped[list[Any] | None] = mapped_column(JSONB)  # keys of app/src/lib/kinds.ts
     pages: Mapped[int | None] = mapped_column(Integer)  # as most printings have
@@ -433,6 +435,7 @@ class Placement(Base):
     copy_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("copy.id"), unique=True)
     kind: Mapped[ItemKind] = mapped_column(_enum(ItemKind), default=ItemKind.BOOK)
     label: Mapped[str | None] = mapped_column(String(500))  # best guess, or what the prop is
+    what: Mapped[str | None] = mapped_column(String(500))  # of a prop, when no photo tells
     confidence: Mapped[float | None] = mapped_column(Float)  # of the label, when unidentified
     box: Mapped[dict[str, Any] | None] = mapped_column(JSONB)  # face frame, mm
     size: Mapped[list[int] | None] = mapped_column(JSONB)  # thick, tall: slanting or without a box

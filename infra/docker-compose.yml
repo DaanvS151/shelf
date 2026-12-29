@@ -102,6 +102,10 @@ services:
         source: ${BACKUP_FOLDER:-./backups}
         target: /backups
         bind: { create_host_path: true }
+      - type: bind # the library of this house, for shelf fill
+        source: ../library/live
+        target: /library
+        read_only: true
     healthcheck:
       # Is last night's there?
       test: [CMD-SHELL, "find /backups -name 'nightly-*.zip' -mmin -1800 | grep -q ."]

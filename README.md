@@ -283,6 +283,12 @@ uv run shelf backup shelf.zip
 uv run shelf restore shelf.zip
 ```
 
+**Fill an empty server with the library that the preview shows.**
+
+```sh
+uv run shelf fill ../library/live
+```
+
 **Look up missing synopses, covers and series.** This also happens by itself at night.
 
 ```sh

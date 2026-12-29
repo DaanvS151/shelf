@@ -21,4 +21,5 @@ missed a black half second because of that.
    508 on 28 December 2026.
 
 `library/live/data` must be what the page has. Change it there and in `library/base/data` (`tools/popups/work/wave.py` does the latter for pop-ups; copy
-`popups.json` over). **Never fill it with `shelf preview`** as long as the server doesn't know the 857 books: that puts the library back to before 27 December.
+`popups.json` over). After a change, `uv run pytest tests/services/test_fill.py` in `backend` says whether the
+server can still take it in. **Never fill it with `shelf preview`**: that writes less than the page has.

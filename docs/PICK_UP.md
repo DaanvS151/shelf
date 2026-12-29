@@ -30,9 +30,9 @@ the preview: [tools/app](../tools/app/README.md).
 2. **Pop-ups, waves 9 to 13**, and what is open in the earlier ones. How: [tools/popups](../tools/popups/README.md) and the briefs in `tools/popups/work/briefs`.
    A wave needs three makers, readers who haven't seen the making, and a round of mending; it is the most expensive work here. `collect.py`, then `wave.py`.
    Left out on purpose until somebody has read them: Magersfontein, Siener in die Suburbs, Faan se Stasie. Smaartie is skeel and Thirteen Cents get none.
-3. **The move to the server**: [HANDOVER](HANDOVER.md). **One thing has to be built first:** the server can't read the library of 27 December. Its
-   backup knows only the books from before that. It has to learn to take `library/live/data` in ([GAPS](GAPS.md), 27). The chats are kept
-   with the account in the preview, but only on the phone in the server version.
+3. **The move to the server**: [HANDOVER](HANDOVER.md). The server takes in the library of this repository with `shelf fill`, and what the owner did in
+   the preview with `shelf bring`. Tried here with both, never on the server at home. The list of earlier chats doesn't come along yet: on the
+   server it is kept on the phone only.
 4. **Better voices.** The ones that are there are placeholders, the owner said. How they are made: [VOICES](VOICES.md).
 5. **The other gaps** in [GAPS](GAPS.md): series, sets in volumes, double titles, slips for the new books.
 6. **Small things in the rooms**: the right-hand window of old classics is a little bright, its rain is painted and doesn't move, and the right end of the
@@ -46,7 +46,6 @@ the preview: [tools/app](../tools/app/README.md).
 | What the owner rated, read, lent and chatted | With their account, in the database of the preview |
 | Keys: OpenRouter, Pitwall's search | With the owner. Never in this repository, which everybody can read |
 | Photos that show the rooms of the house | With the owner. They stay out of here and out of the app |
-| The older server library from before 27 December, with its photos | Only on the computer where it was made. The newer library replaces it |
 | The librarians' own voices (60 MB) | In the preview. `app/scripts/own-voice.py` makes them again |
 | Blender models, 1.2 GB, and the raw light of the rooms | `python library.py restore` fetches the models; the light has to be rendered again. See [twin/genres](../twin/genres/README.md) |
 

@@ -455,8 +455,8 @@ def _seen(p: Placement) -> Seen:
     )
 
 
-def _round_box(box: dict[str, Any] | None) -> list[int] | None:
-    return [round(box[k]) for k in ("x0", "y0", "x1", "y1")] if box else None
+def _round_box(box: dict[str, Any] | None) -> list[float] | None:
+    return [round(box[k], 1) for k in ("x0", "y0", "x1", "y1")] if box else None
 
 
 def _questions(db: Session, library_id: uuid.UUID) -> dict[uuid.UUID | None, dict[str, Any]]:
@@ -518,7 +518,7 @@ def what_they_are(db: Session, ornaments: Sequence[Placement]) -> dict[uuid.UUID
         for d in db.scalars(select(Detection).where(Detection.id.in_(found)))
         if d.readings and d.item_kind == ItemKind.NON_BOOK
     }
-    what = {p.id: said.get(p.detection_id) or seen.get(p.detection_id) for p in ornaments}
+    what = {p.id: said.get(p.detection_id) or p.what or seen.get(p.detection_id) for p in ornaments}
     return {p.id: name for p in ornaments if (name := what[p.id]) and name != p.label}
 
 
@@ -674,7 +674,7 @@ def _works(
                 "about": about_in(w.description, languages[str(w.id)]),
                 "aboutBy": w.description_source,
                 "subjects": tidy_subjects(w.subjects),
-                "known": min(len(w.subjects), WELL_KNOWN) or None,
+                "known": min(max(len(w.subjects), w.known or 0), WELL_KNOWN) or None,
                 "kinds": w.kinds,
                 "pages": w.pages,
                 "says": w.says,

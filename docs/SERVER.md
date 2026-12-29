@@ -79,7 +79,16 @@ backup. `http://localhost:8000` on the server now shows the welcome page.
 
 ## 4. Fill the library
 
-### Bring over the library made elsewhere
+### The library of this repository
+
+```powershell
+docker compose exec backup shelf fill /library
+```
+
+It takes in what is in `library/live`, the library that the preview shows, compares all of it, and says how
+many books there are. It only fills an empty installation.
+
+### Or a library made elsewhere
 
 On the computer where it is now, in the folder `backend`, with the settings that the app has there:
 

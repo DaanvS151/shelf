@@ -1120,6 +1120,10 @@ from the catalogue as it does at home. Covers of books you may well come across 
 - The latest five scans can be undone, also after a reload. With a newer library they can't any more.
 - **More, Start again** throws all of it away.
 
+`shelf fill` ([`fill.py`](../backend/src/shelf/services/fill.py)) makes the real library from the files of the preview, with
+the same ids. When all is in, it writes the snapshot and lays it next to the file; on any difference that isn't
+explained in `_as_shown_here` everything is taken back.
+
 `shelf bring` puts these changes into the real library. [`kept.py`](../backend/src/shelf/services/kept.py)
 reads the documents of the page, and [`bring.py`](../backend/src/shelf/services/bring.py) lays every
 change next to three things: the library the preview began with, the library now, and what came along

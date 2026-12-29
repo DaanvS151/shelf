@@ -17,6 +17,9 @@ from shelf.storage import Storage
 logger = logging.getLogger(__name__)
 
 AT_ONCE = 4  # a server that stops waits for these
+# Pixels per millimetre from which the photo is better than what the network makes of it: it redraws
+# letters that can be read as they are.
+CLEAR = 3.0
 
 
 def sharpen_spines(
@@ -32,8 +35,11 @@ def sharpen_spines(
         ).all()
     # Millimetres times pixels per millimetre: how long it was in the photo.
     seen = {key: max(size) * detail if size and detail else None for key, size, detail in placed}
+    clear = {key for key, _, detail in placed if detail and detail >= CLEAR}
     waiting = [
-        key for key in seen if key and storage.best(key) == key and storage.path(key).exists()
+        key
+        for key in seen
+        if key not in clear and storage.best(key) == key and storage.path(key).exists()
     ]
     done = left = 0
     for n, key in enumerate(waiting, 1):
