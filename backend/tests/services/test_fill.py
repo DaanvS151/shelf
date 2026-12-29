@@ -11,7 +11,8 @@ import pytest
 from sqlalchemy import func, select, text
 
 from shelf.api.scans import scan_card
-from shelf.db.models import Copy, Library, Placement, ScanSession, Work
+from shelf.db.models import Capture, Copy, Library, Placement, ScanSession, Work
+from shelf.imaging.io import load_image
 from shelf.services.fill import differences, fill
 from shelf.services.history import copy_history
 from shelf.services.scans import ScanError, what_stops_undo
@@ -71,6 +72,11 @@ def test_the_library_of_the_preview_comes_in_whole(session, tmp_path):
     for key in session.scalars(select(Placement.image)):
         assert storage.path(key).exists()
     assert not session.scalar(select(func.count(Work.id)).where(Work.enriched_at.is_(None)))
+
+    # Outlines are in pixels of the photo itself, so a smaller copy of it won't do.
+    for photo in session.scalars(select(Capture)):
+        image = load_image(storage.path(photo.image))
+        assert image.shape[:2] == (photo.height, photo.width)
 
     with pytest.raises(ScanError, match="library here already"):
         fill(session, storage, LIVE)
